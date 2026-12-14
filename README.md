@@ -4,6 +4,8 @@
 
 [创建应用](./runtime/README.md) · [运行时架构](./TECH.md) · [组件 API](./runtime/packages/components/index.tsx) · [场景协议](./docs/scene-protocol.md) · [文字排版](./docs/text-layout.md)
 
+**Web 异步渲染**　打开构建产物里的 `worker.html` 或在地址末尾加 `?render=worker`，即可在独立线程运行 React、Wasm 和 CanvasKit。[运行方式与线程分工](./docs/async-render.md) · [主线程与 Worker 响应对照](./benchmarks/async-render/README.md)
+
 ## 先试流程白板
 
 下载或克隆仓库后，用浏览器打开 [try.html](./try.html)。拖动「产品方案」，观察连线如何跟随。切换局部更新与原版，再比较挂载全部卡片和仅挂载可见卡片的效果。这个离线对照页包含实验时的两套实现。

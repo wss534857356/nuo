@@ -1,5 +1,7 @@
 # Nuo 0.2 开发指南
 
+**Web Worker 模式**　用同一份应用代码比较 [Worker 双画布](./dist/whiteboard/worker.html) 与 [主线程双画布](./dist/whiteboard/index.html)。HTTP 地址可以加 `?render=worker` 或 `?render=main`。不支持 Worker 的浏览器会在业务代码启动前回退。[线程与输入处理](../docs/async-render.md) · [离线 A/B 实验](../benchmarks/async-render/build/index.html)
+
 从 Paper 更新时，先在本目录运行 `npm ci --ignore-scripts`，把应用的导入路径改为 `@nuo/components` 和 `@nuo/runtime`，再执行 `npm run build`。已编译的 API 1 业务包可以在新宿主运行。Windows 入口为 `NuoHost.exe`。[迁移与存档说明](../TECH.md#从-paper-迁移)
 
 测试可通过 `NUO_BROWSER` 指定浏览器路径。单独构建内核时可通过 `NUO_CORE_OUT` 指定输出目录。为兼容已有脚本，新变量未设置时仍读取 `PAPER_BROWSER` 和 `PAPER_CORE_OUT`。
@@ -71,12 +73,14 @@ node tests/unified/release.mjs
 | `npm run app -- counter` | 只重打业务包，缺少宿主时才构建所需宿主 |
 | `npm run bundle` | 复用已有宿主重打全部应用，修改框架后应使用完整构建 |
 | `npm start -- pomodoro` | 只在本机提供 HTTP 预览，缺省端口 4173，可通过 PORT 修改 |
+| `npm run async:demo` | 生成 `../benchmarks/async-render/build/index.html`，对照长任务期间的页面响应 |
+| `npm run test:worker` | 运行五个示例的 HTTP 和离线 Worker 验收、启动回退以及位图故障恢复测试 |
 | `npm test` | 核心、协议、React 与计时模型测试 |
 | `npm run verify` | 类型检查、上述测试、Windows、Web、宿主哈希及同尺寸布局对照 |
 | `npm run test:alarm` | 独立实际计时 60 秒，浏览器静音采样 Web Audio |
 | `npm run package -- pomodoro` | 为已构建的应用输出并校验 ZIP。省略应用名则打包所有应用 |
 
-每个 `dist/<名称>/` 内有 `windows/`、`web/`、离线 `index.html`。打包后有 `windows-x64.zip`、`web.zip`、仅含业务文件的 `application.zip` 和 `SHA256SUMS.txt`。要测试换包，在宿主副本中解压并替换 `app.js`、`app.json` 和应用资源后重新启动。Windows 包为未签名的自包含程序。不要加载不可信的 JS。
+每个 `dist/<名称>/` 内有 `windows/`、`web/`、离线 `index.html` 和 `worker.html`。打包后有 `windows-x64.zip`、包含两种入口的 `web.zip`、仅含业务文件的 `application.zip` 和 `SHA256SUMS.txt`。要测试换包，在宿主副本中解压并替换 `app.js`、`app.json` 和应用资源后重新启动。Windows 包为未签名的自包含程序。不要加载不可信的 JS。
 
 ## 组件与布局
 

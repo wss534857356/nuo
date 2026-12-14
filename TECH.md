@@ -16,7 +16,7 @@
 | [纸间](./runtime/apps/whiteboard/App.tsx) | `npm run build -- whiteboard` | `dist/whiteboard/` |
 | [计数器](./runtime/apps/counter/App.tsx) | `npm run build -- counter` | `dist/counter/` |
 
-打开对应目录的 `index.html` 可离线运行 Web 版。Windows 版运行 `windows/NuoHost.exe`，须保留整个目录。完成双端构建后，用 `npm run package -- flowboard` 为流程白板打包。输出包括静态网站 `web.zip`、完整 Windows 目录 `windows-x64.zip` 和仅含 JS、清单与素材的 `application.zip`。业务包需要匹配的宿主。
+离线运行 Web 版时，打开对应目录的 `index.html` 使用主线程，打开 `worker.html` 使用独立 UI Worker。Windows 版运行 `windows/NuoHost.exe`，须保留整个目录。完成双端构建后，用 `npm run package -- flowboard` 为流程白板打包。输出包括静态网站 `web.zip`、完整 Windows 目录 `windows-x64.zip` 和仅含 JS、清单与素材的 `application.zip`。业务包需要匹配的宿主。
 
 ### 从 Paper 迁移
 
@@ -57,6 +57,12 @@
 - **真正共享的内容**包括 React 业务代码、页面结构、布局约束、事件处理、场景协议和 C++ 算法。弹窗、按钮排序、窄屏切换、倒计时状态也在应用 JSX 中。浏览器由统一的自定义渲染器驱动 DOM。
 - **需要分端的内容**包括窗口、输入法、焦点、无障碍、字体测量、存档和铃声。浏览器使用本地 JS 引擎，Windows 使用 ClearScript V8。宿主适配器读取最终位置，不含应用名称判断、控件排列模板或专用页面。
 - **跨边界数据**包括 PUI1 布局树、RSC2 场景快照与增量、PDG1 拖动数据和可选的 PTX1 段落度量。Pretext 在宿主 JS 中计算分行。普通控件的颜色、文字行及无障碍名称交给展示层，Windows 的控件列表通过 JSON 传给 WPF。事件按 token 回到 JS，函数和 Fiber 留在 JS。
+
+### Web 可以把哪些工作移出主线程
+
+默认入口使用主线程。选择 `worker.html` 或 `?render=worker` 时，[文档端](./runtime/packages/platform-web/worker-client.ts)管理 DOM、输入、焦点、无障碍、音频和存储，[专用 Worker](./runtime/packages/platform-web/worker.ts)管理 React、Pretext、Wasm、命中和 CanvasKit。两者通过[类型化消息](./runtime/packages/platform-web/worker-protocol.ts)交换事件、控件、局部位移、图元包与可转移的位图。绘制完成后主线程先展示，再回复确认，Worker 才切换 RSC2 命中版本。
+
+同一 Worker 里的一段同步计算仍可能让应用自己的回调排队。应用可以用 `startTransition` 降低重型视图更新的优先级，同时保留紧急输入。[异步渲染设计](./docs/async-render.md) · [两类输入的实测](./benchmarks/async-render/README.md)
 
 ### 多行文本如何参与布局
 
@@ -124,7 +130,8 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 | 包是否共享 | 对每个应用比对两个目标的 `app.js`、`app.json`、资源。跨应用比对两端宿主、原生程序集、DLL、Wasm 和网页模板。[检查代码](./runtime/tests/unified/parity.mjs) |
 | 更换业务包 | 解压计数器的两端宿主，依次换入各应用的 `application.zip`，检查宿主哈希并运行交互测试。[换包测试](./runtime/tests/unified/release.mjs) · `build/unified/release.json` |
 | 首帧布局 | 相同客户区下比较 60 个带测试 ID 的控件，五个应用最大差小于 0.016 逻辑像素。参见[逐节点对照脚本](./runtime/tests/unified/parity.mjs)。 |
-| 内核与 React | 97 项测试覆盖二进制协议、布局、段落、场景、交互、挂起与恢复、拒包、计时和白板。[内核测试](./runtime/packages/core/) · [集成测试](./runtime/tests/unified/) |
+| 内核与 React | 98 项测试覆盖二进制协议、布局、段落、场景、异步提交、交互、挂起与恢复、拒包、计时和白板。[内核测试](./runtime/packages/core/) · [集成测试](./runtime/tests/unified/) |
+| Web Worker | 五个示例的 HTTP 与离线手机视口共 10 组，另含 1 组启动回退。额外注入加载失败、延迟确认、位图展示失败和过期交付。[交互测试](./runtime/tests/browser-host/worker.mjs) · [故障测试](./runtime/tests/browser-host/worker-lifecycle.mjs) |
 | 段落 | 6 条文本在 80 至 220 逻辑像素间逐宽比较，两种引擎分别通过 846 组跨端分行对照。[Pretext 结果](./docs/pretext-sweep.json) · [PTX1 结果](./docs/text-sweep.json) · [交互对照](./runtime/tests/browser-host/typography.mjs) |
 | 平台功能 | 五个 Windows 原生程序和 17 个浏览器场景，包含换行、离线、触摸模拟、拖放与取消、中文输入、键盘、统计、四轮长休及失败重试。[Windows 验收脚本](./runtime/tests/native-host/cases.mjs) · [Web 验收脚本](./runtime/tests/browser-host/check.mjs) |
 | 实际计时 | 浏览器真实运行一分钟并静音采样 Web Audio。完成一次，采到四个音符。[录测脚本](./runtime/tests/browser-host/check-alarm.mjs) |
