@@ -1,4 +1,4 @@
-# Paper 0.2 · 一份 React 页面，Windows 和 Web 共用布局内核
+# Nuo 0.2 · Web 与 Windows 共用的 React 运行时
 
 [七个框架包](./runtime/packages/)　·　[应用源码](./runtime/apps/)　·　[最小示例](./runtime/apps/counter/App.tsx)　·　[构建命令](./runtime/README.md)　·　[原始设计](./SPEC.md)
 
@@ -6,17 +6,26 @@
 
 ## 1. 从同一份源码运行
 
-| 应用 | 页面定义 | Web 单文件 | Windows x64 | 可移植业务包 |
-| --- | --- | --- | --- | --- |
-| 段落排版 | [App.tsx](./runtime/apps/typography/App.tsx) | [离线运行](./runtime/dist/typography/index.html) | [直接运行](./runtime/dist/typography/windows/PaperHost.exe) · [ZIP](./runtime/dist/typography/windows-x64.zip) | [application.zip](./runtime/dist/typography/application.zip) |
-| 流程白板 | [App.tsx](./runtime/apps/flowboard/App.tsx) | [离线运行](./runtime/dist/flowboard/index.html) | [直接运行](./runtime/dist/flowboard/windows/PaperHost.exe) · [ZIP](./runtime/dist/flowboard/windows-x64.zip) | [application.zip](./runtime/dist/flowboard/application.zip) |
-| 番茄时光 | [App.tsx](./runtime/apps/pomodoro/App.tsx) | [离线运行](./runtime/dist/pomodoro/index.html) | [直接运行](./runtime/dist/pomodoro/windows/PaperHost.exe) · [ZIP](./runtime/dist/pomodoro/windows-x64.zip) | [application.zip](./runtime/dist/pomodoro/application.zip) |
-| 纸间 | [App.tsx](./runtime/apps/whiteboard/App.tsx) | [离线运行](./runtime/dist/whiteboard/index.html) | [直接运行](./runtime/dist/whiteboard/windows/PaperHost.exe) · [ZIP](./runtime/dist/whiteboard/windows-x64.zip) | [application.zip](./runtime/dist/whiteboard/application.zip) |
-| 计数器 | [唯一源码](./runtime/apps/counter/App.tsx) | [离线运行](./runtime/dist/counter/index.html) | [直接运行](./runtime/dist/counter/windows/PaperHost.exe) · [ZIP](./runtime/dist/counter/windows-x64.zip) | [application.zip](./runtime/dist/counter/application.zip) |
+按[开发指南](./runtime/README.md#编译)准备工具并安装依赖。在 `runtime/` 目录运行下表中的命令。Windows x64 上默认构建 Windows 和 Web 两个版本。若只需 Web，把命令中的 `build` 换成 `build:web`。
 
-Windows ZIP 需完整解压。Web 静态网站包分别为[段落排版](./runtime/dist/typography/web.zip)、[流程白板](./runtime/dist/flowboard/web.zip)、[番茄时光](./runtime/dist/pomodoro/web.zip)、[双画布](./runtime/dist/whiteboard/web.zip)、[计数器](./runtime/dist/counter/web.zip)。`application.zip` 只含 JS、清单和所需素材，运行时需要匹配的宿主。五套 Windows 发布目录都使用同一个 `PaperHost.exe`。
+| 应用源码 | 构建命令 | 本地输出目录 |
+| --- | --- | --- |
+| [段落排版](./runtime/apps/typography/App.tsx) | `npm run build -- typography` | `dist/typography/` |
+| [流程白板](./runtime/apps/flowboard/App.tsx) | `npm run build -- flowboard` | `dist/flowboard/` |
+| [番茄时光](./runtime/apps/pomodoro/App.tsx) | `npm run build -- pomodoro` | `dist/pomodoro/` |
+| [纸间](./runtime/apps/whiteboard/App.tsx) | `npm run build -- whiteboard` | `dist/whiteboard/` |
+| [计数器](./runtime/apps/counter/App.tsx) | `npm run build -- counter` | `dist/counter/` |
 
-![Windows 实际运行的番茄时光](./runtime/build/unified/check-windows/pomodoro/first.png)
+打开对应目录的 `index.html` 可离线运行 Web 版。Windows 版运行 `windows/NuoHost.exe`，须保留整个目录。完成双端构建后，用 `npm run package -- flowboard` 为流程白板打包。输出包括静态网站 `web.zip`、完整 Windows 目录 `windows-x64.zip` 和仅含 JS、清单与素材的 `application.zip`。业务包需要匹配的宿主。
+
+### 从 Paper 迁移
+
+- 在**应用源码**中，将 `@paper/components` 和 `@paper/runtime` 改为 `@nuo/components` 和 `@nuo/runtime`。切换到新版本后，在 `runtime/` 运行 `npm ci --ignore-scripts` 重新关联工作区包，再执行 `npm run build` 让宿主和应用一起更新。
+- 对**已构建的业务包**，[宿主](./runtime/packages/runtime/boot.ts)保留 `globalThis.Paper` 别名，兼容原有的 API 1 入口。[构建器](./runtime/scripts/build.mjs)将新业务包的导入绑定到 `globalThis.Nuo`。应用组件直接从工作区包导入，无需访问全局对象。
+- 将 **Windows 启动脚本和快捷方式**指向 `NuoHost.exe`。同时更新 `NuoHost.dll`、`NuoHost.deps.json`、`NuoHost.runtimeconfig.json` 和其余运行文件。建议将完整新包解压到独立目录，避免混入旧版程序集。
+- 要继续使用**已有存档**，请保留应用 ID 和存储键。Web 继续沿用 `paper.` 默认前缀，番茄时光保留 `paper.tomato.v1`，Windows 仍读写 `TomatoTime` 目录。
+
+历史报告、对照页和旧测试数据保留了当时的名称。阅读性能结果时，请以对应实验的版本、工作负载和机器信息为准。
 
 ## 2. 为什么现在可以共用布局
 
@@ -53,11 +62,11 @@ Windows ZIP 需完整解压。Web 静态网站包分别为[段落排版](./runti
 
 [三种引擎的实时对照](./benchmarks/typography/index.html)与[性能和一致性结果](./benchmarks/typography/README.md)使用隔离的构建。Pretext 移植版让 C++ 保存数值化段落并计算每行边界。Web 编译为 Wasm，Windows 编译为 DLL。准备文本和生成行字符串仍在 JS 端执行。
 
-多行 `Text` 默认使用原版 `@chenglou/pretext@1.0.0`。两个宿主都把它编入 `host.js`。Web 用浏览器 Canvas 取得字体宽度，Windows 在 ClearScript V8 中通过测量适配器调用 WPF。PUI1 按容器约束分配宽度，Pretext 计算行边界，Paper 处理对齐和截断。自动高度改变时，PUI1 再排一次容器和后续控件。若页面需要复用原有 C++ 规则，可以显式指定 `textEngine="ptx1"`。[生产适配器与验证记录](./docs/text-layout.md)
+多行 `Text` 默认使用原版 `@chenglou/pretext@1.0.0`。两个宿主都把它编入 `host.js`。Web 用浏览器 Canvas 取得字体宽度，Windows 在 ClearScript V8 中通过测量适配器调用 WPF。PUI1 按容器约束分配宽度，Pretext 计算行边界，Nuo 处理对齐和截断。自动高度改变时，PUI1 再排一次容器和后续控件。若页面需要复用原有 C++ 规则，可以显式指定 `textEngine="ptx1"`。[生产适配器与验证记录](./docs/text-layout.md)
 
 ### 卡片移动为什么可以跳过 React 和布局
 
-借鉴 Flutter [Flow 的绘制阶段位移](https://api.flutter.dev/flutter/widgets/Flow-class.html)和 [RenderObject 的局部重绘](https://api.flutter.dev/flutter/rendering/RenderObject/markNeedsPaint.html)，Paper 把位置预览和持久状态提交分开。组件和业务逻辑仍由 JavaScript 执行，C++ 同源编译到 Wasm 与 Windows DLL。这个机制也能用于没有连线的可拖动容器。
+借鉴 Flutter [Flow 的绘制阶段位移](https://api.flutter.dev/flutter/widgets/Flow-class.html)和 [RenderObject 的局部重绘](https://api.flutter.dev/flutter/rendering/RenderObject/markNeedsPaint.html)，Nuo 把位置预览和持久状态提交分开。组件和业务逻辑仍由 JavaScript 执行，C++ 同源编译到 Wasm 与 Windows DLL。这个机制也能用于没有连线的可拖动容器。
 
 | 阶段 | 运行时执行的工作 |
 | --- | --- |
@@ -68,7 +77,7 @@ Windows ZIP 需完整解压。Web 静态网站包分别为[段落排版](./runti
 
 PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次活动拖动。连接点拉出新线时仍由 React 处理命中反馈与提示文字。常规控件继续使用 PUI1，Web 流程白板仍使用 DOM 与 SVG。下文的 RSC2 增量机制针对自绘的 SceneView。
 
-**验证结果**　[原始对照与截图](./benchmarks/flowboard/retained/README.md)记录五张卡片的连续 60 步移动，整树布局从 60 次降到 0 次。四对测试中，每轮平均主线程任务耗时的中位数从 3.870 降到 1.676 ms/步。该窗口不含按下、松开和启动。Windows 的 [dragTraces](./runtime/build/unified/check-windows/flowboard/verification.json) 记录横屏移动、竖屏取消时每步的命中、位移、路径和布局次数。
+**验证结果**　[原始对照与截图](./benchmarks/flowboard/retained/README.md)记录五张卡片的连续 60 步移动，整树布局从 60 次降到 0 次。四对测试中，每轮平均主线程任务耗时的中位数从 3.870 降到 1.676 ms/步。该窗口不含按下、松开和启动。Windows 的[验收脚本](./runtime/tests/native-host/check.mjs)生成 `verification.json`，其中的 `dragTraces` 记录横屏移动、竖屏取消时每步的命中、位移、路径和布局次数。
 
 [应用声明](./runtime/apps/flowboard/App.tsx) · [输入分派](./runtime/packages/renderer/index.ts) · [节点绑定](./runtime/packages/renderer/drag.ts) · [二进制编解码](./runtime/packages/protocol/drag.ts) · [共享 C++](./runtime/packages/core/drag.cpp) · [离线对照页](./try.html)
 
@@ -76,15 +85,15 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 
 | npm workspace | 从这里开始读 | 职责 |
 | --- | --- | --- |
-| `@paper/components` | [组件 API](./runtime/packages/components/index.tsx) | Window、Row、Column、Stack、Spacer、Text、Button、TextInput、Image、Path、DragArea、SceneView 和 Rect |
-| `@paper/runtime` | [启动与注入](./runtime/packages/runtime/boot.ts) · [Hooks](./runtime/packages/runtime/index.tsx) | 单例 React、尺寸订阅、唤醒、时钟、存储、声音和生命周期 |
-| `@paper/renderer` | [协调器](./runtime/packages/renderer/reconciler.ts) · [树与布局](./runtime/packages/renderer/layout.ts) · [提交](./runtime/packages/renderer/index.ts) | 挂载、插入、排序、隐藏和删除嵌套子节点，校验场景、分派事件 |
-| `@paper/protocol` | [PUI1 编码](./runtime/packages/protocol/layout.ts) · [RSC2 控制器](./runtime/packages/protocol/controller.ts) · [宿主契约](./runtime/packages/protocol/host.ts) | 帧格式、版本、限流、激活、失败及恢复 |
-| `@paper/core` | [布局](./runtime/packages/core/layout.cpp) · [场景](./runtime/packages/core/scene.cpp) · [Wasm 绑定](./runtime/packages/core/wasm.ts) | 同源 C++17 编译出 `scene.wasm` 和 `scene.dll` |
-| `@paper/platform-web` | [浏览器宿主](./runtime/packages/platform-web/index.ts) · [控件映射](./runtime/packages/platform-web/widgets.ts) | DOM 原生输入、CanvasKit、页面恢复、音频、浏览器存储 |
-| `@paper/platform-windows` | [宿主桥接](./runtime/packages/platform-windows/main.ts) · [运行时](./runtime/packages/platform-windows/RuntimeHost.cs) · [控件映射](./runtime/packages/platform-windows/WidgetHost.cs) | WPF、Dispatcher、V8、SkiaSharp、DPI 与 UI Automation |
+| `@nuo/components` | [组件 API](./runtime/packages/components/index.tsx) | Window、Row、Column、Stack、Spacer、Text、Button、TextInput、Image、Path、DragArea、SceneView 和 Rect |
+| `@nuo/runtime` | [启动与注入](./runtime/packages/runtime/boot.ts) · [Hooks](./runtime/packages/runtime/index.tsx) | 单例 React、尺寸订阅、唤醒、时钟、存储、声音和生命周期 |
+| `@nuo/renderer` | [协调器](./runtime/packages/renderer/reconciler.ts) · [树与布局](./runtime/packages/renderer/layout.ts) · [提交](./runtime/packages/renderer/index.ts) | 挂载、插入、排序、隐藏和删除嵌套子节点，校验场景、分派事件 |
+| `@nuo/protocol` | [PUI1 编码](./runtime/packages/protocol/layout.ts) · [RSC2 控制器](./runtime/packages/protocol/controller.ts) · [宿主契约](./runtime/packages/protocol/host.ts) | 帧格式、版本、限流、激活、失败及恢复 |
+| `@nuo/core` | [布局](./runtime/packages/core/layout.cpp) · [场景](./runtime/packages/core/scene.cpp) · [Wasm 绑定](./runtime/packages/core/wasm.ts) | 同源 C++17 编译出 `scene.wasm` 和 `scene.dll` |
+| `@nuo/platform-web` | [浏览器宿主](./runtime/packages/platform-web/index.ts) · [控件映射](./runtime/packages/platform-web/widgets.ts) | DOM 原生输入、CanvasKit、页面恢复、音频、浏览器存储 |
+| `@nuo/platform-windows` | [宿主桥接](./runtime/packages/platform-windows/main.ts) · [运行时](./runtime/packages/platform-windows/RuntimeHost.cs) · [控件映射](./runtime/packages/platform-windows/WidgetHost.cs) | WPF、Dispatcher、V8、SkiaSharp、DPI 与 UI Automation |
 
-这些包通过 [npm workspaces](./runtime/package.json) 在本地关联。TypeScript 源码由项目构建器消费，包当前均为私有。旧版源码保存在 [archive/paper-0.1](./archive/paper-0.1/)，不在 workspace 依赖图内。
+这些包通过 [npm workspaces](./runtime/package.json) 在本地关联。构建器读取工作区内的 TypeScript 源码，所有包都设置了 `private: true`。历史工作区中的 `archive/paper-0.1/` 独立于当前依赖图。
 
 ## 4. 布局、提交与事件
 
@@ -107,15 +116,17 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 
 ## 5. 验收证据
 
+下表记录 0.2 开发期间的验证。报告中的数字对应当时的构建。本地日志路径相对于 `runtime/`，可通过[验证命令](./runtime/README.md)和测试源码核对。
+
 | 测试 | 结果 |
 | --- | --- |
-| 只新增一个文件 | 干净目录先构建白板与番茄钟，再加入 `apps/counter/App.tsx`，把 Zig、.NET 路径置为不可用。通过两端验收，6 个宿主与内核文件的摘要和修改时间均未变化。[记录](./runtime/build/unified/clean-build.json) |
+| 只新增一个文件 | 干净目录先构建白板与番茄钟，再加入 `apps/counter/App.tsx`，把 Zig、.NET 路径置为不可用。通过两端验收，6 个宿主与内核文件的摘要和修改时间均未变化。本地记录为 `build/unified/clean-build.json`。 |
 | 包是否共享 | 对每个应用比对两个目标的 `app.js`、`app.json`、资源。跨应用比对两端宿主、原生程序集、DLL、Wasm 和网页模板。[检查代码](./runtime/tests/unified/parity.mjs) |
-| 更换业务包 | 解压计数器的两端宿主，依次换入各应用的 `application.zip`，检查宿主哈希并运行交互测试。[换包测试](./runtime/tests/unified/release.mjs) · [结果](./runtime/build/unified/release.json) |
-| 首帧布局 | 相同客户区下比较 60 个带测试 ID 的控件，五个应用最大差小于 0.016 逻辑像素。[逐节点结果](./runtime/build/unified/parity.json) |
-| 内核与 React | 97 项测试覆盖二进制协议、布局、段落、场景、交互、挂起与恢复、拒包、计时和白板。[验证日志](./runtime/build/unified/pretext-verify.log) |
-| 段落 | 6 条文本在 80 至 220 逻辑像素间逐宽比较，两种引擎分别通过 846 组跨端分行对照。[Pretext 结果](./docs/pretext-sweep.json) · [PTX1 结果](./docs/text-sweep.json) · [交互对照](./runtime/build/unified/text-parity.json) |
+| 更换业务包 | 解压计数器的两端宿主，依次换入各应用的 `application.zip`，检查宿主哈希并运行交互测试。[换包测试](./runtime/tests/unified/release.mjs) · `build/unified/release.json` |
+| 首帧布局 | 相同客户区下比较 60 个带测试 ID 的控件，五个应用最大差小于 0.016 逻辑像素。参见[逐节点对照脚本](./runtime/tests/unified/parity.mjs)。 |
+| 内核与 React | 97 项测试覆盖二进制协议、布局、段落、场景、交互、挂起与恢复、拒包、计时和白板。[内核测试](./runtime/packages/core/) · [集成测试](./runtime/tests/unified/) |
+| 段落 | 6 条文本在 80 至 220 逻辑像素间逐宽比较，两种引擎分别通过 846 组跨端分行对照。[Pretext 结果](./docs/pretext-sweep.json) · [PTX1 结果](./docs/text-sweep.json) · [交互对照](./runtime/tests/browser-host/typography.mjs) |
 | 平台功能 | 五个 Windows 原生程序和 17 个浏览器场景，包含换行、离线、触摸模拟、拖放与取消、中文输入、键盘、统计、四轮长休及失败重试。[Windows 验收脚本](./runtime/tests/native-host/cases.mjs) · [Web 验收脚本](./runtime/tests/browser-host/check.mjs) |
-| 实际计时 | 浏览器真实运行一分钟并静音采样 Web Audio。完成一次，采到四个音符。[录测结果](./runtime/build/unified/check-web/pomodoro/alarm.json) |
+| 实际计时 | 浏览器真实运行一分钟并静音采样 Web Audio。完成一次，采到四个音符。[录测脚本](./runtime/tests/browser-host/check-alarm.mjs) |
 
 **现阶段限制。** 内核支持自有布局子集，最大 4,096 个 UI 节点、128 层。只有自动宽度段落及其可收窄的容器参与负空间压缩。段落暂限单一文字样式和从左至右的排版。每端使用系统字体，字形和实际光栅像素可能不同。当前绘图走软件光栅。尚未交付 macOS、Android、iOS，手机视口只用于测试响应式布局。测试没有替代真实讲述人、物理跨屏移动或扬声器试听。业务包按可信本地代码运行，尚无外部插件沙箱或代码签名。

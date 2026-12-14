@@ -1,5 +1,9 @@
 # Nuo 0.2 开发指南
 
+从 Paper 更新时，先在本目录运行 `npm ci --ignore-scripts`，把应用的导入路径改为 `@nuo/components` 和 `@nuo/runtime`，再执行 `npm run build`。已编译的 API 1 业务包可以在新宿主运行。Windows 入口为 `NuoHost.exe`。[迁移与存档说明](../TECH.md#从-paper-迁移)
+
+测试可通过 `NUO_BROWSER` 指定浏览器路径。单独构建内核时可通过 `NUO_CORE_OUT` 指定输出目录。为兼容已有脚本，新变量未设置时仍读取 `PAPER_BROWSER` 和 `PAPER_CORE_OUT`。
+
 多行 `Text` 默认使用 Pretext JS。[段落排版示例](./dist/typography/index.html) · [Windows 版](./dist/typography/windows/NuoHost.exe) · [共享 JSX](./apps/typography/App.tsx) · [文字布局设计与实测](../docs/text-layout.md)
 
 [打开场景增量实验](./dist/scene-lab.html) · [1,000 个图元的示例与像素对照](../benchmarks/flowboard/scene/README.md)。在 runtime 目录执行 `npm run scene:lab` 构建离线实验页，执行 `npm run scene:check` 对照完整快照。

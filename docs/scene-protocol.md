@@ -1,6 +1,6 @@
-# 场景协议 v2 · 完整快照与增量提交
+# Nuo 场景协议 RSC2 · 完整快照与增量提交
 
-[返回整体方案](../SPEC.md)　·　[二进制样本与预期命中结果](./scene-v2-vectors.json)　·　[现行 v1 源码](../cross-runtime-lab/scene.cpp#L20-L47)
+[运行时架构](../TECH.md) · [二进制样本与预期命中结果](./scene-v2-vectors.json) · [当前内核](../runtime/packages/core/scene.cpp) · [v1 原型](../cross-runtime-lab/scene.cpp#L20-L47)
 
 **适用范围**　v2 描述渲染器与宿主之间的矩形快照、可选增量、确认和点击。[Windows 和 Web](../TECH.md)已采用 v2，[旧实验程序](../cross-runtime-lab/)保留 v1。应用版本与协议版本分别演进。
 

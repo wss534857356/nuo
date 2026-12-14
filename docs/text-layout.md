@@ -1,8 +1,10 @@
-# Paper 文字排版 · Pretext JS
+# Nuo 文字排版 · Pretext JS
 
 **Web 与 Windows 的多行 `Text` 默认使用 `@chenglou/pretext@1.0.0`。** [共享渲染器](../runtime/packages/renderer/pretext.ts)直接使用上游包的公开接口。应用不需要安装依赖，也无需给现有段落增加属性。
 
-[打开 Web 示例](../runtime/dist/typography/index.html) · [打开 Windows 示例](../runtime/dist/typography/windows/PaperHost.exe) · [下载 Windows 包](../runtime/dist/typography/windows-x64.zip) · [共享 JSX](../runtime/apps/typography/App.tsx)
+[共享 JSX](../runtime/apps/typography/App.tsx) · [构建与复跑](#复跑) · [三引擎对照](../benchmarks/typography/index.html)
+
+构建示例后，从 `runtime/dist/typography/` 打开 Web 单文件 `index.html` 或 Windows 应用 `windows/NuoHost.exe`。
 
 点「窄栏」，正文高度和下方控件的位置会跟着变化。点「两端」查看字间距，开启「最多显示两行」查看省略效果。也可以输入自己的文字。
 
@@ -11,6 +13,8 @@
 ## 应用接口
 
 ~~~tsx
+import { Text } from '@nuo/components'
+
 <Text wrap fontSize={16} lineHeight={24}
       maxLines={3} overflow="ellipsis" textAlign="justify">
   清晨 06:45，潮水刚退。沿着海边的木栈道往北走，白鹭从礁石背后飞起。
@@ -33,7 +37,7 @@
 1. [共享段落缓存](../runtime/packages/renderer/paragraph.ts)将连续空格与制表符折叠，归一化换行符，保留显式空行与结尾换行。每个宿主的每种引擎最多缓存 128 段，缓存键累计不超过 65,536 个 UTF-16 码元，每段保留 4 个布局结果。
 2. [Pretext](https://github.com/chenglou/pretext) 用 `prepareWithSegments` 分析文本并取得度量。Web 使用浏览器的 Canvas 2D，Windows 用 [esbuild 注入的测量适配器](../runtime/packages/platform-windows/pretext-env.ts)调用 WPF。适配器只提供 Pretext 所需的测量与解码能力，不向应用注册全局 Canvas。依赖随两个宿主的 `host.js` 一起分发，许可随包保存。
 3. `measureNaturalWidth` 提供自然宽度。[PUI1](../runtime/packages/core/layout.cpp) 按父容器、内边距、最小和最大尺寸分配实际宽度。共享渲染器用 `layoutNextLineRange` 依次取行，传递完整的段号和字素游标，再由 `materializeLineRange` 生成可见文字。行数受限时只多读取一个行范围来判断是否截断。
-4. Paper 去掉断行处悬挂的普通空格，保留不换行空格。省略时在字素边界裁剪并测量带省略号的前缀。两端对齐沿用 Pretext 的分段边界，避免把连字和标点强行拆开。对于段内截断或复杂方向文字，保留整行绘制。
+4. Nuo 去掉断行处悬挂的普通空格，保留不换行空格。省略时在字素边界裁剪并测量带省略号的前缀。两端对齐沿用 Pretext 的分段边界，避免把连字和标点强行拆开。对于段内截断或复杂方向文字，保留整行绘制。
 5. 自动高度改变时 PUI1 额外执行一次，更新父容器及其后控件。[Web](../runtime/packages/platform-web/widgets.ts) 定位各行 span，[Windows](../runtime/packages/platform-windows/ParagraphView.cs) 按行使用 FormattedText。浏览器字体加载、字体族、语言、屏幕倍率及 Windows DPI 变化都会使缓存失效。
 
 旧引擎由 [PTX1](../runtime/packages/core/text.cpp) 在 Wasm 或 DLL 内断行，单段最多 16,384 个字素簇。[Pretext 的实验性 C++ 移植](../benchmarks/typography/port/README.md)仅用于实验。正式默认路径不加载实验版 Wasm 或 DLL。

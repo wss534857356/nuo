@@ -1,10 +1,10 @@
-# React 跨端运行时设计规格
+# Nuo · React 跨端运行时原始设计规格
 
 **v0.1 评审稿  ·  2026-12-14  ·  Web、Windows、macOS、Android、iOS**
 
-> [0.2 技术文档与交付物](./TECH.md)覆盖 Windows x64 和 Web/Wasm。两端已共用 JSX、PUI1 布局和 RSC2 场景。下面保留原始五端设计与立项时的技术假设，当前公开组件从 `@paper/components` 导入。
+> 这份评审稿记录立项时的五端目标。[Nuo 0.2 技术文档](./TECH.md)说明当前实现。Web 和 Windows x64 已共用 JSX、PUI1 布局和 RSC2 场景。macOS、Android 和 iOS 仍是设计目标。第 2 节示例使用现行的 `@nuo/components` 导入路径。
 
-[交互架构图](./.archify/architecture-react-runtime-20261214-000130/react-runtime.html)　·　[直接体验点击实验](./cross-runtime-lab/build/demo.html)　·　[场景协议草案](./docs/scene-protocol.md)　·　[原型与复现步骤](./cross-runtime-lab/README.md)
+[原始架构图](./docs/react-runtime.svg) · [场景协议](./docs/scene-protocol.md) · [点击原型与复现步骤](./cross-runtime-lab/README.md) · [当前开发指南](./runtime/README.md)
 
 ## 1. 要做成什么
 
@@ -26,28 +26,29 @@
 
 ## 2. 应用开发者写什么
 
-第一款验收应用是一页可以改标题、移动图形、复位的编辑器。选它是因为在同一个页面就能同时检验普通控件、图形交互和跨端打包。下面是拟议 API，包名仅为示意。
+第一款验收应用是一页可以改标题、移动图形、复位的编辑器。选它是因为在同一个页面就能同时检验普通控件、图形交互和跨端打包。下面保留原始场景，入口和组件名采用当前约定。完整应用见[纸间](./runtime/apps/whiteboard/App.tsx)。
 
 ~~~tsx
 import { useState } from 'react'
-import { Column, TextField, Button } from '@runtime/ui'
-import { SceneView, Rect } from '@runtime/scene'
+import { Window, Column, TextInput, Button, SceneView, Rect } from '@nuo/components'
 
-export function Editor() {
+export default function Editor() {
   const [title, setTitle] = useState('第一页')
   const [moved, setMoved] = useState(false)
 
   return (
-    <Column>
-      <TextField label="标题" value={title} onChangeText={setTitle} />
-      <SceneView width={320} height={160} viewBox={[0, 0, 80, 40]}>
-        <Rect id={7} x={0} y={0} width={40} height={40} fill="#A4DAC4" />
-        <Rect id={9} x={moved ? 60 : 10} y={10} width={20} height={20}
-              fill="#FFB564" label="移动橙色方块"
-              onPress={() => setMoved(v => !v)} />
-      </SceneView>
-      <Button onPress={() => setMoved(false)}>复位</Button>
-    </Column>
+    <Window title="纸间">
+      <Column gap={12}>
+        <TextInput label="标题" value={title} onChangeText={setTitle} />
+        <SceneView width={320} height={160} viewBox={[0, 0, 80, 40]}>
+          <Rect id={7} x={0} y={0} width={40} height={40} fill="#A4DAC4" />
+          <Rect id={9} x={moved ? 60 : 10} y={10} width={20} height={20}
+                fill="#FFB564" label="移动橙色方块"
+                onPress={() => setMoved(v => !v)} />
+        </SceneView>
+        <Button onPress={() => setMoved(false)}>复位</Button>
+      </Column>
+    </Window>
   )
 }
 ~~~
@@ -67,7 +68,7 @@ export function Editor() {
 | ⑤ 提交场景 | 自定义渲染器 | 在一次宿主变更完成后排入一批数据，同时保存对应版本的回调表。JS 不同步等待进程回复 |
 | ⑥ 应用与显示 | 内核及平台视图 | 先整批校验，再生成新场景。宿主切换绘制数据和命中快照后才启用相应版本的事件 |
 
-**三个时间点要分开。** React 已提交，只表示 JS 侧完成本次更新。内核已应用，表示它接受了这版数据。宿主启用该帧，表示绘制与输入使用同一版。屏幕实际显示时间只能由支持相应观测的平台报告。在 [React 19.3.1 的提交顺序](./sources/react-19.3.1/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4038-L4125)和[异步管道实验](./cross-runtime-lab/test.mjs#L92-L114)中可以看到，`useLayoutEffect` 不能用来判断远端是否已确认。
+**三个时间点要分开。** React 已提交，只表示 JS 侧完成本次更新。内核已应用，表示它接受了这版数据。宿主启用该帧，表示绘制与输入使用同一版。屏幕实际显示时间只能由支持相应观测的平台报告。在 [React 19.3.1 的提交顺序](https://github.com/react/react/blob/61aa00df822d0eb76d0362eb8b6fdd3527693efe/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4038-L4125)和[异步管道实验](./cross-runtime-lab/test.mjs#L92-L114)中可以看到，`useLayoutEffect` 不能用来判断远端是否已确认。
 
 **连续操作走更短的路径。** 拖动时，宿主采样并让内核更新临时位移，随屏幕刷新绘制。业务回调只接收一次拖动结束及最终坐标。业务拒绝、手势取消或对象已删除时清掉预览。抬笔产生的文档操作必须有序保留，允许合并的是尚未显示的中间预览。首版先验证点击，拖动属于下一阶段。
 
@@ -115,7 +116,7 @@ export function Editor() {
 
 **一次构建的后续实验**
 
-1. 构建器把第 2 节的 `react`、JSX 运行库、`@runtime/ui` 和 `@runtime/scene` 标为外部依赖。业务文件只包含组件和业务逻辑。清单声明入口、资源哈希、所需 API 主版本、场景协议版本和必需能力。
+1. 构建器把 `react`、JSX 运行库、`@nuo/components` 和 `@nuo/runtime` 交给宿主提供。业务文件只包含组件和业务逻辑。此方案计划在清单中声明入口、资源哈希、所需 API 主版本、场景协议版本和必需能力。
 2. 宿主先检查清单，然后调用 `createApp({ React, jsxRuntime, ui, scene, resolveAsset })` 取得根组件。构建器将外部导入绑定到这组参数。应用与两个渲染器必须使用兼容版本，并在这个宿主内共享同一个 React 实例。资源通过逻辑 ID 解析。
 3. 把同一个业务文件随五个宿主分别打包。校验入口和资源哈希一致、交互脚本通过、缺少能力时在启动前给出明确错误，才能宣布这个包可复用。若业务依赖了[按平台解析的文件](https://reactnative.dev/docs/platform-specific-code)，仍按端构建。
 
@@ -131,7 +132,7 @@ export function Editor() {
 
 | 阶段 | 交付物 | 通过条件 |
 | --- | --- | --- |
-| P0 · 已验证 | [矩形原型](./cross-runtime-lab/build/demo.html)和 [3 项集成测试](./cross-runtime-lab/test.mjs) | Wasm、Windows DLL、独立 C++ 进程命中一致。挂起时无候选树泄漏，异步测试观察到发送、layout effect、确认的顺序 |
+| P0 · 已验证 | [矩形原型](./cross-runtime-lab/web.mjs)和 [3 项集成测试](./cross-runtime-lab/test.mjs) | Wasm、Windows DLL、独立 C++ 进程命中一致。挂起时无候选树泄漏，异步测试观察到发送、layout effect、确认的顺序 |
 | P1 · 协议与宿主 | 两块画布、协议 v2、五端最小窗口 | 通过协议附录全部用例。五端分别挂载、卸载场景，展示两个矩形并接收输入。先确认桌面移植版本可用 |
 | P2 · 首个可用版本 | 第 2 节的完整编辑器 | Web、Windows、macOS、Android、iOS 各有可运行发布构建。在真实目标上验证中文、缩放、焦点、读屏和恢复，记录系统及依赖版本 |
 | P3 · 高交互场景 | 本地拖动预览、按需增量更新 | 在相同工作负载下比较直调、工作线程和桌面 IPC，保留有实测收益的配置 |
@@ -139,7 +140,7 @@ export function Editor() {
 
 **性能目标是建议值，尚未测量。** P3 选定并记录每端参考设备，在 60 Hz、发布构建、1,000 个矩形中拖动一个，预热后测 3 轮，每轮 30 秒。记录输入到包含该位移的帧提交耗时、帧间隔、每帧传输字节和峰值内存。建议每轮 p95 输入到帧提交不高于 33.4 ms，统计 p99 和最终位置误差。平台能观测实际呈现时另报该指标。无论速度如何，松手后不得丢失最终位置。
 
-**当前证据的边界。** [演示](./cross-runtime-lab/web.mjs#L15-L43)使用 SVG 和 Wasm。[渲染器](./cross-runtime-lab/renderer.mjs#L34-L43)每次发送完整场景，[内核](./cross-runtime-lab/scene.cpp#L1-L47)最多存 32 个矩形。[构建脚本](./cross-runtime-lab/build.mjs#L21-L31)只为 Android、iOS 和 macOS 生成了 ARM64 目标文件。Windows 也还没有原生窗口。尚无五端 GPU 绘制或真机性能结论。
+**立项原型的验证范围。** [演示](./cross-runtime-lab/web.mjs#L15-L43)使用 SVG 和 Wasm。[原型渲染器](./cross-runtime-lab/renderer.mjs#L34-L43)每次发送完整场景，[原型内核](./cross-runtime-lab/scene.cpp#L1-L47)最多存 32 个矩形。[原型构建脚本](./cross-runtime-lab/build.mjs#L21-L31)只为 Android、iOS 和 macOS 生成了 ARM64 目标文件。当时尚无 Windows 原生窗口。当前版本已支持 Windows WPF，最新验证范围见[技术文档](./TECH.md)。
 
 ## 9. 本轮评审建议
 
