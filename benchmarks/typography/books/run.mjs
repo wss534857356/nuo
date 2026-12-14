@@ -21,7 +21,7 @@ await build({absWorkingDir:process.cwd(),entryPoints:['suite.js'],outfile:suite,
 const src=await readFile(suite,'utf8')
 const bina=await readFile('../../../runtime/dist/typography/web/scene.wasm')
 const binc=await readFile('../build/port/pretext.wasm')
-const hashes={suite:sha(src),scene:sha(bina),port:sha(binc),
+const hashes={suite:sha(src),chunks:meta.chunksSHA256,scene:sha(bina),port:sha(binc),
   native:sha(await readFile('../build/windows/bin/scene.dll')),dll:sha(await readFile('../build/port/pretext.dll')),
   host:sha(await readFile('../build/windows/bin/PaperHost.dll'))}
 const b64=b=>b.toString('base64')

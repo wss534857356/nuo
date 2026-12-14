@@ -1,0 +1,49 @@
+{
+  "platform": "windows",
+  "mode": "book",
+  "engine": "ptx1",
+  "at": "2026-12-14T11:59:31.316Z",
+  "hashes": {
+    "suite": "e9a311d3c9868e7cf7ad690e1c7cb5dcb41f133d1e2ddbe6871db99be0385759",
+    "chunks": "4ca725917c1c776bbbfe70e3829a38c33be694d1b950404914a5391947eb647c",
+    "scene": "a7144e47cd61723fa9d81ade1fdd07b587f48e5daacdbf7fe567a03d7a239a6c",
+    "port": "1974da5d8e32f053e979e3ae5997e4ec09019def5373681cd4bfb457b21da81a",
+    "native": "f4b41694bee5cef12b2c2478a7c0c5f935c9a3ad761e815fc3d1a9af145e68f5",
+    "dll": "0ae4187a344a1ee8e939bdc497554f56c79b2b6342f4a4bd085b1fef750523dc",
+    "host": "a7cae8089bbea667935a145b01fb795476fd7fa8db56172036ab29baabc2e66d"
+  },
+  "body": "76b3836eaf3ca5aea1fd94b130a780a9f67c69de203fe9e76fb3fab1d50b950e",
+  "os": "10.0.26300",
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "prepare": 21838.387000000017,
+  "layout": 497.9435000000452,
+  "resize": 404.66329999994946,
+  "count": null,
+  "totalCount": 0,
+  "coverage": {
+    "compiled": 0,
+    "fallback": 0,
+    "fallbackBlocks": 0
+  },
+  "calls": {
+    "measureCalls": 1863,
+    "strings": 698932,
+    "graphemeCalls": 1863,
+    "textCalls": 3726
+  },
+  "before": {
+    "jsBytes": 22608728,
+    "processBytes": 149811200,
+    "managedBytes": 21866952
+  },
+  "after": {
+    "jsBytes": 25420544,
+    "processBytes": 157683712,
+    "managedBytes": 22055744
+  },
+  "recordsSha": "999c94611632100c1ff0c46d8adabd11295c6fbf103868023a6ff64c6f51e548",
+  "lineCounts": [
+    195958,
+    231140
+  ]
+}

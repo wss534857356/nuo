@@ -1,0 +1,28 @@
+{
+  "edge": "159.0.4402.55",
+  "reader": "7258d1f4a4aca49eff6d9ebf5bf76580f215b14abc558b8e01a8b61b13c18e62",
+  "body": "76b3836eaf3ca5aea1fd94b130a780a9f67c69de203fe9e76fb3fab1d50b950e",
+  "reports": [
+    {
+      "width": 1280,
+      "height": 880,
+      "first": 89,
+      "last": 66,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "first": 142,
+      "last": 78,
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 650,
+      "first": 158,
+      "last": 82,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "browser": "159.0.4402.55",
+  "source": "76b3836eaf3ca5aea1fd94b130a780a9f67c69de203fe9e76fb3fab1d50b950e",
+  "characters": 5357905,
+  "mode": "pre-wrap",
+  "prepareMs": 1954.1000000089407,
+  "segments": 1982328,
+  "simple": false,
+  "before": {
+    "jsBytes": 12088176,
+    "backingBytes": 93517
+  },
+  "prepared": {
+    "jsBytes": 111572580,
+    "backingBytes": 2792618
+  },
+  "rows": [
+    {
+      "width": 640,
+      "ms": 176.90000000596046,
+      "lineCount": 195958,
+      "count": 195958,
+      "countMs": 70.20000000298023,
+      "memory": {
+        "jsBytes": 156176216,
+        "backingBytes": 2792618
+      }
+    },
+    {
+      "width": 320,
+      "ms": 192.70000000298023,
+      "lineCount": 231488,
+      "count": 231488,
+      "countMs": 63.8999999910593,
+      "memory": {
+        "jsBytes": 157849612,
+        "backingBytes": 2792618
+      }
+    }
+  ]
+}

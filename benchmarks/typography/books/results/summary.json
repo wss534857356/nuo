@@ -1,0 +1,870 @@
+{
+  "meta": {
+    "characters": 5357905,
+    "words": 963240,
+    "blocks": 1863,
+    "works": 44
+  },
+  "web": {
+    "rows": [
+      {
+        "label": "保留原行 · 首排",
+        "unit": "秒",
+        "ptx1": 4.118725,
+        "pretext": 2.61084,
+        "wasm": 3.36024
+      },
+      {
+        "label": "其中 · 分析与测量",
+        "unit": "秒",
+        "ptx1": 3.957195,
+        "pretext": 2.38918,
+        "wasm": 3.09763
+      },
+      {
+        "label": "原行改宽 · 320 px",
+        "unit": "毫秒",
+        "ptx1": 141.82,
+        "pretext": 152.075,
+        "wasm": 185.79
+      },
+      {
+        "label": "连续正文 · 首排",
+        "unit": "秒",
+        "ptx1": 4.23708,
+        "pretext": 2.094395,
+        "wasm": 2.3642
+      },
+      {
+        "label": "正文改宽 · 320 px",
+        "unit": "毫秒",
+        "ptx1": 129.6,
+        "pretext": 105.795,
+        "wasm": 105.69
+      },
+      {
+        "label": "正文只计行",
+        "unit": "毫秒",
+        "ptx1": null,
+        "pretext": 7.51,
+        "wasm": 7.65
+      },
+      {
+        "label": "跳读一块 · P50",
+        "unit": "毫秒",
+        "ptx1": 2.6225,
+        "pretext": 2.175,
+        "wasm": 3.1325
+      },
+      {
+        "label": "跳读一块 · P95",
+        "unit": "毫秒",
+        "ptx1": 4.39,
+        "pretext": 4.235,
+        "wasm": 8.495
+      },
+      {
+        "label": "连续改宽 · 单块",
+        "unit": "毫秒/次",
+        "ptx1": 0.07,
+        "pretext": 0.071667,
+        "wasm": 0.073542
+      },
+      {
+        "label": "命中布局缓存",
+        "unit": "微秒/次",
+        "ptx1": 0.275,
+        "pretext": 0.25,
+        "wasm": 0.275
+      },
+      {
+        "label": "原行扫描后 JS 堆增量",
+        "unit": "MiB",
+        "ptx1": 1.881981,
+        "pretext": 20.181339,
+        "wasm": 20.785797
+      }
+    ],
+    "matches": {
+      "book": {
+        "compiled": [
+          {
+            "changed": 0,
+            "firstIndices": []
+          },
+          {
+            "changed": 0,
+            "firstIndices": []
+          }
+        ],
+        "ptx1": [
+          {
+            "changed": 0,
+            "firstIndices": []
+          },
+          {
+            "changed": 187,
+            "firstIndices": [
+              17,
+              35,
+              38,
+              43,
+              46,
+              61,
+              73,
+              74,
+              80,
+              84
+            ]
+          }
+        ]
+      },
+      "flow": {
+        "compiled": [
+          {
+            "changed": 0,
+            "firstIndices": []
+          },
+          {
+            "changed": 0,
+            "firstIndices": []
+          }
+        ],
+        "ptx1": [
+          {
+            "changed": 151,
+            "firstIndices": [
+              31,
+              47,
+              65,
+              89,
+              113,
+              114,
+              115,
+              121,
+              124,
+              127
+            ]
+          },
+          {
+            "changed": 291,
+            "firstIndices": [
+              35,
+              40,
+              44,
+              56,
+              64,
+              74,
+              80,
+              81,
+              84,
+              87
+            ]
+          }
+        ]
+      }
+    },
+    "scans": {
+      "book": {
+        "ptx1": {
+          "lineCounts": [
+            195958,
+            231143
+          ],
+          "memory": {
+            "jsBytes": 1973400,
+            "backingBytes": 502526
+          },
+          "coverage": {
+            "compiled": 0,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 1863,
+            "strings": 698932,
+            "graphemeCalls": 1863,
+            "textCalls": 3726
+          }
+        },
+        "pretext": {
+          "lineCounts": [
+            195958,
+            231153
+          ],
+          "memory": {
+            "jsBytes": 21161668,
+            "backingBytes": 497181
+          },
+          "coverage": {
+            "compiled": 0,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        },
+        "wasm": {
+          "lineCounts": [
+            195958,
+            231153
+          ],
+          "memory": {
+            "jsBytes": 21795488,
+            "backingBytes": 2383293
+          },
+          "coverage": {
+            "compiled": 195958,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        }
+      },
+      "flow": {
+        "ptx1": {
+          "lineCounts": [
+            61076,
+            125004
+          ],
+          "memory": {
+            "jsBytes": 1893536,
+            "backingBytes": 500579
+          },
+          "coverage": {
+            "compiled": 0,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 1863,
+            "strings": 698932,
+            "graphemeCalls": 1863,
+            "textCalls": 3726
+          }
+        },
+        "pretext": {
+          "lineCounts": [
+            61065,
+            124969
+          ],
+          "memory": {
+            "jsBytes": 20415964,
+            "backingBytes": 520112
+          },
+          "coverage": {
+            "compiled": 0,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        },
+        "wasm": {
+          "lineCounts": [
+            61065,
+            124969
+          ],
+          "memory": {
+            "jsBytes": 20478976,
+            "backingBytes": 2432816
+          },
+          "coverage": {
+            "compiled": 1863,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        }
+      }
+    },
+    "reading": {
+      "ptx1": {
+        "memory": {
+          "jsBytes": 2184208,
+          "backingBytes": 521811
+        },
+        "coverage": {
+          "compiled": 0,
+          "fallback": 0
+        },
+        "checksum": 879537
+      },
+      "pretext": {
+        "memory": {
+          "jsBytes": 4594148,
+          "backingBytes": 39385
+        },
+        "coverage": {
+          "compiled": 0,
+          "fallback": 0
+        },
+        "checksum": 879538
+      },
+      "wasm": {
+        "memory": {
+          "jsBytes": 5602940,
+          "backingBytes": 1977081
+        },
+        "coverage": {
+          "compiled": 4112,
+          "fallback": 0
+        },
+        "checksum": 879538
+      }
+    }
+  },
+  "windows": {
+    "rows": [
+      {
+        "label": "保留原行 · 首排",
+        "unit": "秒",
+        "ptx1": 22.336331,
+        "pretext": 11.378095,
+        "wasm": 21.237746
+      },
+      {
+        "label": "其中 · 分析与测量",
+        "unit": "秒",
+        "ptx1": 21.838387,
+        "pretext": 11.161936,
+        "wasm": 15.869471
+      },
+      {
+        "label": "原行改宽 · 320 px",
+        "unit": "毫秒",
+        "ptx1": 404.6633,
+        "pretext": 255.9632,
+        "wasm": 5104.5576
+      },
+      {
+        "label": "连续正文 · 首排",
+        "unit": "秒",
+        "ptx1": 23.335854,
+        "pretext": 8.19803,
+        "wasm": 9.705213
+      },
+      {
+        "label": "正文改宽 · 320 px",
+        "unit": "毫秒",
+        "ptx1": 388.4662,
+        "pretext": 109.1868,
+        "wasm": 200.6787
+      },
+      {
+        "label": "正文只计行",
+        "unit": "毫秒",
+        "ptx1": null,
+        "pretext": 12.2639,
+        "wasm": 60.4517
+      },
+      {
+        "label": "跳读一块 · P50",
+        "unit": "毫秒",
+        "ptx1": 23.8862,
+        "pretext": 28.07955,
+        "wasm": 39.43525
+      },
+      {
+        "label": "跳读一块 · P95",
+        "unit": "毫秒",
+        "ptx1": 29.0108,
+        "pretext": 42.3435,
+        "wasm": 72.3204
+      },
+      {
+        "label": "连续改宽 · 单块",
+        "unit": "毫秒/次",
+        "ptx1": 0.227737,
+        "pretext": 0.052096,
+        "wasm": 4.5391
+      },
+      {
+        "label": "命中布局缓存",
+        "unit": "微秒/次",
+        "ptx1": 0.37575,
+        "pretext": 0.361,
+        "wasm": 0.38525
+      },
+      {
+        "label": "原行扫描后 JS 堆增量",
+        "unit": "MiB",
+        "ptx1": 2.681557,
+        "pretext": 29.04377,
+        "wasm": 30.609894
+      }
+    ],
+    "matches": {
+      "book": {
+        "compiled": [
+          {
+            "changed": 0,
+            "firstIndices": []
+          },
+          {
+            "changed": 0,
+            "firstIndices": []
+          }
+        ],
+        "ptx1": [
+          {
+            "changed": 0,
+            "firstIndices": []
+          },
+          {
+            "changed": 181,
+            "firstIndices": [
+              35,
+              38,
+              43,
+              46,
+              61,
+              73,
+              74,
+              80,
+              84,
+              87
+            ]
+          }
+        ]
+      },
+      "flow": {
+        "compiled": [
+          {
+            "changed": 0,
+            "firstIndices": []
+          },
+          {
+            "changed": 0,
+            "firstIndices": []
+          }
+        ],
+        "ptx1": [
+          {
+            "changed": 142,
+            "firstIndices": [
+              22,
+              31,
+              47,
+              89,
+              113,
+              114,
+              115,
+              121,
+              124,
+              127
+            ]
+          },
+          {
+            "changed": 282,
+            "firstIndices": [
+              40,
+              44,
+              56,
+              64,
+              74,
+              80,
+              81,
+              84,
+              87,
+              88
+            ]
+          }
+        ]
+      }
+    },
+    "scans": {
+      "book": {
+        "ptx1": {
+          "lineCounts": [
+            195958,
+            231140
+          ],
+          "memory": {
+            "jsBytes": 2811816,
+            "processBytes": 7872512,
+            "managedBytes": 188792
+          },
+          "coverage": {
+            "compiled": 0,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 1863,
+            "strings": 698932,
+            "graphemeCalls": 1863,
+            "textCalls": 3726
+          }
+        },
+        "pretext": {
+          "lineCounts": [
+            195958,
+            231147
+          ],
+          "memory": {
+            "jsBytes": 30454600,
+            "processBytes": 39866368,
+            "managedBytes": 166760
+          },
+          "coverage": {
+            "compiled": 0,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 68659,
+            "strings": 68659,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        },
+        "wasm": {
+          "lineCounts": [
+            195958,
+            231147
+          ],
+          "memory": {
+            "jsBytes": 32096800,
+            "processBytes": 57745408,
+            "managedBytes": 273184
+          },
+          "coverage": {
+            "compiled": 195958,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 68659,
+            "strings": 68659,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        }
+      },
+      "flow": {
+        "ptx1": {
+          "lineCounts": [
+            61074,
+            125004
+          ],
+          "memory": {
+            "jsBytes": 2658120,
+            "processBytes": 9166848,
+            "managedBytes": 104064
+          },
+          "coverage": {
+            "compiled": 0,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 1863,
+            "strings": 698932,
+            "graphemeCalls": 1863,
+            "textCalls": 3726
+          }
+        },
+        "pretext": {
+          "lineCounts": [
+            61064,
+            124968
+          ],
+          "memory": {
+            "jsBytes": 29275328,
+            "processBytes": 40521728,
+            "managedBytes": 370608
+          },
+          "coverage": {
+            "compiled": 0,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 68659,
+            "strings": 68659,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        },
+        "wasm": {
+          "lineCounts": [
+            61064,
+            124968
+          ],
+          "memory": {
+            "jsBytes": 29331944,
+            "processBytes": 72065024,
+            "managedBytes": 91160
+          },
+          "coverage": {
+            "compiled": 1863,
+            "fallback": 0,
+            "fallbackBlocks": 0
+          },
+          "calls": {
+            "measureCalls": 68659,
+            "strings": 68659,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        }
+      }
+    },
+    "reading": {
+      "ptx1": {
+        "memory": {
+          "jsBytes": 3127712,
+          "processBytes": 23355392,
+          "managedBytes": 120832
+        },
+        "coverage": {
+          "compiled": 0,
+          "fallback": 0
+        },
+        "checksum": 879537
+      },
+      "pretext": {
+        "memory": {
+          "jsBytes": 6980464,
+          "processBytes": 13295616,
+          "managedBytes": 150808
+        },
+        "coverage": {
+          "compiled": 0,
+          "fallback": 0
+        },
+        "checksum": 879537
+      },
+      "wasm": {
+        "memory": {
+          "jsBytes": 9374352,
+          "processBytes": 26079232,
+          "managedBytes": 451152
+        },
+        "coverage": {
+          "compiled": 4112,
+          "fallback": 0
+        },
+        "checksum": 879537
+      }
+    }
+  },
+  "single": {
+    "browser": "159.0.4402.55",
+    "source": "76b3836eaf3ca5aea1fd94b130a780a9f67c69de203fe9e76fb3fab1d50b950e",
+    "characters": 5357905,
+    "mode": "pre-wrap",
+    "prepareMs": 1954.1000000089407,
+    "segments": 1982328,
+    "simple": false,
+    "before": {
+      "jsBytes": 12088176,
+      "backingBytes": 93517
+    },
+    "prepared": {
+      "jsBytes": 111572580,
+      "backingBytes": 2792618
+    },
+    "rows": [
+      {
+        "width": 640,
+        "ms": 176.90000000596046,
+        "lineCount": 195958,
+        "count": 195958,
+        "countMs": 70.20000000298023,
+        "memory": {
+          "jsBytes": 156176216,
+          "backingBytes": 2792618
+        }
+      },
+      {
+        "width": 320,
+        "ms": 192.70000000298023,
+        "lineCount": 231488,
+        "count": 231488,
+        "countMs": 63.8999999910593,
+        "memory": {
+          "jsBytes": 157849612,
+          "backingBytes": 2792618
+        }
+      }
+    ],
+    "firstMs": 2131.000000014901,
+    "heapMiB": 137.4130630493164
+  },
+  "cross": {
+    "book": {
+      "ptx1": [
+        {
+          "changed": 0,
+          "firstIndices": []
+        },
+        {
+          "changed": 3,
+          "firstIndices": [
+            560,
+            961,
+            1525
+          ]
+        }
+      ],
+      "pretext": [
+        {
+          "changed": 0,
+          "firstIndices": []
+        },
+        {
+          "changed": 9,
+          "firstIndices": [
+            17,
+            250,
+            685,
+            745,
+            749,
+            1088,
+            1123,
+            1280,
+            1367
+          ]
+        }
+      ],
+      "wasm": [
+        {
+          "changed": 0,
+          "firstIndices": []
+        },
+        {
+          "changed": 9,
+          "firstIndices": [
+            17,
+            250,
+            685,
+            745,
+            749,
+            1088,
+            1123,
+            1280,
+            1367
+          ]
+        }
+      ]
+    },
+    "flow": {
+      "ptx1": [
+        {
+          "changed": 10,
+          "firstIndices": [
+            142,
+            228,
+            578,
+            893,
+            942,
+            1000,
+            1048,
+            1115,
+            1671,
+            1789
+          ]
+        },
+        {
+          "changed": 19,
+          "firstIndices": [
+            181,
+            187,
+            190,
+            238,
+            293,
+            356,
+            363,
+            369,
+            453,
+            709
+          ]
+        }
+      ],
+      "pretext": [
+        {
+          "changed": 18,
+          "firstIndices": [
+            22,
+            65,
+            157,
+            228,
+            270,
+            309,
+            440,
+            460,
+            924,
+            1115
+          ]
+        },
+        {
+          "changed": 22,
+          "firstIndices": [
+            35,
+            134,
+            250,
+            270,
+            285,
+            340,
+            417,
+            421,
+            523,
+            580
+          ]
+        }
+      ],
+      "wasm": [
+        {
+          "changed": 18,
+          "firstIndices": [
+            22,
+            65,
+            157,
+            228,
+            270,
+            309,
+            440,
+            460,
+            924,
+            1115
+          ]
+        },
+        {
+          "changed": 22,
+          "firstIndices": [
+            35,
+            134,
+            250,
+            270,
+            285,
+            340,
+            417,
+            421,
+            523,
+            580
+          ]
+        }
+      ]
+    }
+  }
+}

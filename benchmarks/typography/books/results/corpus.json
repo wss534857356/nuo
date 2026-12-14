@@ -1,0 +1,192 @@
+{
+  "url": "https://www.gutenberg.org/cache/epub/100/pg100.txt",
+  "edition": "2026-10-17",
+  "sha256": "eb61e33cab23dbe712ad57091ded6c7292ba91ac3bb2764f51a3223ec0068fe5",
+  "bytes": 5638481,
+  "bodySHA256": "76b3836eaf3ca5aea1fd94b130a780a9f67c69de203fe9e76fb3fab1d50b950e",
+  "characters": 5357905,
+  "words": 963240,
+  "lines": 195958,
+  "blank": 42387,
+  "longest": 92,
+  "blocks": 1863,
+  "chapters": [
+    {
+      "name": "THE SONNETS",
+      "index": 0
+    },
+    {
+      "name": "ALL’S WELL THAT ENDS WELL",
+      "index": 31
+    },
+    {
+      "name": "THE TRAGEDY OF ANTONY AND CLEOPATRA",
+      "index": 77
+    },
+    {
+      "name": "AS YOU LIKE IT",
+      "index": 137
+    },
+    {
+      "name": "THE COMEDY OF ERRORS",
+      "index": 180
+    },
+    {
+      "name": "THE TRAGEDY OF CORIOLANUS",
+      "index": 210
+    },
+    {
+      "name": "CYMBELINE",
+      "index": 270
+    },
+    {
+      "name": "THE TRAGEDY OF HAMLET, PRINCE OF DENMARK",
+      "index": 325
+    },
+    {
+      "name": "THE FIRST PART OF KING HENRY THE FOURTH",
+      "index": 388
+    },
+    {
+      "name": "THE SECOND PART OF KING HENRY THE FOURTH",
+      "index": 435
+    },
+    {
+      "name": "THE LIFE OF KING HENRY THE FIFTH",
+      "index": 486
+    },
+    {
+      "name": "THE FIRST PART OF HENRY THE SIXTH",
+      "index": 536
+    },
+    {
+      "name": "THE SECOND PART OF KING HENRY THE SIXTH",
+      "index": 579
+    },
+    {
+      "name": "THE THIRD PART OF KING HENRY THE SIXTH",
+      "index": 629
+    },
+    {
+      "name": "KING HENRY THE EIGHTH",
+      "index": 678
+    },
+    {
+      "name": "THE LIFE AND DEATH OF KING JOHN",
+      "index": 727
+    },
+    {
+      "name": "THE TRAGEDY OF JULIUS CAESAR",
+      "index": 767
+    },
+    {
+      "name": "THE TRAGEDY OF KING LEAR",
+      "index": 810
+    },
+    {
+      "name": "LOVE’S LABOUR’S LOST",
+      "index": 866
+    },
+    {
+      "name": "THE TRAGEDY OF MACBETH",
+      "index": 913
+    },
+    {
+      "name": "MEASURE FOR MEASURE",
+      "index": 951
+    },
+    {
+      "name": "THE MERCHANT OF VENICE",
+      "index": 996
+    },
+    {
+      "name": "THE MERRY WIVES OF WINDSOR",
+      "index": 1036
+    },
+    {
+      "name": "A MIDSUMMER NIGHT’S DREAM",
+      "index": 1082
+    },
+    {
+      "name": "MUCH ADO ABOUT NOTHING",
+      "index": 1115
+    },
+    {
+      "name": "THE TRAGEDY OF OTHELLO, THE MOOR OF VENICE",
+      "index": 1158
+    },
+    {
+      "name": "PERICLES, PRINCE OF TYRE",
+      "index": 1216
+    },
+    {
+      "name": "KING RICHARD THE SECOND",
+      "index": 1255
+    },
+    {
+      "name": "KING RICHARD THE THIRD",
+      "index": 1297
+    },
+    {
+      "name": "THE TRAGEDY OF ROMEO AND JULIET",
+      "index": 1357
+    },
+    {
+      "name": "THE TAMING OF THE SHREW",
+      "index": 1406
+    },
+    {
+      "name": "THE TEMPEST",
+      "index": 1450
+    },
+    {
+      "name": "THE LIFE OF TIMON OF ATHENS",
+      "index": 1486
+    },
+    {
+      "name": "THE TRAGEDY OF TITUS ANDRONICUS",
+      "index": 1527
+    },
+    {
+      "name": "TROILUS AND CRESSIDA",
+      "index": 1566
+    },
+    {
+      "name": "TWELFTH NIGHT; OR, WHAT YOU WILL",
+      "index": 1624
+    },
+    {
+      "name": "THE TWO GENTLEMEN OF VERONA",
+      "index": 1665
+    },
+    {
+      "name": "THE TWO NOBLE KINSMEN",
+      "index": 1704
+    },
+    {
+      "name": "THE WINTER’S TALE",
+      "index": 1756
+    },
+    {
+      "name": "A LOVER’S COMPLAINT",
+      "index": 1804
+    },
+    {
+      "name": "THE PASSIONATE PILGRIM",
+      "index": 1809
+    },
+    {
+      "name": "THE PHOENIX AND THE TURTLE",
+      "index": 1815
+    },
+    {
+      "name": "THE RAPE OF LUCRECE",
+      "index": 1816
+    },
+    {
+      "name": "VENUS AND ADONIS",
+      "index": 1844
+    }
+  ],
+  "chunksSHA256": "4ca725917c1c776bbbfe70e3829a38c33be694d1b950404914a5391947eb647c"
+}
