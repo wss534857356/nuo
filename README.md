@@ -1,5 +1,7 @@
 # React Fiber 的当前架构与演进
 
+[打开 1,000 图元场景实验](./runtime/dist/scene-lab.html)　·　[增量协议](./docs/scene-protocol.md)　·　[局部重绘验证](./benchmarks/flowboard/scene/README.md)
+
 [Paper、React DOM、React Native Web 与 Flutter 性能报告](./benchmarks/flowboard/results/2026-12-14-scale/report.html)　·　[压测方法与复跑](./benchmarks/flowboard/SCALE.md)
 
 [打开流程白板](./runtime/dist/flowboard/index.html)　·　[Windows 版](./runtime/dist/flowboard/windows/PaperHost.exe)　·　[共享 JSX](./runtime/apps/flowboard/App.tsx)

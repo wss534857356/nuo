@@ -1,5 +1,7 @@
 # Paper 0.2 开发指南
 
+[打开场景增量实验](./dist/scene-lab.html) · [1,000 个图元的示例与像素对照](../benchmarks/flowboard/scene/README.md)。在 runtime 目录执行 `npm run scene:lab` 构建离线实验页，执行 `npm run scene:check` 对照完整快照。
+
 [查看跨框架性能实测](../benchmarks/flowboard/SCALE.md) · [离线交互报告](../benchmarks/flowboard/results/2026-12-14-scale/report.html)
 
 [完整技术设计](../TECH.md) · [最小应用](./apps/counter/App.tsx) · [番茄时光](./apps/pomodoro/App.tsx) · [双画布](./apps/whiteboard/App.tsx)

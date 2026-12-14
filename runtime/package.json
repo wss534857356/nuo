@@ -18,6 +18,8 @@
     "bundle": "node scripts/workspace.mjs --reuse-host",
     "start": "node scripts/serve.mjs",
     "flowboard": "node scripts/workspace.mjs flowboard",
+    "scene:lab": "node scripts/workspace.mjs --web whiteboard && node ../benchmarks/flowboard/scene/build.mjs",
+    "scene:check": "node ../benchmarks/flowboard/scene/check.mjs",
     "flowboard:start": "node scripts/serve.mjs flowboard",
     "flowboard:package": "powershell.exe -NoProfile -NonInteractive -File scripts/package.ps1 flowboard",
     "timer": "node scripts/workspace.mjs pomodoro",

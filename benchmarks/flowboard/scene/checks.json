@@ -1,0 +1,1184 @@
+{
+  "engine": "159.0.4402.55",
+  "results": [
+    {
+      "width": 1040,
+      "height": 750,
+      "dpr": 1,
+      "frames": [
+        {
+          "action": "start",
+          "sha256": "80fae4a7b311bb0aabb78333686e162e2704bba9dd0aa36a628588c278f5dfae",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "3b83a226d6e373e6675a68086213ef60b58c64243628e4dd30f4f74510dd10d7",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 25,
+          "mode": "dirty",
+          "dirtyPixels": 4400,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "ae6b44bc7904957bc5ec36a48e082f3a9d72280ca400575283b5809af3376cbe",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 2200,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "399767140cb50a62ceb4a37663fd4b86cc3f23adf841d5b36dcc7098eafae99b",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 25,
+          "mode": "dirty",
+          "dirtyPixels": 4400,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "66ece9678cd34c742b57ca32b2b8c22bb0bb123ae62b955a6f3454bfcb92f24c",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 2200,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "5d520c8aaff2cb6071e1c23cdb7dfe602b9c0bc218009eea8881ce32dc593611",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1001,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 2320,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "d186f72c14ea0dbf7e1056ccb2961602fde08c01b0c83a9007c5f9379a77698a",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1002,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 2378,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "5d520c8aaff2cb6071e1c23cdb7dfe602b9c0bc218009eea8881ce32dc593611",
+          "packet": [
+            6,
+            44
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 44,
+          "count": 1001,
+          "drawn": 12,
+          "mode": "dirty",
+          "dirtyPixels": 2378,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "66ece9678cd34c742b57ca32b2b8c22bb0bb123ae62b955a6f3454bfcb92f24c",
+          "packet": [
+            6,
+            44
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 44,
+          "count": 1000,
+          "drawn": 12,
+          "mode": "dirty",
+          "dirtyPixels": 2320,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "rename",
+          "sha256": "66ece9678cd34c742b57ca32b2b8c22bb0bb123ae62b955a6f3454bfcb92f24c",
+          "packet": [
+            6,
+            40
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 40,
+          "count": 1000,
+          "drawn": 0,
+          "mode": "reuse",
+          "dirtyPixels": 0,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "palette",
+          "sha256": "a13410fe2152ebeb176d9160e3b1a4e811cb33a388ef96a14586a2ff170c43d9",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "move",
+          "sha256": "34462b77175f493716425ebadc992730bb71e85a843fc0cb27e65a6a7010e14d",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 21,
+          "mode": "dirty",
+          "dirtyPixels": 4400,
+          "label": "移动方块 1"
+        }
+      ],
+      "reference": [
+        {
+          "action": "start",
+          "sha256": "80fae4a7b311bb0aabb78333686e162e2704bba9dd0aa36a628588c278f5dfae",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "3b83a226d6e373e6675a68086213ef60b58c64243628e4dd30f4f74510dd10d7",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "ae6b44bc7904957bc5ec36a48e082f3a9d72280ca400575283b5809af3376cbe",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "399767140cb50a62ceb4a37663fd4b86cc3f23adf841d5b36dcc7098eafae99b",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "66ece9678cd34c742b57ca32b2b8c22bb0bb123ae62b955a6f3454bfcb92f24c",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "5d520c8aaff2cb6071e1c23cdb7dfe602b9c0bc218009eea8881ce32dc593611",
+          "packet": [
+            1,
+            28072
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28072,
+          "count": 1001,
+          "drawn": 1001,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "d186f72c14ea0dbf7e1056ccb2961602fde08c01b0c83a9007c5f9379a77698a",
+          "packet": [
+            1,
+            28100
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28100,
+          "count": 1002,
+          "drawn": 1002,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "5d520c8aaff2cb6071e1c23cdb7dfe602b9c0bc218009eea8881ce32dc593611",
+          "packet": [
+            1,
+            28072
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28072,
+          "count": 1001,
+          "drawn": 1001,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "66ece9678cd34c742b57ca32b2b8c22bb0bb123ae62b955a6f3454bfcb92f24c",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "rename",
+          "sha256": "66ece9678cd34c742b57ca32b2b8c22bb0bb123ae62b955a6f3454bfcb92f24c",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "palette",
+          "sha256": "a13410fe2152ebeb176d9160e3b1a4e811cb33a388ef96a14586a2ff170c43d9",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "move",
+          "sha256": "34462b77175f493716425ebadc992730bb71e85a843fc0cb27e65a6a7010e14d",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 384160,
+          "label": "移动方块 1"
+        }
+      ]
+    },
+    {
+      "width": 960,
+      "height": 780,
+      "dpr": 1.25,
+      "frames": [
+        {
+          "action": "start",
+          "sha256": "19aea4ecf7309f93fa2407b2abb4b31e76ff0fef147de654ec713398e05529c6",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "fa2b2b2a640ba8df84c422d0f8a11497531c6fc772d565ab85a67bfb33818a9e",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 25,
+          "mode": "dirty",
+          "dirtyPixels": 5700,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "fa26b7e831ab13278b2cd217555fec4defe4ff51a5363501d6ff65c1eb9ac659",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 2850,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "7055409983e716e339a13422890b1f5914e7388bbc9370ae7c33c3ddd4c9d71d",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 25,
+          "mode": "dirty",
+          "dirtyPixels": 5700,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "ca8ddf4d34d0f6180f985b3395b820d9684ef725806a6d1830f420843b33a051",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 2850,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "4d41557eed2d677039685d7422d079ae4d2110d0be5f7fe8767b6ddb7e2e5d4c",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1001,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 2970,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "aac501dbf8fc72f96ff9e2ad1e4b16dd21a7dde1ed7cf39b753a045a7a4803e4",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1002,
+          "drawn": 10,
+          "mode": "dirty",
+          "dirtyPixels": 2970,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "4d41557eed2d677039685d7422d079ae4d2110d0be5f7fe8767b6ddb7e2e5d4c",
+          "packet": [
+            6,
+            44
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 44,
+          "count": 1001,
+          "drawn": 9,
+          "mode": "dirty",
+          "dirtyPixels": 2970,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "ca8ddf4d34d0f6180f985b3395b820d9684ef725806a6d1830f420843b33a051",
+          "packet": [
+            6,
+            44
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 44,
+          "count": 1000,
+          "drawn": 12,
+          "mode": "dirty",
+          "dirtyPixels": 2970,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "rename",
+          "sha256": "ca8ddf4d34d0f6180f985b3395b820d9684ef725806a6d1830f420843b33a051",
+          "packet": [
+            6,
+            40
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 40,
+          "count": 1000,
+          "drawn": 0,
+          "mode": "reuse",
+          "dirtyPixels": 0,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "palette",
+          "sha256": "be609de0126c1e84b340542041b7445d4c4ecbf6a928fa1b7e977574cc0c116a",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "move",
+          "sha256": "330a019e46c079192baf7578a8fc5578befcc7d34b9ebe107b3d1e92c91a7561",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 21,
+          "mode": "dirty",
+          "dirtyPixels": 5700,
+          "label": "移动方块 1"
+        }
+      ],
+      "reference": [
+        {
+          "action": "start",
+          "sha256": "19aea4ecf7309f93fa2407b2abb4b31e76ff0fef147de654ec713398e05529c6",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "fa2b2b2a640ba8df84c422d0f8a11497531c6fc772d565ab85a67bfb33818a9e",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "fa26b7e831ab13278b2cd217555fec4defe4ff51a5363501d6ff65c1eb9ac659",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "7055409983e716e339a13422890b1f5914e7388bbc9370ae7c33c3ddd4c9d71d",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "ca8ddf4d34d0f6180f985b3395b820d9684ef725806a6d1830f420843b33a051",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "4d41557eed2d677039685d7422d079ae4d2110d0be5f7fe8767b6ddb7e2e5d4c",
+          "packet": [
+            1,
+            28072
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28072,
+          "count": 1001,
+          "drawn": 1001,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "aac501dbf8fc72f96ff9e2ad1e4b16dd21a7dde1ed7cf39b753a045a7a4803e4",
+          "packet": [
+            1,
+            28100
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28100,
+          "count": 1002,
+          "drawn": 1002,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "4d41557eed2d677039685d7422d079ae4d2110d0be5f7fe8767b6ddb7e2e5d4c",
+          "packet": [
+            1,
+            28072
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28072,
+          "count": 1001,
+          "drawn": 1001,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "ca8ddf4d34d0f6180f985b3395b820d9684ef725806a6d1830f420843b33a051",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "rename",
+          "sha256": "ca8ddf4d34d0f6180f985b3395b820d9684ef725806a6d1830f420843b33a051",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "palette",
+          "sha256": "be609de0126c1e84b340542041b7445d4c4ecbf6a928fa1b7e977574cc0c116a",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "move",
+          "sha256": "330a019e46c079192baf7578a8fc5578befcc7d34b9ebe107b3d1e92c91a7561",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 506250,
+          "label": "移动方块 1"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "frames": [
+        {
+          "action": "start",
+          "sha256": "684c690d927dafd40104aeb698cf89e8a4fbf6f6141aeec809bac697892a09c2",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "ebfba439caf52002b103a18778e827c8070683c5b9e0cc9d17f1fc2b460f6b80",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 25,
+          "mode": "dirty",
+          "dirtyPixels": 2584,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "3227d05a8d13c13f041835471186178685684c9f0f4a15104e609c8a3b0fbf92",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 1292,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "1a69f921ea6483ebfe42089f321ef9ed9e2fef654bf2c70105b405c2cead1d86",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 25,
+          "mode": "dirty",
+          "dirtyPixels": 2584,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "fca54e21696de93db4787cbc70ac38893e7d39a9aa313f12ac6595209e41acb4",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 1292,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "058529391b638378499ae356da6fecf81aea236a05f04d83161634606c52a3a4",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1001,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 1320,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "2c1cb6272117b7082970b5e720774352acfa78378a3991e34eb44711fefdbe9d",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1002,
+          "drawn": 13,
+          "mode": "dirty",
+          "dirtyPixels": 1364,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "058529391b638378499ae356da6fecf81aea236a05f04d83161634606c52a3a4",
+          "packet": [
+            6,
+            44
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 44,
+          "count": 1001,
+          "drawn": 12,
+          "mode": "dirty",
+          "dirtyPixels": 1364,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "fca54e21696de93db4787cbc70ac38893e7d39a9aa313f12ac6595209e41acb4",
+          "packet": [
+            6,
+            44
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 44,
+          "count": 1000,
+          "drawn": 12,
+          "mode": "dirty",
+          "dirtyPixels": 1320,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "rename",
+          "sha256": "fca54e21696de93db4787cbc70ac38893e7d39a9aa313f12ac6595209e41acb4",
+          "packet": [
+            6,
+            40
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 40,
+          "count": 1000,
+          "drawn": 0,
+          "mode": "reuse",
+          "dirtyPixels": 0,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "palette",
+          "sha256": "c29af14ecf79997cfe729ffc6dc5a7d87271386abdced48d4590d5c40274f2af",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "move",
+          "sha256": "2c01c5647ade53e4147cdd7629e67f23b7c9d5242f139bff2b31d3c9bd1caab4",
+          "packet": [
+            6,
+            72
+          ],
+          "layouts": 1,
+          "kind": 6,
+          "bytes": 72,
+          "count": 1000,
+          "drawn": 21,
+          "mode": "dirty",
+          "dirtyPixels": 2546,
+          "label": "移动方块 1"
+        }
+      ],
+      "reference": [
+        {
+          "action": "start",
+          "sha256": "684c690d927dafd40104aeb698cf89e8a4fbf6f6141aeec809bac697892a09c2",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "ebfba439caf52002b103a18778e827c8070683c5b9e0cc9d17f1fc2b460f6b80",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "3227d05a8d13c13f041835471186178685684c9f0f4a15104e609c8a3b0fbf92",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "move",
+          "sha256": "1a69f921ea6483ebfe42089f321ef9ed9e2fef654bf2c70105b405c2cead1d86",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "layer",
+          "sha256": "fca54e21696de93db4787cbc70ac38893e7d39a9aa313f12ac6595209e41acb4",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "058529391b638378499ae356da6fecf81aea236a05f04d83161634606c52a3a4",
+          "packet": [
+            1,
+            28072
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28072,
+          "count": 1001,
+          "drawn": 1001,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "insert",
+          "sha256": "2c1cb6272117b7082970b5e720774352acfa78378a3991e34eb44711fefdbe9d",
+          "packet": [
+            1,
+            28100
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28100,
+          "count": 1002,
+          "drawn": 1002,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "058529391b638378499ae356da6fecf81aea236a05f04d83161634606c52a3a4",
+          "packet": [
+            1,
+            28072
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28072,
+          "count": 1001,
+          "drawn": 1001,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "remove",
+          "sha256": "fca54e21696de93db4787cbc70ac38893e7d39a9aa313f12ac6595209e41acb4",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 0"
+        },
+        {
+          "action": "rename",
+          "sha256": "fca54e21696de93db4787cbc70ac38893e7d39a9aa313f12ac6595209e41acb4",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "palette",
+          "sha256": "c29af14ecf79997cfe729ffc6dc5a7d87271386abdced48d4590d5c40274f2af",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 1"
+        },
+        {
+          "action": "move",
+          "sha256": "2c01c5647ade53e4147cdd7629e67f23b7c9d5242f139bff2b31d3c9bd1caab4",
+          "packet": [
+            1,
+            28044
+          ],
+          "layouts": 1,
+          "kind": 1,
+          "bytes": 28044,
+          "count": 1000,
+          "drawn": 1000,
+          "mode": "full",
+          "dirtyPixels": 213160,
+          "label": "移动方块 1"
+        }
+      ]
+    }
+  ]
+}

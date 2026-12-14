@@ -33,7 +33,7 @@ Windows ZIP 需完整解压。Web 静态网站包分别为[流程白板](./runti
           测量需要自然尺寸的文本
                  │
      ┌───────────┴───────────────────┐
-     │ PUI1 布局树                    │ RSC2 场景快照
+     │ PUI1 布局树                    │ RSC2 快照或增量
      │ 行、列、叠放、叶子             │ SceneView 中的 Rect
      ▼                               ▼
      C++ 排版 → 全局矩形              C++ 校验、切换、命中
@@ -59,7 +59,7 @@ Windows ZIP 需完整解压。Web 静态网站包分别为[流程白板](./runti
 | 松开 | 清理临时状态，React 按抬起坐标提交最终位置。达到移动阈值的拖动只占一次撤销记录。 |
 | 取消或失效 | 取消用原图恢复。新的全帧提交、窗口尺寸变化、卸载均释放预览。缺少宿主能力或预览失败时走原有的 onDrag 更新。 |
 
-当前保留的是一次拖动的几何与节点引用。每个内核实例支持一次活动拖动。连接点拉出新线时仍由 React 处理命中反馈与提示文字。完整场景、动画及通用裁剪尚未迁入 Core。Web 仍使用 DOM 与 SVG，未引入 Skwasm。
+PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次活动拖动。连接点拉出新线时仍由 React 处理命中反馈与提示文字。常规控件继续使用 PUI1，Web 流程白板仍使用 DOM 与 SVG。下文的 RSC2 增量机制针对自绘的 SceneView。
 
 **验证结果**　[原始对照与截图](./benchmarks/flowboard/retained/README.md)记录五张卡片的连续 60 步移动，整树布局从 60 次降到 0 次。四对测试中，每轮平均主线程任务耗时的中位数从 3.870 降到 1.676 ms/步。该窗口不含按下、松开和启动。Windows 的 [dragTraces](./runtime/build/unified/check-windows/flowboard/verification.json) 记录横屏移动、竖屏取消时每步的命中、位移、路径和布局次数。
 
@@ -85,7 +85,16 @@ Windows ZIP 需完整解压。Web 静态网站包分别为[流程白板](./runti
 
 **React。** 渲染阶段只构造候选节点，提交完成才交给布局器。更新已存在控件时保持 token，避免重建输入框。缩放窗口时，即使 React 组件经 `memo` 跳过重渲染，也会重新排版。模态窗口激活时，背景控件和场景的输入受到限制。异步启动期间关闭页面，迟到的宿主只执行释放。
 
-**RSC2。** 每个 SceneView 单独拥有会话和图形 ID 空间。Rect 作为同一 React 树中的后代参与协调，图形内容单独提交。无变化的快照可以复用。候选通过校验后先准备绘制，再切换命中版本和回调表。坏包或绘制失败不能提前占用或退役 ID。Suspense 恢复保留实例时切换会话，过期点击失效。[场景协议](./docs/scene-protocol.md)
+### SceneView 的保留场景与增量更新
+
+每个 SceneView 拥有独立会话和图元 ID 空间。JS 保留声明式树，C++ 保留按 ID 查找的矩形记录、绘制顺序和命中状态。普通控件的层级、属性、事件绑定和视口都没变时，渲染器跳过 PUI1 和宿主控件提交。只变更 Rect 时无需重新排版整页。
+
+1. [React 渲染器](./runtime/packages/renderer/index.ts)在提交后生成当前视图的目标。控制器保留最后启用的场景及最新请求，在发送前才决定用哪种编码。
+2. [差异计算](./runtime/packages/protocol/mutation.ts)按 ID 比较。顺序变化时保留仍按原序排列的最长子序列。新增、移动、更新各用一条写入记录，删除只传 ID。首次打开、重连、改变 viewBox、差异过大或双方未协商增量时发送完整帧。
+3. [C++ 内核](./runtime/packages/core/scene.cpp)暂存变更。位置不变的写入直接指向原记录槽，结构变化才重排索引。准备失败释放候选，只有启用时才改变命中版本与 ID 历史。Suspense 恢复时沿用原有的新会话规则。
+4. [Web](./runtime/packages/platform-web/raster.ts)把旧位置和新位置都计入重绘范围，按原顺序重绘所有相交图元。带编号的调试画布、尺寸变化或重绘区域过大时允许全画布重画。[Windows](./runtime/packages/platform-windows/SceneView.cs)裁剪 Skia 绘制范围，再向 WPF 提交图像。回调留在 JS，宿主每次接收完整语义表。
+
+现阶段支持每个 SceneView 内的一层有序 Rect。JS 仍遍历目标列表，局部重绘也会扫描相交项。协议节省的字节不能直接换算成帧率。流程白板用 DOM 与 SVG 绘制卡片，沿用 PDG1 拖动预览。这条场景更新路径用于双画布、番茄图案和[千图元实验](./benchmarks/flowboard/scene/README.md)。详细字段见[场景协议](./docs/scene-protocol.md)。
 
 **跨端存档。** 番茄钟沿用原 Windows `TomatoTime` 目录及 Web `paper.tomato.v1` 键。浏览器按来源隔离存储，本地文件换路径后可能不能读取旧值。计时恢复以截止时间结算。要在到点时听到铃声，需保留应用或标签页运行。应用之间、设备之间不自动同步。
 
@@ -97,7 +106,7 @@ Windows ZIP 需完整解压。Web 静态网站包分别为[流程白板](./runti
 | 包是否共享 | 对每个应用比对两个目标的 `app.js`、`app.json`、资源。跨应用比对两端宿主、原生程序集、DLL、Wasm 和网页模板。[检查代码](./runtime/tests/unified/parity.mjs) |
 | 更换业务包 | 解压计数器的两端宿主，依次换入各应用的 `application.zip`，检查宿主哈希并运行交互测试。[换包测试](./runtime/tests/unified/release.mjs) · [结果](./runtime/build/unified/release.json) |
 | 首帧布局 | 相同客户区下比较 43 个带测试 ID 的控件。流程白板的 22 个控件最大差约 0.011 逻辑像素，四个应用最大差小于 0.016 逻辑像素。[逐节点结果](./runtime/build/unified/parity.json) |
-| 内核与 React | 67 项测试覆盖二进制一致性、重排、文本测量、挂起与恢复、拒包、多视图、故障注入、计时、白板连线和拖动预览。[验证日志](./runtime/build/unified/retained-verify.log) |
+| 内核与 React | 84 项测试覆盖增量与全量一致性、二进制协议、重排、文本测量、挂起与恢复、拒包、多视图、故障注入、计时、白板连线和拖动预览。[验证日志](./runtime/build/unified/scene-verify.log) |
 | 平台功能 | 四个 Windows 原生程序和 14 个浏览器场景，包含离线、触摸模拟、拖放与取消、中文输入、键盘、统计、四轮长休及失败重试。[Windows 验收脚本](./runtime/tests/native-host/cases.mjs) · [Web 验收脚本](./runtime/tests/browser-host/check.mjs) |
 | 实际计时 | 浏览器真实运行一分钟并静音采样 Web Audio。完成一次，采到四个音符。[录测结果](./runtime/build/unified/check-web/pomodoro/alarm.json) |
 
