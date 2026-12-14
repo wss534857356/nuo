@@ -9,6 +9,26 @@ process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const read=path=>readFile(path,'utf8')
 const json=async path=>JSON.parse(await read(path))
 const sha=x=>createHash('sha256').update(x).digest('hex')
+// The published page already contains all three measured web inputs. Verify
+// their original bytes before reusing them after a host rebuild or rename.
+async function measuredSource(files) {
+  const page=await read('index.html').catch(error=>{
+    if(error.code==='ENOENT')return ''
+    throw error
+  })
+  const saved=page.replaceAll('\r\n','\n').match(/<script>window\.abResults=[^\n]*;\n([\s\S]*?)\n;globalThis\.abSizes=startAB\("([A-Za-z0-9+/=]+)","([A-Za-z0-9+/=]+)"\);<\/script>/)
+  if(saved && sha(saved[1])===files.suite.sha256 &&
+     sha(Buffer.from(saved[2],'base64'))===files.scene.sha256 &&
+     sha(Buffer.from(saved[3],'base64'))===files.port.sha256) {
+    console.log('Verified recorded suite and both Wasm inputs in the standalone page')
+    return saved[1]+'\n;globalThis.abSizes=startAB("'+saved[2]+'","'+saved[3]+'");'
+  }
+  // A fresh measurement may intentionally use a newer build.
+  for(const [key,path] of Object.entries({
+    suite:'build/suite.js',port:'build/port/pretext.wasm',scene:'../../runtime/dist/typography/web/scene.wasm',
+  })) assert.equal(sha(await readFile(path)),files[key].sha256,'Cannot match measured '+key)
+  return webSource()
+}
 const ids=['ptx1','pretext','wasm']
 const labels=[
   ['prepare','初次准备 · 32 段','ms/段',1],
@@ -29,15 +49,15 @@ function stats(records) {
     portExact:records.filter(r=>r.port&&r.portExact).length,ptxSame:records.filter(r=>r.ptxSame).length}
 }
 const output={rounds:6}
-let prior
+let prior,files
 for(const target of ['web','windows']){
   const data=await json('results/'+target+'.json')
   const compressed=await readFile('results/'+target+'-cases.json.gz')
   assert.equal(data.casesSHA256,sha(compressed))
   const records=JSON.parse(gunzipSync(compressed))
   assert.equal(data.rounds.length,output.rounds)
-  assert.equal(data.manifest.files.suite.sha256,sha(await readFile('build/suite.js')))
-  assert.equal(data.manifest.files.port.sha256,sha(await readFile('build/port/pretext.wasm')))
+  files??=data.manifest.files
+  for(const key of ['suite','port','scene'])assert.deepEqual(data.manifest.files[key],files[key])
   const rows=labels.map(([key,label,unit,factor])=>{
     const values={}
     const range={}
@@ -70,8 +90,8 @@ for(const target of ['web','windows']){
   }
   prior=records
 }
-const manifest=await json('build/manifest.json')
-output.portBytes=manifest.files.port.bytes
+const source=await measuredSource(files)
+output.portBytes=files.port.bytes
 output.portLinearBytes=(await json('results/web.json')).webSizes.portLinearBytes
 await writeFile('results/summary.json',JSON.stringify(output,null,2)+'\n')
 const template=await read('playground/index.html')
@@ -79,5 +99,5 @@ const license=await read('port/LICENSE.pretext')
 const safe=s=>s.replace(/<\/script/gi,'<\\/script')
 const tag='<!--AB_BUNDLE-->'
 assert.equal(template.split(tag).length,2)
-const embed='<!--\n'+license.replaceAll('--','- -')+'\n-->\n<script>window.abResults='+JSON.stringify(output)+';\n'+safe(await webSource())+'</script>'
+const embed='<!--\n'+license.replaceAll('--','- -')+'\n-->\n<script>window.abResults='+JSON.stringify(output)+';\n'+safe(source)+'</script>'
 await writeFile('index.html',template.replace(tag,()=>embed))

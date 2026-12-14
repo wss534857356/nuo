@@ -49,7 +49,7 @@
 
 ## 复跑
 
-在 `E:\work\react` 下使用 Node 24，安装 `runtime` 及 `benchmarks/flowboard` 两个目录各自锁定的依赖。默认使用本机 Edge，可设环境变量 `PAPER_BROWSER` 指向 Chromium 可执行文件。不要与其他压测同时运行。
+在 `E:\work\react` 下使用 Node 24，安装 `runtime` 及 `benchmarks/flowboard` 两个目录各自锁定的依赖。默认使用本机 Edge，可设环境变量 `NUO_BROWSER` 指向 Chromium 可执行文件。不要与其他压测同时运行。
 
 ~~~powershell
 Set-Location E:\work\react\runtime

@@ -19,7 +19,7 @@
 
 ## 复跑
 
-Node 24，已装 Edge。使用其他 Chromium 可设置 `PAPER_BROWSER`。在 `benchmarks/flowboard` 安装锁定依赖后执行。
+Node 24，已装 Edge。使用其他 Chromium 可设置 `NUO_BROWSER`。在 `benchmarks/flowboard` 安装锁定依赖后执行。
 
 ~~~powershell
 npm ci

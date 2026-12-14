@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>纸间 · 白板性能体验</title>
+<title>Nuo · 纸间白板性能体验</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2ef;font:15px/1.5 system-ui,sans-serif;color:#173d35;height:100dvh;display:flex;flex-direction:column}
 header,.toolbar,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -14,12 +14,12 @@ iframe{border:0;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%
 #status{font-weight:600} [hidden]{display:none!important}
 @media(max-width:690px){header{padding:8px 10px;gap:6px}select,button{font-size:13px;padding:7px 5px}.toolbar{gap:5px}footer{font-size:12px}strong{display:none}}
 </style>
-<header><strong>纸间 · 白板性能体验</strong>
+<header><strong>Nuo · 纸间白板性能体验</strong>
 <div class="toolbar" id="tools">
-<select id="engine" aria-label="框架"><option value="retained">Paper · 局部更新</option><option value="paper">Paper · 原版</option><option value="rnw">React Native Web</option></select>
+<select id="engine" aria-label="框架"><option value="retained">Nuo · 局部更新</option><option value="paper">Nuo · 历史基线</option><option value="rnw">React Native Web</option></select>
 <select id="size" aria-label="挂载方式"><option value="clipped">1,000 张 · 只挂载可见卡片</option><option value="full">1,000 张 · 全部挂载</option><option value="five">5 张 · 普通白板</option></select>
-</div><button id="open">原版性能报告</button></header>
-<footer id="hint"><span>拖动「产品方案」，切换局部更新和原版比较。切换会复位。</span><span id="status" role="status"></span></footer>
+</div><button id="open">历史性能报告</button></header>
+<footer id="hint"><span>拖动「产品方案」，切换局部更新和历史基线比较。切换会复位。</span><span id="status" role="status"></span></footer>
 <div id="area"></div>
 <script type="application/json" id="data">OFFLINE_DATA</script>
 <script>
@@ -37,16 +37,16 @@ function fit(){
 new ResizeObserver(fit).observe(area)
 function load(){
   get('tools').hidden=get('hint').hidden=report
-  get('open').textContent=report?'返回白板':'原版性能报告'
+  get('open').textContent=report?'返回白板':'历史性能报告'
   frame=document.createElement('iframe')
   frame.title=report?'性能报告':'白板'
   area.replaceChildren(frame)
   fit()
   if(report){frame.srcdoc=data.report;return}
-  const current=frame, paper=engine.value!=='rnw', mode=size.value
+  const current=frame, isNuo=engine.value!=='rnw', mode=size.value
   const latest=engine.value==='retained', source=latest?data.latest:data
   const stock=latest&&mode==='five'
-  const host=stock?source.host:paper?source.paper:source.rnw
+  const host=stock?source.host:isNuo?source.paper:source.rnw
   get('status').textContent='正在挂载…'
   const base='*{box-sizing:border-box}html,body,#app{width:100%;height:100%;margin:0}body{font:16px "Segoe UI","Microsoft YaHei UI",sans-serif}#app{display:flex;flex-direction:column;overflow:hidden}'
   const script=src=>'<script>'+src.replace(/<\/script/gi,'<\\/script')+'<\/script>'
@@ -63,7 +63,7 @@ function load(){
     }
     ready()
   }
-  frame.srcdoc='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><style>'+(paper?source.style:base)+'</style><body><main id="app"></main>'+
+  frame.srcdoc='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><style>'+(isNuo?source.style:base)+'</style><body><main id="app"></main>'+
     binary('wasm','scene.wasm',stock?source.core:source.wasm)+binary('asset','mark.png',source.mark)+script(host)+script(source[mode])+'</body></html>'
 }
 get('open').onclick=()=>{report=!report;load()}

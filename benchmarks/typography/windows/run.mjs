@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const exec=promisify(execFile)
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..')
 const build=join(root,'build')
-const runner=join(build,'windows/bin/PaperHost.exe')
+const runner=join(build,'windows/bin/NuoHost.exe')
 const port=join(build,'port/pretext.dll')
 const work=join(build,'windows/runs')
 

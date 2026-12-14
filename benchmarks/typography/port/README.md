@@ -42,7 +42,7 @@ resetBridge(bridge)
 
 ## 验证
 
-在 `benchmarks/typography` 执行。需要已安装的固定 npm 包、仓库 runtime 的 Playwright 和 Koffi、Edge 以及 Zig 0.14.1。可用 `ZIG` 和 `PAPER_BROWSER` 分别指定编译器与浏览器。
+在 `benchmarks/typography` 执行。需要已安装的固定 npm 包、仓库 runtime 的 Playwright 和 Koffi、Edge 以及 Zig 0.14.1。可用 `ZIG` 和 `NUO_BROWSER` 分别指定编译器与浏览器。仍支持旧环境变量 `PAPER_BROWSER`。
 
 ~~~sh
 node port/build.mjs

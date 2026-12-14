@@ -1,3 +1,4 @@
+import { browserChoice } from '../browser.mjs'
 import assert from 'node:assert/strict'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -8,7 +9,7 @@ import {dir,start,candidate,sha256} from './server.mjs'
 // Functional checks are deliberately outside the timed comparison.
 // The mount/unmount fixture uses the regular application API and production host.
 const fixture=String.raw`
-  const {React:R,components:C,start}=Paper
+  const {React:R,components:C,start}=globalThis.Nuo ?? globalThis.Paper
   const h=R.createElement
   function Example(){
     const [count,setCount]=R.useState(0)
@@ -26,8 +27,7 @@ const fixture=String.raw`
   }
   start(Example,{api:1,id:'probe',title:'Canvas lifecycle',width:900,height:650,minWidth:320,minHeight:320})
 `
-const browser=await chromium.launch({headless:true,args:['--mute-audio'],...(process.env.PAPER_BROWSER?
-  {executablePath:process.env.PAPER_BROWSER}:{channel:'msedge'})})
+const browser=await chromium.launch({headless:true,args:['--mute-audio'],...browserChoice})
 const {server,base,files}=await start(['whiteboard','pomodoro']).catch(async error=>{await browser.close();throw error})
 const checks=[]
 const wait=page=>page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))))

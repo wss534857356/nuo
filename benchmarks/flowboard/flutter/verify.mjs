@@ -1,3 +1,4 @@
+import { browserChoice } from '../browser.mjs'
 // Functional check only. Never compare timings from this script to benchmark results.
 import { strict as assert } from 'node:assert'
 import { createServer } from 'node:http'
@@ -12,7 +13,7 @@ await mkdir(results,{recursive:true})
 const types={'.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm',
   '.html':'text/html; charset=utf-8','.json':'application/json','.ttf':'font/ttf',
   '.woff2':'font/woff2','.png':'image/png'}
-const launch = process.env.PAPER_BROWSER ? {executablePath:process.env.PAPER_BROWSER} : {channel:'msedge'}
+const launch = browserChoice
 const browser=await chromium.launch({...launch,headless:true})
 const kinds=process.argv.length>2?process.argv.slice(2):['ck','sw']
 const output={}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f7f3">
 <link rel="icon" href="data:,">
-<title>Paper · 文本换行对照</title>
+<title>Nuo · 文本换行对照</title>
 <style>
 :root {
   color-scheme:light;
@@ -193,7 +193,7 @@ footer { border-top:1px solid var(--rule); padding:18px 0 32px; margin-top:28px;
         <path d="M7 9h16M7 15h10M7 21h6" stroke="#fffdf5" stroke-width="2.5" stroke-linecap="round"/>
         <path d="M23 14v6h-5m2-2.5L17.5 20l2.5 2.5" stroke="#f4c078" stroke-width="2" fill="none"/>
       </svg>
-      <strong>Paper</strong><span>排版实验室</span>
+      <strong>Nuo</strong><span>排版实验室</span>
     </div>
     <nav><a href="#compare">实时对照</a><a href="#results">平台实测 ↓</a></nav>
   </header>
@@ -522,7 +522,7 @@ property of their respective owners.
   }
   const engines = [['ptx1','PTX1'], ['pretext','Pretext JS'], ['wasm','Pretext Wasm']]
   const samples = [
-    ['mixed', '中英文混排', 276, '一段文字能放下多少内容，取决于每个字的实际宽度。试着把窗口缩小，看看 Paper 如何处理 React Native、WebAssembly 和“中文标点”。一行容不下的长单词会在哪里断开？'],
+    ['mixed', '中英文混排', 276, '一段文字能放下多少内容，取决于每个字的实际宽度。试着把窗口缩小，看看 Nuo 如何处理 React Native、WebAssembly 和“中文标点”。一行容不下的长单词会在哪里断开？'],
     ['progress', '版本号 · 81 px', 81, '项目进度 75% · React 19.3.1'],
     ['url', '网址断行', 114, 'https://demo.example.com/a-b/v1.0'],
     ['soft', '软连字符 · U+00AD', 114, 'soft\u00adhyphenation and inter\u00adnational'],
@@ -734,7 +734,8 @@ property of their respective owners.
     for (const panel of panels) {
       let out
       try {
-        out=window.paperAB.layout(panel.engine,{...options})
+        // The hash-pinned 2026-12-14 suite exposes the original API key.
+        out=(window.nuoAB ?? window.paperAB).layout(panel.engine,{...options})
         if(!out || !Array.isArray(out.lines)) throw Error('排版器未返回行数据')
       } catch (e) {
         out={lines:[],height:null,path:'暂不可用',error:e.message||String(e)}

@@ -1,4 +1,4 @@
-# SceneView 增量场景实验
+# Nuo SceneView 增量场景实验
 
 [打开离线实验页](../../../runtime/dist/scene-lab.html) · [页面脚本](./scene.js) · [自动对照](./check.mjs) · [逐帧数据](./checks.json) · [协议](../../../docs/scene-protocol.md)
 
@@ -26,7 +26,7 @@
 
 ## 复跑
 
-在 [runtime](../../../runtime/README.md) 准备 Node 24、项目依赖和 Zig。测试默认使用本机 Edge，可通过 `PAPER_BROWSER` 选择 Chromium 可执行文件。
+在 [runtime](../../../runtime/README.md) 准备 Node 24、项目依赖和 Zig。测试默认使用本机 Edge，可通过 `NUO_BROWSER` 选择 Chromium 可执行文件。
 
 ~~~powershell
 Set-Location E:\work\react\runtime
@@ -34,4 +34,4 @@ npm.cmd run scene:lab
 npm.cmd run scene:check
 ~~~
 
-生成的单文件位于 `runtime/dist/scene-lab.html`，可直接双击。测试会更新本目录的 `checks.json` 和 `preview.png`。构建过程复用白板的正式宿主与内嵌资源。控制面板置于画布之外，避免测量文字的改变触发布局。
+生成的单文件位于 `runtime/dist/scene-lab.html`，可直接双击。默认测试会更新本目录的 `checks.json` 和 `preview.png`。仅验证当前构建并保留原有记录时，使用 `npm.cmd run scene:check -- --verify-only`。构建过程复用白板的正式宿主与内嵌资源。控制面板置于画布之外，避免测量文字的改变触发布局。

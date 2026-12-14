@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f7f3">
 <link rel="icon" href="data:,">
-<title>莎士比亚作品集 · Paper 长文本排版</title>
+<title>莎士比亚作品集 · Nuo 长文本排版</title>
 <style>
 :root {
   --ink:#192f2b; --muted:#536963; --green:#086858; --rule:#d1dcd5; --warm:#fffefa;
@@ -204,7 +204,7 @@ footer { padding:16px 0 22px; gap:16px; border-top:1px solid var(--rule) }
       <path d="M7 9h16M7 15h10M7 21h6" stroke="#fffdf5" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M23 14v6h-5m2-2.5L17.5 20l2.5 2.5" stroke="#f4c078" stroke-width="2" fill="none"/>
     </svg>
-    <b>Paper</b><span>排版实验室</span>
+    <b>Nuo</b><span>排版实验室</span>
   </div>
   <nav><a href="#reader">阅读预览</a><a href="#results">整书实测 ↓</a></nav>
 </header>
@@ -293,7 +293,7 @@ footer { padding:16px 0 22px; gap:16px; border-top:1px solid var(--rule) }
     <p>文本来自 <a href="https://www.gutenberg.org/ebooks/100" target="_blank" rel="noopener">Project Gutenberg #100</a>。测试使用正文，跳过电子书说明和目录。<a id="source" download="pg100.txt">保存含声明与许可的原始文本</a></p>
   </div>
 </main>
-<footer><span>Paper · 长文本排版对照</span><a href="#top">回到顶部 ↑</a></footer>
+<footer><span>Nuo · 长文本排版对照</span><a href="#top">回到顶部 ↑</a></footer>
 <!--BOOK_BUNDLE-->
 <script>
 (() => {
@@ -424,7 +424,7 @@ footer { padding:16px 0 22px; gap:16px; border-top:1px solid var(--rule) }
     el('place').textContent='第 '+format(index+1)+' / '+format(blocks.length)+' 块　·　'+format(Array.from(opts.text).length)+' 字符'
     try {
       const start=performance.now()
-      const result=window.paperAB.layout(engine,opts)
+      const result=window.nuoAB.layout(engine,opts)
       const ms=performance.now()-start
       const lines=result.lines
       const oldSpan=Math.max(1,sheet.scrollHeight-sheet.clientHeight)
@@ -526,7 +526,7 @@ footer { padding:16px 0 22px; gap:16px; border-top:1px solid var(--rule) }
   el('characters').textContent=format(meta.characters)
   el('blocks').textContent=format(blocks.length)
   el('total').textContent=String(blocks.length)
-  if(!blocks.length || typeof window.paperAB?.layout!=='function') {
+  if(!blocks.length || typeof window.nuoAB?.layout!=='function') {
     fail('当前文件未载入原文或排版引擎。')
     return
   }

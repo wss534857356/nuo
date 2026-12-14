@@ -11,14 +11,14 @@ const opts = {
   bundle:true,format:'iife',platform:'browser',target:'es2022',jsx:'automatic',minify:true,
   legalComments:'inline',define:{__DEV__:'false','process.env.NODE_ENV':'"production"'},
   alias:{'react':resolve('node_modules/react'),'react-dom':resolve('node_modules/react-dom'),
-    '@paper/renderer':packages+'/renderer/index.ts','@paper/components':packages+'/components/index.tsx',
-    '@paper/platform-web':packages+'/platform-web/index.ts','@paper/protocol':packages+'/protocol/index.ts'},
+    '@nuo/renderer':packages+'/renderer/index.ts','@nuo/components':packages+'/components/index.tsx',
+    '@nuo/platform-web':packages+'/platform-web/index.ts','@nuo/protocol':packages+'/protocol/index.ts'},
 }
 const html='<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,">'+
   '<style>html,body,#app{width:100%;height:100%;margin:0;overflow:hidden;background:white}#app{display:flex;position:relative;flex-direction:column}</style>'+
   '<link rel="stylesheet" href="style.css"></head><body><div id="app"></div><script src="main.js"></script></body></html>'
 const sha=async p=>createHash('sha256').update(await readFile(p)).digest('hex')
-function paperTools(extended,probe,skipEqual){
+function nuoTools(extended,probe,skipEqual){
   return {name:'isolated-sizing',setup(builder){
     if(skipEqual) builder.onLoad({filter:/platform-web[\\/]widgets\.ts$/},async({path})=>{
       const needle='entry.node = w\n    style(el, w)'
@@ -61,8 +61,9 @@ function paperTools(extended,probe,skipEqual){
       if(probe){
         if(file==='renderer/layout.ts'){
           replace('const items:Item[]','globalThis.phase("compute");const items:Item[]')
-          replace('const input = layoutPacket','globalThis.phase("packet");const input = layoutPacket')
-          replace('const code = host.core.layout','globalThis.phase("layout",input.byteLength);const code = host.core.layout')
+          replace('const code=host.core.layout(layoutPacket(records,width,height),bytes)',
+            'globalThis.phase("packet");const input=layoutPacket(records,width,height);'+
+            'globalThis.phase("layout",input.byteLength);const code=host.core.layout(input,bytes)')
           replace('if(code) throw','globalThis.phase("afterLayout");if(code) throw')
         }
         if(file==='core/wasm.ts'){
@@ -75,14 +76,14 @@ function paperTools(extended,probe,skipEqual){
   }}
 }
 for(const variant of ['dom','rnw','paper','extended','probe','diff']){
-  const paper=!['dom','rnw'].includes(variant)
+  const isNuo=!['dom','rnw'].includes(variant)
   const dir='build/scale/'+variant
   await mkdir(dir,{recursive:true})
   await writeFile(dir+'/index.html',html)
   await build({...opts,define:{...opts.define,IS_RNW:String(variant==='rnw'),PROBE:String(variant==='probe')},
-    entryPoints:[paper?'scale/paper.tsx':'scale/dom.tsx'], outfile:dir+'/main.js',
-    plugins:paper?[paperTools(variant==='extended',variant==='probe',variant==='diff')]:[]})
-  if(paper){
+    entryPoints:[isNuo?'scale/nuo.tsx':'scale/dom.tsx'], outfile:dir+'/main.js',
+    plugins:isNuo?[nuoTools(variant==='extended',variant==='probe',variant==='diff')]:[]})
+  if(isNuo){
     await copyFile(packages+'/platform-web/style.css',dir+'/style.css')
     await copyFile(variant==='extended'?'core/build/extended/scene.wasm':runtime+'/build/unified/scene.wasm',dir+'/scene.wasm')
     for(const f of ['canvaskit.js','canvaskit.wasm'])await copyFile('node_modules/canvaskit-wasm/bin/'+f,dir+'/'+f).catch(()=>

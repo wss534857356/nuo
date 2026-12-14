@@ -1,10 +1,11 @@
+import { browserChoice } from '../browser.mjs'
 import {resolve} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const path = process.argv[2] || 'results/'+new Date().toISOString().slice(0,10)+'-scale'
-const b=await chromium.launch({headless:true,...(process.env.PAPER_BROWSER?{executablePath:process.env.PAPER_BROWSER}:{channel:'msedge'})})
+const b=await chromium.launch({headless:true,...browserChoice})
 try{
  for (const [width,height] of [[1280,900],[390,844]]){
   const p=await b.newPage({offline:true,viewport:{width,height}})

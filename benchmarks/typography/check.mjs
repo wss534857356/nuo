@@ -1,10 +1,11 @@
 import { launch } from '../../runtime/tests/browser-host/edge.mjs'
-import { readFile,writeFile } from 'node:fs/promises'
+import { readFile,writeFile,mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
+await mkdir('build',{recursive:true})
 const sha=data=>createHash('sha256').update(data).digest('hex')
 const summary=JSON.parse(await readFile('results/summary.json'))
 const manifest=JSON.parse(await readFile('results/web.json')).manifest
@@ -22,6 +23,8 @@ try{
     page.setDefaultTimeout(6000)
     await page.goto(new URL('./index.html',import.meta.url).href)
     await page.waitForSelector('html[data-ready=true]')
+    assert.match(await page.title(),/^Nuo/)
+    assert.equal(await page.locator('.brand strong').textContent(),'Nuo')
     const render=()=>page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))))
     await render()
     assert.equal(await page.locator('[data-engine] canvas').count(),3)
@@ -73,6 +76,6 @@ try{
     verified.push({width,standalone,issues})
     await page.close()
   }
-  await writeFile('results/offline.json',JSON.stringify({browser:browser.version(),page:sha(await readFile('index.html')),module:sha(module),verified},null,2)+'\n')
+  await writeFile('build/offline.json',JSON.stringify({browser:browser.version(),page:sha(await readFile('index.html')),module:sha(module),verified},null,2)+'\n')
   console.log('Offline page, module and both numeric binaries verified',verified.map(v=>v.width))
 }finally{await browser.close()}

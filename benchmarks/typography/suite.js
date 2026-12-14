@@ -3,6 +3,7 @@ import {createEngine,engines,prepareRich,installWeb} from './engines.js'
 import corpus from '../../docs/text-sweep.json'
 
 const mixed='清晨 06:45，潮水刚退。沿着海边的木栈道往北走，白鹭从礁石背后飞起。灯塔还亮着，地图上把这里标作 North Point。项目进度 75% · React 19.3.1。'
+// Preserve these benchmark strings, including the legacy name, for comparability.
 const article=(mixed+' Paper uses the same code on both platforms. ').repeat(28)
 const different=i=>({text:'第 '+(i+101)+' 项 · '+mixed+' '+(i*17+19)+' px'})
 const commonWidths=[81,120,155,178,199,221,256,301,336,379,412,448,512]
@@ -151,7 +152,7 @@ if(!isWindows){
       instances.clear()
     }
     document.fonts?.addEventListener('loadingdone',clear)
-    globalThis.paperAB={layout(engine,options){
+    globalThis.nuoAB={layout(engine,options){
       const {text,width,fontSize=16,lineHeight=21,maxLines=0}=options
       if(!instances.has(engine))instances.set(engine,createEngine(engine))
       const p=instances.get(engine).prepare({text,fontSize,lineHeight,maxLines})

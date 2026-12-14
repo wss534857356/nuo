@@ -33,7 +33,7 @@ export async function corpus(){
     if(!chunk.length)return
     // A work can end with several blank lines just beyond a chunk boundary.
     // Keep its last verse with them. Pretext counts an empty string as zero
-    // lines while Paper gives an empty paragraph one line.
+    // lines while Nuo gives an empty paragraph one line.
     if(!chunk.some(s=>s.trim())){
       const prior=blocks.pop().split('\n')
       do {chunk.unshift(prior.pop())} while(prior.length && !chunk[0].trim())

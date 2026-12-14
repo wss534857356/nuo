@@ -1,3 +1,4 @@
+import { browserChoice } from '../browser.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
@@ -20,8 +21,7 @@ const rounds=smoke?1:Number(process.env.ROUNDS||3)
 const label=process.env.LABEL||(smoke?'smoke':'main')
 const out='build/scale-results/'+label
 await mkdir(out+'/screens',{recursive:true})
-const browser=await chromium.launch({headless:true,...(process.env.PAPER_BROWSER?
-  {executablePath:process.env.PAPER_BROWSER}:{channel:'msedge'}),args:['--mute-audio','--enable-unsafe-swiftshader']})
+const browser=await chromium.launch({headless:true,...browserChoice,args:['--mute-audio','--enable-unsafe-swiftshader']})
 const viewport={width:1000,height:600}
 const env={started:new Date().toISOString(),browser:browser.version(),os:os.release(),cpu:os.cpus()[0].model,
   node:process.version,viewport,deviceScaleFactor:1,groups,rounds,smoke}

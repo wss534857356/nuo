@@ -1,3 +1,4 @@
+import { browserChoice } from '../browser.mjs'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
@@ -11,8 +12,7 @@ const frozen=process.argv.includes('--frozen')
 const out=join(dir,frozen?'../build/lazy-replay/results':'../build/lazy-candidate/results')
 await mkdir(out,{recursive:true})
 const {server,files,base}=await start([],frozen)
-const browser=await chromium.launch({headless:true,...(process.env.PAPER_BROWSER?
-  {executablePath:process.env.PAPER_BROWSER}:{channel:'msedge'})}).catch(error=>{server.close();throw error})
+const browser=await chromium.launch({headless:true,...browserChoice}).catch(error=>{server.close();throw error})
 const raw=[]
 const env={started:new Date().toISOString(),browser:browser.version(),os:os.release(),cpu:os.cpus()[0].model,
   node:process.version,viewport,dpr:1,rounds,cache:'new context, Network.setCacheDisabled, no-store',gzip:6}

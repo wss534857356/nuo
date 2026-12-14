@@ -135,7 +135,7 @@ internal static class Program
                 (name,assembly,where)=>name=="pretext.dll"?module.Value:IntPtr.Zero);
             var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
             // The same offscreen verification window and SessionStore used by
-            // PaperHost. Construct Runtime before Loaded to suppress app boot.
+            // NuoHost. Construct Runtime before Loaded to suppress app boot.
             var window=new MainWindow(new Manifest("text-bench","Text benchmark",1000,600,300,200,null,null),true)
                 {Opacity=0};
             var runtime=new RuntimeHost(window,window.Store);

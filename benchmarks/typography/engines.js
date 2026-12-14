@@ -15,7 +15,7 @@ export function installWeb(scene,compiled){
   return {portLinearBytes:port.memory.buffer.byteLength}
 }
 
-// Pretext supplies lines. Ellipsis is a separate Paper policy shared by both
+// Pretext supplies lines. Ellipsis is a separate Nuo policy shared by both
 // Pretext paths. Keep whole graphemes and measure the final suffix as painted.
 function ellipsize(host,line,width,size){
   const units=host.graphemes(line.text)
@@ -118,7 +118,7 @@ export function createEngine(which){
 export function prepareRich(){
   const items=Array.from({length:12},(_,i)=>[
     {text:'图层 '+(i+1)+' · ',font:font(16)},
-    {text:'Paper ',font:font(18)},
+    {text:'Paper ',font:font(18)}, // Fixed rich-text sample from the recorded run.
     {text:'测量与断行 ',font:font(16)},
     {width:18}
   ]).flat()

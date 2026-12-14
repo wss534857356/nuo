@@ -35,7 +35,7 @@
 | Windows 跳读单块中位数，毫秒 | 23.89 | 28.08 | 39.44 |
 | Windows 原行扫描后 JS 堆增量，MiB | 2.68 | 29.04 | 30.61 |
 
-- **原行**保留硬换行和空行。两端沿用 Paper 的空白规则，合并行内空格、去掉行首尾空格。因此 320 px 整书分块扫描与单句柄 pre-wrap 测试的行数有差异。
+- **原行**保留硬换行和空行。两端沿用 Nuo 的空白规则，合并行内空格、去掉行首尾空格。因此 320 px 整书分块扫描与单句柄 pre-wrap 测试的行数有差异。
 - **连续正文**将每块内的换行和空白合并成一个空格，保留块边界及所有词项。这能测试引擎自行选择断点时的开销。
 - **首排**将逐块准备和 640 px 首次生成行文字的用时相加。每块排完立即复用当前度量按 320 px 再排一次，将这些操作相加得到改宽时间。这里没有假定能把全书的准备数据一直保留在缓存中。分块计时排除了文件读取、宿主启动、签名校验、React 提交、绘制和滚动。每块都读取时钟，极短操作受时钟粒度与桥接开销影响。
 - **跳读**取全书均匀分布的 40 个位置。每处首次排 480 px，连续改宽 12 次，再重复命中 200 次。P50 与 P95 针对这些位置计算。JS 堆差值在输入加载及预热后、扫描结束后分别强制 GC 再读，包含保留缓存和校验记录。原生工作集、托管堆和 Wasm 线性内存另计。[测试负载](./suite.js) · [测量入口](./run.mjs)
@@ -43,7 +43,7 @@
 
 ## 分行一致性
 
-**生产适配器回放**　[production.mjs](./production.mjs) 直接打包 Paper 的默认 Pretext 适配器，在 Edge 和隔离的 WPF 宿主中分别重排原始行版本。每个平台在 640、320 两个宽度下的全部 1,863 块均与该平台此前的 B 组签名一致。[回放结果](./results/production.json)仅检查行文字与宽度，不测绘制或耗时。按下方步骤准备好测量环境后，可在 `benchmarks/typography` 执行 `node books/production.mjs`。
+**生产适配器回放**　[production.mjs](./production.mjs) 直接打包 Nuo 的默认 Pretext 适配器，在 Edge 和隔离的 WPF 宿主中分别重排原始行版本。每个平台在 640、320 两个宽度下的全部 1,863 块均与该平台此前的 B 组签名一致。[回放结果](./results/production.json)仅检查行文字与宽度，不测绘制或耗时。按下方步骤准备好测量环境后，可在 `benchmarks/typography` 执行 `node books/production.mjs`。
 
 每块记录行数、两种按行加入分隔符的文字摘要，以及量化至百万分之一逻辑像素的行宽摘要。签名计算在计时区间之外。按平台、模式和宽度分别对照，Pretext JS 和移植版的所有块签名一致。PTX1 与 Pretext 有各自的换行策略，Web 320 px 原行测试中有 187 块的分行不同。
 
@@ -55,7 +55,7 @@
 
 ## 复跑
 
-从仓库根目录按 [Paper 基准环境](../README.md#复跑)安装 runtime 和 benchmarks/typography 的依赖并构建两个宿主。随后在 `benchmarks/typography` 下运行。
+从仓库根目录按 [Nuo 基准环境](../README.md#复跑)安装 runtime 和 benchmarks/typography 的依赖并构建两个宿主。随后在 `benchmarks/typography` 下运行。
 
 ~~~powershell
 npm.cmd run books:run
@@ -64,4 +64,4 @@ npm.cmd run books:page
 
 第一条命令下载并核对固定版原文，运行两种全量扫描、跳读、单句柄测试和窄栏差异回放。第二条命令使用保存的结果生成 `runtime/dist/shakespeare.html` 并离线验证。已有结果时可以仅运行第二条命令。原始数据和校验和位于 [results](./results/)，每个 `.json.gz` 都是对应扫描的逐块签名。
 
-若在线版本更新，可从已有离线阅读器下载原始文件到 `benchmarks/typography/build/books/pg100.txt` 后复跑。不要在未核对正文和章节切分的情况下将新版测量与旧版混合。
+新版阅读器验收结果写入 `build/books/offline.json`，相对于 `benchmarks/typography`。旧版页面哈希保留在[原始离线验收](./results/offline.json)中。若在线版本更新，可从已有离线阅读器下载原始文件到 `benchmarks/typography/build/books/pg100.txt` 后复跑。不要在未核对正文和章节切分的情况下将新版测量与旧版混合。

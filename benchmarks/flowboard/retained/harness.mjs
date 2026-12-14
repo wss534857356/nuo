@@ -1,3 +1,4 @@
+import { browserChoice } from '../browser.mjs'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
@@ -56,7 +57,7 @@ export async function start(targets) {
     res.writeHead(200, { 'content-type': item.type, 'cache-control': 'no-store' }).end(item.bytes)
   })
   const browser = await chromium.launch({ headless: true, args: ['--mute-audio'],
-    ...(process.env.PAPER_BROWSER ? { executablePath: process.env.PAPER_BROWSER } : { channel: 'msedge' }) })
+    ...browserChoice })
   await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok))
   const base = 'http://127.0.0.1:' + server.address().port
   return {

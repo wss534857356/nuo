@@ -45,7 +45,7 @@ function exec(file,args) {
   if(result.error) throw result.error
   if(result.status!==0) throw Error(file+' exited '+result.status)
 }
-const locations=[join(tmpdir(),'react-nativeui-sdk'),join(tmpdir(),'paper-runtime-sdk'),join(dir,'tools/react-nativeui-sdk')]
+const locations=[join(tmpdir(),'react-nativeui-sdk'),join(tmpdir(),'nuo-runtime-sdk'),join(tmpdir(),'paper-runtime-sdk'),join(dir,'tools/react-nativeui-sdk')]
 const cached=locations.map(s=>join(s,'10.0.405','dotnet.exe'))
 let sdk=process.env.NATIVEUI_DOTNET || cached.find(f=>existsSync(f))
 if(!sdk){
@@ -66,11 +66,11 @@ exec(sdk,['publish','Host.csproj','-c','Release','-r','win-x64','--self-containe
 await copyFile(scene,join(out,'scene.dll'))
 const sdkVersion=spawnSync(sdk,['--version'],{env,encoding:'utf8',windowsHide:true,cwd:source}).stdout.trim()
 const hashes={}
-for (const file of ['PaperHost.exe','PaperHost.dll','ClearScript.Core.dll','ClearScript.V8.dll','ClearScriptV8.win-x64.dll','scene.dll'])
+for (const file of ['NuoHost.exe','NuoHost.dll','ClearScript.Core.dll','ClearScript.V8.dll','ClearScriptV8.win-x64.dll','scene.dll'])
   hashes[file]=sha(await readFile(join(out,file)))
 if (hashes['scene.dll']!==sha(await readFile(scene))) throw Error('PTX1 DLL copy failed')
 await writeFile(join(dir,'build.json'),JSON.stringify({
   sdkVersion,source:'runtime/packages/platform-windows',scene:'runtime/dist/typography/windows/scene.dll',
   sources,harness:sha(await readFile(join(here,'Benchmark.cs'))),hashes
 },null,2)+'\n')
-console.log('Built isolated native text benchmark: '+join(out,'PaperHost.exe'))
+console.log('Built isolated native text benchmark: '+join(out,'NuoHost.exe'))

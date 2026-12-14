@@ -26,7 +26,7 @@ for(const platform of ['web','windows']){
   try{
     const data={
       platform,date:new Date().toISOString(),node:process.version,os:os.release(),cpu:os.cpus()[0].model,
-      version:web?.version??'PaperHost (ClearScript V8)',manifest,orders,rounds:[],memory:[]
+      version:web?.version??'NuoHost (ClearScript V8)',manifest,orders,rounds:[],memory:[]
     }
     if(native){
       data.windows=JSON.parse(await readFile('build/windows/build.json'))

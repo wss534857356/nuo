@@ -1,6 +1,6 @@
 // A plain React app. Only the panel below reads the host's measurements.
 {
-  const {React,components:{Window,SceneView,Rect},runtime:{useViewport}}=Paper
+  const {React,components:{Window,SceneView,Rect},runtime:{useViewport}}=globalThis.Nuo
   const h=React.createElement
   const button=id=>document.getElementById(id)
   const palette=[
@@ -45,7 +45,7 @@
     else rects.push(marker)
     extras.forEach((id,i)=>rects.push(h(Rect,{key:id,id,x:60+i*72,y:296+(i%3)*9,
       width:56,height:38,fill:'#ffdc70dd'})))
-    return h(Window,{title:'Paper · 场景增量更新实验',background:'#102e2c'},
+    return h(Window,{title:'Nuo · 场景增量更新实验',background:'#102e2c'},
       h(SceneView,{width,height,viewBox:[0,0,1000,400],testId:'field'},rects))
   }
   new MutationObserver(()=>{
@@ -60,5 +60,5 @@
     button('summary').textContent='第 '+d.revision+' 版 · '+({full:'全量绘制',dirty:'局部重绘',reuse:'复用已有像素'})[d.rasterMode]+
       ' · 同规模完整快照 '+fmt(full)+' B'
   }).observe(button('app'),{subtree:true,attributes:true,attributeFilter:['data-revision','data-raster-mode']})
-  Paper.start(Lab,{id:'scene-lab',title:'Paper 场景实验',width:1000,height:400,minWidth:1,minHeight:1})
+  globalThis.Nuo.start(Lab,{id:'scene-lab',title:'Nuo 场景实验',width:1000,height:400,minWidth:1,minHeight:1})
 }

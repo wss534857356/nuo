@@ -69,21 +69,21 @@ function inCanvas(graph,s) {
 }
 assert.ok(transformed.includes('const s={...size(width,height),rangeX,rangeY}'))
 assert.equal(card(transformed),card(original))
-const shim = {react:'React','react/jsx-runtime':'jsx','@paper/components':'components','@paper/runtime':'runtime'}
+const shim = {react:'React','react/jsx-runtime':'jsx','@nuo/components':'components','@nuo/runtime':'runtime'}
 const common = {
   absWorkingDir:process.cwd(),
   platform:'browser',target:'es2022',bundle:true,format:'iife',minify:true,jsx:'automatic',
   metafile:true,legalComments:'inline',define:{'process.env.NODE_ENV':'"production"'},
 }
 const app = await build({...common, outfile:output+prefix+'app.js', stdin:{
-  contents:'import App from "./App.tsx"; globalThis.Paper.start(App,' +
+  contents:'import App from "./App.tsx"; globalThis.Nuo.start(App,' +
     (await readFile(resolve(flow,'app.json'),'utf8')) + ')',
   sourcefile:'benchmark.ts',loader:'ts',resolveDir:flow,
 },plugins:[{
   name:'shared-business-file',
   setup(b){
-    b.onResolve({filter:/^[^./]/},({path})=>Object.hasOwn(shim,path)?{path,namespace:'paper'}:undefined)
-    b.onLoad({filter:/.*/,namespace:'paper'},({path})=>({contents:'module.exports=globalThis.Paper.'+shim[path]}))
+    b.onResolve({filter:/^[^./]/},({path})=>Object.hasOwn(shim,path)?{path,namespace:'nuo'}:undefined)
+    b.onLoad({filter:/.*/,namespace:'nuo'},({path})=>({contents:'module.exports=globalThis.Nuo.'+shim[path]}))
     b.onLoad({filter:/App\.tsx$/},({path})=>{
       assert.equal(path,resolve(flow,'App.tsx'))
       return {contents:transformed,loader:'tsx',resolveDir:flow}

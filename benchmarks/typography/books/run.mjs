@@ -23,7 +23,7 @@ const bina=await readFile('../../../runtime/dist/typography/web/scene.wasm')
 const binc=await readFile('../build/port/pretext.wasm')
 const hashes={suite:sha(src),chunks:meta.chunksSHA256,scene:sha(bina),port:sha(binc),
   native:sha(await readFile('../build/windows/bin/scene.dll')),dll:sha(await readFile('../build/port/pretext.dll')),
-  host:sha(await readFile('../build/windows/bin/PaperHost.dll'))}
+  host:sha(await readFile('../build/windows/bin/NuoHost.dll'))}
 const b64=b=>b.toString('base64')
 process.env.NATIVEUI_BENCH_TIMEOUT_MS??='900000'
 const filter=pool=>args.some(k=>pool.includes(k))?pool.filter(k=>args.includes(k)):pool
@@ -33,11 +33,11 @@ async function runWeb(browser,config) {
   try{
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
-    await page.route('**/*',r=>r.request().url()==='https://paper.test/'?r.fulfill({
+    await page.route('**/*',r=>r.request().url()==='https://nuo.test/'?r.fulfill({
       status:200,contentType:'text/html',body:'<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><body></body></html>',
       headers:{'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'}
     }):r.abort())
-    await page.goto('https://paper.test/')
+    await page.goto('https://nuo.test/')
     await page.addScriptTag({content:src})
     await page.evaluate(([a,c,config])=>{
       globalThis.bookInput=config

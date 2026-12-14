@@ -2,7 +2,7 @@ import {fileURLToPath} from 'node:url'
 import {readFile,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {launch} from '../../../runtime/tests/browser-host/edge.mjs'
-import {sha,corpus} from './source.mjs'
+import {sha,corpus,dir} from './source.mjs'
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const file=new URL('../../../runtime/dist/shakespeare.html',import.meta.url)
@@ -15,10 +15,14 @@ try {
     const errors=[]
     const p=await browser.newPage({viewport:{width,height},offline:true})
     p.setDefaultTimeout(10000)
+    // Parsing the embedded complete text can exceed the action timeout on a cold disk.
+    p.setDefaultNavigationTimeout(45000)
     p.on('pageerror',e=>errors.push(e.message))
     p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
     await p.goto(file.href)
     await p.waitForSelector('html[data-ready=true]')
+    assert.match(await p.title(),/Nuo/)
+    assert.equal(await p.locator('.brand b').textContent(),'Nuo')
     assert.equal(await p.locator('#chapter option').count(),meta.chapters.length)
     assert.equal(await p.locator('#reports tbody tr').count(),22)
     assert.equal(await p.locator('#blocks').textContent(),'1,863')
@@ -91,5 +95,5 @@ try {
   }
   const result={edge:browser.version(),reader:sha(await readFile(file)),body:meta.bodySHA256,reports}
   console.log(result)
-  await writeFile('results/offline.json',JSON.stringify(result,null,2)+'\n')
+  await writeFile(dir+'offline.json',JSON.stringify(result,null,2)+'\n')
 }finally{await browser.close()}

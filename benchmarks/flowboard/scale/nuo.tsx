@@ -1,6 +1,6 @@
-import {mountRenderer} from '@paper/renderer'
-import {Stack, Row, Column, Path, Rect, SceneView, Window} from '@paper/components'
-import {createWebHost} from '@paper/platform-web'
+import {mountRenderer} from '@nuo/renderer'
+import {Stack, Row, Column, Path, Rect, SceneView, Window} from '@nuo/components'
+import {createWebHost} from '@nuo/platform-web'
 import {colors, linePath} from './format.ts'
 
 function scene(kind:number,depth:number,v:Int32Array){

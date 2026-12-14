@@ -1,3 +1,4 @@
+import { browserChoice } from '../browser.mjs'
 import { chromium } from 'playwright-core'
 import { createServer } from 'node:http'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -45,8 +46,7 @@ const server=createServer((req,res)=>{
   if(!f)return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':f.type,'Cache-Control':'no-store'}).end(f.bytes)
 })
-const browser=await chromium.launch({headless:true,...(process.env.PAPER_BROWSER?
-  {executablePath:process.env.PAPER_BROWSER}:{channel:'msedge'})})
+const browser=await chromium.launch({headless:true,...browserChoice})
 await new Promise((ok,bad)=>server.once('error',bad).listen(0,'127.0.0.1',ok))
 const base='http://127.0.0.1:'+server.address().port
 const env={utc:new Date().toISOString(),browser:browser.version(),cpu:os.cpus()[0].model,

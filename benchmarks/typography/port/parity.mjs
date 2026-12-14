@@ -20,8 +20,9 @@ const bundle = await build({
   `},
   format:'iife', bundle:true, write:false, target:'es2022', platform:'browser',
 })
-const browser = await chromium.launch({headless:true, ...(process.env.PAPER_BROWSER ?
-  {executablePath:process.env.PAPER_BROWSER} : {channel:'msedge'})})
+const executablePath = process.env.NUO_BROWSER || process.env.PAPER_BROWSER
+const browser = await chromium.launch({headless:true, ...(executablePath ?
+  {executablePath} : {channel:'msedge'})})
 let browserResult
 try {
   const page = await browser.newPage({offline:true})

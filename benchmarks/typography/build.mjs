@@ -24,4 +24,4 @@ for(const [name,file] of Object.entries({
   manifest.files[name]={bytes:data.length,gzip:gzipSync(data).length,sha256:createHash('sha256').update(data).digest('hex')}
 }
 await writeFile('build/manifest.json',JSON.stringify(manifest,null,2)+'\n')
-console.log('Paper text benchmark built',manifest.pretext,manifest.files.suite.bytes,'bytes')
+console.log('Nuo text benchmark built',manifest.pretext,manifest.files.suite.bytes,'bytes')

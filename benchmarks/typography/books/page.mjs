@@ -19,7 +19,7 @@ const entry=await build({absWorkingDir:process.cwd(),bundle:true,write:false,min
     import {createEngine,installWeb} from '../engines.js'
     installWeb('${scene.toString('base64')}','${port.toString('base64')}')
     const engines=new Map()
-    window.paperAB={layout(id,opts){
+    window.nuoAB={layout(id,opts){
       if(!engines.has(id)) engines.set(id,createEngine(id))
       const p=engines.get(id).prepare(opts)
       const value=p.layout(opts.width)

@@ -164,10 +164,12 @@ const root = document.getElementById('app')!
 document.body.style.margin = '0'
 Object.assign(root.style, { width: '100vw', height: '100dvh' })
 const components = { Window, Row, Stack, Button, Text, Image, Spacer, Path, DragArea }
-Object.assign(globalThis, { Paper: {
+const Nuo = {
   React, jsx, components, runtime: { useViewport },
   start(App: React.ComponentType, meta: { title: string }) {
     document.title = meta.title
     createRoot(root).render(<App />)
   }
-} })
+}
+// Measured bundles in the archived comparison still call the previous global.
+Object.assign(globalThis, { Nuo, Paper: Nuo })

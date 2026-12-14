@@ -1,4 +1,4 @@
-// A separate capacity probe. No chunking, normalization or Paper wrapper.
+// A separate capacity probe. No chunking, normalization or Nuo wrapper.
 import {build} from 'esbuild'
 import {fileURLToPath} from 'node:url'
 import {writeFile,mkdir} from 'node:fs/promises'
@@ -13,7 +13,8 @@ const code=await build({absWorkingDir:process.cwd(),write:false,format:'iife',bu
   stdin:{resolveDir:process.cwd(),contents:`import {prepareWithSegments,layout,layoutWithLines,setLocale} from '@chenglou/pretext'
     setLocale('zh-CN')
     globalThis.pt={prepareWithSegments,layout,layoutWithLines}`}})
-const browser=await chromium.launch({...(process.env.PAPER_BROWSER ? {executablePath:process.env.PAPER_BROWSER}:{channel:'msedge'}),
+const executablePath=process.env.NUO_BROWSER || process.env.PAPER_BROWSER
+const browser=await chromium.launch({...(executablePath ? {executablePath}:{channel:'msedge'}),
   headless:true,args:['--mute-audio','--js-flags=--max-old-space-size=768']})
 const timer=setTimeout(()=>browser.close(),150000)
 try{

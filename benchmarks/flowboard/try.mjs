@@ -26,9 +26,13 @@ for(const core of [latest.core,latest.wasm]){
   const mod=new WebAssembly.Module(Buffer.from(core,'base64'))
   assert.ok(WebAssembly.Module.exports(mod).some(e=>e.name==='pdg_move'))
 }
+// Render the current report labels without rewriting the archived report
+// or any historical metrics, IDs and hashes.
+const metrics=JSON.parse(await text('results/2026-12-14-scale/metrics.json'))
+const report=(await text('scale/report.html')).replace('__BENCH_DATA__',()=>JSON.stringify(metrics).replaceAll('<','\\u003c'))
 const bundle = {
   latest,
-  report: await text('results/2026-12-14-scale/report.html'),
+  report,
   paper:await text('cards/build/host-wide.js'),
   rnw:await text('build/rnw/host.js'),
   style:await text('build/paper/style.css'),

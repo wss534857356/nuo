@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { launch } from '../../../runtime/tests/browser-host/edge.mjs'
 
 const url=new URL('../../../runtime/dist/scene-lab.html',import.meta.url)
+const verifyOnly=process.argv.includes('--verify-only')
 const browser=await launch()
 const actions=['start','move','layer','move','layer','insert','insert','remove','remove','rename','palette','move']
 const expected=[28044,72,72,72,72,72,72,44,44,40,28044,72]
@@ -36,6 +37,8 @@ async function run(viewport,deviceScaleFactor,full) {
       }})
     },full)
     await page.goto(url.href)
+    await page.waitForFunction(()=>document.title.includes('Nuo'))
+    assert.equal((await page.locator('.mast b').textContent()).trim(),'Nuo')
     const frames=[]
     for (const [i,action] of actions.entries()){
       if(i) await page.locator('#'+action).click()
@@ -56,7 +59,7 @@ async function run(viewport,deviceScaleFactor,full) {
       assert.equal(sample.mode,full || action==='start' || action==='palette'?'full':action==='rename'?'reuse':'dirty')
       if(!full && action==='move') assert.ok(sample.drawn>0 && sample.drawn<100)
       if(action==='rename') assert.equal(sample.label,'移动方块 1')
-      if(!full && i===1 && deviceScaleFactor===1)
+      if(!verifyOnly && !full && i===1 && deviceScaleFactor===1)
         await page.screenshot({path:fileURLToPath(new URL('./preview.png',import.meta.url)),fullPage:true})
       frames.push({action,...sample})
     }
@@ -75,5 +78,5 @@ try{
     console.log(width,dpr,'all',frames.length,'frames match full repaint',frames[1])
     results.push({width,height,dpr,frames,reference})
   }
-  await writeFile(new URL('./checks.json',import.meta.url),JSON.stringify({engine:browser.version(),results},null,2)+'\n')
+  if (!verifyOnly) await writeFile(new URL('./checks.json',import.meta.url),JSON.stringify({engine:browser.version(),results},null,2)+'\n')
 }finally{await browser.close()}

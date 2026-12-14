@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paper · 白板与渲染性能实测</title>
+<title>Nuo · 白板与渲染性能实测</title>
 <style>
 :root{--ink:#183630;--sub:#506660;--line:#d7e0dc;--accent:#126759;--paper:#f4f6f2}
 *{box-sizing:border-box}
@@ -46,7 +46,7 @@ footer{margin-top:12px}a{color:#156958}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <main>
-<header><span>PAPER &nbsp; / &nbsp; WEB BENCHMARK</span><span id="date"></span></header>
+<header><span>Nuo &nbsp; / &nbsp; WEB BENCHMARK</span><span id="date"></span></header>
 <h1>1,000 张卡片，只有 15 张看得见</h1>
 <p>在这个白板里，决定拖动是否流畅的首要因素是挂载了多少张卡片。两个实现只保留可见卡片后，拖动时的主线程开销都减少了 97% 以上。</p>
 <div class="summary" id="facts"></div>
@@ -69,7 +69,7 @@ footer{margin-top:12px}a{color:#156958}
 <li>复杂卡片保留原始 JSX、文本、图标、端口与三条连线。每轮真实鼠标输入 30 步，依次等待浏览器返回。每个实现每档 3 轮。屏外卡片仍在组件树里，除非明确标注裁剪。</li>
 <li>矩形对照在 1,000 × 600、DPR 1 的同一浏览器中，使用相同的坐标、颜色和更新序列。控件组逐项创建控件，画布组走绘制指令。Flutter CanvasKit 与单线程 Skwasm 分别验证了实际加载的引擎。</li>
 <li>主线程计时取 CDP TaskDuration 的增量，含采样和同窗口任务，不含全部 GPU 成本。更新间隔同时等框架确认和浏览器帧回调。没有物理屏幕呈现时间。不同渲染器的确认阶段不同，指标不能当作手指到屏幕的延迟。</li>
-<li>1 万个图元和 500 / 1,000 张完整卡片采用隔离的 Paper 扩容版。正式上限为每棵布局树 4,096 个 UI 节点、每块画布 4,096 个矩形。裁剪实验仅过滤不可见卡片，不涉及平移或缩放。</li>
+<li>1 万个图元和 500 / 1,000 张完整卡片采用隔离的 Nuo 扩容版。正式上限为每棵布局树 4,096 个 UI 节点、每块画布 4,096 个矩形。裁剪实验仅过滤不可见卡片，不涉及平移或缩放。</li>
 <li id="env"></li>
 </ul>
 </details>
@@ -79,16 +79,16 @@ footer{margin-top:12px}a{color:#156958}
 <script>
 const $=s=>document.getElementById(s)
 const data=JSON.parse($('source').textContent)
-const labels={paper:'Paper DOM',skia:'Paper Skia',rnw:'React Native Web',react:'React DOM',ck:'Flutter CanvasKit',sw:'Flutter Skwasm',ckPaint:'Flutter CanvasKit · 绘制',swPaint:'Flutter Skwasm · 绘制'}
+const labels={paper:'Nuo DOM',skia:'Nuo Skia',rnw:'React Native Web',react:'React DOM',ck:'Flutter CanvasKit',sw:'Flutter Skwasm',ckPaint:'Flutter CanvasKit · 绘制',swPaint:'Flutter Skwasm · 绘制'}
 const palette={paper:'#126758',skia:'#479482',rnw:'#675da7',react:'#785eb0',ck:'#326ca3',sw:'#468ab6',ckPaint:'#4a729c',swPaint:'#75a1c8'}
 const num=(v,d=2)=>v==null?'—':Number(v).toFixed(d)
 const n=v=>v.toLocaleString('en-US')
-const categories={cards:'复杂白板',matrix:'渲染对照',stages:'Paper 分段',diff:'更新优化',lazy:'首次加载',abi:'跨语言调用',memory:'内存'}
+const categories={cards:'复杂白板',matrix:'渲染对照',stages:'Nuo 分段',diff:'更新优化',lazy:'首次加载',abi:'跨语言调用',memory:'内存'}
 const roles={drag:'移动一个矩形',animation:'全部移动',update:'更新 1% 颜色',mount:'创建并清空',edges:'连线更新',flex:'嵌套布局'}
 const measures={taskMs:'主线程耗时 · ms',intervalP95:'更新间隔 P95 · ms',intervalP99:'更新间隔 P99 · ms',medianStepsPerSecond:'完成步数 / 秒'}
 const count=data.summary.length, cards=data.cards.filter(r=>r.size===1000)
 $('facts').innerHTML=[
-  ['Paper · 每步',num(cards[0].taskMs)+' → '+num(data.culled[0].taskMs),'毫秒 · 全挂载到视口裁剪'],
+  ['Nuo · 每步',num(cards[0].taskMs)+' → '+num(data.culled[0].taskMs),'毫秒 · 全挂载到视口裁剪'],
   ['RN Web · 每步',num(cards[1].taskMs)+' → '+num(data.culled[1].taskMs),'毫秒 · 相同输入轨迹'],
   ['白板启动',num(data.lazy.lazy.medianBodyBytes/1000,1)+' KB','HTTP 压缩响应正文 · 按需加载后']
 ].map(([a,b,c])=>'<div class="stat">'+a+'<strong>'+b+'</strong><small>'+c+'</small></div>').join('')
@@ -139,7 +139,7 @@ function render(){
     const name=r=>labels[r.target]+' · '+r.mode
     copy('同一张流程白板，改变挂载规模','总数据量 '+n(size)+' 张，视口固定可见 15 张。每次移动中心卡片，同时更新三条曲线。',
       '位置间隔依据读到实际更新的帧计算。每项为三轮中位数。Flutter 没有参与这组真实白板测试。',
-      size===1000?'保留全部图数据，只挂载视口内的 15 张卡片。两端均验证了 999 张未移动卡片的位置、三条边和可见画布像素。':'完整卡片包含多个控件。Paper 挂载了 '+n(rows[0].tree.widgets)+' 个 UI 节点。')
+      size===1000?'保留全部图数据，只挂载视口内的 15 张卡片。两端均验证了 999 张未移动卡片的位置、三条边和可见画布像素。':'完整卡片包含多个控件。Nuo 挂载了 '+n(rows[0].tree.widgets)+' 个 UI 节点。')
     plot(rows.map(r=>[name(r),r.taskMs,palette[r.target]]),'每次移动的主线程任务时间 · ms，越低越好')
     table(['实现','任务 ms','三轮范围 ms','位置间隔 P95 ms','位置变化 / 秒'],rows.map(r=>[name(r),num(r.taskMs),r.taskRange.map(x=>num(x)).join(' – '),num(r.updateIntervalP95,1),num(r.updatesHz,1)]))
   } else if(mode==='matrix'){
@@ -149,7 +149,7 @@ function render(){
     const note={mount:'一次操作包括创建和清空，间隔列只统计创建步骤。',update:'以相同置换选取每轮 1% 的元素交替换色，仍提交完整的场景描述。',drag:'一个矩形沿相同轨迹移动，其余保持静止。这里没有鼠标事件、文字、图标与连线。',animation:'所有矩形均改变位置，每步确认后才能推进。',edges:'一次提交一条共享路径，包含指定数量的直线段，不包含逐线命中。',flex:'按层交替行列，加入左上内边距。每次操作包含挂载和清空。'}[key]
     const unit=measures[metric]
     copy(roles[key]+' · '+n(size),note,
-      '每个实现 '+rows[0].runs+' 轮，合计 '+rows[0].visibleSteps+' 个非空样本。'+(rows.length===8?'前五行是控件树，后三行是画布。':'')+(rows[0].visibleSteps<100?'样本较少，尾百分位只作观察。':'')+(size===10000?'Paper 使用扩容实验版。':''),
+      '每个实现 '+rows[0].runs+' 轮，合计 '+rows[0].visibleSteps+' 个非空样本。'+(rows.length===8?'前五行是控件树，后三行是画布。':'')+(rows[0].visibleSteps<100?'样本较少，尾百分位只作观察。':'')+(size===10000?'Nuo 使用扩容实验版。':''),
       paired?'主线程时间和吞吐以一个完整周期为单位，单步间隔与成对任务时间的分母不同。':'主线程时间是各轮平均值的中位数。间隔取所有有效样本的百分位，包含等待刷新时机的时间。')
     plot(rows.map(r=>[labels[r.target],r[metric],palette[r.target]]),unit+(metric==='medianStepsPerSecond'?'，越高越好':'，越低越好'))
     table(['实现','主线程 ms','P95 ms','P99 ms','超过 25 ms','完成步数 / 秒'],rows.map(r=>[
@@ -171,10 +171,10 @@ function render(){
   } else if(mode==='stages'){
     const rows=data.breakdown.filter(r=>r.test.endsWith('-'+key+'-1000'))
     const fields={reactAndTree:'元素创建与 React 提交前段',layoutPrep:'遍历与属性整理',puiPack:'PUI1 编码及分配',puiKernel:'Wasm 排版调用',puiTransfer:'调用与复制的余项',readAndMap:'读取坐标、映射回调',writeWidgets:'宿主控件写入',rscPrepare:'场景准备与暂存',raster:'CanvasKit 光栅与替换',total:'从提交到宿主确认'}
-    copy('Paper 内部分段 · 1,000 个矩形','同一套输入，单独启用打点版本。列出每步的均值，单位毫秒。','打点区间是实现边界，可能含调度和分配。极短步骤受计时器精度限制，分项与总计可能存在间隙。',
+    copy('Nuo 内部分段 · 1,000 个矩形','同一套输入，单独启用打点版本。列出每步的均值，单位毫秒。','打点区间是实现边界，可能含调度和分配。极短步骤受计时器精度限制，分项与总计可能存在间隙。',
       'DOM 路径逐控件排版。Skia 路径只用两个布局节点，其余 1,000 个图元通过 RSC2 交给场景内核，因此布局阶段不能直接对等比较。')
-    plot(rows.map((r,i)=>[i===0?'Paper DOM':'Paper Skia',r.stats.total.mean,i===0?palette.paper:palette.skia]),'提交到宿主确认 · ms，不含整帧合成')
-    table(['区间','Paper DOM','Paper Skia'],Object.entries(fields).map(([k,name])=>[name,...rows.map(r=>num(r.stats[k]?.mean,3))]))
+    plot(rows.map((r,i)=>[i===0?'Nuo DOM':'Nuo Skia',r.stats.total.mean,i===0?palette.paper:palette.skia]),'提交到宿主确认 · ms，不含整帧合成')
+    table(['区间','Nuo DOM','Nuo Skia'],Object.entries(fields).map(([k,name])=>[name,...rows.map(r=>num(r.stats[k]?.mean,3))]))
   } else if(mode==='abi'){
     const r=data.hits.find(r=>r.n===size)
     const cells=[['Wasm · 逐条',r.wasmDirect],['Wasm · 批量',r.wasmBatch],['DLL · 逐条',r.dllDirect],['DLL · 批量',r.dllBatch]]

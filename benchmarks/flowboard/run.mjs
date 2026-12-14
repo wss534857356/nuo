@@ -1,3 +1,4 @@
+import { browserChoice } from './browser.mjs'
 import {chromium} from 'playwright-core'
 import {strict as assert} from 'node:assert'
 import {readFile,writeFile} from 'node:fs/promises'
@@ -8,8 +9,7 @@ process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const rounds=Number(process.env.ROUNDS||8)
 const steps=90
 const viewport={width:1140,height:740}
-const browser=await chromium.launch({headless:true,...(process.env.PAPER_BROWSER ?
-  {executablePath:process.env.PAPER_BROWSER}:{channel:'msedge'})})
+const browser=await chromium.launch({headless:true,...browserChoice})
 const {server,base,files}=await start()
 const quantile=(list,p)=>list.slice().sort((a,b)=>a-b)[Math.ceil(list.length*p)-1]
 const median=list=>{
