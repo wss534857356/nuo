@@ -1,5 +1,6 @@
 import { applySceneFrame, semanticsMatch, type Presentation, type Replace } from '@nuo/protocol'
-import { createRaster } from './raster.ts'
+import { createRaster, sceneScale, type RasterResult } from './raster.ts'
+import type { BitmapFrame } from './worker-raster.ts'
 import type { HostEvent, Widget } from '@nuo/runtime/host'
 import type { Drawing } from './resources.ts'
 
@@ -13,7 +14,7 @@ function fit(node: Widget, frame: Replace) {
   const border = node.borderWidth ?? 0
   const w = Math.max(0, node.width - 2 * border), h = Math.max(0, node.height - 2 * border)
   const [x, y, width, height] = frame.viewBox
-  const scale = Math.min(w / width, h / height)
+  const scale = sceneScale(node, frame)
   const left = (w - width * scale) / 2
   const top = (h - height * scale) / 2
   return {
@@ -29,10 +30,48 @@ function position(el: HTMLElement, x: number, y: number, width: number, height: 
   Object.assign(el.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' })
 }
 
+type Display = RasterResult<HTMLCanvasElement>
+function copyBitmap(previous: Display | null, { bitmap, mode, painted, dirtyPixels }: BitmapFrame): Display {
+  const { width, height } = bitmap
+  if (!width || !height || width > 4096 || height > 4096) throw Error('Invalid scene bitmap')
+  let canvas = previous?.canvas
+  if (!canvas || mode === 'full' || canvas.width !== width || canvas.height !== height) {
+    canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    canvas.setAttribute('aria-hidden', 'true')
+  }
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) throw Error('无法获取绘图上下文')
+  // A single copy replaces transparent pixels as well. The transport still
+  // owns the transferable and closes it after this synchronous presentation.
+  ctx.save()
+  try {
+    ctx.globalCompositeOperation = 'copy'
+    ctx.drawImage(bitmap, 0, 0)
+  } finally { ctx.restore() }
+  return { canvas, mode, painted, dirtyPixels }
+}
+
+// Resize may resend a full packet with the same stamp. Only raster dimensions
+// may change; the input scene and accessible actions must remain identical.
+function unchanged(previous: Snapshot, b: Replace, data: Presentation) {
+  const a = previous.frame
+  const labels = new Map(data.semantics.map(entry => [entry.id, entry.label]))
+  return previous.semantics.every(entry => labels.get(entry.id) === entry.label) &&
+    a.viewBox.every((v,i) => v === b.viewBox[i]) && a.rects.length === b.rects.length &&
+    a.rects.every((r,i) => {
+      const next = b.rects[i]
+      return r.id === next.id && r.x === next.x && r.y === next.y && r.width === next.width &&
+        r.height === next.height && r.flags === next.flags && r.fill === next.fill
+    })
+}
+
 // The presenter prepares a detached candidate. Keep the old bitmap, event
 // stamp and semantic buttons together if allocation or decoding fails.
-export function createScene(element: HTMLElement, drawing: Drawing, send: Send, initial: Widget) {
-  const raster = createRaster()
+export function createScene(element: HTMLElement, drawing: Drawing, send: Send, initial: Widget, remote = false) {
+  const raster = remote ? null : createRaster()
+  let displayed: Display | null = null
   let node = initial
   let disposed = false
   let active: Snapshot | null = null
@@ -42,6 +81,7 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
   let failure: HTMLElement | undefined
   const { token } = node
   function error(e: unknown) {
+    if (disposed) return
     if (!failure) {
       failure = document.createElement('div')
       failure.className = 'ui-retry'
@@ -76,11 +116,10 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
   element.onpointercancel = element.onlostpointercapture = e => {
     if (down?.id === e.pointerId) down = null
   }
-  function draw(next: Snapshot, redraw = false) {
+  function draw(next: Snapshot, redraw = false, pixels?: BitmapFrame) {
     const { frame, semantics } = next
     const view = fit(node, frame)
     const fragment = document.createDocumentFragment()
-    if (!drawing.current) throw Error('画布资源尚未就绪')
     const labels = new Map(semantics.map(entry => [entry.id, entry.label]))
     const [x, y, width, height] = frame.viewBox
     const focus = document.activeElement
@@ -118,10 +157,19 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
       fragment.append(region)
     }
     const base = !redraw && next.kind === 6 ? active?.frame ?? null : null
-    const { canvas, mode, painted, dirtyPixels } = raster.draw(drawing.current, node, frame, view.scale, base)
-    if (mode === 'full') {
+    // While waiting for the worker's new resolution, fit the prior bitmap
+    // and its semantic overlays to the new viewport with the same transform.
+    let nextDisplay = displayed
+    if (pixels) nextDisplay = copyBitmap(displayed, pixels)
+    else if (!remote) {
+      if (!drawing.current || !raster) throw Error('画布资源尚未就绪')
+      nextDisplay = raster.draw(drawing.current, node, frame, view.scale, base)
+    }
+    if (!nextDisplay) throw Error('Missing scene bitmap')
+    const { canvas, mode, painted, dirtyPixels } = nextDisplay
+    if (mode === 'full' || remote) {
       position(canvas, view.left, view.top, view.width, view.height)
-      if (node.pixelated) canvas.style.imageRendering = 'pixelated'
+      canvas.style.imageRendering = node.pixelated ? 'pixelated' : ''
     }
     if (redraw && failure) fragment.append(failure)
     else failure = undefined
@@ -129,6 +177,7 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
       element.replaceChildren(canvas, fragment)
     }
     down = null
+    displayed = nextDisplay
     active = next
     transform = view
     density = devicePixelRatio
@@ -144,13 +193,27 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
     element.dataset.dirtyPixels = String(dirtyPixels)
     restore?.focus({ preventScroll: true })
   }
-  function present(data: Presentation) {
+  function present(data: Presentation, pixels?: BitmapFrame) {
     if (disposed) throw Error('Inactive surface')
+    if (remote !== !!pixels) throw Error('Mismatched scene presentation mode')
     try {
       const frame = applySceneFrame(active?.frame ?? null, data.bytes)
       if (!semanticsMatch(frame, data)) throw Error('图形与辅助操作不一致')
       const kind = new DataView(data.bytes.buffer, data.bytes.byteOffset, data.bytes.byteLength).getUint16(4, true)
-      draw({ frame, semantics: data.semantics, kind, bytes: data.bytes.byteLength })
+      if (remote) {
+        if (frame.view !== token) throw Error('Wrong scene view')
+        if (active) {
+          const { session, revision } = active.frame
+          if (frame.session < session || (frame.session === session && frame.revision < revision)) {
+            throw Error('Stale scene bitmap')
+          }
+          if (frame.session === session && frame.revision === revision &&
+              (kind !== 1 || !unchanged(active, frame, data))) {
+            throw Error('Changed scene with duplicate revision')
+          }
+        }
+      }
+      draw({ frame, semantics: data.semantics, kind, bytes: data.bytes.byteLength }, false, pixels)
     } catch (e) {
       error(e)
       throw e
@@ -167,8 +230,11 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
         try { draw(active, true) } catch (e) { error(e) }
       }
     },
-    present,
+    present: (data: Presentation) => present(data),
+    presentBitmap: (data: Presentation, frame: BitmapFrame) => present(data, frame),
+    bitmapError: (message: string) => error(message),
     prepare(data: Presentation) {
+      if (remote) throw Error('Worker scenes require a bitmap')
       const swap = () => present(data)
       if (drawing.current) return swap
       element.setAttribute('aria-busy', 'true')
@@ -188,7 +254,8 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
     },
     dispose() {
       disposed = true
-      raster.dispose()
+      raster?.dispose()
+      displayed = null
       active = transform = down = null
       element.onpointerdown = element.onpointerup = element.onpointercancel = element.onlostpointercapture = null
       element.replaceChildren()

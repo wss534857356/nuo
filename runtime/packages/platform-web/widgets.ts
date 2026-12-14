@@ -145,7 +145,7 @@ function updateInput(el: HTMLInputElement, entry: Entry, w: Widget) {
 // The runtime has already resolved all layout. The platform keeps stable DOM
 // identities across frames, including during editing and composition.
 export function createWidgets(root: HTMLElement, drawing: Drawing, send: Send,
-  asset: (name: string) => string, report: (message: string, retry?: () => void) => void) {
+  asset: (name: string) => string, report: (message: string, retry?: () => void) => void, remote = false) {
   const entries = new Map<number, Entry>()
   const modal = document.createElement('dialog')
   const drag = createDrag(root, modal, send)
@@ -161,7 +161,7 @@ export function createWidgets(root: HTMLElement, drawing: Drawing, send: Send,
     else if (el instanceof HTMLButtonElement) {
       el.type = 'button'
       el.onclick = () => { if (el.isConnected) send({ kind: 'button', token: w.token }) }
-    } else if (w.kind === 'scene') entry.scene = createScene(el, drawing, send, w)
+    } else if (w.kind === 'scene') entry.scene = createScene(el, drawing, send, w, remote)
     else if (w.kind === 'drag') el.onpointerdown = e => drag.start(e, entry.node)
     return entry
   }

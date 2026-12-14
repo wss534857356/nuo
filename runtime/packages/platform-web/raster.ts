@@ -2,6 +2,20 @@ import type { CanvasKit, Surface } from 'canvaskit-wasm'
 import type { Replace, WireRect } from '@nuo/protocol'
 import type { Widget } from '@nuo/runtime/host'
 
+type Pixels = HTMLCanvasElement | OffscreenCanvas
+export type RasterResult<T extends Pixels> = {
+  canvas: T
+  mode: 'full' | 'dirty' | 'reuse'
+  painted: number
+  dirtyPixels: number
+}
+
+export function sceneScale(node: Widget, frame: Replace) {
+  const borders = 2 * (node.borderWidth ?? 0)
+  const [, , w, h] = frame.viewBox
+  return Math.max(0, Math.min((node.width - borders) / w, (node.height - borders) / h))
+}
+
 // Integer device-pixel bounds, excluding the right and bottom edges.
 type Bounds = [number, number, number, number]
 const halo = 2
@@ -48,11 +62,7 @@ function damage(before: Replace, next: Replace, width: number, height: number): 
   return clips
 }
 
-function create(kit: CanvasKit, width: number, height: number) {
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  canvas.setAttribute('aria-hidden', 'true')
+function create<T extends Pixels>(kit: CanvasKit, canvas: T) {
   // Keep CPU pixel transfers on a single backing implementation even after
   // repeated readback. Otherwise the browser can change alpha rounding.
   if (!canvas.getContext('2d',{willReadFrequently:true})) throw Error('无法获取绘图上下文')
@@ -107,7 +117,7 @@ function replay(kit: CanvasKit, surface: Surface, node: Widget, frame: Replace,
   return painted
 }
 
-function composite(front: HTMLCanvasElement, scratch: HTMLCanvasElement, clips: Bounds[]) {
+function composite(front: Pixels, scratch: Pixels, clips: Bounds[]) {
   const ctx = front.getContext('2d')!
   ctx.save()
   try {
@@ -120,8 +130,20 @@ function composite(front: HTMLCanvasElement, scratch: HTMLCanvasElement, clips: 
 }
 
 export function createRaster() {
-  let front: HTMLCanvasElement | undefined
-  let scratch: ReturnType<typeof create> | undefined
+  return createRasterBuffer((width, height) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    canvas.setAttribute('aria-hidden', 'true')
+    return canvas
+  })
+}
+
+// Both execution paths share exactly the same pixel geometry, clip policy
+// and CanvasKit replay. Only the allocation of the backing canvas differs.
+export function createRasterBuffer<T extends Pixels>(allocate: (width: number, height: number) => T) {
+  let front: T | undefined
+  let scratch: ReturnType<typeof create<T>> | undefined
   function dispose() {
     scratch?.surface.dispose()
     scratch=undefined
@@ -129,14 +151,14 @@ export function createRaster() {
   }
   return {
     dispose,
-    draw(kit: CanvasKit,node: Widget,frame: Replace,scale: number,before: Replace | null) {
+    draw(kit: CanvasKit,node: Widget,frame: Replace,scale: number,before: Replace | null,dpr=devicePixelRatio): RasterResult<T> {
       const [,,w,h]=frame.viewBox
-      const ratio=Math.min(node.pixelated ? 1 : scale * Math.min(3,devicePixelRatio || 1),4096/Math.max(w,h))
+      const ratio=Math.min(node.pixelated ? 1 : scale * Math.min(3,dpr || 1),4096/Math.max(w,h))
       const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio))
       const partial=before && front && !node.showIds && front.width===width && front.height===height
         ? damage(before,frame,width,height) : null
       if (partial?.length===0 && front) return {canvas:front, mode:'reuse', painted:0, dirtyPixels:0}
-      const target = partial ? scratch ??= create(kit,width,height) : create(kit,width,height)
+      const target = partial ? scratch ??= create(kit,allocate(width,height)) : create(kit,allocate(width,height))
       const clips:Bounds[] = partial ?? [[0,0,width,height]]
       try {
         const painted=replay(kit,target.surface,node,frame,scale,width,height,clips)
