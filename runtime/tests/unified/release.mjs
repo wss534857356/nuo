@@ -69,7 +69,7 @@ try {
     page.setDefaultTimeout(8000)
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
-    await page.route('**/*',route=>{
+    await page.context().route('**/*',route=>{
       const url = new URL(route.request().url())
       if (url.origin!=='https://nuo.test' || url.pathname.includes('..')) return route.abort()
       const file=join(web,url.pathname.slice(1)||'index.html')
@@ -97,6 +97,17 @@ try {
     else if(value) await page.getByTestId(probe).getByText(value,{exact:true}).or(
       page.getByTestId(probe).filter({hasText:value})).first().waitFor()
     else await page.getByTestId(probe).locator('canvas').waitFor()
+    // The Worker entry must work after swapping only application.zip. Verify
+    // the archive itself rather than borrowing a script from the build tree.
+    await page.goto('https://nuo.test/worker.html')
+    await page.locator('#app[data-ready=true][data-render=worker]').waitFor()
+    if(app==='whiteboard'||app==='pomodoro')
+      await page.locator('[data-kind=scene] canvas').first().waitFor()
+    if(app==='counter'){
+      await page.getByTestId('plus').click()
+      await page.getByTestId('count').getByText('1',{exact:true}).waitFor()
+    }
+    assert.ok(await page.evaluate(()=>!globalThis.Nuo && !globalThis.CanvasKitInit))
     assert.deepEqual(errors,[])
     results.push({app,appJS:hash(join(target,'app.js')),windowsEvents:proof.events.length,webAction:button,errors})
     console.log('Reused the extracted hosts with',app)

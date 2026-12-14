@@ -54,6 +54,29 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
+test('Worker presenter | a prepared bitmap is valid only during its own pending revision',async t=>{
+  const pending=deferred()
+  const valid:Array<()=>boolean>=[]
+  const swaps:number[]=[]
+  const {ui,errors}=host((data,current)=>{
+    valid.push(current)
+    assert.ok(current())
+    if(valid.length===1)return pending.promise
+    return ()=>{assert.ok(current());swaps.push(data.session)}
+  })
+  t.after(()=>ui.dispose())
+  ui.submit(fixture('first').scene)
+  await flush()
+  assert.ok(valid[0]())
+  ui.recover()
+  assert.equal(valid[0](),false)
+  pending.resolve(()=>swaps.push(-1))
+  await flush()
+  assert.deepEqual(swaps,[42])
+  assert.equal(valid[1](),false)
+  assert.deepEqual(errors,[])
+})
+
 test('RSC2 canonical bytes, including unaligned inputs and sRGB byte order', () => {
   for (const name of Object.keys(vectors.packets)) {
     const p = packet(name)

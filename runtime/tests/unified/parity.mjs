@@ -30,7 +30,7 @@ try {
       }
     }
     for(const f of ['windows/NuoHost.exe','windows/NuoHost.dll','windows/scene.dll','windows/host.js',
-      'web/host.js','web/scene.wasm','web/style.css','web/index.html','web/canvaskit.wasm']){
+      'web/host.js','web/scene.wasm','web/style.css','web/index.html','web/worker.html','web/canvaskit.wasm']){
       const h=await digest(dir+'/'+f)
       common[f]??=h
       assert.equal(h,common[f],app+' used a different host '+f)
