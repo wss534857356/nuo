@@ -100,6 +100,9 @@ input[type=range]::-moz-range-thumb { background:var(--green); border:2px solid 
 #pageBody { position:relative; margin:0 auto; padding:24px 0 30px; box-sizing:content-box; text-align:left;
  font:400 17px/28px var(--type); font-variant-numeric:normal; color:#1c2b27; font-synthesis:none; tab-size:4 }
 #pageBody span { position:relative; display:block; height:1lh; white-space:pre; overflow-wrap:normal }
+#pageBody .probe { background:#fff2ce; box-shadow:inset 3px 0 #d79329 }
+#examples { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+#examples:empty { display:none }
 #pageBody span::before { position:absolute; top:0; right:calc(100% + 13px); color:#81978d; user-select:none; font:11px var(--mono);
  line-height:var(--row-height); font-variant-numeric:tabular-nums }
 #sheet.guides #pageBody span::before { content:attr(data-number) }
@@ -282,6 +285,8 @@ footer { padding:16px 0 22px; gap:16px; border-top:1px solid var(--rule) }
     <p>上方只测当前块的排版调用，可能命中缓存。下表用 16 px 字号、21 px 行高逐块扫描全书，保留原始换行或将块内换行合并为空格。首排为准备和 640 px 断行之和。改宽是在每块度量仍可用时按 320 px 再排一次。两种计时都不含绘制。</p>
     <div class="reports" id="reports"></div>
     <p id="parity"></p>
+    <div id="examples"></div>
+    <p id="probeInfo" hidden></p>
     <h2>一次传入整本书</h2>
     <p id="single"></p>
     <p>浅绿色标出三列都有结果时的最小值。“—”表示无测量值。整书各扫一遍，跳读取 40 个位置，连续改宽取 40 组均值的中位数。内存为强制回收后的 JS 堆增量，未计原生分配和 Wasm 线性内存。C 只移植断行逻辑。</p>
@@ -311,7 +316,7 @@ footer { padding:16px 0 22px; gap:16px; border-top:1px solid var(--rule) }
   const body = el('pageBody'), sheet = el('sheet')
   const width = el('width'), progress = el('progress'), number = el('blockNumber')
   const selected = { engine:'pretext', index:0, preferred:640, fontSize:16 }
-  let active = null, waiting = 0, generation = 0
+  let active = null, waiting = 0, generation = 0, example = null
   const snap = (n,lo,hi) => Math.max(lo,Math.min(hi,Math.round(n)))
   const limits = () => Math.max(120,Math.min(840,Math.floor(sheet.clientWidth-78)))
   const chapterAt = index => {
@@ -449,6 +454,14 @@ footer { padding:16px 0 22px; gap:16px; border-top:1px solid var(--rule) }
       active={index,lines:lines.length,lineHeight}
       sheet.scrollTop=relative*Math.max(0,sheet.scrollHeight-sheet.clientHeight)
       sheet.scrollLeft=0
+      if(example){
+        const line=body.children[example.line-1]
+        if(line){
+          line.classList.add('probe')
+          sheet.scrollTop=Math.max(0,(example.line-5)*lineHeight)
+        }
+        example=null
+      }
       lineRange()
       document.documentElement.dataset.ready='true'
     } catch(error) {
@@ -481,6 +494,24 @@ footer { padding:16px 0 22px; gap:16px; border-top:1px solid var(--rule) }
 
   renderReports()
   const info=window.bookResults
+  for(const [engine,label] of [['pretext','Pretext JS'],['ptx1','PTX1']]){
+    const entry=info.replay?.find(d=>d.engine===engine&&d.fullAdvances)
+    if(!entry)continue
+    const btn=node('button','查看 '+label+' 第 '+entry.block+' 块差异')
+    btn.onclick=()=>{
+      const [a,b]=entry.fullAdvances
+      const note=el('probeInfo')
+      note.hidden=false
+      note.textContent='本机实测第 '+entry.block+' 块第 '+entry.line+' 行对应的完整文字宽度为 Web '+a+' px、Windows '+b+' px。按 320 px 排版时，Web 共 '+entry.webLines+' 行，Windows 共 '+entry.windowsLines+' 行。预览使用当前设备字体，窄屏可能显示更窄的栏。'
+      selected.preferred=320
+      selected.fontSize=16
+      selected.engine=engine
+      example=entry
+      go(entry.block-1)
+      sheet.scrollIntoView({block:'center'})
+    }
+    el('examples').append(btn)
+  }
   if(info.single){
     const single=info.single
     const narrow=single.rows[1]

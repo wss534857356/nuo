@@ -1,5 +1,7 @@
 # Paper 文本排版对照
 
+[莎士比亚全集压力测试](./books/README.md) · [离线阅读器](../../runtime/dist/shakespeare.html)。使用同一套三引擎适配器比较首排、改宽和跳读，另测原版 Pretext 一次准备 535 万字符的内存与耗时。
+
 [打开离线实验室](./index.html) · [可直接导入的浏览器模块](./artifacts/pretext.mjs) · [C++ 移植源码](./port/pretext.cpp) · [Wasm](./artifacts/pretext.wasm) · [Windows x64 DLL](./artifacts/pretext.dll) · [指标和范围](./results/summary.json)
 
 在实验室选择「81 px 版本号」可复现原来的边界条件。切换到「网址断行」能看到 PTX1 与 Pretext 的差异，选择「软连字符」可观察 C 回退到 JS。预览使用真实引擎。下方性能表来自固定样本，调整控件只影响上方预览。

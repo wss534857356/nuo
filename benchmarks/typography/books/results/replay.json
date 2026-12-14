@@ -1,0 +1,404 @@
+[
+  {
+    "engine": "ptx1",
+    "work": "THE FIRST PART OF HENRY THE SIXTH",
+    "block": 561,
+    "line": 83,
+    "fullAdvances": [
+      320.023438,
+      320.01001
+    ],
+    "web": {
+      "characters": 39,
+      "advance": 270.71875
+    },
+    "windows": {
+      "characters": 46,
+      "advance": 320.01001
+    },
+    "webLines": 133,
+    "windowsLines": 132
+  },
+  {
+    "engine": "ptx1",
+    "work": "MEASURE FOR MEASURE",
+    "block": 962,
+    "line": 48,
+    "fullAdvances": [
+      320.015625,
+      320.013336
+    ],
+    "web": {
+      "characters": 41,
+      "advance": 292.23438
+    },
+    "windows": {
+      "characters": 46,
+      "advance": 320.01334
+    },
+    "webLines": 137,
+    "windowsLines": 136
+  },
+  {
+    "engine": "ptx1",
+    "work": "THE LIFE OF TIMON OF ATHENS",
+    "block": 1526,
+    "line": 17,
+    "fullAdvances": [
+      320.03125,
+      320.013336
+    ],
+    "web": {
+      "characters": 40,
+      "advance": 285.67188
+    },
+    "windows": {
+      "characters": 46,
+      "advance": 320.01334
+    },
+    "webLines": 127,
+    "windowsLines": 126
+  },
+  {
+    "engine": "pretext",
+    "work": "THE SONNETS",
+    "block": 18,
+    "line": 87,
+    "fullAdvances": [
+      320.007813,
+      319.996667
+    ],
+    "web": {
+      "characters": 36,
+      "advance": 275.05469
+    },
+    "windows": {
+      "characters": 43,
+      "advance": 319.99667
+    },
+    "webLines": 104,
+    "windowsLines": 103
+  },
+  {
+    "engine": "pretext",
+    "work": "THE TRAGEDY OF CORIOLANUS",
+    "block": 251,
+    "line": 35,
+    "fullAdvances": null,
+    "web": {
+      "characters": 41,
+      "advance": 277.625
+    },
+    "windows": {
+      "characters": 47,
+      "advance": 319.98667
+    },
+    "webLines": 141,
+    "windowsLines": 141
+  },
+  {
+    "engine": "pretext",
+    "work": "KING HENRY THE EIGHTH",
+    "block": 686,
+    "line": 53,
+    "fullAdvances": [
+      320.015625,
+      320
+    ],
+    "web": {
+      "characters": 37,
+      "advance": 267.07813
+    },
+    "windows": {
+      "characters": 44,
+      "advance": 320
+    },
+    "webLines": 132,
+    "windowsLines": 131
+  },
+  {
+    "engine": "pretext",
+    "work": "THE LIFE AND DEATH OF KING JOHN",
+    "block": 746,
+    "line": 92,
+    "fullAdvances": [
+      320.007813,
+      319.996667
+    ],
+    "web": {
+      "characters": 41,
+      "advance": 289.34375
+    },
+    "windows": {
+      "characters": 47,
+      "advance": 319.99667
+    },
+    "webLines": 130,
+    "windowsLines": 129
+  },
+  {
+    "engine": "pretext",
+    "work": "THE LIFE AND DEATH OF KING JOHN",
+    "block": 750,
+    "line": 110,
+    "fullAdvances": [
+      320.007813,
+      320
+    ],
+    "web": {
+      "characters": 41,
+      "advance": 285.98438
+    },
+    "windows": {
+      "characters": 46,
+      "advance": 320
+    },
+    "webLines": 126,
+    "windowsLines": 125
+  },
+  {
+    "engine": "pretext",
+    "work": "A MIDSUMMER NIGHT’S DREAM",
+    "block": 1089,
+    "line": 109,
+    "fullAdvances": [
+      320.007813,
+      320.003333
+    ],
+    "web": {
+      "characters": 36,
+      "advance": 268.04688
+    },
+    "windows": {
+      "characters": 44,
+      "advance": 320.00333
+    },
+    "webLines": 114,
+    "windowsLines": 113
+  },
+  {
+    "engine": "pretext",
+    "work": "MUCH ADO ABOUT NOTHING",
+    "block": 1124,
+    "line": 90,
+    "fullAdvances": null,
+    "web": {
+      "characters": 42,
+      "advance": 289.45313
+    },
+    "windows": {
+      "characters": 46,
+      "advance": 319.98667
+    },
+    "webLines": 129,
+    "windowsLines": 129
+  },
+  {
+    "engine": "pretext",
+    "work": "KING RICHARD THE SECOND",
+    "block": 1281,
+    "line": 14,
+    "fullAdvances": null,
+    "web": {
+      "characters": 41,
+      "advance": 266.99219
+    },
+    "windows": {
+      "characters": 49,
+      "advance": 320
+    },
+    "webLines": 114,
+    "windowsLines": 114
+  },
+  {
+    "engine": "pretext",
+    "work": "THE TRAGEDY OF ROMEO AND JULIET",
+    "block": 1368,
+    "line": 101,
+    "fullAdvances": [
+      320.007813,
+      320.003333
+    ],
+    "web": {
+      "characters": 40,
+      "advance": 279.95313
+    },
+    "windows": {
+      "characters": 45,
+      "advance": 320.00333
+    },
+    "webLines": 133,
+    "windowsLines": 132
+  },
+  {
+    "engine": "wasm",
+    "work": "THE SONNETS",
+    "block": 18,
+    "line": 87,
+    "fullAdvances": [
+      320.007813,
+      319.996667
+    ],
+    "web": {
+      "characters": 36,
+      "advance": 275.05469
+    },
+    "windows": {
+      "characters": 43,
+      "advance": 319.99667
+    },
+    "webLines": 104,
+    "windowsLines": 103
+  },
+  {
+    "engine": "wasm",
+    "work": "THE TRAGEDY OF CORIOLANUS",
+    "block": 251,
+    "line": 35,
+    "fullAdvances": null,
+    "web": {
+      "characters": 41,
+      "advance": 277.625
+    },
+    "windows": {
+      "characters": 47,
+      "advance": 319.98667
+    },
+    "webLines": 141,
+    "windowsLines": 141
+  },
+  {
+    "engine": "wasm",
+    "work": "KING HENRY THE EIGHTH",
+    "block": 686,
+    "line": 53,
+    "fullAdvances": [
+      320.015625,
+      320
+    ],
+    "web": {
+      "characters": 37,
+      "advance": 267.07813
+    },
+    "windows": {
+      "characters": 44,
+      "advance": 320
+    },
+    "webLines": 132,
+    "windowsLines": 131
+  },
+  {
+    "engine": "wasm",
+    "work": "THE LIFE AND DEATH OF KING JOHN",
+    "block": 746,
+    "line": 92,
+    "fullAdvances": [
+      320.007813,
+      319.996667
+    ],
+    "web": {
+      "characters": 41,
+      "advance": 289.34375
+    },
+    "windows": {
+      "characters": 47,
+      "advance": 319.99667
+    },
+    "webLines": 130,
+    "windowsLines": 129
+  },
+  {
+    "engine": "wasm",
+    "work": "THE LIFE AND DEATH OF KING JOHN",
+    "block": 750,
+    "line": 110,
+    "fullAdvances": [
+      320.007813,
+      320
+    ],
+    "web": {
+      "characters": 41,
+      "advance": 285.98438
+    },
+    "windows": {
+      "characters": 46,
+      "advance": 320
+    },
+    "webLines": 126,
+    "windowsLines": 125
+  },
+  {
+    "engine": "wasm",
+    "work": "A MIDSUMMER NIGHT’S DREAM",
+    "block": 1089,
+    "line": 109,
+    "fullAdvances": [
+      320.007813,
+      320.003333
+    ],
+    "web": {
+      "characters": 36,
+      "advance": 268.04688
+    },
+    "windows": {
+      "characters": 44,
+      "advance": 320.00333
+    },
+    "webLines": 114,
+    "windowsLines": 113
+  },
+  {
+    "engine": "wasm",
+    "work": "MUCH ADO ABOUT NOTHING",
+    "block": 1124,
+    "line": 90,
+    "fullAdvances": null,
+    "web": {
+      "characters": 42,
+      "advance": 289.45313
+    },
+    "windows": {
+      "characters": 46,
+      "advance": 319.98667
+    },
+    "webLines": 129,
+    "windowsLines": 129
+  },
+  {
+    "engine": "wasm",
+    "work": "KING RICHARD THE SECOND",
+    "block": 1281,
+    "line": 14,
+    "fullAdvances": null,
+    "web": {
+      "characters": 41,
+      "advance": 266.99219
+    },
+    "windows": {
+      "characters": 49,
+      "advance": 320
+    },
+    "webLines": 114,
+    "windowsLines": 114
+  },
+  {
+    "engine": "wasm",
+    "work": "THE TRAGEDY OF ROMEO AND JULIET",
+    "block": 1368,
+    "line": 101,
+    "fullAdvances": [
+      320.007813,
+      320.003333
+    ],
+    "web": {
+      "characters": 40,
+      "advance": 279.95313
+    },
+    "windows": {
+      "characters": 45,
+      "advance": 320.00333
+    },
+    "webLines": 133,
+    "windowsLines": 132
+  }
+]

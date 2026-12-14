@@ -8,7 +8,7 @@
     "bench": "node run.mjs",
     "report": "node report.mjs",
     "check": "node check.mjs",
-    "books:run": "node books/run.mjs && node books/single.mjs",
+    "books:run": "node books/run.mjs && node books/single.mjs && node books/summarize.mjs && node books/diagnose.mjs",
     "books:page": "node books/summarize.mjs && node books/page.mjs && node books/check.mjs"
   },
   "dependencies": {

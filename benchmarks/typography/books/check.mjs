@@ -68,6 +68,22 @@ try {
     await p.locator('#blockNumber').fill('18')
     await p.locator('#blockNumber').press('Enter')
     await wait(17,'wasm')
+    if(width===1280) {
+      const examples=await p.locator('#examples button').all()
+      assert.equal(examples.length,2)
+      for(const button of examples) {
+        await button.click()
+        await p.waitForFunction(()=>document.querySelector('#sheet').getAttribute('aria-busy')==='false' &&
+          document.querySelector('#pageBody .probe') && document.querySelector('#pageBody').dataset.width==='320')
+        const info=await p.evaluate(()=>{
+          const page=document.querySelector('#pageBody')
+          const original=bookResults.replay.find(r=>r.block===+page.dataset.index+1&&r.engine===page.dataset.engineId)
+          return [page.children.length,original.webLines,page.children[original.line-1].classList.contains('probe')]
+        })
+        assert.equal(info[0],info[1])
+        assert.ok(info[2])
+      }
+    }
     assert.equal(await p.locator('#message').isVisible(),false)
     assert.deepEqual(errors,[])
     reports.push({width,height,first:first.length,last:last.length,errors})

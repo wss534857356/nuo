@@ -1,5 +1,7 @@
 # Paper 的文字排版
 
+[长文本复测](../benchmarks/typography/books/README.md)覆盖 535 万字符。原有 846 组样本中的一致性未覆盖所有字体度量边界。在 320 px 的莎士比亚原行测试里，1,863 块中有 3 块的 PTX1 分行在 Web 与 Windows 上不同。[定位到具体行](../benchmarks/typography/books/results/replay.json)
+
 **后续实验**　[对照页](../benchmarks/typography/index.html)可切换 81 px、网址、软连字符和自定义文本，比较当前 PTX1、Pretext 1.0.0 JS 与其数值断行移植版。[Web 与 Windows 基准](../benchmarks/typography/README.md)分别统计了计行和输出逐行文字的成本。实验项目单独安装 Pretext，正式运行时继续使用 PTX1。
 
 [打开 Web 示例](../runtime/dist/typography/index.html) · [打开 Windows 示例](../runtime/dist/typography/windows/PaperHost.exe) · [下载 Windows 包](../runtime/dist/typography/windows-x64.zip) · [共享 JSX](../runtime/apps/typography/App.tsx)
