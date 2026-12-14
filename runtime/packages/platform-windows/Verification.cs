@@ -168,7 +168,7 @@ internal sealed class Verification(MainWindow window,string output)
                 v.Node.Selected,v.Node.Modal,enabled=v.IsEnabled, focused=v.IsKeyboardFocusWithin,
                 textValue=v.Input?.Text,scene=v.Scene is {} s ? new {
                     session=s.Frame?.Session,view=s.Frame?.View,revision=s.Frame?.Revision,paints=s.PaintCount,
-                    shapes=s.Frame?.Shapes.Length,
+                    shapes=s.Frame?.Shapes.Length,s.FullDraws,s.DirtyDraws,s.Reuses,
                     actions=s.Frame?.Shapes.Where(x=>x.Label!=null).Select(x=>new {x.Id,x.Box.X,x.Box.Y,x.Label})
                 }:null
             });
@@ -272,6 +272,7 @@ internal sealed class Verification(MainWindow window,string output)
         var runtime=window.Runtime!;
         var report=new {
             states,events,samples,dragTraces,window.Store.Writes,window.BellRequests,
+            window.ScenePackets,window.ScenePacketBytes,scenePacketCount=window.ScenePackets.Count,
             layoutCalls=priorLayouts+runtime.LayoutCalls,measureCalls=priorMeasures+runtime.MeasureCalls,
             dpi=VisualTreeHelper.GetDpi(window).DpiScaleX, isolated=window.Store.Sandbox,
             silent=true, waveformBytes=Chime.Wave.Length, storage=window.Store.Read()

@@ -24,6 +24,8 @@ public partial class MainWindow : Window
     internal long TestClock = new DateTimeOffset(DateTime.Today.AddHours(10)).ToUnixTimeMilliseconds();
     internal long CurrentTime => Store.Sandbox ? TestClock : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     internal Action<SceneView>? BeforePresent { get; set; }
+    internal readonly List<object> ScenePackets=[];
+    internal long ScenePacketBytes;
     private readonly Dictionary<string,BitmapImage> images=[];
     private readonly HashSet<WidgetHost> patched=[];
     private HwndSource? source;
@@ -263,13 +265,34 @@ public partial class MainWindow : Window
         Layer.Children.Remove(item);
         Nodes.Remove(token);
     }
-    internal void Present(int token,Snapshot frame)
+    internal void Present(int token,byte[] packet,Semantic[] semantics)
     {
         if (!Nodes.TryGetValue(token,out var item) || item.Scene is not { } scene)
             throw new InvalidOperationException("Inactive scene token");
-        if (Store.Sandbox) BeforePresent?.Invoke(scene);
-        scene.Present(frame);
-        item.Interact(Frame?.Modal==true);
+        Snapshot? next=null;
+        RasterStats stats=default;
+        try
+        {
+            next=Snapshot.Decode(packet,semantics,scene.Frame);
+            if (Store.Sandbox) BeforePresent?.Invoke(scene);
+            stats=scene.Present(next);
+            item.Interact(Frame?.Modal==true);
+        }
+        finally
+        {
+            if (Store.Sandbox)
+            {
+                uint? Header(int offset)=>packet.Length>=offset+4?BitConverter.ToUInt32(packet,offset):null;
+                ScenePacketBytes+=packet.Length;
+                ScenePackets.Add(new {
+                    token,item.Node.TestId,session=Header(12),view=Header(16),revision=Header(20),
+                    kind=Header(4),bytes=packet.Length,baseRevision=next?.BaseRevision,
+                    count=next?.Shapes.Length,removed=next?.Removed,puts=next?.Puts,
+                    accepted=stats.Kind!=null,raster=stats.Kind??"rejected",
+                    stats.DirtyPixels,stats.TotalPixels,stats.Drawn,stats.MatchedFull
+                });
+            }
+        }
     }
     private void HandleKey(object sender,KeyEventArgs e)
     {

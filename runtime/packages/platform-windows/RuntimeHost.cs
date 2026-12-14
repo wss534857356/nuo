@@ -228,7 +228,7 @@ public sealed class RuntimeHost : IDisposable
         if (bytes.Size > 131072) throw new InvalidDataException("Frame too large");
         var labels = JsonSerializer.Deserialize<Semantic[]>(semanticsJson, Json)
             ?? throw new InvalidDataException("Missing semantics");
-        window.Present(token, Snapshot.Decode(bytes.GetBytes(), labels));
+        window.Present(token,bytes.GetBytes(),labels);
     }
 
     public void Report(string message)

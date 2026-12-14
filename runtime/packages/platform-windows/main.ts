@@ -37,6 +37,7 @@ declare global {
   var __dispose:()=>void
 }
 const host:Host={
+  sceneMutations:true,
   core:{
     version:()=>native.Version(),
     capabilities:()=>native.Capabilities(),

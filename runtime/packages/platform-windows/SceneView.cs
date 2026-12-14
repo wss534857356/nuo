@@ -22,18 +22,24 @@ internal readonly record struct Mapping(Rect Box, double K, double X, double Y)
     public Point Inverse(Point p) => new((p.X-X)/K+Box.X, (p.Y-Y)/K+Box.Y);
 }
 
+internal readonly record struct RasterStats(string Kind,long DirtyPixels,long TotalPixels,int Drawn,bool? MatchedFull);
+
 internal sealed class SceneView : Grid, IDisposable
 {
     private readonly SKElement surface=new();
-    private readonly Canvas controls=new() {IsHitTestVisible=false,ClipToBounds=true};
+    private Canvas controls=new() {IsHitTestVisible=false,ClipToBounds=true};
     private readonly MainWindow host;
     internal readonly int Token;
     internal Snapshot? Frame { get; private set; }
     internal bool Interactive => controls.Children.Count>0;
     internal int PaintCount { get; private set; }
+    internal int FullDraws { get; private set; }
+    internal int DirtyDraws { get; private set; }
+    internal int Reuses { get; private set; }
     internal Mapping Map => Mapping.Fit(Frame!.Box, ActualWidth,ActualHeight);
     private Widget node=null!;
     private SKImage? image;
+    private SKSurface? backing;
     private Size prepared;
     private bool disposed;
     internal SceneView(MainWindow host,int token)
@@ -91,37 +97,127 @@ internal sealed class SceneView : Grid, IDisposable
         return b;
     }
 
-    internal void Present(Snapshot next)
+    internal RasterStats Present(Snapshot next)
     {
-        if (disposed) return;
+        if (disposed) throw new ObjectDisposedException(nameof(SceneView));
         var buttons=next.Shapes.Where(s=>s.Label!=null).Select(s=>ActionButton(s,next)).ToArray();
         Position(buttons,next);
+        var overlay=new Canvas { IsHitTestVisible=false,ClipToBounds=true };
+        foreach (var button in buttons) overlay.Children.Add(button);
         var retained=controls.Children.OfType<Button>().FirstOrDefault(b=>b.IsKeyboardFocused)?.Tag;
         double w=Math.Max(1,node.Width), h=Math.Max(1,node.Height);
         var dpi=VisualTreeHelper.GetDpi(surface);
-        var ready=Draw(next,w,h,Math.Max(1,(int)(w*dpi.DpiScaleX)),Math.Max(1,(int)(h*dpi.DpiScaleY)));
-        var previous=image;
-        controls.Children.Clear();
-        foreach (var button in buttons) controls.Children.Add(button);
-        image=ready;
-        prepared=new Size(w,h);
+        var (ready,stats)=Prepare(next,w,h,Math.Max(1,(int)(w*dpi.DpiScaleX)),Math.Max(1,(int)(h*dpi.DpiScaleY)),true);
+        try
+        {
+            Children.Add(overlay);
+            Children.Remove(controls);
+            controls=overlay;
+        }
+        catch
+        {
+            if (!ReferenceEquals(ready,image)) ready.Dispose();
+            DropBacking();
+            throw;
+        }
+        Swap(ready,stats,w,h);
         Frame=next;
         Cursor=Interactive ? Cursors.Hand : Cursors.Arrow;
-        surface.InvalidateVisual();
-        previous?.Dispose();
+        if (stats.Kind!="reuse") surface.InvalidateVisual();
         if (retained!=null) buttons.FirstOrDefault(b=>b.Tag.Equals(retained))?.Focus();
+        return stats;
     }
 
+    private void Swap(SKImage ready,RasterStats stats,double w,double h)
+    {
+        if (!ReferenceEquals(image,ready)) image?.Dispose();
+        image=ready;
+        prepared=new Size(w,h);
+        if (stats.Kind=="full") FullDraws++;
+        else if (stats.Kind=="dirty") DirtyDraws++;
+        else Reuses++;
+    }
+    private static SKSurface Allocate(int pw,int ph) =>
+        SKSurface.Create(new SKImageInfo(pw,ph,SKColorType.Bgra8888,SKAlphaType.Premul))
+        ?? throw new InvalidOperationException("No drawing surface.");
+
+    private void DropBacking() { backing?.Dispose(); backing=null; }
+
+    private static SKRectI DamageClip(Rect region,Mapping map,double sx,double sy,int pw,int ph)
+    {
+        if (region.IsEmpty) return default;
+        Point a=map.Project(region.TopLeft), b=map.Project(region.BottomRight);
+        // Outward rounding covers antialiasing, half the ID outline and
+        // possible snapping to a neighboring device pixel.
+        int Edge(double x,int ceiling) => (int)Math.Clamp(x,0,ceiling);
+        return new SKRectI(Edge(Math.Floor((a.X-1)*sx)-2,pw), Edge(Math.Floor((a.Y-1)*sy)-2,ph),
+            Edge(Math.Ceiling((b.X+1)*sx)+2,pw),Edge(Math.Ceiling((b.Y+1)*sy)+2,ph));
+    }
+
+    // SKSurface snapshots are immutable. If drawing fails, abandon the
+    // candidate backing and leave the prior image, actions and stamp live.
+    private (SKImage,RasterStats) Prepare(Snapshot frame,double w,double h,int pw,int ph,bool incremental)
+    {
+        long total=(long)pw*ph;
+        bool retained=backing!=null && image!=null && prepared==new Size(w,h) && image.Width==pw && image.Height==ph;
+        var clip=new SKRectI(0,0,pw,ph);
+        if (retained && incremental && frame.Damage is Rect damage)
+            clip=DamageClip(damage,Mapping.Fit(frame.Box,w,h),pw/w,ph/h,pw,ph);
+        long pixels=(long)clip.Width*clip.Height;
+        if (!retained) DropBacking();
+        backing??=Allocate(pw,ph);
+        SKImage? candidate=null;
+        try
+        {
+            int drawn=0;
+            if (pixels>0)
+            {
+                drawn=Raster(backing,frame,w,h,pw,ph,clip);
+                candidate=backing.Snapshot() ?? throw new InvalidOperationException("Cannot snapshot surface.");
+            }
+            var ready=candidate??image!;
+            bool? matched=null;
+            if (host.Store.Sandbox && pixels<total)
+            {
+                using var reference=Draw(frame,w,h,pw,ph);
+                using var a=SKBitmap.FromImage(ready);
+                using var b=SKBitmap.FromImage(reference);
+                if (!a.Bytes.AsSpan().SequenceEqual(b.Bytes)) throw new InvalidDataException("Retained pixels differ from full redraw");
+                matched=true;
+            }
+            string mode=pixels==0?"reuse":pixels<total?"dirty":"full";
+            return (ready,new RasterStats(mode,pixels,total,drawn,matched));
+        }
+        catch
+        {
+            candidate?.Dispose();
+            DropBacking();
+            throw;
+        }
+    }
+
+    // Standalone full draw for verification. Never updates the retained image.
     internal SKImage Draw(Snapshot frame,double w,double h,int pw,int ph)
     {
-        using var target=SKSurface.Create(new SKImageInfo(pw,ph,SKColorType.Bgra8888,SKAlphaType.Premul))
-            ?? throw new InvalidOperationException("No drawing surface.");
+        using var target=Allocate(pw,ph);
+        Raster(target,frame,w,h,pw,ph,new SKRectI(0,0,pw,ph));
+        return target.Snapshot() ?? throw new InvalidOperationException("Cannot snapshot surface.");
+    }
+
+    private int Raster(SKSurface target,Snapshot frame,double w,double h,int pw,int ph,SKRectI clip)
+    {
         var c=target.Canvas;
+        c.Save();
+        c.ClipRect(new SKRect(clip.Left,clip.Top,clip.Right,clip.Bottom));
         c.Clear(SKColors.Transparent);
         c.Scale((float)(pw/w),(float)(ph/h));
+        int drawn=0;
+        var bounds=new SKRect((float)(clip.Left*w/pw)-2,(float)(clip.Top*h/ph)-2,
+            (float)(clip.Right*w/pw)+2,(float)(clip.Bottom*h/ph)+2);
         using var paint=new SKPaint {IsAntialias=true,Color=new SKColor(211,222,214)};
         if (node.Grid)
-            for (int x=10;x<w;x+=19) for(int y=10;y<h;y+=19) c.DrawCircle(x,y,.9f,paint);
+            for (int x=10;x<w && x<bounds.Right;x+=19) if (x>=bounds.Left)
+                for(int y=10;y<h && y<bounds.Bottom;y+=19) if (y>=bounds.Top) c.DrawCircle(x,y,.9f,paint);
         var map=Mapping.Fit(frame.Box,w,h);
         SKRect Bounds(Rect r)
         {
@@ -141,6 +237,8 @@ internal sealed class SceneView : Grid, IDisposable
             paint.Color=item.Color;
             paint.Style=SKPaintStyle.Fill;
             var rect=Bounds(item.Box);
+            if (!rect.IntersectsWith(bounds)) continue;
+            drawn++;
             c.DrawRect(rect,paint);
             if (font==null) continue;
             paint.Style=SKPaintStyle.Stroke;
@@ -156,7 +254,8 @@ internal sealed class SceneView : Grid, IDisposable
             c.DrawText(item.Id.ToString(),rect.Right-11,rect.Bottom-10,SKTextAlign.Right,font,paint);
             c.Restore();
         }
-        return target.Snapshot() ?? throw new InvalidOperationException("Cannot snapshot surface.");
+        c.Restore();
+        return drawn;
     }
     private void Paint(object? _,SKPaintSurfaceEventArgs e)
     {
@@ -165,13 +264,11 @@ internal sealed class SceneView : Grid, IDisposable
         {
             if (image==null || image.Width!=e.Info.Width || image.Height!=e.Info.Height || prepared!=RenderSize)
             {
-                var updated=Draw(Frame,ActualWidth,ActualHeight,e.Info.Width,e.Info.Height);
-                image?.Dispose();
-                image=updated;
-                prepared=RenderSize;
+                var (updated,stats)=Prepare(Frame,ActualWidth,ActualHeight,e.Info.Width,e.Info.Height,false);
+                Swap(updated,stats,ActualWidth,ActualHeight);
             }
             e.Surface.Canvas.Clear(SKColors.Transparent);
-            e.Surface.Canvas.DrawImage(image,0,0,default(SKSamplingOptions));
+            e.Surface.Canvas.DrawImage(image!,0,0,default(SKSamplingOptions));
             PaintCount++;
         }
         catch(Exception ex) { host.Report(ex.Message); }
@@ -184,5 +281,6 @@ internal sealed class SceneView : Grid, IDisposable
         Frame=null;
         image?.Dispose();
         image=null;
+        DropBacking();
     }
 }

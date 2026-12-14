@@ -123,6 +123,11 @@ export const cases={
       {...state('preserved'),allowError:true},click('retry-view'),state('repaired')
     ],
     verify(s,e) {
+      const packets=e.scenePackets.filter(p=>p.testId==='main-board' && p.accepted)
+      assert.ok(packets.some(p=>p.kind===1 && p.bytes===100))
+      assert.ok(packets.some(p=>p.kind===6 && p.bytes===72 && p.puts===1 && p.raster==='dirty'))
+      for(const p of e.scenePackets) if(p.accepted && (p.raster==='dirty'||p.raster==='reuse'))
+        assert.equal(p.matchedFull,true,'retained Skia pixels differ from full draw')
       assert.equal(orange(s.first),10)
       assert.equal(orange(s.cross),10)
       assert.equal(orange(s.moved),60)
