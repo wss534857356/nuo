@@ -8,12 +8,13 @@
 
 | 应用 | 页面定义 | Web 单文件 | Windows x64 | 可移植业务包 |
 | --- | --- | --- | --- | --- |
+| 段落排版 | [App.tsx](./runtime/apps/typography/App.tsx) | [离线运行](./runtime/dist/typography/index.html) | [直接运行](./runtime/dist/typography/windows/PaperHost.exe) · [ZIP](./runtime/dist/typography/windows-x64.zip) | [application.zip](./runtime/dist/typography/application.zip) |
 | 流程白板 | [App.tsx](./runtime/apps/flowboard/App.tsx) | [离线运行](./runtime/dist/flowboard/index.html) | [直接运行](./runtime/dist/flowboard/windows/PaperHost.exe) · [ZIP](./runtime/dist/flowboard/windows-x64.zip) | [application.zip](./runtime/dist/flowboard/application.zip) |
 | 番茄时光 | [App.tsx](./runtime/apps/pomodoro/App.tsx) | [离线运行](./runtime/dist/pomodoro/index.html) | [直接运行](./runtime/dist/pomodoro/windows/PaperHost.exe) · [ZIP](./runtime/dist/pomodoro/windows-x64.zip) | [application.zip](./runtime/dist/pomodoro/application.zip) |
 | 纸间 | [App.tsx](./runtime/apps/whiteboard/App.tsx) | [离线运行](./runtime/dist/whiteboard/index.html) | [直接运行](./runtime/dist/whiteboard/windows/PaperHost.exe) · [ZIP](./runtime/dist/whiteboard/windows-x64.zip) | [application.zip](./runtime/dist/whiteboard/application.zip) |
 | 计数器 | [唯一源码](./runtime/apps/counter/App.tsx) | [离线运行](./runtime/dist/counter/index.html) | [直接运行](./runtime/dist/counter/windows/PaperHost.exe) · [ZIP](./runtime/dist/counter/windows-x64.zip) | [application.zip](./runtime/dist/counter/application.zip) |
 
-Windows ZIP 需完整解压。Web 静态网站包分别为[流程白板](./runtime/dist/flowboard/web.zip)、[番茄时光](./runtime/dist/pomodoro/web.zip)、[双画布](./runtime/dist/whiteboard/web.zip)、[计数器](./runtime/dist/counter/web.zip)。`application.zip` 只含 JS、清单和所需素材，运行时需要匹配的宿主。四套 Windows 发布目录都使用同一个 `PaperHost.exe`。
+Windows ZIP 需完整解压。Web 静态网站包分别为[段落排版](./runtime/dist/typography/web.zip)、[流程白板](./runtime/dist/flowboard/web.zip)、[番茄时光](./runtime/dist/pomodoro/web.zip)、[双画布](./runtime/dist/whiteboard/web.zip)、[计数器](./runtime/dist/counter/web.zip)。`application.zip` 只含 JS、清单和所需素材，运行时需要匹配的宿主。五套 Windows 发布目录都使用同一个 `PaperHost.exe`。
 
 ![Windows 实际运行的番茄时光](./runtime/build/unified/check-windows/pomodoro/first.png)
 
@@ -46,7 +47,11 @@ Windows ZIP 需完整解压。Web 静态网站包分别为[流程白板](./runti
 
 - **真正共享的内容**包括 React 业务代码、页面结构、布局约束、事件处理、场景协议和 C++ 算法。弹窗、按钮排序、窄屏切换、倒计时状态也在应用 JSX 中。浏览器由统一的自定义渲染器驱动 DOM。
 - **需要分端的内容**包括窗口、输入法、焦点、无障碍、字体测量、存档和铃声。浏览器使用本地 JS 引擎，Windows 使用 ClearScript V8。宿主适配器读取最终位置，不含应用名称判断、控件排列模板或专用页面。
-- **跨边界数据**包括 PUI1 布局树、RSC2 场景快照和 PDG1 拖动数据。文字、颜色等普通控件属性和无障碍名称由展示层处理，Windows 的控件列表通过 JSON 传给 WPF。事件按 token 回到 JS，函数和 Fiber 留在 JS。
+- **跨边界数据**包括 PUI1 布局树、PTX1 段落度量、RSC2 场景快照与增量、PDG1 拖动数据。文字、颜色等普通控件属性和无障碍名称由展示层处理，Windows 的控件列表通过 JSON 传给 WPF。事件按 token 回到 JS，函数和 Fiber 留在 JS。
+
+### 多行文本如何参与布局
+
+启用多行排版后，共享渲染器先向宿主批量获取字素和词组宽度。PUI1 按容器约束分配宽度，PTX1 计算断行、对齐和省略位置。自动高度改变时，PUI1 再排一次容器和后续控件。两端按相同的行记录绘制。窗口尺寸变化会复用已有文字度量。[从 Pretext 到 PTX1 的设计取舍及测试](./docs/text-layout.md)
 
 ### 卡片移动为什么可以跳过 React 和布局
 
@@ -105,9 +110,10 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 | 只新增一个文件 | 干净目录先构建白板与番茄钟，再加入 `apps/counter/App.tsx`，把 Zig、.NET 路径置为不可用。通过两端验收，6 个宿主与内核文件的摘要和修改时间均未变化。[记录](./runtime/build/unified/clean-build.json) |
 | 包是否共享 | 对每个应用比对两个目标的 `app.js`、`app.json`、资源。跨应用比对两端宿主、原生程序集、DLL、Wasm 和网页模板。[检查代码](./runtime/tests/unified/parity.mjs) |
 | 更换业务包 | 解压计数器的两端宿主，依次换入各应用的 `application.zip`，检查宿主哈希并运行交互测试。[换包测试](./runtime/tests/unified/release.mjs) · [结果](./runtime/build/unified/release.json) |
-| 首帧布局 | 相同客户区下比较 43 个带测试 ID 的控件。流程白板的 22 个控件最大差约 0.011 逻辑像素，四个应用最大差小于 0.016 逻辑像素。[逐节点结果](./runtime/build/unified/parity.json) |
-| 内核与 React | 84 项测试覆盖增量与全量一致性、二进制协议、重排、文本测量、挂起与恢复、拒包、多视图、故障注入、计时、白板连线和拖动预览。[验证日志](./runtime/build/unified/scene-verify.log) |
-| 平台功能 | 四个 Windows 原生程序和 14 个浏览器场景，包含离线、触摸模拟、拖放与取消、中文输入、键盘、统计、四轮长休及失败重试。[Windows 验收脚本](./runtime/tests/native-host/cases.mjs) · [Web 验收脚本](./runtime/tests/browser-host/check.mjs) |
+| 首帧布局 | 相同客户区下比较 60 个带测试 ID 的控件，五个应用最大差小于 0.016 逻辑像素。[逐节点结果](./runtime/build/unified/parity.json) |
+| 内核与 React | 96 项测试覆盖二进制协议、布局、段落、场景、交互、挂起与恢复、拒包、计时和白板。[验证日志](./runtime/build/unified/text-unit.log) |
+| 段落 | 6 条文本在 80 至 220 逻辑像素间逐宽比较，846 组分行一致。[样本结果](./docs/text-sweep.json) · [交互对照](./runtime/build/unified/text-parity.json) |
+| 平台功能 | 五个 Windows 原生程序和 17 个浏览器场景，包含换行、离线、触摸模拟、拖放与取消、中文输入、键盘、统计、四轮长休及失败重试。[Windows 验收脚本](./runtime/tests/native-host/cases.mjs) · [Web 验收脚本](./runtime/tests/browser-host/check.mjs) |
 | 实际计时 | 浏览器真实运行一分钟并静音采样 Web Audio。完成一次，采到四个音符。[录测结果](./runtime/build/unified/check-web/pomodoro/alarm.json) |
 
-**现阶段限制。** 内核实现自有布局子集，最大 4,096 个 UI 节点、128 层。没有完整 CSS、自动折行、富文本或负空间压缩。每端使用系统字体，允许字形、内在尺寸和实际光栅像素有差别。二进制布局一致性和应用几何检查不等于逐像素一致。当前绘图走软件光栅。尚未交付 macOS、Android、iOS，手机视口只用于测试响应式布局。测试没有替代真实讲述人、物理跨屏移动或扬声器试听。业务包按可信本地代码运行，尚无外部插件沙箱或代码签名。
+**现阶段限制。** 内核支持自有布局子集，最大 4,096 个 UI 节点、128 层。只有自动宽度段落及其可收窄的容器参与负空间压缩。段落暂限单一文字样式和从左至右的排版。每端使用系统字体，字形和实际光栅像素可能不同。当前绘图走软件光栅。尚未交付 macOS、Android、iOS，手机视口只用于测试响应式布局。测试没有替代真实讲述人、物理跨屏移动或扬声器试听。业务包按可信本地代码运行，尚无外部插件沙箱或代码签名。
