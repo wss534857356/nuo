@@ -21,6 +21,11 @@ interface NativeBridge {
   DragMove(x:number,y:number,output:Uint8Array):number
   DragEnd():void
   PatchDrag(json:string):void
+  PatchMotion(json:string):void
+  MotionNow():number
+  ReduceMotion():boolean
+  RequestFrame():void
+  CancelFrame():void
   Width():number
   Height():number
   Measure(request:string):string
@@ -29,7 +34,7 @@ interface NativeBridge {
   Save(value:string):void
   Ring():void
   Mount(json:string):void
-  Present(token:number,packet:Uint8Array,semantics:string):void
+  Present(token:number,packet:Uint8Array,semantics:string,backdrops:string):void
   Report(message:string):void
 }
 
@@ -37,10 +42,25 @@ declare global {
   var native:NativeBridge
   var __event:(json:string)=>void
   var __timer:(id:number)=>void
+  var __frame:()=>void
   var __dispose:()=>void
 }
 let textEpoch=0
+let nextFrame:(()=>void) | undefined
+globalThis.__frame=()=>{
+  const tick=nextFrame
+  nextFrame=undefined
+  tick?.()
+}
 const host:Host={
+  widgetBackdrops:true,sceneBackdrops:true,
+  motion:{
+    now:()=>native.MotionNow(),
+    reduced:()=>native.ReduceMotion(),
+    request:tick=>{nextFrame=tick;native.RequestFrame()},
+    cancel:()=>{nextFrame=undefined;native.CancelFrame()},
+    patch:patches=>native.PatchMotion(JSON.stringify(patches)),
+  },
   sceneMutations:true,
   core:{
     version:()=>native.Version(),
@@ -67,7 +87,7 @@ const host:Host={
   textEpoch:()=>textEpoch,
   render:frame=>native.Mount(JSON.stringify(frame)),
   patchDrag:(patch:DragPatch)=>native.PatchDrag(JSON.stringify(patch)),
-  present:(token,d)=>native.Present(token,d.bytes,JSON.stringify(d.semantics)),
+  present:(token,d)=>native.Present(token,d.bytes,JSON.stringify(d.semantics),JSON.stringify(d.backdrops??[])),
   now:()=>native.Now(),
   load:()=>native.Load()||'',
   save:value=>native.Save(value),

@@ -11,7 +11,8 @@ export type Environment = {
 export type WorkerScript={url:string}|{source:string}
 export type ToWorker =
   | {type:'boot';core:string;app:WorkerScript}
-  | {type:'connect';env:Environment;saved:string}
+  | {type:'connect';env:Environment;saved:string;reduced:boolean}
+  | {type:'transparency';reduced:boolean}
   | {type:'drawing';script:WorkerScript;binary:string}
   | {type:'event';seq:number;event:HostEvent;env?:Environment}
   | {type:'ack';id:number;error?:string}

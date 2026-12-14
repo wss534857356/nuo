@@ -15,7 +15,7 @@ const result={}
 const browser=await launch()
 try {
   assert.deepEqual(await readdir('apps/counter'),['App.tsx'])
-  for(const app of ['counter','pomodoro','whiteboard','flowboard','typography']){
+  for(const app of ['counter','pomodoro','whiteboard','flowboard','typography','materials']){
     const dir='dist/'+app
     const manifest=await json(base+'/apps/'+app+'/manifest.json')
     const native=await json(base+'/check-windows/'+app+'/frame.json')

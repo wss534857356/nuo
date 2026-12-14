@@ -15,7 +15,7 @@ export function createDrag(root: HTMLElement, modal: HTMLDialogElement, send: (e
     const original = viewport.style.cursor
     function point(p: PointerEvent) {
       const rect = root.getBoundingClientRect()
-      return { x: p.clientX - rect.left, y: p.clientY - rect.top }
+      return { x: p.clientX - rect.left + viewport.scrollLeft, y: p.clientY - rect.top + viewport.scrollTop }
     }
     let last = point(e)
     function finish(phase: 'up' | 'cancel', defer = false) {

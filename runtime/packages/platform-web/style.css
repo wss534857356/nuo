@@ -9,6 +9,18 @@ body { font: 16px "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif }
 }
 .ui-modal::backdrop { background: transparent }
 .ui-node { position: absolute; overflow: hidden; margin: 0; padding: 0; white-space: pre }
+.ui-node[data-backdrop=widget] {
+  -webkit-backdrop-filter: var(--nuo-backdrop);
+  backdrop-filter: var(--nuo-backdrop)
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .ui-node[data-backdrop=widget] { background:var(--nuo-fallback) !important }
+}
+@media (prefers-reduced-transparency:reduce), (forced-colors:active) {
+  .ui-node[data-backdrop=widget] {
+    -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--nuo-fallback) !important
+  }
+}
 .ui-node:is([data-kind=box], [data-kind=image], [data-kind=text], [data-kind=path]) { pointer-events: none }
 .ui-node[data-kind=path], .ui-node[data-kind=path] > svg { overflow: visible }
 .ui-node[data-kind=path] > svg { display: block; width: 100%; height: 100% }

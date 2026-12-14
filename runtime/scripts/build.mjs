@@ -1,4 +1,5 @@
 import { build } from 'esbuild'
+import { stylesPlugin } from './styles.mjs'
 import { existsSync } from 'node:fs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -29,7 +30,7 @@ export async function compileApp(app,base,output,es) {
     meta.width<meta.minWidth || meta.height<meta.minHeight) throw Error('Bad metadata for '+app)
   await mkdir(output,{recursive:true})
   await writeFile(output+'/app.json',JSON.stringify(meta,null,2))
-  const result=await build({...es, plugins:[inject], outfile:output+'/app.js',stdin:{
+  const result=await build({...es, plugins:[inject,stylesPlugin], outfile:output+'/app.js',stdin:{
     contents:'import App from "./App.tsx"; globalThis.Nuo.start(App,'+JSON.stringify(meta)+')',
     sourcefile:'bootstrap.ts',resolveDir:fileURLToPath(new URL('../'+base+'/',import.meta.url)),loader:'ts'
   }})

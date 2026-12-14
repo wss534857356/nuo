@@ -4,6 +4,7 @@ import {
   validateSnapshot, type Notification, type Replace
 } from './codec.ts'
 import { encodeSceneFrame, SCENE_MUTATIONS } from './mutation.ts'
+import { copyBackdrops } from './effects.ts'
 
 type Batch = { data: Stamp; handlers: Map<number, () => void>; onActivated?: () => void }
 type Captured = Batch & { data: Omit<Presentation,'bytes'>; frame:Replace }
@@ -23,7 +24,10 @@ function capture(stamp: Stamp, scene: Scene): Captured {
     handlers.set(r.id, r.onPress)
     semantics.push({ id: r.id, label: r.label ?? '', action: 'press' })
   }
-  const data = { ...stamp, semantics }
+  let backdrops:Scene['backdrops']=undefined
+  try { backdrops = copyBackdrops(scene.backdrops, frame.rects.length) }
+  catch (e) { throw new Rejection(1, String(e)) }
+  const data = { ...stamp, semantics, ...(backdrops?.length ? {backdrops} : {}) }
   if (!semanticsMatch(frame, data)) throw new Rejection(1, 'missing accessible label')
   return { data, handlers, frame }
 }
@@ -35,7 +39,7 @@ function restamp(batch: Captured, stamp: Stamp): Captured {
   const semantics = data.semantics.filter(entry => handlers.has(entry.id))
   const rects = batch.frame.rects.map(r=>r.flags && !handlers.has(r.id)?{...r,flags:0}:r)
   const frame = {...batch.frame,...stamp,rects}
-  return { handlers, frame, data: { ...stamp, semantics }, onActivated:batch.onActivated }
+  return { handlers, frame, data: { ...data, ...stamp, semantics }, onActivated:batch.onActivated }
 }
 
 // The same ordered receiver handles local notifications and decoded IPC
@@ -209,7 +213,8 @@ export function createController(options: Options): Controller {
     replies.receive({ ...stamp, kind: 2 })
     try {
       const ready = options.prepare({
-        ...stamp, bytes, semantics: data.semantics.map(entry => ({ ...entry }))
+        ...stamp, bytes, semantics: data.semantics.map(entry => ({ ...entry })),
+        ...(data.backdrops ? {backdrops:data.backdrops.map(b => ({...b}))} : {})
       },()=>matches(stamp))
       if (typeof ready === 'function') present(stamp, ready)
       else ready.then(swap => present(stamp, swap), e => reject(stamp, 4, String(e)))

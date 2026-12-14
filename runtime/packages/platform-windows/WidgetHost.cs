@@ -17,6 +17,8 @@ internal sealed class WidgetHost : Grid, IDisposable
     private readonly MainWindow host;
     private readonly Border shadow = new() { IsHitTestVisible=false };
     private readonly Border face = new() { IsHitTestVisible=false };
+    private WidgetBackdrop? glass;
+    internal bool GlassReady => glass?.Ready == true;
     private readonly Border focus = new() { Visibility=Visibility.Hidden,IsHitTestVisible=false,
         BorderThickness=new Thickness(2),BorderBrush=Brush("#654F40") };
     private readonly TextBlock? text;
@@ -24,6 +26,7 @@ internal sealed class WidgetHost : Grid, IDisposable
     private readonly Image? image;
     private readonly VectorLayer? path;
     private TranslateTransform? offset;
+    private double dragX,dragY,motionX,motionY;
     private string? pathOverride;
     private readonly TextBlock? placeholder;
     private string lastText="";
@@ -121,8 +124,19 @@ internal sealed class WidgetHost : Grid, IDisposable
         var rounded=new CornerRadius(radius);
         Opacity=Math.Clamp(n.Opacity,0,1);
         face.CornerRadius=shadow.CornerRadius=rounded;
-        face.Background=n.EndColor==null?Brush(n.Background):
-            new LinearGradientBrush(ColorOf(n.Background),ColorOf(n.EndColor),new Point(.5,0),new Point(.5,1));
+        if(n.Backdrop is {} effect) {
+            Materials.Validate(effect);
+            if(glass==null) Children.Insert(1,glass=new WidgetBackdrop());
+            face.Background=glass.Ready ? null : Brush(effect.Fallback);
+        } else {
+            if(glass!=null) {
+                glass.Clear();
+                Children.Remove(glass);
+                glass=null;
+            }
+            face.Background=n.EndColor==null?Brush(n.Background):
+                new LinearGradientBrush(ColorOf(n.Background),ColorOf(n.EndColor),new Point(.5,0),new Point(.5,1));
+        }
         face.BorderThickness=new Thickness(Math.Max(0,n.BorderWidth));
         face.BorderBrush=Brush(n.BorderColor);
         shadow.Visibility=n.Shadow==null?Visibility.Collapsed:Visibility.Visible;
@@ -224,6 +238,17 @@ internal sealed class WidgetHost : Grid, IDisposable
             System.Windows.Automation.AutomationLiveSetting.Polite:System.Windows.Automation.AutomationLiveSetting.Off);
     }
 
+    internal void RefreshGlass(Widget[] order,int index)
+    {
+        if (glass==null || Node.Backdrop==null) return;
+        try { glass.Update(this,order,index,host.Nodes); }
+        catch(Exception e) when(e is InvalidOperationException or OutOfMemoryException or ArgumentException) {
+            glass.Clear();
+            System.Diagnostics.Trace.TraceWarning(e.Message);
+        }
+        face.Background=glass.Ready ? null : Brush(Node.Backdrop.Fallback);
+    }
+
     internal void Interact(bool modal)
     {
         IsEnabled=!Node.Disabled && (!modal || Node.Modal);
@@ -232,9 +257,24 @@ internal sealed class WidgetHost : Grid, IDisposable
 
     internal void Shift(double x,double y)
     {
+        dragX=x;
+        dragY=y;
+        UpdateOffset();
+    }
+
+    internal void Motion(double x,double y,double? opacity)
+    {
+        motionX=x;
+        motionY=y;
+        Opacity=opacity??Math.Clamp(Node.Opacity,0,1);
+        UpdateOffset();
+    }
+
+    private void UpdateOffset()
+    {
         if (offset==null) RenderTransform=offset=new TranslateTransform();
-        offset.X=x;
-        offset.Y=y;
+        offset.X=dragX+motionX;
+        offset.Y=dragY+motionY;
     }
 
     internal void ReplacePath(string d,Geometry geometry)
@@ -245,7 +285,7 @@ internal sealed class WidgetHost : Grid, IDisposable
 
     internal void RestorePlacement()
     {
-        if (offset!=null) { offset.X=0; offset.Y=0; }
+        if (offset!=null) Shift(0,0);
         if (pathOverride!=null)
         {
             path!.Draw(path.Original);
@@ -340,6 +380,7 @@ internal sealed class WidgetHost : Grid, IDisposable
     public void Dispose()
     {
         dead=true;
+        glass?.Clear();
         Scene?.Dispose();
     }
 

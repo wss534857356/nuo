@@ -30,6 +30,7 @@ internal sealed record Widget
     public double Width { get; init; }
     public double Height { get; init; }
     public string? Background { get; init; }
+    public Backdrop? Backdrop { get; init; }
     public string? EndColor { get; init; }
     public string? BorderColor { get; init; }
     public string? Shadow { get; init; }
@@ -72,3 +73,7 @@ internal record HostFrame(string Title, Widget[] Nodes, double? Progress, bool P
 internal record DragPatch(int[] Tokens, double Dx, double Dy, DragPath[] Paths);
 internal record DragPath(int Token, string D);
 internal record Semantic(uint Id, string Label, string Action);
+internal record Backdrop(double Sigma,double Saturation,string Tint,string Fallback);
+internal record SceneBackdrop(int At,double X,double Y,double Width,double Height,double Radius,
+    double Sigma,double Saturation,string Tint,string Fallback) : Backdrop(Sigma,Saturation,Tint,Fallback);
+internal record MotionPatch(int Token,double Dx,double Dy,double? Opacity);

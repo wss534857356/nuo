@@ -164,6 +164,7 @@ internal sealed class Verification(MainWindow window,string output)
         var nodes=window.Nodes.Values.Where(v=>v.Node.TestId!=null).ToDictionary(v=>v.Node.TestId!,
             v=>new {
                 v.Node.Token,v.Node.Kind,v.Node.Text,v.Node.Label,x=v.VisibleX,y=v.VisibleY,v.Node.Width,v.Node.Height,
+                v.GlassReady,v.Node.Backdrop,
                 d=v.VisiblePath,v.Node.Color,v.Node.Fill,v.Node.StrokeWidth,v.Node.Cursor,v.Node.Grid,
                 v.Node.Selected,v.Node.Modal,enabled=v.IsEnabled, focused=v.IsKeyboardFocusWithin,
                 v.Node.Paragraph,visibleLines=v.Paragraph?.VisibleLines,
@@ -176,6 +177,8 @@ internal sealed class Verification(MainWindow window,string output)
             });
         states.Add(new {name, nodes,at=events.Count,window.Title,modal=window.Frame?.Modal,
             width=window.Page.ActualWidth,height=window.Page.ActualHeight,window.BellRequests,slots=window.Runtime?.LiveSlots,
+            motionFrames=window.Runtime?.MotionFrames,pendingMotion=window.Runtime?.PendingMotion,
+            layoutCalls=window.Runtime?.LayoutCalls,reducedMotion=window.Runtime?.ReduceMotion(),
             timerCount=window.Runtime?.TimerCount,scroll=window.Viewport.VerticalOffset,problem=window.Problem.IsVisible});
     }
     private void Sample(string id,double x,double y,double scale)
@@ -203,6 +206,20 @@ internal sealed class Verification(MainWindow window,string output)
             case "drag": await Drag(id,step); break;
             case "sample": Sample(id,Num("x"),Num("y"),Num("scale")); break;
             case "shot": Shot(id); SaveState(id); break;
+            case "settle":
+                var deadline=Environment.TickCount64+6000;
+                while(window.Runtime!.PendingMotion && Environment.TickCount64<deadline)
+                    await Task.Delay(16);
+                Require(!window.Runtime.PendingMotion,"Motion did not settle");
+                break;
+            case "wait": await Task.Delay((int)Math.Clamp(Num("ms"),0,3000)); break;
+            case "hit":
+                var button=Find(id);
+                var center=button.TranslatePoint(new Point(button.ActualWidth/2,button.ActualHeight/2),window);
+                var hit=window.InputHitTest(center) as DependencyObject;
+                while (hit is Visual && hit is not WidgetHost) hit=VisualTreeHelper.GetParent(hit);
+                Require(ReferenceEquals(hit,button),"Hit test missed "+id);
+                break;
             case "invoke": await Automation(id,null); break;
             case "input": await Automation(id,Str("value")); break;
             case "compose": await Compose(id,Str("value")); break;

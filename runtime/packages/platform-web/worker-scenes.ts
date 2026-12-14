@@ -1,10 +1,11 @@
 import type { CanvasKit } from 'canvaskit-wasm'
-import { applySceneFrame, encodeFrame, semanticsMatch, type Presentation, type Replace } from '@nuo/protocol'
+import { applySceneFrame, copyBackdrops, encodeFrame, semanticsMatch, type Presentation, type Replace } from '@nuo/protocol'
+import type { PaintedFrame } from './raster.ts'
 import type { HostFrame, Widget } from '@nuo/runtime/host'
 import { createWorkerRaster, type BitmapFrame } from './worker-raster.ts'
 import type { SendMain } from './worker-protocol.ts'
 
-type Active={frame:Replace;semantics:Presentation['semantics']}
+type Active={frame:PaintedFrame;semantics:Presentation['semantics']}
 type View={
   node:Widget; dpr:number; raster:ReturnType<typeof createWorkerRaster>
   active?:Active; generation:number; size:number; busy:boolean
@@ -17,6 +18,7 @@ export function workerScenes(send:SendMain, load:()=>Promise<CanvasKit>) {
   const views=new Map<number,View>()
   const pending=new Map<number,(error?:string)=>void>()
   let serial=0
+  let reduced=false
   function transfer(token:number,data:Presentation,image:BitmapFrame) {
     const id=++serial
     return new Promise<void>((resolve,reject)=>{
@@ -39,7 +41,7 @@ export function workerScenes(send:SendMain, load:()=>Promise<CanvasKit>) {
     const kit=await load()
     while(current()){
       const size=view.size
-      const image=await view.raster.draw(kit,view.node,next.frame,view.dpr,base)
+      const image=await view.raster.draw(kit,view.node,next.frame,view.dpr,base,reduced)
       if(!current() || view.size!==size) {
         image.bitmap.close()
         continue
@@ -56,7 +58,7 @@ export function workerScenes(send:SendMain, load:()=>Promise<CanvasKit>) {
     const generation=++view.generation
     const current=()=>view.generation===generation
     const {session,view:token,revision}=frame
-    const data={session,view:token,revision,semantics,bytes:encodeFrame(frame)}
+    const data={session,view:token,revision,semantics,backdrops:frame.backdrops,bytes:encodeFrame(frame)}
     view.busy=true
     void paint(view,data,view.active,null,current).then(size=>{
       if(!current())return
@@ -75,6 +77,14 @@ export function workerScenes(send:SendMain, load:()=>Promise<CanvasKit>) {
     views.delete(view.node.token)
   }
   return {
+    transparency(value:boolean) {
+      if(value===reduced)return
+      reduced=value
+      for(const v of views.values()) if(v.busy || v.active?.frame.backdrops?.length) {
+        v.size++
+        refresh(v)
+      }
+    },
     ack(id:number,error?:string){pending.get(id)?.(error)},
     update(frame:HostFrame,dpr:number) {
       const live=new Set<number>()
@@ -104,7 +114,8 @@ export function workerScenes(send:SendMain, load:()=>Promise<CanvasKit>) {
       v.busy=true
       try{
         const base=v.active?.frame??null
-        const frame=applySceneFrame(base,data.bytes)
+        const frame:PaintedFrame=applySceneFrame(base,data.bytes)
+        frame.backdrops=copyBackdrops(data.backdrops,frame.rects.length)
         if(!semanticsMatch(frame,data))throw Error('Scene and actions disagree')
         const next={frame,semantics:data.semantics}
         const size=await paint(v,data,next,data.bytes[4]===6?base:null,current)

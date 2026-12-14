@@ -4,6 +4,8 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.JavaScript;
@@ -23,6 +25,12 @@ public sealed class RuntimeHost : IDisposable
     private readonly HashSet<uint> slots = [];
     private readonly SessionStore session;
     private bool closing;
+    private bool frameRequested;
+    private bool listeningForFrames;
+    private TimeSpan lastRenderTime=TimeSpan.MinValue;
+    private readonly Stopwatch clock=Stopwatch.StartNew();
+    internal int MotionFrames { get; private set; }
+    internal bool PendingMotion => frameRequested;
     private byte[]? dragOutput;
 
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -275,6 +283,42 @@ public sealed class RuntimeHost : IDisposable
     }
 
     public double Now() => window.CurrentTime;
+    public double MotionNow() => clock.Elapsed.TotalMilliseconds;
+    public bool ReduceMotion() => !SystemParameters.ClientAreaAnimation;
+    public void RequestFrame()
+    {
+        if (closing || frameRequested) return;
+        frameRequested=true;
+        if(listeningForFrames) return;
+        listeningForFrames=true;
+        CompositionTarget.Rendering+=FrameTick;
+    }
+    public void CancelFrame()
+    {
+        frameRequested=false;
+        if(!listeningForFrames) return;
+        listeningForFrames=false;
+        CompositionTarget.Rendering-=FrameTick;
+    }
+    private void FrameTick(object? sender, EventArgs args)
+    {
+        if (!frameRequested || closing) return;
+        // WPF may raise Rendering repeatedly for the same display time.
+        // Keep one subscription over an uninterrupted animation.
+        if(args is RenderingEventArgs e) {
+            if(e.RenderingTime==lastRenderTime) return;
+            lastRenderTime=e.RenderingTime;
+        }
+        frameRequested=false;
+        MotionFrames++;
+        Run("__frame",0);
+        if(!frameRequested) CancelFrame();
+    }
+    public void PatchMotion(string json)
+    {
+        if (!closing) window.PatchMotion(JsonSerializer.Deserialize<MotionPatch[]>(json,Json)
+            ?? throw new InvalidDataException("Missing motion data"));
+    }
     public void Ring() { if (!closing) window.Ring(); }
 
     public void Mount(string json)
@@ -285,13 +329,15 @@ public sealed class RuntimeHost : IDisposable
         MountCalls++;
     }
 
-    public void Present(int token, ITypedArray<byte> bytes, string semanticsJson)
+    public void Present(int token, ITypedArray<byte> bytes, string semanticsJson, string backdropsJson)
     {
         if (closing) return;
         if (bytes.Size > 131072) throw new InvalidDataException("Frame too large");
         var labels = JsonSerializer.Deserialize<Semantic[]>(semanticsJson, Json)
             ?? throw new InvalidDataException("Missing semantics");
-        window.Present(token,bytes.GetBytes(),labels);
+        var effects = JsonSerializer.Deserialize<SceneBackdrop[]>(backdropsJson, Json)
+            ?? throw new InvalidDataException("Missing backdrop list");
+        window.Present(token,bytes.GetBytes(),labels,effects);
     }
 
     public void Report(string message)
@@ -307,6 +353,7 @@ public sealed class RuntimeHost : IDisposable
     {
         if (closing) return;
         closing = true;
+        CancelFrame();
         foreach (var timer in timers.Values) timer.Stop();
         timers.Clear();
         try { engine.Invoke("__dispose"); }

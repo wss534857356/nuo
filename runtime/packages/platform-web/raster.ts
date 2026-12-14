@@ -1,6 +1,10 @@
 import type { CanvasKit, Surface } from 'canvaskit-wasm'
 import type { Replace, WireRect } from '@nuo/protocol'
 import type { Widget } from '@nuo/runtime/host'
+import type { SceneBackdrop } from '@nuo/protocol'
+import { paintBackdrop } from './backdrop.ts'
+
+export type PaintedFrame = Replace & {backdrops?:readonly SceneBackdrop[]}
 
 type Pixels = HTMLCanvasElement | OffscreenCanvas
 export type RasterResult<T extends Pixels> = {
@@ -71,8 +75,8 @@ function create<T extends Pixels>(kit: CanvasKit, canvas: T) {
   return { canvas, surface }
 }
 
-function replay(kit: CanvasKit, surface: Surface, node: Widget, frame: Replace,
-  scale: number, width: number, height: number, clips: Bounds[]) {
+function replay(kit: CanvasKit, surface: Surface, node: Widget, frame: PaintedFrame,
+  scale: number, width: number, height: number, clips: Bounds[], reduced:boolean) {
   const [x,y,w,h] = frame.viewBox
   const sx = width/w, sy = height/h
   const edge = node.pixelated ? Math.round : (v: number) => v
@@ -90,7 +94,13 @@ function replay(kit: CanvasKit, surface: Surface, node: Widget, frame: Replace,
       ctx.clear(kit.TRANSPARENT)
       // Recompose *every* intersecting layer, bottom to top. Painting just
       // the modified rectangle would leave holes and double-blend alpha.
-      for (const r of frame.rects) {
+      const effects=frame.backdrops
+      let effect=0
+      for (let i=0; i<=frame.rects.length; i++) {
+        while (effects?.[effect]?.at===i)
+          paintBackdrop(kit,ctx,paint,effects[effect++],x,y,sx,sy,reduced)
+        if (i===frame.rects.length) break
+        const r=frame.rects[i]
         if (r.fill.endsWith('00') && !outline) continue
         const left=edge((r.x-x)*sx), top=edge((r.y-y)*sy)
         const right=edge((r.x+r.width-x)*sx), bottom=edge((r.y+r.height-y)*sy)
@@ -151,17 +161,21 @@ export function createRasterBuffer<T extends Pixels>(allocate: (width: number, h
   }
   return {
     dispose,
-    draw(kit: CanvasKit,node: Widget,frame: Replace,scale: number,before: Replace | null,dpr=devicePixelRatio): RasterResult<T> {
+    draw(kit: CanvasKit,node: Widget,frame: PaintedFrame,scale: number,before: PaintedFrame | null,
+      dpr=devicePixelRatio,reduced=false): RasterResult<T> {
       const [,,w,h]=frame.viewBox
       const ratio=Math.min(node.pixelated ? 1 : scale * Math.min(3,dpr || 1),4096/Math.max(w,h))
       const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio))
-      const partial=before && front && !node.showIds && front.width===width && front.height===height
+      // A filter reads outside the geometry damage. Rebuild the affected
+      // surface on insertion, removal or changes rather than keeping stale pixels.
+      const partial=before && !before.backdrops?.length && !frame.backdrops?.length &&
+        front && !node.showIds && front.width===width && front.height===height
         ? damage(before,frame,width,height) : null
       if (partial?.length===0 && front) return {canvas:front, mode:'reuse', painted:0, dirtyPixels:0}
       const target = partial ? scratch ??= create(kit,allocate(width,height)) : create(kit,allocate(width,height))
       const clips:Bounds[] = partial ?? [[0,0,width,height]]
       try {
-        const painted=replay(kit,target.surface,node,frame,scale,width,height,clips)
+        const painted=replay(kit,target.surface,node,frame,scale,width,height,clips,reduced)
         if (partial && front) composite(front,target.canvas,clips)
         else {
           dispose()

@@ -1,3 +1,5 @@
+import type { SceneBackdrop } from './effects.ts'
+
 // Internal host bindings shared by the scene reconciler, transports and presenters.
 export interface Core {
   version(): number
@@ -21,10 +23,15 @@ export interface RectSpec {
   label?: string
   onPress?: () => void
 }
-export interface Scene { viewBox: Box; rects: readonly RectSpec[] }
+export interface Scene {
+  viewBox: Box
+  rects: readonly RectSpec[]
+  backdrops?: readonly SceneBackdrop[]
+}
 export interface Stamp { session: number; view: number; revision: number }
 export interface Presentation extends Stamp {
   bytes: Uint8Array
+  backdrops?: readonly SceneBackdrop[]
   semantics: readonly {id: number; label: string; action: 'press'}[]
 }
 export interface Options {

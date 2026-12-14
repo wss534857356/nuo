@@ -1,4 +1,5 @@
 import type { HostEvent } from '@nuo/runtime/host'
+import { createMotion } from '@nuo/runtime/host'
 import { createPresenter } from './index.ts'
 import type { ToWorker, ToMain, Environment, WorkerScript } from './worker-protocol.ts'
 
@@ -10,6 +11,9 @@ function environment(ui:Presenter):Environment {
 
 export function startWorker(entry:HTMLScriptElement, fallback:(reason:string)=>void, fail:(e:unknown)=>void) {
   let worker:Worker|undefined, ui:Presenter|undefined
+  let motion:ReturnType<typeof createMotion>|undefined
+  const transparency=matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)')
+  const preferences=()=>post({type:'transparency',reduced:transparency.matches})
   let closed=false,ready=false,seq=0,dragInFlight=0
   let pendingMove:Extract<HostEvent,{kind:'drag'}>|undefined
   let startup=0,initial:Environment|undefined
@@ -35,6 +39,8 @@ export function startWorker(entry:HTMLScriptElement, fallback:(reason:string)=>v
     closed=true
     clearTimeout(startup)
     worker?.terminate()
+    transparency.removeEventListener('change',preferences)
+    motion?.dispose()
     ui?.dispose()
     revoke()
     editing.clear()
@@ -67,10 +73,12 @@ export function startWorker(entry:HTMLScriptElement, fallback:(reason:string)=>v
     if(m.type==='mount'){
       if(ui)throw Error('Worker already mounted')
       ui=createPresenter(send,m.meta,true)
+      motion=createMotion(ui)
+      transparency.addEventListener('change',preferences)
       let saved=''
       try{saved=ui.load()}catch(e){ui.report(String(e))}
       initial=environment(ui)
-      post({type:'connect',env:initial,saved})
+      post({type:'connect',env:initial,saved,reduced:transparency.matches})
       return
     }
     if(!ui)throw Error('Unexpected Worker message before mount')
@@ -85,7 +93,7 @@ export function startWorker(entry:HTMLScriptElement, fallback:(reason:string)=>v
             else editing.delete(token)
           }
         }
-        ui.render(m.frame)
+        motion!.commit(m.frame,m.frame.motion??[])
         clearTimeout(startup)
         if(initial){
           const {width,height}=ui.viewport()

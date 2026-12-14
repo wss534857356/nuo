@@ -1,5 +1,5 @@
 import type { Drawing } from './resources.ts'
-import type { DragPatch, HostEvent, HostFrame, Widget } from '@nuo/runtime/host'
+import type { DragPatch, HostEvent, HostFrame, Widget, MotionPatch } from '@nuo/runtime/host'
 import { createScene } from './scene.ts'
 import { createDrag } from './drag.ts'
 
@@ -30,7 +30,7 @@ function style(el: HTMLElement, w: Widget) {
     : 'radial-gradient(circle, #cfded5 1px, transparent 1px) center / 19px 19px, '
   const border = w.borderWidth ?? 0
   Object.assign(el.style, {
-    transform: '',
+    transform: '', translate: '',
     left: w.x + 'px', top: w.y + 'px', width: w.width + 'px', height: w.height + 'px',
     background: grid + fill, borderRadius: (w.radius ?? 0) + 'px',
     border: w.paragraph ? 'none' : border + 'px solid ' + (w.borderColor || 'transparent'),
@@ -41,6 +41,17 @@ function style(el: HTMLElement, w: Widget) {
     lineHeight: w.kind === 'text' ? (w.paragraph?.lineHeight ?? Math.max(0, w.height - border * 2)) + 'px' : '',
     justifyContent: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start'
   })
+  if (w.backdrop) {
+    const {sigma,saturation,fallback}=w.backdrop
+    const effects='blur('+sigma+'px) saturate('+saturation+')'
+    el.dataset.backdrop='widget'
+    el.style.setProperty('--nuo-backdrop',effects)
+    el.style.setProperty('--nuo-fallback',fallback)
+  } else if (el.hasAttribute('data-backdrop')) {
+    delete el.dataset.backdrop
+    el.style.removeProperty('--nuo-backdrop')
+    el.style.removeProperty('--nuo-fallback')
+  }
   attr(el, 'data-testid', w.testId)
   attr(el, 'aria-label', w.label ?? (w.paragraph ? w.text : undefined))
   attr(el, 'aria-live', w.live ? 'polite' : undefined)
@@ -222,6 +233,17 @@ export function createWidgets(root: HTMLElement, drawing: Drawing, send: Send,
     entries.delete(token)
   }
 
+  // Individual translate composes with the transform owned by PDG1. Let the
+  // browser update hit testing and accessibility in the same presentation.
+  function patchMotion(patches:MotionPatch[]) {
+    for (const {token,dx,dy,opacity} of patches) {
+      const entry=entries.get(token)
+      if (!entry) continue
+      const style=entry.element.style
+      style.translate=dx || dy ? dx+'px '+dy+'px' : ''
+      if (opacity!==undefined) style.opacity=String(opacity)
+    }
+  }
   function patchDrag({tokens,dx,dy,paths}: DragPatch) {
     const transform = 'translate('+dx+'px,'+dy+'px)'
     for (const token of tokens) {
@@ -242,6 +264,10 @@ export function createWidgets(root: HTMLElement, drawing: Drawing, send: Send,
 
   function render(frame: HostFrame) {
     drag.reconcile(frame)
+    if (frame.scrollable || root.style.overflowY) {
+      root.style.overflowY=frame.scrollable ? 'auto' : ''
+      root.style.background=frame.scrollable ? frame.nodes[0]?.background ?? '' : ''
+    }
     const next = new Map(frame.nodes.map(n => [n.token, n.kind]))
     if (modal.open && !frame.modal) { modal.close(); modal.remove() }
     for (const [key, entry] of entries) if (next.get(key) !== entry.node.kind) remove(key, entry)
@@ -268,7 +294,7 @@ export function createWidgets(root: HTMLElement, drawing: Drawing, send: Send,
     }
   }
   return {
-    render, patchDrag,
+    render, patchDrag, patchMotion,
     refreshDensity() {
       for (const entry of entries.values()) entry.scene?.update(entry.node)
     },

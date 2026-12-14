@@ -11,6 +11,7 @@ internal record Shape(uint Id, Rect Box, SKColor Color, string? Label);
 internal record Snapshot(uint Session, uint View, uint Revision, Rect Box, Shape[] Shapes,
     uint BaseRevision, int Removed, int Puts, Rect? Damage)
 {
+    internal SceneBackdrop[] Backdrops { get; init; } = [];
     public static Snapshot Decode(byte[] b, Semantic[] semantics, Snapshot? active)
     {
         using var input = new BinaryReader(new MemoryStream(b, writable: false));

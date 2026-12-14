@@ -1,4 +1,5 @@
 import type { Core, Presentation } from './contract.ts'
+import type { Backdrop, MotionPlan } from './effects.ts'
 
 export type AppMeta = {
   api?: number
@@ -13,6 +14,7 @@ export type AppMeta = {
   webStorageKey?: string
 }
 export type Paint = {
+  backdrop?: Backdrop
   background?: string // #RRGGBB or #RRGGBBAA
   endColor?: string // vertical gradient
   color?: string
@@ -33,6 +35,15 @@ export type DragPatch = {
   dx:number
   dy:number
   paths:{token:number;d:string}[]
+}
+export type MotionPatch = {token:number; dx:number; dy:number; opacity?:number}
+// Exactly one pending callback per renderer. All times are monotonic ms.
+export interface MotionHost {
+  now():number
+  reduced():boolean
+  request(tick:()=>void):void
+  cancel():void
+  patch(patches:MotionPatch[]):void
 }
 export interface DragCore {
   begin(input:Uint8Array):number
@@ -73,6 +84,8 @@ export type Widget = Paint & {
 }
 export type HostFrame = {
   title:string
+  scrollable?:boolean
+  motion?: readonly MotionPlan[] // Only for delivery to a remote presenter.
   nodes: Widget[] // in paint order, sized by C++; boxes only draw their background/border
   progress?:number // 0..1, otherwise clear
   paused?:boolean
@@ -89,6 +102,10 @@ export type HostEvent =
   | {kind:'press'; token:number; session:number;view:number;revision:number;source:1|2|3;
       x?:number;y?:number;downX?:number;downY?:number;id?:number} // scene coordinates
 export interface Host {
+  delegateMotion?: boolean
+  motion?: MotionHost
+  widgetBackdrops?: boolean
+  sceneBackdrops?: boolean
   core: Core & {
     layout(input:Uint8Array,output:Uint8Array):number
     text?(input:Uint8Array,output:Uint8Array):number

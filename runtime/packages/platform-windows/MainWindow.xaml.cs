@@ -28,6 +28,8 @@ public partial class MainWindow : Window
     internal long ScenePacketBytes;
     private readonly Dictionary<string,BitmapImage> images=[];
     private readonly HashSet<WidgetHost> patched=[];
+    private readonly HashSet<WidgetHost> animated=[];
+    private bool hasGlass,glassQueued;
     private HwndSource? source;
     private bool resizing,closing;
     private int textEpoch;
@@ -69,6 +71,7 @@ public partial class MainWindow : Window
             Boot();
         };
         Page.SizeChanged += (_,_)=>Resize();
+        SystemParameters.StaticPropertyChanged += Preferences;
         DpiChanged += (_,_)=> { textEpoch++; Resize(force:true); };
         PreviewKeyDown += HandleKey;
         StateChanged += (_,_)=> {
@@ -83,6 +86,7 @@ public partial class MainWindow : Window
         };
         Closed += (_,_)=> {
             closing=true;
+            SystemParameters.StaticPropertyChanged -= Preferences;
             CancelPointer();
             source?.RemoveHook(PointerMessage);
             Stop();
@@ -111,7 +115,9 @@ public partial class MainWindow : Window
         Runtime?.Dispose();
         Runtime=null;
         Frame=null;
+        hasGlass=false;
         patched.Clear();
+        animated.Clear();
         foreach (var item in Nodes.Values) item.Dispose();
         Layer.Children.Clear();
         Nodes.Clear();
@@ -165,6 +171,39 @@ public partial class MainWindow : Window
         catch(Exception) { Report("无法播放声音，请检查音频设备。"); }
     }
 
+    private void Preferences(object? sender,System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if(args.PropertyName!=nameof(SystemParameters.HighContrast)) return;
+        foreach(var node in Nodes.Values) node.Scene?.RefreshMaterial();
+        QueueGlass();
+    }
+
+    private void QueueGlass()
+    {
+        if (!hasGlass || glassQueued || closing) return;
+        glassQueued=true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded,()=>{
+            glassQueued=false;
+            if(!hasGlass || Frame==null || closing) return;
+            var order=Frame.Nodes;
+            for(int i=0;i<order.Length;i++)
+                if(order[i].Backdrop!=null) Nodes[order[i].Token].RefreshGlass(order,i);
+        });
+    }
+    internal void PatchMotion(MotionPatch[] patches)
+    {
+        if(patches.Length>Nodes.Count) throw new InvalidDataException("Invalid motion count");
+        foreach(var p in patches)
+            if(!Nodes.ContainsKey(p.Token) || !double.IsFinite(p.Dx) || !double.IsFinite(p.Dy) ||
+                p.Opacity is <0 or >1) throw new InvalidDataException("Invalid motion patch");
+        foreach(var p in patches) {
+            var item=Nodes[p.Token];
+            item.Motion(p.Dx,p.Dy,p.Opacity);
+            animated.Add(item);
+        }
+        QueueGlass();
+    }
+
     internal void PatchDrag(DragPatch patch)
     {
         if (Frame==null || !double.IsFinite(patch.Dx) || !double.IsFinite(patch.Dy) ||
@@ -194,6 +233,7 @@ public partial class MainWindow : Window
             host.ReplacePath(vector.D,curves[i]);
             patched.Add(host);
         }
+        QueueGlass();
     }
 
     internal void Mount(HostFrame next)
@@ -203,6 +243,8 @@ public partial class MainWindow : Window
         // Always clear even if a cancelled drag returns the exact same frame.
         foreach (var node in patched) node.RestorePlacement();
         patched.Clear();
+        foreach (var node in animated) node.Motion(0,0,null);
+        animated.Clear();
         bool wasModal=Frame?.Modal==true;
         if (!wasModal && next.Modal) returnFocus=Keyboard.FocusedElement;
         foreach (var id in Nodes.Keys.Where(k=>!live.Contains(k)).ToArray()) Remove(id);
@@ -234,6 +276,8 @@ public partial class MainWindow : Window
         Layer.Height=bottom;
         if (wasModal!=next.Modal) CancelPointer();
         Frame=next;
+        hasGlass=next.Nodes.Any(n=>n.Backdrop!=null);
+        QueueGlass();
         if (Title!=next.Title) Title=next.Title;
         if (TaskbarItemInfo is {} bar)
         {
@@ -266,7 +310,7 @@ public partial class MainWindow : Window
         Layer.Children.Remove(item);
         Nodes.Remove(token);
     }
-    internal void Present(int token,byte[] packet,Semantic[] semantics)
+    internal void Present(int token,byte[] packet,Semantic[] semantics,SceneBackdrop[] effects)
     {
         if (!Nodes.TryGetValue(token,out var item) || item.Scene is not { } scene)
             throw new InvalidOperationException("Inactive scene token");
@@ -275,8 +319,11 @@ public partial class MainWindow : Window
         try
         {
             next=Snapshot.Decode(packet,semantics,scene.Frame);
+            Materials.Validate(effects,next.Shapes.Length);
+            next=next with {Backdrops=effects};
             if (Store.Sandbox) BeforePresent?.Invoke(scene);
             stats=scene.Present(next);
+            QueueGlass();
             item.Interact(Frame?.Modal==true);
         }
         finally
@@ -289,6 +336,7 @@ public partial class MainWindow : Window
                     token,item.Node.TestId,session=Header(12),view=Header(16),revision=Header(20),
                     kind=Header(4),bytes=packet.Length,baseRevision=next?.BaseRevision,
                     count=next?.Shapes.Length,removed=next?.Removed,puts=next?.Puts,
+                    backdrops=next?.Backdrops.Length,
                     accepted=stats.Kind!=null,raster=stats.Kind??"rejected",
                     stats.DirtyPixels,stats.TotalPixels,stats.Drawn,stats.MatchedFull
                 });

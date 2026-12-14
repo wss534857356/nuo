@@ -23,7 +23,7 @@ const hook = registerHooks({
   },
 })
 const { install } = await import('@nuo/runtime/boot')
-const { Window, SceneView, Rect, Stack, DragArea } = await import('@nuo/components')
+const { Window, SceneView, Rect, Stack, DragArea, BackdropFilter, blur } = await import('@nuo/components')
 const { default: Flowboard } = await import('../../apps/flowboard/App.tsx')
 const { MeasuredWindow, Buttons, Controls, AsyncLayer } = await import('./renderer-fixtures.tsx')
 hook.deregister()
@@ -124,6 +124,45 @@ function application(t: TestContext, env: ReturnType<typeof memoryHost>, factory
   })
   return { ...boot, start }
 }
+
+test('materials | a host without filters or a frame clock gets the final position and opaque fallback', options, async t => {
+  const {next,root,widget}=setup(t)
+  await next('frame',()=>root.render(h(Window,{title:'fallback'},
+    h(Stack,{testId:'plate',style:[{width:110,height:40,translateY:12},{width:200}],width:140,
+      material:'frosted',background:'#FFFFFF33',fallback:'#F7FAEF'},
+      h(Stack,{testId:'child',width:12,height:12,translateX:15})))))
+  assert.deepEqual(box(widget('plate')),[0,12,140,40])
+  assert.deepEqual(box(widget('child')),[15,12,12,12])
+  assert.equal(widget('plate').background,'#F7FAEF')
+  assert.equal(widget('plate').backdrop,undefined)
+})
+
+test('materials | ordered layers do not intercept actions or relayout the page on a filter change', options, async t=>{
+  const {next,root,host,scene,frames,pointer}=setup(t)
+  host.sceneBackdrops=true
+  host.sceneMutations=true
+  let calls=0
+  const under=h(Rect,{id:4,x:0,y:0,width:60,height:60,fill:'#994400',label:'under',onPress:()=>calls++})
+  const over=h(Rect,{id:5,x:20,y:20,width:5,height:5,fill:'#FFFFFF'})
+  const render=(sigma:number)=>root.render(h(Window,{title:'ordered'},
+    h(SceneView,{testId:'board',width:60,height:60,viewBox:[0,0,60,60]},
+      under,h(BackdropFilter,{x:0,y:0,width:60,height:60,backdrop:[blur({sigma})]}),
+      over,h(BackdropFilter,{x:30,y:30,width:25,height:25,material:'frosted-dark'}))))
+  await next('scene',()=>render(12))
+  const first=scene('board')
+  assert.deepEqual(first.backdrops?.map(b=>b.at),[1,2])
+  assert.deepEqual(first.semantics.map(s=>s.id),[4])
+  pointer(first)
+  await next('scene',()=>render(20))
+  const changed=scene('board')
+  assert.equal(changed.bytes[4],6)
+  assert.equal(changed.bytes.length,40)
+  assert.deepEqual(changed.backdrops?.map(b=>b.sigma),[20,12])
+  assert.equal(frames.length,1)
+  pointer(first)
+  pointer(changed)
+  assert.equal(calls,2)
+})
 
 test('drag | a retained card translates only its subtree and connected paths, committing the actual release point', options, async t => {
   const env = memoryHost(t)

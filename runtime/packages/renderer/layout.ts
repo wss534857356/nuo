@@ -4,10 +4,13 @@ import type { DragEvent, DragPreview, Layout, TextProps, WindowProps } from '@nu
 import type { TreeNode } from './reconciler.ts'
 import { paragraphFor } from './paragraph.ts'
 import { pretextParagraph } from './pretext.ts'
+import { resolveBackdrop } from './backdrop.ts'
+import { motionPlan, type MotionPlan } from './motion.ts'
 
 type Item = {node:TreeNode; widget:Widget}
 type Listener = {onPress?:()=>void; onChangeText?:(value:string)=>void; onDrag?:(e:DragEvent)=>void; preview?:DragPreview}
 export type Result = {
+  motion: MotionPlan[]
   frame:HostFrame
   scenes:TreeNode[]
   listeners:Map<number,Listener>
@@ -64,6 +67,7 @@ const published = [
   'iconFill','src','pixelated','showIds','grid','live','d','strokeWidth','fill','cursor'
 ]
 export function compute(host:Host, root:TreeNode, width:number, height:number): Result {
+  const motion:MotionPlan[]=[]
   const items:Item[] = []
   const records:LayoutRecord[] = []
   const paragraphs=new Map<number,ReturnType<typeof paragraphFor>>()
@@ -92,6 +96,11 @@ export function compute(host:Host, root:TreeNode, width:number, height:number): 
         throw Error('Invalid '+key+' on '+node.type)
       Object.assign(widget,{[key]:v})
     }
+    const backdrop=resolveBackdrop(node.props)
+    if (backdrop) {
+      widget.background=host.widgetBackdrops ? backdrop.tint : backdrop.fallback
+      if (host.widgetBackdrops) widget.backdrop=backdrop
+    }
     if (p.testId) {
       if (tests.has(p.testId)) throw Error('Duplicate testId '+p.testId)
       tests.add(p.testId)
@@ -119,6 +128,11 @@ export function compute(host:Host, root:TreeNode, width:number, height:number): 
     } else if (name==='scene') {
       scenes.push(node)
     } else if (node.children.length) throw Error(name+' must be a leaf')
+    // The widgets of a subtree are contiguous in paint order. Keep the
+    // parent links out of the legacy PUI1 and the native control schema.
+    const {translateX,translateY,transition,motion:spec}=node.props
+    if (translateX!==undefined || translateY!==undefined || spec || transition)
+      motion.push(motionPlan(node.props,token,items.slice(index).map(item=>item.widget.token)))
   }
   visit(root,-1,false,1)
   const bytes = new Uint8Array(items.length*16)
@@ -160,8 +174,9 @@ export function compute(host:Host, root:TreeNode, width:number, height:number): 
   })
   const settings = root.props as unknown as WindowProps
   return {
-    frame:{title:settings.title, nodes, modal:hasDialog, progress:settings.progress, paused:settings.paused},
-    scenes,listeners,onKey:settings.onKey,
+    frame:{title:settings.title, nodes, modal:hasDialog, progress:settings.progress, paused:settings.paused,
+      ...(settings.scrollable ? {scrollable:true} : {})},
+    motion,scenes,listeners,onKey:settings.onKey,
   }
 }
 

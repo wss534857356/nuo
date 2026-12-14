@@ -1,0 +1,33 @@
+/* Compiled to data in app.js. Used unchanged on Windows and Web. */
+.chip {
+  height: 40px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #65677b;
+  background-color: #f1f0f7;
+  transition: opacity 180ms ease-out;
+}
+.selected {
+  color: #fff;
+  background-color: #4e4da2;
+}
+.tools {
+  height: 58px;
+  align-items: center;
+  border: 1px solid #e0e0eb;
+  border-radius: 17px;
+  background-color: #fff;
+  transition: transform 340ms cubic-bezier(.2, 0, .2, 1);
+}
+.floating {
+  -nuo-material: frosted;
+  background-color: rgb(255 255 255 / 77%);
+  border-color: rgb(255 255 255 / 80%);
+}
+.filter {
+  border-radius: 26px;
+  background-color: #16143970;
+  -nuo-fallback: #404059;
+  backdrop-filter: blur(12px) saturate(118%);
+}

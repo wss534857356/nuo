@@ -10,6 +10,45 @@ const expected=(s,id,text)=>assert.equal(s.nodes[id]?.text,text,s.name+' '+id)
 const orange=(s,id='main-board')=>s.nodes[id].scene.actions.find(n=>n.id===9)?.x
 
 export const cases={
+  materials:{
+    steps:[
+      shot('first'),
+      op('sample','art',{x:255,y:175,scale:1}),op('sample','art',{x:200,y:165,scale:1}),
+      click('sigma0'),shot('weak'),click('sigma2'),click('mode2'),shot('tint'),
+      op('sample','art',{x:200,y:165,scale:1}),
+      click('mode3'),shot('plain'),click('mode1'),op('settle'),shot('layer'),
+      click('mode0'),click('light1'),shot('night'),click('lift'),op('settle'),
+      op('hit','lift'),shot('raised'),click('right'),shot('shifted'),
+      click('motion1'),click('lift'),op('settle'),op('hit','lift'),shot('lowered'),
+      click('reset'),op('drag','sun',{dx:76,dy:0}),shot('dragged'),
+      resize(404,841),shot('portrait'),op('reopen'),shot('reopened')
+    ],
+    verify(s,e) {
+      const first=s.first.nodes, raised=s.raised.nodes, lower=s.lowered.nodes
+      assert.equal(first.art.scene.shapes,1653)
+      assert.equal(e.scenePackets[0].backdrops,1)
+      assert.ok(e.scenePackets.every(p=>p.accepted))
+      assert.equal(e.samples[0].color.toLowerCase(),'#ffffffff')
+      assert.notEqual(e.samples[1].color,e.samples[2].color,'Blur did not change the sampled landscape')
+      assert.equal(s.layer.nodes.glass.glassReady,true)
+      assert.equal(s.layer.nodes.glass.backdrop.saturation,1.18)
+      assert.equal(raised.tools.glassReady,true)
+      assert.equal(raised.art.scene.revision,s.night.nodes.art.scene.revision)
+      assert.equal(s.raised.layoutCalls,s.night.layoutCalls+1,'Only the target change needs layout')
+      if(!s.raised.reducedMotion) assert.ok(s.raised.motionFrames>s.night.motionFrames)
+      assert.ok(!s.raised.pendingMotion && !s.lowered.pendingMotion)
+      for(const name of ['tools','left','right','lift']){
+        assert.equal(first[name].y-raised[name].y,100)
+        assert.equal(first[name].y,lower[name].y)
+      }
+      assert.ok(s.shifted.nodes.art.scene.revision>raised.art.scene.revision)
+      assert.ok(e.dragTraces[0].start.capturedToken)
+      assert.equal(s.reopened.slots,1)
+      assert.equal(s.portrait.nodes.art.width,s.reopened.nodes.art.width)
+      assert.ok(s.portrait.nodes.art.width<first.art.width)
+      assert.ok(Object.values(s).every(f=>!f.problem))
+    }
+  },
   typography:{
     steps:[
       shot('first'),click('width1'),state('narrow'),click('align2'),shot('justify'),

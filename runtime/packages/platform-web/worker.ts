@@ -49,6 +49,7 @@ export function installWorker(){
     const core=await loadWasm(await bytes(msg.core))
     let segmenter:Intl.Segmenter|undefined
     const host:Host={
+      delegateMotion:true, sceneBackdrops:true, widgetBackdrops:true,
       core,viewport:()=>({width:env.width,height:env.height}),
       fontFamily:()=>env.font,textLocale:()=>env.locale,textEpoch:()=>env.textEpoch,
       measure({text='',weight=400,fontSize=16}){
@@ -91,7 +92,8 @@ export function installWorker(){
     try{
       switch(m.type){
         case 'boot':void boot(m).catch(fail);break
-        case 'connect':env=m.env;saved=m.saved;connect();break
+        case 'connect':env=m.env;saved=m.saved;scenes.transparency(m.reduced);connect();break
+        case 'transparency':scenes.transparency(m.reduced);break
         case 'drawing':resources?.(m);resources=undefined;break
         case 'ack':scenes.ack(m.id,m.error);break
         case 'event':

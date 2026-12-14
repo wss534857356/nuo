@@ -18,6 +18,9 @@
     "bundle": "node scripts/workspace.mjs --reuse-host",
     "start": "node scripts/serve.mjs",
     "flowboard": "node scripts/workspace.mjs flowboard",
+    "materials": "node scripts/workspace.mjs materials",
+    "materials:start": "node scripts/serve.mjs materials",
+    "test:materials": "node tests/browser-host/materials.mjs",
     "typography": "node scripts/workspace.mjs typography",
     "typography:start": "node scripts/serve.mjs typography",
     "typography:sweep": "node tests/unified/text-sweep.mjs",
@@ -39,7 +42,7 @@
     "async:demo": "node scripts/workspace.mjs --web counter && node ../benchmarks/async-render/build.mjs",
     "test:alarm": "node tests/browser-host/check-alarm.mjs",
     "test:parity": "node tests/unified/parity.mjs",
-    "verify": "npm run typecheck && npm test && npm run test:windows && npm run test:web && npm run test:worker && npm run test:parity",
+    "verify": "npm run typecheck && npm test && npm run test:windows && npm run test:web && npm run test:worker && npm run test:materials && npm run test:parity",
     "package": "powershell.exe -NoProfile -NonInteractive -File scripts/package.ps1"
   },
   "dependencies": {
@@ -51,6 +54,7 @@
     "@types/node": "^24.0.0",
     "@types/react": "19.3.3",
     "@types/react-reconciler": "0.34.1",
+    "css-tree": "3.2.1",
     "esbuild": "0.28.2",
     "koffi": "3.5.0",
     "playwright-core": "1.66.0",

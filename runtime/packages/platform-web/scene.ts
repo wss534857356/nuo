@@ -1,5 +1,5 @@
-import { applySceneFrame, semanticsMatch, type Presentation, type Replace } from '@nuo/protocol'
-import { createRaster, sceneScale, type RasterResult } from './raster.ts'
+import { applySceneFrame, copyBackdrops, sameBackdrops, semanticsMatch, type Presentation, type Replace } from '@nuo/protocol'
+import { createRaster, sceneScale, type PaintedFrame, type RasterResult } from './raster.ts'
 import type { BitmapFrame } from './worker-raster.ts'
 import type { HostEvent, Widget } from '@nuo/runtime/host'
 import type { Drawing } from './resources.ts'
@@ -7,7 +7,7 @@ import type { Drawing } from './resources.ts'
 type Send = (event: HostEvent) => void
 type View = ReturnType<typeof fit>
 type Pointer = { id: number; x: number; y: number }
-type Snapshot = { frame: Replace; semantics: Presentation['semantics']; kind: number; bytes: number }
+type Snapshot = { frame: PaintedFrame; semantics: Presentation['semantics']; kind: number; bytes: number }
 
 // One letterbox transform for canvas, accessible controls and pointer samples.
 function fit(node: Widget, frame: Replace) {
@@ -55,8 +55,9 @@ function copyBitmap(previous: Display | null, { bitmap, mode, painted, dirtyPixe
 
 // Resize may resend a full packet with the same stamp. Only raster dimensions
 // may change; the input scene and accessible actions must remain identical.
-function unchanged(previous: Snapshot, b: Replace, data: Presentation) {
+function unchanged(previous: Snapshot, b: PaintedFrame, data: Presentation) {
   const a = previous.frame
+  if (!sameBackdrops(a.backdrops,b.backdrops)) return false
   const labels = new Map(data.semantics.map(entry => [entry.id, entry.label]))
   return previous.semantics.every(entry => labels.get(entry.id) === entry.label) &&
     a.viewBox.every((v,i) => v === b.viewBox[i]) && a.rects.length === b.rects.length &&
@@ -80,6 +81,12 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
   let density = devicePixelRatio
   let failure: HTMLElement | undefined
   const { token } = node
+  const transparency=matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)')
+  function updatePreference() {
+    if (active?.frame.backdrops?.length && !disposed)
+      try { draw(active,true) } catch (e) { error(e) }
+  }
+  if(!remote) transparency.addEventListener('change',updatePreference)
   function loading() {
     element.setAttribute('aria-busy','true')
     if (failure) return
@@ -174,7 +181,7 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
     if (pixels) nextDisplay = copyBitmap(displayed, pixels)
     else if (!remote) {
       if (!drawing.current || !raster) throw Error('画布资源尚未就绪')
-      nextDisplay = raster.draw(drawing.current, node, frame, view.scale, base)
+      nextDisplay = raster.draw(drawing.current, node, frame, view.scale, base,devicePixelRatio,transparency.matches)
     }
     if (!nextDisplay) throw Error('Missing scene bitmap')
     const { canvas, mode, painted, dirtyPixels } = nextDisplay
@@ -202,6 +209,7 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
     element.dataset.rasterMode = mode
     element.dataset.shapeCount = String(frame.rects.length)
     element.dataset.paintedCount = String(painted)
+    element.dataset.backdropCount = String(frame.backdrops?.length ?? 0)
     element.dataset.dirtyPixels = String(dirtyPixels)
     restore?.focus({ preventScroll: true })
   }
@@ -209,7 +217,8 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
     if (disposed) throw Error('Inactive surface')
     if (remote !== !!pixels) throw Error('Mismatched scene presentation mode')
     try {
-      const frame = applySceneFrame(active?.frame ?? null, data.bytes)
+      const frame:PaintedFrame = applySceneFrame(active?.frame ?? null, data.bytes)
+      frame.backdrops=copyBackdrops(data.backdrops,frame.rects.length)
       if (!semanticsMatch(frame, data)) throw Error('图形与辅助操作不一致')
       const kind = new DataView(data.bytes.buffer, data.bytes.byteOffset, data.bytes.byteLength).getUint16(4, true)
       if (remote) {
@@ -257,6 +266,7 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
     },
     dispose() {
       disposed = true
+      transparency.removeEventListener('change',updatePreference)
       raster?.dispose()
       displayed = null
       active = transform = down = null

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
-import type { Controller, Scene, RectSpec } from '@nuo/protocol'
-import { createController, Rejection } from '@nuo/protocol'
+import type { Controller, Scene, RectSpec, SceneBackdrop } from '@nuo/protocol'
+import { sceneBackdrop } from './backdrop.ts'
+import { createMotion } from './motion.ts'
+import { createController, Rejection, sameBackdrops } from '@nuo/protocol'
 import type { Host, HostEvent } from '@nuo/protocol/host'
 import { createRenderer, type TreeNode } from './reconciler.ts'
 import { compute, rememberWidgets, type Result } from './layout.ts'
@@ -11,6 +13,7 @@ export type { TreeNode } from './reconciler.ts'
 const reconciler = createRenderer()
 
 export function mountRenderer(host: Host) {
+  const motion=createMotion(host)
   let active:Result | undefined
   let tree:TreeNode | undefined
   let sameWidgets:ReturnType<typeof rememberWidgets> | undefined
@@ -40,12 +43,18 @@ export function mountRenderer(host: Host) {
       update(node:TreeNode) {
         const children=node.children.filter(n=>!n.hidden)
         const viewBox=node.props.viewBox as Scene['viewBox']
-        if(last && viewBox.every((v,i)=>v===last!.viewBox[i]) &&
+        if(last && !last.backdrops?.length && viewBox.every((v,i)=>v===last!.viewBox[i]) &&
            last.rects.length===children.length && children.every((child,i)=>Object.is(child.props,last!.rects[i]))) return
         let reveal=false
         const ids=new Set<number>()
-        const rects=children.map(child=>{
-          if(child.type!=='rect' || child.children.length) throw Error('SceneView accepts only Rect leaves')
+        const rects:RectSpec[]=[], tokens:number[]=[], backdrops:SceneBackdrop[]=[]
+        for (const child of children) {
+          if(child.type==='backdrop' && !child.children.length) {
+            if(!host.sceneBackdrops) throw Error('Host does not support scene backdrops')
+            backdrops.push(sceneBackdrop(child.props,rects.length))
+            continue
+          }
+          if(child.type!=='rect' || child.children.length) throw Error('SceneView accepts only Rect and BackdropFilter leaves')
           const rect=child.props as unknown as RectSpec
           if(ids.has(rect.id)) throw new Rejection(1,'duplicate rectangle ID')
           ids.add(rect.id)
@@ -54,8 +63,14 @@ export function mountRenderer(host: Host) {
             if(owner!==child.token) throw new Rejection(1,'retired rectangle ID')
             reveal=true
           }
-          return rect
-        })
+          rects.push(rect)
+          tokens.push(child.token)
+        }
+        // Material descriptors are normalized values, so equal styles need
+        // not trigger another blur when a toolbar or sibling changes.
+        if(!reveal && last && backdrops.length && sameBackdrops(last.backdrops,backdrops) &&
+           viewBox.every((v,i)=>v===last!.viewBox[i]) && rects.length===last.rects.length &&
+           rects.every((r,i)=>r===last!.rects[i])) return
         if(owners.size+rects.reduce((n,r)=>n+Number(!owners.has(r.id)),0)>16384)
           throw new Rejection(3,'view ID capacity exceeded')
         if(reveal) {
@@ -64,8 +79,7 @@ export function mountRenderer(host: Host) {
           // ID retirement is per session. Validate every sibling before the
           // switch, then let a later Suspense fallback mount afresh.
         }
-        const tokens=children.map(child=>child.token)
-        last={viewBox,rects}
+        last={viewBox,rects,...(backdrops.length ? {backdrops} : {})}
         controller.submit(last,()=>{
           if(reveal) owners.clear()
           visible=ids
@@ -100,7 +114,7 @@ export function mountRenderer(host: Host) {
     // A full commit supersedes temporary transforms, even during a gesture.
     // Subsequent moves can still use the application's normal onDrag path.
     endPreview()
-    host.render(next.frame)
+    motion.commit(next.frame,next.motion)
     tree=roots[0]
     active=next
     textEpoch=epoch
@@ -138,7 +152,7 @@ export function mountRenderer(host: Host) {
         const restore = preview && (token===preview.token || phase==='down')
         if (restore) endPreview()
         root.event(()=>listener.onDrag!({x,y,phase}))
-        if (restore && active?.frame===frame) host.render(frame)
+        if (restore && active?.frame===frame) motion.commit(frame,active.motion)
         if (phase==='down' && tree) {
           const config = active?.listeners.get(token)?.preview
           if (config) try {preview=startPreview(host,tree,event,config)} catch(e) {report(e)}
@@ -169,6 +183,6 @@ export function mountRenderer(host: Host) {
         }
       })
     },
-    dispose(){endPreview();active=undefined;tree=undefined;sameWidgets=undefined;for(const token of surfaces.keys()) release(token);root.dispose()},
+    dispose(){motion.dispose();endPreview();active=undefined;tree=undefined;sameWidgets=undefined;for(const token of surfaces.keys()) release(token);root.dispose()},
   }
 }

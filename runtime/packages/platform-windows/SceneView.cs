@@ -62,6 +62,11 @@ internal sealed class SceneView : Grid, IDisposable
         if (changed) { prepared=default; surface.InvalidateVisual(); }
     }
 
+    internal void RefreshMaterial()
+    {
+        if (Frame?.Backdrops.Length>0) { prepared=default; surface.InvalidateVisual(); }
+    }
+
     private void Position(IEnumerable<Button> actions,Snapshot next)
     {
         if (ActualWidth<=0 || ActualHeight<=0) return;
@@ -161,7 +166,8 @@ internal sealed class SceneView : Grid, IDisposable
         long total=(long)pw*ph;
         bool retained=backing!=null && image!=null && prepared==new Size(w,h) && image.Width==pw && image.Height==ph;
         var clip=new SKRectI(0,0,pw,ph);
-        if (retained && incremental && frame.Damage is Rect damage)
+        if (retained && incremental && frame.Backdrops.Length==0 && Frame?.Backdrops.Length==0 &&
+            frame.Damage is Rect damage)
             clip=DamageClip(damage,Mapping.Fit(frame.Box,w,h),pw/w,ph/h,pw,ph);
         long pixels=(long)clip.Width*clip.Height;
         if (!retained) DropBacking();
@@ -231,8 +237,16 @@ internal sealed class SceneView : Grid, IDisposable
         using var family=node.ShowIds?SKTypeface.FromFamilyName("Segoe UI",SKFontStyle.Bold):null;
         using var font=family!=null?new SKFont(family,18):null;
         var ink=new SKColor(22,60,52);
-        foreach(var item in frame.Shapes)
+        int effect=0;
+        for(int i=0;i<=frame.Shapes.Length;i++)
         {
+            while(effect<frame.Backdrops.Length && frame.Backdrops[effect].At==i) {
+                var b=frame.Backdrops[effect++];
+                var area=Bounds(new Rect(b.X,b.Y,b.Width,b.Height));
+                Materials.Draw(c,area,b.Radius*map.K,b,map.K);
+            }
+            if (i==frame.Shapes.Length) break;
+            var item=frame.Shapes[i];
             if (item.Color.Alpha==0) continue;
             paint.Color=item.Color;
             paint.Style=SKPaintStyle.Fill;

@@ -70,6 +70,8 @@ export function createPresenter(events:(event:HostEvent)=>void,meta:AppMeta,remo
     } else noticeTimer = window.setTimeout(() => { notice.hidden = true }, 4500)
   }
   const views = createWidgets(root, drawing, send, asset, report, remote)
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+  let movement=0
   const viewport = () => ({ width: root.clientWidth, height: root.clientHeight })
   let font = getComputedStyle(root).fontFamily
   const pageLanguage = () => root.closest('[lang]')?.getAttribute('lang') || ''
@@ -155,7 +157,14 @@ export function createPresenter(events:(event:HostEvent)=>void,meta:AppMeta,remo
   document.addEventListener('visibilitychange', wake, { signal })
 
   return {
-    viewport, scene:views.scene,
+    viewport, scene:views.scene, sceneBackdrops:true, widgetBackdrops:true,
+    motion:{
+      now:()=>performance.now(),
+      reduced:()=>reduceMotion.matches,
+      request:tick=>{movement=requestAnimationFrame(tick)},
+      cancel:()=>cancelAnimationFrame(movement),
+      patch:views.patchMotion,
+    },
     fontFamily: () => font,
     textLocale: () => language || 'zh-CN',
     measure({ text = '', weight = 400, fontSize = 16 }) {
@@ -210,6 +219,7 @@ export function createPresenter(events:(event:HostEvent)=>void,meta:AppMeta,remo
       observer.disconnect()
       families.disconnect()
       cancelAnimationFrame(animation)
+      cancelAnimationFrame(movement)
       window.clearTimeout(noticeTimer)
       views.dispose()
       drawing.cancel()

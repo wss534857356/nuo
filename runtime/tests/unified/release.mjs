@@ -22,7 +22,7 @@ const expected=JSON.parse(readFileSync('build/unified/parity.json','utf8'))
 const browser=await launch()
 const results=[]
 try {
-  for (const app of ['counter','pomodoro','whiteboard','flowboard','typography']) {
+  for (const app of ['counter','pomodoro','whiteboard','flowboard','typography','materials']) {
     const folder='dist/'+app
     for(const s of readFileSync(folder+'/SHA256SUMS.txt','ascii').trim().split(/\r?\n/)){
       const [checksum,f]=s.split('  ')
@@ -89,7 +89,8 @@ try {
       await page.mouse.up()
       await page.getByTestId('edge-c-e').waitFor()
     }
-    const [button,probe,value] = app==='flowboard'?['undo','hint','拖动卡片']:app==='counter'?['plus','count','1']:
+    const [button,probe,value] = app==='materials'?['mode1','mark','']:
+      app==='flowboard'?['undo','hint','拖动卡片']:app==='counter'?['plus','count','1']:
       app==='typography'?['trim','passage','']:app==='pomodoro'?['primary','primary','暂停']:['toggle','side-board','']
     await page.getByTestId(button).click()
     if(app==='flowboard') await page.getByTestId('edge-c-e').waitFor({state:'detached'})
@@ -103,6 +104,11 @@ try {
     await page.locator('#app[data-ready=true][data-render=worker]').waitFor()
     if(app==='whiteboard'||app==='pomodoro')
       await page.locator('[data-kind=scene] canvas').first().waitFor()
+    if(app==='materials'){
+      await page.locator('[data-testid=art][data-backdrop-count="1"] canvas').waitFor()
+      await page.getByTestId('mode3').click()
+      await page.locator('[data-testid=art][data-backdrop-count="0"] canvas').waitFor()
+    }
     if(app==='counter'){
       await page.getByTestId('plus').click()
       await page.getByTestId('count').getByText('1',{exact:true}).waitFor()
