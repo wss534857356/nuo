@@ -1,0 +1,120 @@
+{
+  "utc": "2026-12-14T16:41:04.641Z",
+  "browser": "159.0.4402.55",
+  "host": "8a8fdaf7852c53be2168e58f7dee0babf8aef7af4390033eb0ebdcb818b65941",
+  "app": "3f4dc3981df26d550899a66f23b41af347e489a772d859c73718ec0ba34e8ce4",
+  "children": 1000,
+  "runs": [
+    {
+      "events": [
+        {
+          "status": "0/0",
+          "observed": 1797266466778,
+          "worker": true,
+          "work": 0,
+          "attempts": 0,
+          "first": 0,
+          "last": 0,
+          "urgent": 0
+        },
+        {
+          "status": "0/1",
+          "observed": 1797266467155.2,
+          "worker": true,
+          "work": 196,
+          "attempts": 1,
+          "first": 1797266466868.7998,
+          "last": 0,
+          "urgent": 1797266467153.0999
+        },
+        {
+          "status": "1/1",
+          "observed": 1797266468688.5,
+          "worker": true,
+          "work": 1196,
+          "attempts": 2,
+          "first": 1797266466868.7998,
+          "last": 1797266468612,
+          "urgent": 1797266467153.0999
+        }
+      ],
+      "submitted": 1797266467148.7,
+      "toUrgentDOM": 6.5,
+      "remainingWorkMs": 1456.800048828125
+    },
+    {
+      "events": [
+        {
+          "status": "0/0",
+          "observed": 1797266471132.4,
+          "worker": true,
+          "work": 0,
+          "attempts": 0,
+          "first": 0,
+          "last": 0,
+          "urgent": 0
+        },
+        {
+          "status": "0/1",
+          "observed": 1797266471323.7,
+          "worker": true,
+          "work": 133,
+          "attempts": 1,
+          "first": 1797266471162.2,
+          "last": 0,
+          "urgent": 1797266471321.1
+        },
+        {
+          "status": "1/1",
+          "observed": 1797266472648.7998,
+          "worker": true,
+          "work": 1133,
+          "attempts": 2,
+          "first": 1797266471162.2,
+          "last": 1797266472582.5,
+          "urgent": 1797266471321.1
+        }
+      ],
+      "submitted": 1797266471315.0999,
+      "toUrgentDOM": 8.60009765625,
+      "remainingWorkMs": 1258.800048828125
+    },
+    {
+      "events": [
+        {
+          "status": "0/0",
+          "observed": 1797266474619.4,
+          "worker": true,
+          "work": 0,
+          "attempts": 0,
+          "first": 0,
+          "last": 0,
+          "urgent": 0
+        },
+        {
+          "status": "0/1",
+          "observed": 1797266474847.2998,
+          "worker": true,
+          "work": 156,
+          "attempts": 1,
+          "first": 1797266474650.2998,
+          "last": 0,
+          "urgent": 1797266474845.7998
+        },
+        {
+          "status": "1/1",
+          "observed": 1797266476132,
+          "worker": true,
+          "work": 1156,
+          "attempts": 2,
+          "first": 1797266474650.2998,
+          "last": 1797266476072.5999,
+          "urgent": 1797266474845.7998
+        }
+      ],
+      "submitted": 1797266474841,
+      "toUrgentDOM": 6.2998046875,
+      "remainingWorkMs": 1225.300048828125
+    }
+  ]
+}
