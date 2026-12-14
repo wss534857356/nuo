@@ -1,0 +1,32 @@
+{
+  "source": "76b3836eaf3ca5aea1fd94b130a780a9f67c69de203fe9e76fb3fab1d50b950e",
+  "blocks": 1863,
+  "widths": [
+    640,
+    320
+  ],
+  "web": [
+    {
+      "width": 640,
+      "matched": 1863,
+      "firstDifferences": []
+    },
+    {
+      "width": 320,
+      "matched": 1863,
+      "firstDifferences": []
+    }
+  ],
+  "windows": [
+    {
+      "width": 640,
+      "matched": 1863,
+      "firstDifferences": []
+    },
+    {
+      "width": 320,
+      "matched": 1863,
+      "firstDifferences": []
+    }
+  ]
+}

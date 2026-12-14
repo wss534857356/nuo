@@ -47,13 +47,13 @@ Windows ZIP 需完整解压。Web 静态网站包分别为[段落排版](./runti
 
 - **真正共享的内容**包括 React 业务代码、页面结构、布局约束、事件处理、场景协议和 C++ 算法。弹窗、按钮排序、窄屏切换、倒计时状态也在应用 JSX 中。浏览器由统一的自定义渲染器驱动 DOM。
 - **需要分端的内容**包括窗口、输入法、焦点、无障碍、字体测量、存档和铃声。浏览器使用本地 JS 引擎，Windows 使用 ClearScript V8。宿主适配器读取最终位置，不含应用名称判断、控件排列模板或专用页面。
-- **跨边界数据**包括 PUI1 布局树、PTX1 段落度量、RSC2 场景快照与增量、PDG1 拖动数据。文字、颜色等普通控件属性和无障碍名称由展示层处理，Windows 的控件列表通过 JSON 传给 WPF。事件按 token 回到 JS，函数和 Fiber 留在 JS。
+- **跨边界数据**包括 PUI1 布局树、RSC2 场景快照与增量、PDG1 拖动数据和可选的 PTX1 段落度量。Pretext 在宿主 JS 中计算分行。普通控件的颜色、文字行及无障碍名称交给展示层，Windows 的控件列表通过 JSON 传给 WPF。事件按 token 回到 JS，函数和 Fiber 留在 JS。
 
 ### 多行文本如何参与布局
 
 [三种引擎的实时对照](./benchmarks/typography/index.html)与[性能和一致性结果](./benchmarks/typography/README.md)使用隔离的构建。Pretext 移植版让 C++ 保存数值化段落并计算每行边界。Web 编译为 Wasm，Windows 编译为 DLL。准备文本和生成行字符串仍在 JS 端执行。
 
-启用多行排版后，共享渲染器先向宿主批量获取字素和词组宽度。PUI1 按容器约束分配宽度，PTX1 计算断行、对齐和省略位置。自动高度改变时，PUI1 再排一次容器和后续控件。两端按相同的行记录绘制。窗口尺寸变化会复用已有文字度量。[从 Pretext 到 PTX1 的设计取舍及测试](./docs/text-layout.md)
+多行 `Text` 默认使用原版 `@chenglou/pretext@1.0.0`。两个宿主都把它编入 `host.js`。Web 用浏览器 Canvas 取得字体宽度，Windows 在 ClearScript V8 中通过测量适配器调用 WPF。PUI1 按容器约束分配宽度，Pretext 计算行边界，Paper 处理对齐和截断。自动高度改变时，PUI1 再排一次容器和后续控件。若页面需要复用原有 C++ 规则，可以显式指定 `textEngine="ptx1"`。[生产适配器与验证记录](./docs/text-layout.md)
 
 ### 卡片移动为什么可以跳过 React 和布局
 
@@ -113,8 +113,8 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 | 包是否共享 | 对每个应用比对两个目标的 `app.js`、`app.json`、资源。跨应用比对两端宿主、原生程序集、DLL、Wasm 和网页模板。[检查代码](./runtime/tests/unified/parity.mjs) |
 | 更换业务包 | 解压计数器的两端宿主，依次换入各应用的 `application.zip`，检查宿主哈希并运行交互测试。[换包测试](./runtime/tests/unified/release.mjs) · [结果](./runtime/build/unified/release.json) |
 | 首帧布局 | 相同客户区下比较 60 个带测试 ID 的控件，五个应用最大差小于 0.016 逻辑像素。[逐节点结果](./runtime/build/unified/parity.json) |
-| 内核与 React | 96 项测试覆盖二进制协议、布局、段落、场景、交互、挂起与恢复、拒包、计时和白板。[验证日志](./runtime/build/unified/text-unit.log) |
-| 段落 | 6 条文本在 80 至 220 逻辑像素间逐宽比较，846 组分行一致。[样本结果](./docs/text-sweep.json) · [交互对照](./runtime/build/unified/text-parity.json) |
+| 内核与 React | 97 项测试覆盖二进制协议、布局、段落、场景、交互、挂起与恢复、拒包、计时和白板。[验证日志](./runtime/build/unified/pretext-verify.log) |
+| 段落 | 6 条文本在 80 至 220 逻辑像素间逐宽比较，两种引擎分别通过 846 组跨端分行对照。[Pretext 结果](./docs/pretext-sweep.json) · [PTX1 结果](./docs/text-sweep.json) · [交互对照](./runtime/build/unified/text-parity.json) |
 | 平台功能 | 五个 Windows 原生程序和 17 个浏览器场景，包含换行、离线、触摸模拟、拖放与取消、中文输入、键盘、统计、四轮长休及失败重试。[Windows 验收脚本](./runtime/tests/native-host/cases.mjs) · [Web 验收脚本](./runtime/tests/browser-host/check.mjs) |
 | 实际计时 | 浏览器真实运行一分钟并静音采样 Web Audio。完成一次，采到四个音符。[录测结果](./runtime/build/unified/check-web/pomodoro/alarm.json) |
 

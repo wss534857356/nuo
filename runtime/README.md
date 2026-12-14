@@ -1,6 +1,6 @@
 # Paper 0.2 开发指南
 
-[段落排版示例](./dist/typography/index.html) · [Windows 版](./dist/typography/windows/PaperHost.exe) · [共享 JSX](./apps/typography/App.tsx) · [文字布局设计与实测](../docs/text-layout.md)
+多行 `Text` 默认使用 Pretext JS。[段落排版示例](./dist/typography/index.html) · [Windows 版](./dist/typography/windows/PaperHost.exe) · [共享 JSX](./apps/typography/App.tsx) · [文字布局设计与实测](../docs/text-layout.md)
 
 [打开场景增量实验](./dist/scene-lab.html) · [1,000 个图元的示例与像素对照](../benchmarks/flowboard/scene/README.md)。在 runtime 目录执行 `npm run scene:lab` 构建离线实验页，执行 `npm run scene:check` 对照完整快照。
 
@@ -63,7 +63,7 @@ node tests/unified/release.mjs
 | `npm run build:windows -- whiteboard` | 仅输出白板 Windows 版本 |
 | `npm run flowboard` | 构建交互流程白板，`npm run flowboard:start` 本机预览 |
 | `npm run typography` | 构建段落示例，`npm run typography:start` 本机预览 |
-| `npm run typography:sweep` | 在构建过两端后，用同一份业务代码比较 846 个断行样本 |
+| `npm run typography:sweep` | 比较两端默认 Pretext 的 846 个断行样本，追加 `-- --ptx1` 可复测旧引擎 |
 | `npm run app -- counter` | 只重打业务包，缺少宿主时才构建所需宿主 |
 | `npm run bundle` | 复用已有宿主重打全部应用，修改框架后应使用完整构建 |
 | `npm start -- pomodoro` | 只在本机提供 HTTP 预览，缺省端口 4173，可通过 PORT 修改 |
@@ -78,7 +78,7 @@ node tests/unified/release.mjs
 
 - `Window` 是唯一根，默认按列排列并拉伸子元素的横向自动尺寸。`Row`、`Column` 和 `Stack` 分别横排、纵排和叠放。`absolute` 元素的 `left/top` 相对父外框。
 - `padding` 接受单值、上下/左右二元组、上右下左四元组。`flex` 分配主轴剩余空间。若要多个元素严格等分，先把主轴宽或高设为零再用相同的 `flex`。`align`、`justify` 支持居中及末端对齐，另有交叉轴 `stretch` 和主轴 `space-between`。
-- `Text`、`Button`、`TextInput`、`Image` 是叶子节点。普通文字沿用单行测量。为 Text 指定 `wrap`、`lineHeight`、`maxLines`、`overflow`、两端对齐或显式换行可启用 PTX1。示例见[排版指南](../docs/text-layout.md)。颜色写 `#RRGGBB` 或 `#RRGGBBAA`。
+- `Text`、`Button`、`TextInput`、`Image` 是叶子节点。普通文字沿用单行测量。为 Text 指定 `wrap`、`lineHeight`、`maxLines`、`overflow`、两端对齐或显式换行即可使用原版 Pretext JS。仅在需要旧断行规则时传入 `textEngine="ptx1"`。示例见[排版指南](../docs/text-layout.md)。颜色写 `#RRGGBB` 或 `#RRGGBBAA`。
 - `SceneView` 的图元用 `Rect` 声明，ID 在视图中唯一，交互节点同时提供 `label` 和 `onPress`。命中、版本及撤销规则见 [RSC2](../docs/scene-protocol.md)。`useViewport()` 提供视口，`useServices()` 提供本地存储、时钟、声音和唤醒事件。
 - `DragArea` 默认以同一个 token 发出按下、移动、抬起或取消事件，坐标相对视口内容原点。`Path` 的路径相对自身左上角，用于连接线和图标，不拦截指针。
 - 要让 Core 处理移动预览，在绝对定位的 `Stack` 上设置唯一的 `dragLayer`，在其内部的 `DragArea.preview` 指定相同的 `layer` 和父容器内的移动范围。带连线的图还需要 `preview.routing` 和层外的 `Path.connection`。预览生效时不会派发业务层 move，必须用 up 的坐标结算，保留 move 处理以支持降级。[完整示例](./apps/flowboard/App.tsx) · [实现与实测](../TECH.md#卡片移动为什么可以跳过-react-和布局)

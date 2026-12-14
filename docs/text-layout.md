@@ -1,12 +1,10 @@
-# Paper 的文字排版
+# Paper 文字排版 · Pretext JS
 
-[长文本复测](../benchmarks/typography/books/README.md)覆盖 535 万字符。原有 846 组样本中的一致性未覆盖所有字体度量边界。在 320 px 的莎士比亚原行测试里，1,863 块中有 3 块的 PTX1 分行在 Web 与 Windows 上不同。[定位到具体行](../benchmarks/typography/books/results/replay.json)
-
-**后续实验**　[对照页](../benchmarks/typography/index.html)可切换 81 px、网址、软连字符和自定义文本，比较当前 PTX1、Pretext 1.0.0 JS 与其数值断行移植版。[Web 与 Windows 基准](../benchmarks/typography/README.md)分别统计了计行和输出逐行文字的成本。实验项目单独安装 Pretext，正式运行时继续使用 PTX1。
+**Web 与 Windows 的多行 `Text` 默认使用 `@chenglou/pretext@1.0.0`。** [共享渲染器](../runtime/packages/renderer/pretext.ts)直接使用上游包的公开接口。应用不需要安装依赖，也无需给现有段落增加属性。
 
 [打开 Web 示例](../runtime/dist/typography/index.html) · [打开 Windows 示例](../runtime/dist/typography/windows/PaperHost.exe) · [下载 Windows 包](../runtime/dist/typography/windows-x64.zip) · [共享 JSX](../runtime/apps/typography/App.tsx)
 
-在示例里点「窄栏」，正文高度会随着行数变化，下方的短横线和对照卡片会一起移动。点「两端」查看字间距，打开「最多显示两行」查看省略效果。也可以输入一段自己的文字。
+点「窄栏」，正文高度和下方控件的位置会跟着变化。点「两端」查看字间距，开启「最多显示两行」查看省略效果。也可以输入自己的文字。
 
 ![Windows 原生的窄栏和两端对齐](./typography-windows.png)
 
@@ -21,38 +19,32 @@
 
 | 属性 | 行为 |
 | --- | --- |
-| `wrap` | 启用宽度约束下的自动换行。显式设为 false 时仍保留手工换行。 |
+| `textEngine` | 默认为 `"pretext"`。要复用原来的 C++ 规则，可在单个 Text 上指定 `"ptx1"`。 |
+| `wrap` | 允许按容器宽度自动换行。显式设为 false 时仍保留手动换行。 |
 | `lineHeight` | 每行的逻辑高度，默认向上取整至字号的 1.3 倍。 |
 | `maxLines` | 正整数，省略时由段落自行展开。 |
-| `overflow` | 默认 `clip`。选择 `ellipsis` 时，为完整的省略号预留宽度，实际高度限制也参与计算。 |
-| `textAlign` | 支持 `left`、`center`、`right` 和 `justify`。两端对齐只展开自动换行的非末行。 |
+| `overflow` | 默认 `clip`。选择 `ellipsis` 时为完整省略号预留宽度，实际高度限制也参与计算。 |
+| `textAlign` | 支持 `left`、`center`、`right` 和 `justify`。两端对齐只展开有可分配间隔的非末尾软换行。 |
 
-指定上述前三个属性之一、指定 overflow、选择两端对齐或包含换行符时，Text 进入段落模式。普通单行标签沿用现有测量。TextInput 仍由原生输入框处理光标、选区、组合输入和输入法。屏幕阅读器可以访问截断前的完整文本。
+指定 `wrap`、`lineHeight`、`maxLines`、`overflow`、`textEngine`，使用两端对齐或包含换行符时进入段落模式。普通单行标签和按钮沿用宿主测量。TextInput 继续由平台输入框负责光标、选区与输入法。截断仅影响展示，无障碍名称保留原文或调用方指定的 label。
 
-## 从 Pretext 借鉴了什么
+## 从 JSX 到像素
 
-阅读了 Pretext 的 [layout.ts](https://github.com/chenglou/pretext/blob/main/src/layout.ts)、[analysis.ts](https://github.com/chenglou/pretext/blob/main/src/analysis.ts)、[measurement.ts](https://github.com/chenglou/pretext/blob/main/src/measurement.ts) 和 [line-break.ts](https://github.com/chenglou/pretext/blob/main/src/line-break.ts)。它的 [公开接口](https://github.com/chenglou/pretext) 将文字准备与给定宽度的排版分开。Paper 没有引入这个 npm 包，分别为浏览器和 ClearScript 宿主实现了测量适配，断行使用独立的 C++ 实现。
+1. [共享段落缓存](../runtime/packages/renderer/paragraph.ts)将连续空格与制表符折叠，归一化换行符，保留显式空行与结尾换行。每个宿主的每种引擎最多缓存 128 段，缓存键累计不超过 65,536 个 UTF-16 码元，每段保留 4 个布局结果。
+2. [Pretext](https://github.com/chenglou/pretext) 用 `prepareWithSegments` 分析文本并取得度量。Web 使用浏览器的 Canvas 2D，Windows 用 [esbuild 注入的测量适配器](../runtime/packages/platform-windows/pretext-env.ts)调用 WPF。适配器只提供 Pretext 所需的测量与解码能力，不向应用注册全局 Canvas。依赖随两个宿主的 `host.js` 一起分发，许可随包保存。
+3. `measureNaturalWidth` 提供自然宽度。[PUI1](../runtime/packages/core/layout.cpp) 按父容器、内边距、最小和最大尺寸分配实际宽度。共享渲染器用 `layoutNextLineRange` 依次取行，传递完整的段号和字素游标，再由 `materializeLineRange` 生成可见文字。行数受限时只多读取一个行范围来判断是否截断。
+4. Paper 去掉断行处悬挂的普通空格，保留不换行空格。省略时在字素边界裁剪并测量带省略号的前缀。两端对齐沿用 Pretext 的分段边界，避免把连字和标点强行拆开。对于段内截断或复杂方向文字，保留整行绘制。
+5. 自动高度改变时 PUI1 额外执行一次，更新父容器及其后控件。[Web](../runtime/packages/platform-web/widgets.ts) 定位各行 span，[Windows](../runtime/packages/platform-windows/ParagraphView.cs) 按行使用 FormattedText。浏览器字体加载、字体族、语言、屏幕倍率及 Windows DPI 变化都会使缓存失效。
 
-| 源码中的思路 | Paper 如何处理 |
-| --- | --- |
-| 预处理空白和断点 | 共享 JS 归一化换行，将连续空格和制表符合并为一个空格。宿主提供扩展字素簇。共享层为标点、东亚文字、空白、连字符和斜线标记断点。 |
-| 分段测量与缓存 | 每段先去重，再一次批量测量词组、组成词组的字素和省略号。正常词宽使用整词测量值，超长词内部以单字素宽度按比例近似。 |
-| 热路径使用数值做行适配 | PTX1 向 Core 传入宽度、字素度量和断点标志。Core 返回每行的字素范围、横向偏移、对齐间距及省略状态。 |
-| 针对浏览器引擎的特殊补偿 | 首版只处理可复现的微小度量误差。未移植针对不同浏览器的全部 CSS、语言和连字特例。 |
+旧引擎由 [PTX1](../runtime/packages/core/text.cpp) 在 Wasm 或 DLL 内断行，单段最多 16,384 个字素簇。[Pretext 的实验性 C++ 移植](../benchmarks/typography/port/README.md)仅用于实验。正式默认路径不加载实验版 Wasm 或 DLL。
 
-[Unicode UAX #14](https://www.unicode.org/reports/tr14/) 区分允许换行的位置与可用宽度下的具体选行。Paper 同样把这两项职责分开。当前实现覆盖常见中文、英文和 emoji 的左到右混排场景，使用有限的标点策略。尚未实现完整 UAX #14、双向文字、自动断词、富文本或统一字体整形。不同机器的字体回退、复杂连字和 Unicode 数据版本可能影响结果。
+## 为什么选择原版 JS
 
-## 一次宽度变化的路径
+[三引擎对照](../benchmarks/typography/README.md)分别测量计行和生成每行文字的耗时。在本机的 [莎士比亚全书测试](../benchmarks/typography/books/README.md)中，原版 JS 在两个平台上逐块首排耗时最低。不同排版规则仍可能影响网址、软连字符、标点和截断位置。较长文档宜分块加载，避免一次产生几万行展示控件。
 
-1. [准备和缓存](../runtime/packages/renderer/paragraph.ts)按宿主隔离，以归一化文字、字号和字重为键。每个宿主最多保留 128 段，缓存键累计不超过 65,536 个 UTF-16 码元。每段保留最近计算的 4 份排版结果。改色或移动不改变度量。浏览器字体加载、字体族变化以及 Windows DPI 变化会使测量缓存失效。
-2. [PUI1](../runtime/packages/core/layout.cpp) 将段落视为可收窄的叶子节点。Row 内优先保留固定控件与最小宽度，剩余空间按可收窄容量分配。显式宽度继续受应用控制。
-3. [渲染器](../runtime/packages/renderer/layout.ts) 用分配宽度减去左右内边距，把已有度量交给 [PTX1 编解码器](../runtime/packages/protocol/text.ts) 和 [C++ 断行器](../runtime/packages/core/text.cpp)。宽度首次出现时仍会传输数值表。缓存命中时可复用整个段落。PTX1 每段最多 16,384 个字素簇，[二进制字段](../runtime/packages/core/README.md#ptx1-段落断行)。
-4. 自动高度若发生变化，渲染器将行数乘以行高回填，额外执行一次 PUI1。横向分配独立于高度，所以无须反复迭代。若 flex、固定高度或 maxHeight 限制了最终可见区域，再按实际高度决定截断位置。
-5. [Web](../runtime/packages/platform-web/widgets.ts) 定位每行的 span，[WPF](../runtime/packages/platform-windows/ParagraphView.cs) 以 FormattedText 显式绘制各行。正常行保留整行绘制，仅在需要拉开间距时切成多个片段。
+### 81 px 与全书回放
 
-## 为什么是 81 个逻辑像素
-
-同一台 Windows 电脑上，字号 16、字重 400、行高 21 时，Edge 计算的 `75% · React` 宽度为 81，WPF 约为 81.00333。原生自动换行曾让这段话分别占三行和四行。PTX1 给正宽度保留固定 1/64 逻辑像素的容差，不随栏宽增大。零宽度保持严格比较。两端在本次测试中均得到以下三行。
+字号 16、字重 400、行高 21 时，Edge 报告 `75% · React` 宽度为 81，WPF 约为 81.00333。两端的默认应用均显示如下三行。
 
 ~~~text
 项目进度
@@ -60,11 +52,11 @@
 19.3.1
 ~~~
 
-[本次结果](./text-sweep.json)覆盖 6 条文本和 80 到 220 的每个整数宽度。脚本把同一份测试应用分别交给 Edge 和 Windows，读取 DOM 行文本与 WPF 绘制记录。846 组分行全部相同，Windows 共进行了 6 次段落批量测量。每批会测量多个词和字素。这个对照检验了每行包含的字符。两端的像素、字形和 emoji 颜色仍由系统字体及绘制引擎决定。
+[默认 Pretext](./pretext-sweep.json) 与 [显式 PTX1](./text-sweep.json) 分别对照 6 条文本在 80 至 220 之间的所有整数宽度。各有 846 组跨端分行匹配。Windows 的默认路径调用了 97 次字体测量、0 次 PTX1 断行。PTX1 路径批量测量 6 次，每次测多段文字。
 
-[示例验收](../runtime/tests/unified/parity.mjs)另对照 8 个交互状态中的 3 个段落，覆盖窄栏、两端对齐、截断、编辑与手机宽度。[缓存与边界测试](../runtime/tests/unified/paragraph.test.ts)校验重复改宽、换色、加载新字体、空行、组合字符、超长单词及高度限制。
+[生产适配器回放](../benchmarks/typography/books/results/production.json)使用莎士比亚全集 1,863 块正文和 640、320 两种宽度。在 Web 与 Windows 上分别对照同一平台此前的 Pretext JS 基准，分行和行宽签名均匹配。跨平台比较时，320 px 下仍有 9 块的分行不同。[差异记录](../benchmarks/typography/books/results/replay.json)说明同一算法会受字体度量影响。两端字形、颜色、复杂连字和双向文字的视觉顺序仍可能有差别。
 
-## 本机复跑
+## 复跑
 
 按[开发指南](../runtime/README.md)准备构建环境。在 Windows 上从项目根目录执行。
 
@@ -72,6 +64,7 @@
 Set-Location runtime
 npm.cmd run typography
 npm.cmd run typography:sweep
+npm.cmd run typography:sweep -- --ptx1
 ~~~
 
-[逐宽度对照脚本](../runtime/tests/unified/text-sweep.mjs)使用临时宿主副本，结果写到 `runtime/build/unified/text-sweep/results.json`。直接双击 `runtime/dist/typography/index.html` 可离线使用。要跑全部应用的验收，先执行 `npm.cmd run build`，再执行 `npm.cmd run verify`。
+[逐宽比较](../runtime/tests/unified/text-sweep.mjs)在独立的应用副本上运行。默认与 PTX1 结果分别保存在 `build/unified/text-sweep/` 和 `build/unified/text-sweep-ptx1/`。运行所有应用测试时，先执行 `npm.cmd run build`，再执行 `npm.cmd run verify`。

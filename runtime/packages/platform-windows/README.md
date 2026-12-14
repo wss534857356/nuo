@@ -5,8 +5,8 @@
 | 文件 | 作用 |
 | --- | --- |
 | `PaperHost.exe` 和 `PaperHost.dll` | 共用的 WPF 窗口、控件、输入、Skia 图形表面和 ClearScript V8 |
-| `scene.dll` | PUI1 布局和 RSC2 场景内核 |
-| `host.js` | React 单例、协调器、公共组件和宿主绑定 |
+| `scene.dll` | PUI1 布局、RSC2 场景、PDG1 拖动和可选的 PTX1 断行 |
+| `host.js` | React 单例、协调器、原版 Pretext JS、公共组件和宿主绑定 |
 | `app.json` | 应用 ID、标题、首选与最小窗口尺寸、可选图标和存储键 |
 | `app.js` | 通过宿主公开模块声明窗口的应用代码 |
 | `assets/` | 当前应用的本地图像 |
@@ -22,6 +22,8 @@
 5. 应用会话数据在 `%LOCALAPPDATA%\{storageKey 或 id}\session.json`，每次保存用临时文件替换。定时器、挂起任务和输入由同一 Dispatcher 串行调度，提示音在后台线程合成和播放。当前采用软件光栅，尚未验证大规模场景的帧率。
 
 ## 段落与文字测量
+
+默认段落由宿主中的 Pretext 1.0.0 计算行边界。构建时仅向 Windows 宿主注入 [Canvas 字体测量接口和 atob](./pretext-env.ts)，不向应用暴露新的全局对象。每当 Pretext 需要新的宽度，测量接口就向 `MeasureRuns` 请求当前字号、字重下的一条度量。再次改宽可以复用 JS 中的准备结果。指定 `textEngine="ptx1"` 时才调用 `TextLayout`。
 
 `MeasureRuns` 每批接收一个字符串数组，使用与段落绘制相同的 WPF 字体、字重、DPI 和字形回退，返回含尾随空格的小数宽度。`Graphemes` 通过 .NET `StringInfo.ParseCombiningCharacters` 拆分字素。`TextLayout` 校验 PTX1 输入、输出缓冲区长度及 16,384 个单元的上限，只有原生布局成功才写回行记录。显示器 DPI 改变时更新文字缓存版本。
 
