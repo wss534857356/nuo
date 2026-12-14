@@ -1,6 +1,6 @@
 // PUI1. One preorder snapshot in and four f32 values out per node.
 export type LayoutRecord = {
-  id:number; parent:number; container:0|1|2|3; absolute?:boolean
+  id:number; parent:number; container:0|1|2|3|4; absolute?:boolean
   width?:number; height?:number; flex?:number; padding:readonly number[]
   gap?:number; align:number; justify:number; left?:number; top?:number
   intrinsicWidth:number; intrinsicHeight:number

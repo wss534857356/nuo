@@ -13,7 +13,7 @@ constexpr Word Stride = 88;
 constexpr Word None = 0xffffffffu;
 constexpr float Limit = 1000000.f;
 constexpr int FrameError = 1, StyleError = 2, TreeError = 3, CapacityError = 4;
-enum Kind : Word { Leaf, Row, Column, Stack };
+enum Kind : Word { Leaf, Row, Column, Stack, Paragraph };
 
 alignas(4) Byte input[Header + Stride * MaxNodes];
 alignas(4) Byte output[16 * MaxNodes];
@@ -70,6 +70,7 @@ struct Axis {
 
 struct Node {
     Word parent, depth, kind, absolute, first, next;
+    bool wraps;
     float grow, gap, align, justify;
     Axis axis[2]; // horizontal, vertical
 
@@ -100,12 +101,13 @@ int decode(Word index) {
     n.kind = u32(p+8);
     n.absolute = u32(p+12);
     n.first = n.next = None;
-    if (n.kind > Stack || n.absolute > 1) return StyleError;
+    if (n.kind > Paragraph || n.absolute > 1) return StyleError;
+    n.wraps = n.kind == Paragraph;
     if (index == 0) {
         if (n.parent != None) return TreeError;
         n.depth = 1;
     } else {
-        if (n.parent >= index || nodes[n.parent].kind == Leaf) return TreeError;
+        if (n.parent >= index || nodes[n.parent].kind == Leaf || nodes[n.parent].kind == Paragraph) return TreeError;
         n.depth = nodes[n.parent].depth + 1;
         if (n.depth > MaxDepth) return CapacityError;
     }
@@ -135,6 +137,26 @@ void measure(Node& n) {
         const double natural = larger(a.intrinsic, content) + a.before + a.after;
         a.size = a.clamp(a.requested == -1 ? natural : a.requested);
     }
+}
+
+// Negative space is absorbed only by auto-width paragraph subtrees. Keep
+// fixed controls and minWidth intact. Heights do not participate in this pass.
+double shrinkText(const Node& row, double free) {
+    double capacity = 0;
+    for (Word i = row.first; i != None; i = nodes[i].next) {
+        const auto& child = nodes[i];
+        const auto& a = child.axis[0];
+        if (child.wraps && !child.absolute && a.requested < 0) capacity += a.size - a.minimum;
+    }
+    if (capacity <= 0) return free;
+    const double ratio = larger(0, 1 + free / capacity);
+    for (Word i = row.first; i != None; i = nodes[i].next) {
+        auto& child = nodes[i];
+        auto& a = child.axis[0];
+        if (child.wraps && !child.absolute && a.requested < 0)
+            a.size = a.minimum + (a.size - a.minimum) * ratio;
+    }
+    return free < -capacity ? free + capacity : 0;
 }
 
 // Redistribute a capped child's unused share. Each pass either freezes at
@@ -193,6 +215,7 @@ void arrange(Node& n, Word d) {
             free -= child.axis[d].size + (count ? gap : 0);
             ++count;
         }
+        if (free < 0 && d == 0 && n.wraps) free = shrinkText(n, free);
         free = distribute(n, d, free);
         cursor += offset(n.justify, free);
         if (n.justify == 3 && count > 1 && free > 0) gap += free / (count-1);
@@ -208,6 +231,7 @@ void arrange(Node& n, Word d) {
         } else {
             const bool verticalStack = n.kind == Stack && d == 1;
             if (!verticalStack && n.align == 3 && a.requested == -1) a.size = a.clamp(inner);
+            if (d == 0 && child.wraps && a.requested < 0 && a.size > inner) a.size = a.clamp(inner);
             a.position = cursor + offset(verticalStack ? n.justify : n.align, inner - a.size);
         }
     }
@@ -235,6 +259,7 @@ int pui_layout(Word length) {
         Node& node = nodes[end-1];
         measure(node);
         Node& parent = nodes[node.parent];
+        if (node.wraps && !node.absolute && node.axis[0].requested < 0) parent.wraps = true;
         node.next = parent.first;
         parent.first = end-1;
     }

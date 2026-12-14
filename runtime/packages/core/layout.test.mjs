@@ -38,6 +38,20 @@ const defaults = {
   intrinsicHeight: 0, minWidth: 0, minHeight: 0, maxWidth: -1, maxHeight: -1,
 }
 const row = 1, column = 2, stack = 3
+test('PUI1 | only auto-width paragraphs shrink, including inside nested rows',()=>{
+  assert.deepEqual(layout(170,200,[
+    {kind:row,gap:10},{width:60,height:36},
+    {kind:column,paddingLeft:5,paddingRight:5},
+    {kind:4,parent:2,intrinsicWidth:420,intrinsicHeight:60}
+  ]),[[0,0,170,200],[0,0,60,36],[70,0,100,60],[75,0,90,60]])
+  assert.deepEqual(layout(110,200,[
+    {kind:row,gap:10},{kind:4,intrinsicWidth:100,minWidth:20},{kind:4,intrinsicWidth:80}
+  ]).map(b=>b[2]),[110,60,40])
+  assert.deepEqual(layout(100,200,[
+    {kind:column},{kind:4,width:155},{kind:4,intrinsicWidth:140},{intrinsicWidth:140}
+  ]).map(b=>b[2]),[100,155,100,140])
+  run(encode(10,10,[{kind:4},{}]),3)
+})
 function encode(w, h, nodes) {
   const buf = Buffer.alloc(16 + 88 * nodes.length)
   buf.write('PUI1')
@@ -155,7 +169,7 @@ test('PUI1 | malformed frames, non-finite style, bad IDs and cycles reject atomi
   for (const invalid of [
     { width: -2 }, { minHeight: -1 }, { maxHeight: -2 }, { top: -1_000_001 },
     { intrinsicWidth: NaN }, { paddingTop: -1 }, { minWidth: 8, maxWidth: 7 },
-    { gap: Infinity }, { grow: -1 }, { align: 1.5 }, { justify: 4 }, { kind: 4 }, { absolute: 2 },
+    { gap: Infinity }, { grow: -1 }, { align: 1.5 }, { justify: 4 }, { kind: 5 }, { absolute: 2 },
   ]) run(encode(10, 20, [{ kind: row }, invalid]), 2)
   for (const nodes of [
     [{ parent: 0 }], [{ id: 0 }], [{ kind: column }, { id: 1 }],
