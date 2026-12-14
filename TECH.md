@@ -51,6 +51,8 @@ Windows ZIP 需完整解压。Web 静态网站包分别为[段落排版](./runti
 
 ### 多行文本如何参与布局
 
+[三种引擎的实时对照](./benchmarks/typography/index.html)与[性能和一致性结果](./benchmarks/typography/README.md)使用隔离的构建。Pretext 移植版让 C++ 保存数值化段落并计算每行边界。Web 编译为 Wasm，Windows 编译为 DLL。准备文本和生成行字符串仍在 JS 端执行。
+
 启用多行排版后，共享渲染器先向宿主批量获取字素和词组宽度。PUI1 按容器约束分配宽度，PTX1 计算断行、对齐和省略位置。自动高度改变时，PUI1 再排一次容器和后续控件。两端按相同的行记录绘制。窗口尺寸变化会复用已有文字度量。[从 Pretext 到 PTX1 的设计取舍及测试](./docs/text-layout.md)
 
 ### 卡片移动为什么可以跳过 React 和布局

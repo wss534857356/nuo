@@ -1,5 +1,7 @@
 # React Fiber 的当前架构与演进
 
+[三种文字引擎实时对照](./benchmarks/typography/index.html)　·　[Web 与 Windows 六轮结果](./benchmarks/typography/README.md)　·　[Pretext 数值断行移植](./benchmarks/typography/port/README.md)
+
 [打开段落排版示例](./runtime/dist/typography/index.html)　·　[Windows 版](./runtime/dist/typography/windows/PaperHost.exe)　·　[Pretext 源码调研和 Paper 文字引擎](./docs/text-layout.md)
 
 [打开 1,000 图元场景实验](./runtime/dist/scene-lab.html)　·　[增量协议](./docs/scene-protocol.md)　·　[局部重绘验证](./benchmarks/flowboard/scene/README.md)

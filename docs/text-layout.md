@@ -1,5 +1,7 @@
 # Paper 的文字排版
 
+**后续实验**　[对照页](../benchmarks/typography/index.html)可切换 81 px、网址、软连字符和自定义文本，比较当前 PTX1、Pretext 1.0.0 JS 与其数值断行移植版。[Web 与 Windows 基准](../benchmarks/typography/README.md)分别统计了计行和输出逐行文字的成本。实验项目单独安装 Pretext，正式运行时继续使用 PTX1。
+
 [打开 Web 示例](../runtime/dist/typography/index.html) · [打开 Windows 示例](../runtime/dist/typography/windows/PaperHost.exe) · [下载 Windows 包](../runtime/dist/typography/windows-x64.zip) · [共享 JSX](../runtime/apps/typography/App.tsx)
 
 在示例里点「窄栏」，正文高度会随着行数变化，下方的短横线和对照卡片会一起移动。点「两端」查看字间距，打开「最多显示两行」查看省略效果。也可以输入一段自己的文字。
