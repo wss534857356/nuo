@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { flowboard } from './flowboard.mjs'
+import { typography } from './typography.mjs'
 import { exercise, launch } from './edge.mjs'
 
 const frames = page => page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))))
@@ -350,4 +351,5 @@ try {
   ])
   const failures = results.filter(r => r.status === 'rejected').map(r => r.reason)
   if (failures.length) throw new AggregateError(failures, 'Web host acceptance failed')
+  await exercise(browser,'typography',cases(typography))
 } finally { await browser.close() }

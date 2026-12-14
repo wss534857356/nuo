@@ -15,7 +15,7 @@ const result={}
 const browser=await launch()
 try {
   assert.deepEqual(await readdir('apps/counter'),['App.tsx'])
-  for(const app of ['counter','pomodoro','whiteboard','flowboard']){
+  for(const app of ['counter','pomodoro','whiteboard','flowboard','typography']){
     const dir='dist/'+app
     const manifest=await json(base+'/apps/'+app+'/manifest.json')
     const native=await json(base+'/check-windows/'+app+'/frame.json')
@@ -57,6 +57,30 @@ try {
     }
     assert.equal(records.length,Object.keys(observed).length)
     assert.ok(records.length>0)
+    if(app==='typography') {
+      const states=Object.fromEntries(verification.states.map(s=>[s.name,s]))
+      const paragraphs=[]
+      for(const [name,action] of [['first'],['narrow','width1'],['justify','align2'],['ellipsis','trim'],
+          ['punctuation','sample1'],['emoji','sample2'],['edited'],['compact']]){
+        if(name==='punctuation') await page.getByTestId('trim').click()
+        if(action) await page.getByTestId(action).click()
+        if(name==='edited') await page.getByTestId('edit').fill(states.edited.nodes.passage.text)
+        if(name==='compact'){
+          await page.getByTestId('reset').click()
+          const {width,height}=states.compact
+          await page.setViewportSize({width,height})
+          await page.waitForFunction(w=>document.querySelector('[data-testid=passage]').offsetWidth===w,
+            states.compact.nodes.passage.width)
+        }
+        for(const id of ['probe','passage','explain']){
+          const expected=states[name].nodes[id].visibleLines
+          const actual=await page.getByTestId(id).locator('[data-line]').allTextContents()
+          assert.deepEqual(actual,expected.map(l=>l.text),name+'/'+id)
+          paragraphs.push({name,id,lines:actual})
+        }
+      }
+      await writeFile(base+'/text-parity.json',JSON.stringify(paragraphs,null,2)+'\n')
+    }
     assert.deepEqual(errors,[])
     const largestDelta=Math.max(...records.map(r=>r.delta))
     console.log(app,viewport,records.length+' controls', 'max delta:',largestDelta,'DIP')

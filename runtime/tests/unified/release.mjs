@@ -22,7 +22,7 @@ const expected=JSON.parse(readFileSync('build/unified/parity.json','utf8'))
 const browser=await launch()
 const results=[]
 try {
-  for (const app of ['counter','pomodoro','whiteboard','flowboard']) {
+  for (const app of ['counter','pomodoro','whiteboard','flowboard','typography']) {
     const folder='dist/'+app
     for(const s of readFileSync(folder+'/SHA256SUMS.txt','ascii').trim().split(/\r?\n/)){
       const [checksum,f]=s.split('  ')
@@ -82,10 +82,11 @@ try {
       await page.getByTestId('edge-c-e').waitFor()
     }
     const [button,probe,value] = app==='flowboard'?['undo','hint','拖动卡片']:app==='counter'?['plus','count','1']:
-      app==='pomodoro'?['primary','primary','暂停']:['toggle','side-board','']
+      app==='typography'?['trim','passage','']:app==='pomodoro'?['primary','primary','暂停']:['toggle','side-board','']
     await page.getByTestId(button).click()
     if(app==='flowboard') await page.getByTestId('edge-c-e').waitFor({state:'detached'})
-    if(value) await page.getByTestId(probe).getByText(value,{exact:true}).or(
+    if(app==='typography') assert.equal(await page.getByTestId(probe).getAttribute('data-truncated'),'true')
+    else if(value) await page.getByTestId(probe).getByText(value,{exact:true}).or(
       page.getByTestId(probe).filter({hasText:value})).first().waitFor()
     else await page.getByTestId(probe).locator('canvas').waitFor()
     assert.deepEqual(errors,[])

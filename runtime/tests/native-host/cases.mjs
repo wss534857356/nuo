@@ -10,6 +10,36 @@ const expected=(s,id,text)=>assert.equal(s.nodes[id]?.text,text,s.name+' '+id)
 const orange=(s,id='main-board')=>s.nodes[id].scene.actions.find(n=>n.id===9)?.x
 
 export const cases={
+  typography:{
+    steps:[
+      shot('first'),click('width1'),state('narrow'),click('align2'),shot('justify'),
+      click('trim'),shot('ellipsis'),click('trim'),click('sample1'),state('punctuation'),
+      click('sample2'),shot('emoji'),input('edit','一起写 Paper 2026 👩‍💻'),state('edited'),
+      click('reset'),resize(406,883),shot('compact')
+    ],
+    verify(s,e) {
+      assert.ok(e.graphemeCalls>0 && e.measureRunsCalls>0 && e.textLayoutCalls>e.measureRunsCalls)
+      for(const frame of Object.values(s)){
+        const {probe,passage,rule}=frame.nodes
+        assert.deepEqual(probe.visibleLines.map(l=>l.text),['项目进度','75% · React','19.3.1'])
+        assert.equal(probe.height,63)
+        assert.equal(passage.height,passage.paragraph.lines.length*passage.paragraph.lineHeight)
+        assert.ok(rule.y>=passage.y+passage.height)
+        for(const p of [probe,passage]){
+          assert.deepEqual(p.visibleLines.map(l=>l.text),p.paragraph.lines.map(l=>l.text))
+          for(const row of p.visibleLines) assert.ok(row.width+row.x<=p.width+1,'line overflows '+frame.name)
+        }
+      }
+      assert.ok(s.narrow.nodes.passage.width<s.first.nodes.passage.width)
+      assert.ok(s.justify.nodes.passage.visibleLines.some(l=>l.runs.length>1))
+      assert.equal(s.ellipsis.nodes.passage.paragraph.truncated,true)
+      assert.equal(s.ellipsis.nodes.passage.visibleLines.length,2)
+      assert.match(s.ellipsis.nodes.passage.visibleLines[1].text,/…$/)
+      assert.ok(s.emoji.nodes.passage.visibleLines.some(l=>l.text.includes('👨‍👩‍👧‍👦')))
+      assert.equal(s.edited.nodes.passage.text,'一起写 Paper 2026 👩‍💻')
+      assert.ok(s.compact.width<s.first.width)
+    }
+  },
   flowboard:{
     steps:[
       shot('first'),
