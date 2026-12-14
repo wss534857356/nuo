@@ -90,6 +90,7 @@ export interface Host {
   patchDrag?(patch:DragPatch):void
   // Lazy presenters can acquire resources before the atomic host swap.
   sceneTimeoutMs?:number
+  sceneMutations?:boolean
   preparePresent?(token:number,data:Presentation):(() => void)|Promise<() => void>
   present(token:number,data:Presentation):void
   now():number

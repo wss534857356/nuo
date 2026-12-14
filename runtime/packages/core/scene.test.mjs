@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 
@@ -8,9 +9,10 @@ const frames = Object.fromEntries(Object.entries(vectors.packets).map(([name, he
   name, Buffer.from(hex.replaceAll(' ', ''), 'hex'),
 ]))
 const limit = 131072
+const out = process.env.PAPER_CORE_OUT || fileURLToPath(new URL('../../build/unified/', import.meta.url))
 
 function wasmAPI() {
-  const module = new WebAssembly.Module(readFileSync(new URL('../../build/unified/scene.wasm', import.meta.url)))
+  const module = new WebAssembly.Module(readFileSync(join(out, 'scene.wasm')))
   assert.deepEqual(WebAssembly.Module.imports(module), [])
   const api = new WebAssembly.Instance(module).exports
   return {
@@ -22,7 +24,7 @@ function wasmAPI() {
 async function nativeAPI() {
   const { default: koffi } = await import('koffi')
   const ext = { win32: 'dll', darwin: 'dylib' }[process.platform] ?? 'so'
-  const lib = koffi.load(fileURLToPath(new URL('../../build/unified/scene.' + ext, import.meta.url)))
+  const lib = koffi.load(join(out, 'scene.' + ext))
   const pointer = lib.func('void* rsc_input(uint32_t)')
   return {
     rsc_version: lib.func('uint32_t rsc_version(void)'),
@@ -91,7 +93,7 @@ for (const [name, load] of [['Wasm', wasmAPI], ['native', nativeAPI]]) {
 
   test(name + ' | protocol and view handle lifetime', t => {
     assert.equal(api.rsc_version(), 2)
-    assert.equal(api.rsc_capabilities(), 7)
+    assert.equal(api.rsc_capabilities(), 15)
     assert.equal(create(0, 3), 0)
     assert.equal(create(41, 0), 0)
     const slots = Array.from({ length: 8 }, (_, i) => slot(t, 41, i + 3))

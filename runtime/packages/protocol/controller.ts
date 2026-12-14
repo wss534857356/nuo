@@ -1,18 +1,20 @@
 import type { Controller, Options, Presentation, Scene, Stamp } from './contract.ts'
 import {
-  ChannelError, MAX_U32, Rejection, decodeReplace, encodeFrame, isId, sameStamp, semanticsMatch, snapshot,
-  type Notification
+  ChannelError, MAX_U32, Rejection, isId, sameStamp, semanticsMatch, snapshot,
+  validateSnapshot, type Notification, type Replace
 } from './codec.ts'
+import { encodeSceneFrame, SCENE_MUTATIONS } from './mutation.ts'
 
-type Batch = { data: Presentation; handlers: Map<number, () => void>; onActivated?: () => void }
+type Batch = { data: Stamp; handlers: Map<number, () => void>; onActivated?: () => void }
+type Captured = Batch & { data: Omit<Presentation,'bytes'>; frame:Replace }
 
 function stampOf({ session, view, revision }: Stamp): Stamp {
   return { session, view, revision }
 }
 
-function capture(stamp: Stamp, scene: Scene): Batch {
+function capture(stamp: Stamp, scene: Scene): Captured {
   const frame = snapshot(stamp, scene)
-  const bytes = encodeFrame(frame)
+  validateSnapshot(frame)
   const handlers = new Map<number, () => void>()
   const semantics: { id: number; label: string; action: 'press' }[] = []
   for (const r of scene.rects) {
@@ -21,31 +23,30 @@ function capture(stamp: Stamp, scene: Scene): Batch {
     handlers.set(r.id, r.onPress)
     semantics.push({ id: r.id, label: r.label ?? '', action: 'press' })
   }
-  const data = { ...stamp, bytes, semantics }
+  const data = { ...stamp, semantics }
   if (!semanticsMatch(frame, data)) throw new Rejection(1, 'missing accessible label')
-  return { data, handlers }
+  return { data, handlers, frame }
 }
 
 // Never read new props when replaying an acknowledged snapshot. Preserve
 // geometry, but omit actions already revoked by unmount.
-function restamp(batch: Batch, stamp: Stamp): Batch {
+function restamp(batch: Captured, stamp: Stamp): Captured {
   const { handlers, data } = batch
-  const frame = decodeReplace(data.bytes)
   const semantics = data.semantics.filter(entry => handlers.has(entry.id))
-  for (const r of frame.rects) if (!handlers.has(r.id)) r.flags = 0
-  const bytes = encodeFrame({ ...frame, ...stamp })
-  return { handlers, data: { ...stamp, bytes, semantics }, onActivated:batch.onActivated }
+  const rects = batch.frame.rects.map(r=>r.flags && !handlers.has(r.id)?{...r,flags:0}:r)
+  const frame = {...batch.frame,...stamp,rects}
+  return { handlers, frame, data: { ...stamp, semantics }, onActivated:batch.onActivated }
 }
 
 // The same ordered receiver handles local notifications and decoded IPC
 // messages. In particular, Applied alone cannot redirect input to a new tree.
-export class ReplyQueue {
-  current: Batch | null = null
-  pending: Batch | null = null
+export class ReplyQueue<T extends Batch = Batch & {data:Presentation}> {
+  current: T | null = null
+  pending: T | null = null
   applied = false
   serial = 0
 
-  begin(batch: Batch) {
+  begin(batch: T) {
     if (this.pending) throw new ChannelError('Submission already in flight')
     this.pending = batch
   }
@@ -81,16 +82,19 @@ export function createController(options: Options): Controller {
   const { core, view, timeoutMs = 5000 } = options
   if (!isId(view) || !(timeoutMs > 0 && timeoutMs <= 0x7fff_ffff)) throw new ChannelError('Invalid view options')
   let session = 0, slot = 0, revision = 0
-  let replies = new ReplyQueue()
-  let baseline: Batch | null = null // last Activated, retained across reconnect
-  let desired: Batch | null = null  // latest unsatisfied commit, can alias pending
+  let replies = new ReplyQueue<Captured>()
+  let mutations = false
+  let baseline: Captured | null = null // last Activated, retained across reconnect
+  let desired: Captured | null = null  // latest unsatisfied commit, can alias pending
   let timer: ReturnType<typeof setTimeout> | undefined
   let disposed = false, retrying = false
 
   function open() {
-    if (core.version() !== 2 || (core.capabilities() & 7) !== 7) {
+    const capabilities=core.capabilities()
+    if (core.version() !== 2 || (capabilities & 7) !== 7) {
       throw new ChannelError('RSC2 requires snapshots, ordered notifications and press')
     }
+    mutations=!!options.sceneMutations && !!(capabilities & SCENE_MUTATIONS)
     const next = options.nextSession()
     if (!isId(next) || next === session) throw new ChannelError('Expected a fresh session')
     session = next
@@ -107,7 +111,7 @@ export function createController(options: Options): Controller {
     const previous = slot
     slot = 0
     const candidate = replies.applied ? replies.pending : null
-    replies = new ReplyQueue()
+    replies = new ReplyQueue<Captured>()
     if (!previous) return
     // Lost transports may already be gone. Still invalidate both handles.
     try { if (candidate) core.abort(previous, candidate.data.revision) }
@@ -192,16 +196,20 @@ export function createController(options: Options): Controller {
 
   function prepare(stamp: Stamp) {
     if (!matches(stamp)) return
-    const { data } = replies.pending!
+    const { data,frame } = replies.pending!
+    // The baseline may change while this commit waits behind a slow presenter.
+    // A new connection has no acknowledged frame and always starts with Replace.
+    const base = mutations ? replies.current?.frame ?? null : null
+    const bytes = encodeSceneFrame(base,frame)
     let result: number
-    try { result = core.stage(slot, data.bytes, true) } // semantics checked by capture
+    try { result = core.stage(slot, bytes, true) } // semantics checked by capture
     catch (e) { disconnect(String(e)); return }
     if (result < 0) return disconnect('RSC2 channel rejected frame')
     if (result) return reject(stamp, result, 'snapshot rejected')
     replies.receive({ ...stamp, kind: 2 })
     try {
       const ready = options.prepare({
-        ...stamp, bytes: data.bytes.slice(), semantics: data.semantics.map(entry => ({ ...entry }))
+        ...stamp, bytes, semantics: data.semantics.map(entry => ({ ...entry }))
       })
       if (typeof ready === 'function') present(stamp, ready)
       else ready.then(swap => present(stamp, swap), e => reject(stamp, 4, String(e)))
@@ -210,7 +218,7 @@ export function createController(options: Options): Controller {
     }
   }
 
-  function send(batch: Batch) {
+  function send(batch: Captured) {
     replies.begin(batch)
     const stamp = stampOf(batch.data)
     // Delayed continuations keep only the stamp, never callbacks or geometry.
@@ -225,7 +233,7 @@ export function createController(options: Options): Controller {
     submit(scene, onActivated) {
       if (disposed) return
       if (revision === MAX_U32) reconnect()
-      let batch: Batch
+      let batch: Captured
       try { batch = capture(nextStamp(), scene) }
       catch (e) { options.error(e instanceof Error ? e : new Rejection(1, String(e))); return }
       // Removed actions die immediately. Surviving IDs continue to dispatch

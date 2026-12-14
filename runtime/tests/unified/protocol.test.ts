@@ -247,7 +247,7 @@ test('T8 · fragmented/coalesced messages, fatal framing vs. recoverable content
   const truncated = new FrameDecoder()
   truncated.push(wire.subarray(0, -1))
   assert.throws(() => truncated.finish(), ChannelError)
-  for (const [offset, value] of [[0, 0], [4, 6], [4, 0x10001], [8, MAX_BYTES], [12, 0], [16, 0], [20, 0]]) {
+  for (const [offset, value] of [[0, 0], [4, 7], [4, 0x10001], [8, MAX_BYTES], [12, 0], [16, 0], [20, 0]]) {
     const frame = packet('first')
     frame.writeUInt32LE(value, offset)
     const stream = new FrameDecoder()

@@ -21,12 +21,19 @@ export interface Replace extends Stamp {
   viewBox: Box
   rects: readonly WireRect[]
 }
+export interface Mutation extends Stamp {
+  kind: 6
+  baseRevision: number
+  finalCount: number
+  removed: readonly number[]
+  puts: readonly { index: number; rect: WireRect }[]
+}
 export type Notification = Stamp & (
   | { kind: 2 | 3 }
   | { kind: 4; code: number }
   | { kind: 5; nodeId: number; serial: number; source: Source }
 )
-export type Frame = Replace | Notification
+export type Frame = Replace | Mutation | Notification
 
 // A framing error poisons the byte stream. A bad snapshot has a known extent
 // and only rejects this revision, leaving the last active snapshot intact.
@@ -60,8 +67,8 @@ function header(bytes: Uint8Array) {
     session: d.getUint32(12, true), view: d.getUint32(16, true), revision: d.getUint32(20, true)
   }
   if (d.getUint32(0, true) !== MAGIC || d.getUint16(6, true) !== 0 ||
-      !stampOK(stamp) || kind < 1 || kind > 5 || size > MAX_BYTES - HEADER ||
-      (kind !== 1 && size !== (kind === 5 ? 12 : kind === 4 ? 4 : 0))) {
+      !stampOK(stamp) || kind < 1 || kind > 6 || size > MAX_BYTES - HEADER ||
+      (kind !== 1 && kind !== 6 && size !== (kind === 5 ? 12 : kind === 4 ? 4 : 0))) {
     throw new ChannelError('Invalid RSC2 header')
   }
   return { stamp, kind, length: HEADER + size }
@@ -115,17 +122,34 @@ function geometry(box: Box) {
     }
   }
 }
-function validate(snapshot: Replace) {
+function checkRect(r: WireRect, ids: Set<number>) {
+  if (!isId(r.id) || ids.has(r.id) || (r.flags !== 0 && r.flags !== 1) ||
+      typeof r.fill !== 'string' || !/^#[\da-f]{6}([\da-f]{2})?$/i.test(r.fill)) {
+    throw new Rejection(1, 'invalid rectangle ' + r.id)
+  }
+  ids.add(r.id)
+  geometry([r.x,r.y,r.width,r.height])
+}
+export function validateSnapshot(snapshot: Replace) {
   if (snapshot.rects.length > MAX_RECTS) throw new Rejection(3, 'too many rectangles')
   geometry(snapshot.viewBox)
   const ids = new Set<number>()
-  for (const r of snapshot.rects) {
-    if (!isId(r.id) || ids.has(r.id) || (r.flags !== 0 && r.flags !== 1) ||
-        typeof r.fill !== 'string' || !/^#[\da-f]{6}([\da-f]{2})?$/i.test(r.fill)) {
-      throw new Rejection(1, 'invalid rectangle ' + r.id)
-    }
-    ids.add(r.id)
-    geometry([r.x, r.y, r.width, r.height])
+  for (const r of snapshot.rects) checkRect(r,ids)
+}
+function validateMutation(msg: Mutation) {
+  if (!isId(msg.baseRevision) || msg.baseRevision >= msg.revision) throw new Rejection(2,'stale mutation base')
+  if (!Number.isInteger(msg.finalCount) || msg.finalCount < 0) throw new Rejection(1,'invalid final count')
+  if (Math.max(msg.finalCount,msg.removed.length,msg.puts.length) > MAX_RECTS) throw new Rejection(3,'too many rectangles')
+  const ids = new Set<number>()
+  for (const id of msg.removed) {
+    if (!isId(id) || ids.has(id)) throw new Rejection(1,'invalid removal')
+    ids.add(id)
+  }
+  let last = -1
+  for (const {index,rect} of msg.puts) {
+    if (!Number.isInteger(index) || index<=last || index>=msg.finalCount) throw new Rejection(1,'invalid put order')
+    last=index
+    checkRect(rect,ids)
   }
 }
 export function semanticsMatch(frame: Replace, table: Pick<Presentation, keyof Stamp | 'semantics'>) {
@@ -144,11 +168,32 @@ function validateNotice(msg: Notification) {
   throw new ChannelError('Invalid RSC2 notification')
 }
 
+function writeRect(d:DataView, p:number, r:WireRect) {
+  d.setUint32(p, r.id, true)
+  d.setFloat32(p + 4, r.x, true)
+  d.setFloat32(p + 8, r.y, true)
+  d.setFloat32(p + 12, r.width, true)
+  d.setFloat32(p + 16, r.height, true)
+  // Four consecutive bytes in RGBA order.
+  d.setUint32(p + 20, parseInt(r.fill.slice(1).padEnd(8, 'f'), 16), false)
+  d.setUint32(p + 24, r.flags, true)
+}
+function readRect(d:DataView,p:number):WireRect {
+  return {
+    id:d.getUint32(p,true),x:d.getFloat32(p+4,true),y:d.getFloat32(p+8,true),
+    width:d.getFloat32(p+12,true),height:d.getFloat32(p+16,true),
+    fill:'#'+d.getUint32(p+20,false).toString(16).padStart(8,'0'),flags:d.getUint32(p+24,true)
+  }
+}
 export function encodeFrame(msg: Frame): Uint8Array {
   if (!stampOK(msg)) throw new ChannelError('Invalid RSC2 stamp')
-  if (msg.kind === 1) validate(msg)
+  if (msg.kind === 1) validateSnapshot(msg)
+  else if (msg.kind === 6) validateMutation(msg)
   else validateNotice(msg)
-  const size = msg.kind === 1 ? 20 + 28 * msg.rects.length : msg.kind === 5 ? 12 : msg.kind === 4 ? 4 : 0
+  const size = msg.kind === 1 ? 20 + 28 * msg.rects.length :
+    msg.kind===6 ? 16 + 4*msg.removed.length + 32*msg.puts.length :
+    msg.kind === 5 ? 12 : msg.kind === 4 ? 4 : 0
+  if (size > MAX_BYTES-HEADER) throw new Rejection(3,'frame exceeds capacity')
   const out = new Uint8Array(HEADER + size)
   const d = data(out)
   d.setUint32(0, MAGIC, true)
@@ -161,16 +206,18 @@ export function encodeFrame(msg: Frame): Uint8Array {
     msg.viewBox.forEach((v, i) => d.setFloat32(24 + 4 * i, v, true))
     d.setUint32(40, msg.rects.length, true)
     let p = 44
-    for (const r of msg.rects) {
-      d.setUint32(p, r.id, true)
-      d.setFloat32(p + 4, r.x, true)
-      d.setFloat32(p + 8, r.y, true)
-      d.setFloat32(p + 12, r.width, true)
-      d.setFloat32(p + 16, r.height, true)
-      // The color is four consecutive bytes in RGBA order, not a LE integer.
-      d.setUint32(p + 20, parseInt(r.fill.slice(1).padEnd(8, 'f'), 16), false)
-      d.setUint32(p + 24, r.flags, true)
-      p += 28
+    for (const r of msg.rects) {writeRect(d,p,r);p+=28}
+  } else if (msg.kind === 6) {
+    d.setUint32(24,msg.baseRevision,true)
+    d.setUint32(28,msg.finalCount,true)
+    d.setUint32(32,msg.removed.length,true)
+    d.setUint32(36,msg.puts.length,true)
+    let p=40
+    for (const id of msg.removed) {d.setUint32(p,id,true);p+=4}
+    for (const {index,rect} of msg.puts) {
+      d.setUint32(p,index,true)
+      writeRect(d,p+4,rect)
+      p+=32
     }
   } else if (msg.kind === 4) d.setUint32(24, msg.code, true)
   else if (msg.kind === 5) {
@@ -184,7 +231,7 @@ export function encodeFrame(msg: Frame): Uint8Array {
 export function snapshot(stamp: Stamp, scene: Scene): Replace {
   if (scene.rects.length > MAX_RECTS) throw new Rejection(3, 'too many rectangles')
   return {
-    ...stamp, kind: 1, viewBox: scene.viewBox,
+    ...stamp, kind: 1, viewBox: [...scene.viewBox],
     rects: scene.rects.map(({ id, x, y, width, height, fill, onPress }) => ({
       id, x, y, width, height, fill, flags: typeof onPress === 'function' ? 1 : 0
     }))
@@ -206,16 +253,22 @@ export function decodeFrame(bytes: Uint8Array): Frame {
     if (d.getUint32(40, true) > MAX_RECTS) throw new Rejection(3, 'too many rectangles')
     const f = (p: number) => d.getFloat32(p, true)
     const rects: WireRect[] = []
-    for (let p = 44; p < length; p += 28) {
-      rects.push({
-        id: d.getUint32(p, true), x: f(p + 4), y: f(p + 8), width: f(p + 12), height: f(p + 16),
-        fill: '#' + d.getUint32(p + 20, false).toString(16).padStart(8, '0'),
-        flags: d.getUint32(p + 24, true)
-      })
-    }
+    for (let p = 44; p < length; p += 28) rects.push(readRect(d,p))
     const snapshot: Replace = { ...stamp, kind, viewBox: [f(24), f(28), f(32), f(36)], rects }
-    validate(snapshot)
+    validateSnapshot(snapshot)
     return snapshot
+  }
+  if (kind===6) {
+    if (length<40) throw new Rejection(1,'truncated mutation')
+    const n=d.getUint32(32,true), m=d.getUint32(36,true)
+    if (length!==40+4*n+32*m) throw new Rejection(1,'invalid mutation length')
+    const removed:number[]=[], puts:{index:number;rect:WireRect}[]=[]
+    let p=40
+    for (let i=0;i<n;i++,p+=4) removed.push(d.getUint32(p,true))
+    for (let i=0;i<m;i++,p+=32) puts.push({index:d.getUint32(p,true),rect:readRect(d,p+4)})
+    const patch:Mutation={...stamp,kind,baseRevision:d.getUint32(24,true),finalCount:d.getUint32(28,true),removed,puts}
+    validateMutation(patch)
+    return patch
   }
   const msg: Notification = kind === 5
     ? { ...stamp, kind, nodeId: d.getUint32(24, true), serial: d.getUint32(28, true),

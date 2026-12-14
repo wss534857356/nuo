@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-const out = new URL('../../build/unified/', import.meta.url)
-const module = new WebAssembly.Module(readFileSync(new URL('scene.wasm', out)))
+const out = process.env.PAPER_CORE_OUT || fileURLToPath(new URL('../../build/unified/', import.meta.url))
+const module = new WebAssembly.Module(readFileSync(join(out, 'scene.wasm')))
 assert.deepEqual(WebAssembly.Module.imports(module), [])
 const wasm = new WebAssembly.Instance(module).exports
 const backends = [{
@@ -14,7 +15,7 @@ const backends = [{
 if (!process.argv.includes('--web')) {
   const { default: koffi } = await import('koffi')
   const ext = { win32: 'dll', darwin: 'dylib' }[process.platform] ?? 'so'
-  const lib = koffi.load(fileURLToPath(new URL('scene.' + ext, out)))
+  const lib = koffi.load(join(out, 'scene.' + ext))
   backends.push({
     name: 'native',
     pui_input: lib.func('void* pui_input(void)'),

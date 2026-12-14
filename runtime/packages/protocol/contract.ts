@@ -29,6 +29,7 @@ export interface Presentation extends Stamp {
 }
 export interface Options {
   core: Core
+  sceneMutations?: boolean // opt in only if the presenter accepts RSC2 kind 6
   view: number
   nextSession: () => number
   prepare: (data: Presentation) => Promise<() => void> | (() => void)

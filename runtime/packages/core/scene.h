@@ -14,12 +14,14 @@ extern "C" {
 // A module instance is serialized by the host. Handles are local to that
 // instance, not wire IDs. The UI host owns labels, events, and drawing.
 RSC_API uint32_t rsc_version(void);
+// Bits 1, 2, 4 and 8: snapshots, ordered notifications, press, mutations.
 RSC_API uint32_t rsc_capabilities(void);
 RSC_API uint32_t rsc_create(uint32_t session, uint32_t view);
 RSC_API void rsc_destroy(uint32_t slot);
 
-// Borrow 131072 bytes until destroy. Write a complete Replace frame before
-// calling stage. Once stage returns the scratch buffer may be reused.
+// Borrow 131072 bytes until destroy. Write one complete RSC2 Replace (1) or
+// Mutation (6) frame before calling stage. Mutations target the active
+// revision only. Once stage returns the scratch buffer may be reused.
 RSC_API unsigned char* rsc_input(uint32_t slot);
 // 0 staged, 1 invalid content, 2 stale revision, 3 capacity/busy,
 // -1 framing error (close channel), -2 stale slot/session/view (ignore).

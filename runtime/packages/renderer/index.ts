@@ -24,6 +24,7 @@ export function mountRenderer(host: Host) {
   function open(token:number) {
     const connect = ():Controller => createController({
       core:host.core, nextSession:()=>++session, view:token,
+      sceneMutations:host.sceneMutations,
       timeoutMs:host.sceneTimeoutMs,
       error:err=>{last=undefined;report(err)},
       prepare:data=>host.preparePresent?.(token,data) ?? (()=>host.present(token,data)),

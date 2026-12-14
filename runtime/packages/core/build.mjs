@@ -50,7 +50,7 @@ const instance = new WebAssembly.Instance(module)
 for (const name of entryPoints) {
   if (typeof instance.exports[name] !== 'function') throw new Error('Missing export: ' + name)
 }
-if (instance.exports.rsc_version() !== 2 || instance.exports.rsc_capabilities() !== 7) {
+if (instance.exports.rsc_version() !== 2 || instance.exports.rsc_capabilities() !== 15) {
   throw new Error('Unexpected RSC protocol or capabilities')
 }
 if (!webOnly) {
