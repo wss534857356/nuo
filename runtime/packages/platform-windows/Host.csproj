@@ -8,7 +8,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>PaperHost</AssemblyName>
+    <AssemblyName>NuoHost</AssemblyName>
     <RootNamespace>NativeUI</RootNamespace>
     <Version>0.1.0</Version>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>

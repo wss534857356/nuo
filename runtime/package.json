@@ -1,5 +1,5 @@
 {
-  "name": "paper-react-runtime",
+  "name": "nuo-react-runtime",
   "private": true,
   "version": "0.2.0",
   "workspaces": [

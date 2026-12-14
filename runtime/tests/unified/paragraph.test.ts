@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
-import { fromWasm } from '@paper/core'
-import { compute, type TreeNode } from '@paper/renderer'
-import type { Host } from '@paper/protocol/host'
+import { fromWasm } from '@nuo/core'
+import { compute, type TreeNode } from '@nuo/renderer'
+import type { Host } from '@nuo/protocol/host'
 
 const binary=readFileSync(new URL('../../build/unified/scene.wasm', import.meta.url))
 const segmenter=new Intl.Segmenter(undefined,{granularity:'grapheme'})

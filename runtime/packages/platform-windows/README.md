@@ -4,7 +4,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `PaperHost.exe` 和 `PaperHost.dll` | 共用的 WPF 窗口、控件、输入、Skia 图形表面和 ClearScript V8 |
+| `NuoHost.exe` 和 `NuoHost.dll` | 共用的 WPF 窗口、控件、输入、Skia 图形表面和 ClearScript V8 |
 | `scene.dll` | PUI1 布局、RSC2 场景、PDG1 拖动和可选的 PTX1 断行 |
 | `host.js` | React 单例、协调器、原版 Pretext JS、公共组件和宿主绑定 |
 | `app.json` | 应用 ID、标题、首选与最小窗口尺寸、可选图标和存储键 |
@@ -40,7 +40,7 @@
 
 ## 验收
 
-应用打包完成后，从 `runtime/` 执行 `node tests/native-host/check.mjs`。测试的业务样例和断言位于 [tests/native-host](../../tests/native-host/)，宿主只知道通用操作。命令 `PaperHost.exe --verify 输出目录 步骤.json` 屏幕外启动同一份发布程序，隔离数据并禁用声音播放。
+应用打包完成后，从 `runtime/` 执行 `node tests/native-host/check.mjs`。测试的业务样例和断言位于 [tests/native-host](../../tests/native-host/)，宿主只知道通用操作。命令 `NuoHost.exe --verify 输出目录 步骤.json` 屏幕外启动同一份发布程序，隔离数据并禁用声音播放。
 
 每次运行记录视口、关键节点矩形、输入和事件、原生截图、测量与布局调用次数。测试通过 UI Automation、Win32 窗口消息、WPF 组合输入路由以及可控时钟验证。拖动测试向本进程窗口发送按下、移动和释放消息，在移动之间让 React 完成提交。测试模式不占用用户桌面的鼠标捕获。四档离屏缩放检查采样像素和逆映射误差。物理鼠标移出窗口、输入法候选框、讲述人、物理跨屏和扬声器仍需设备验证。
 

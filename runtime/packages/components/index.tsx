@@ -1,9 +1,9 @@
 import { createElement, type ReactNode } from 'react'
-import type { Box, RectSpec } from '@paper/protocol'
-import type { DragEvent } from '@paper/protocol/host'
-export type { DragEvent } from '@paper/protocol/host'
-export type { DragPreview, DragConnection } from '@paper/protocol'
-import type { DragPreview, DragConnection } from '@paper/protocol'
+import type { Box, RectSpec } from '@nuo/protocol'
+import type { DragEvent } from '@nuo/protocol/host'
+export type { DragEvent } from '@nuo/protocol/host'
+export type { DragPreview, DragConnection } from '@nuo/protocol'
+import type { DragPreview, DragConnection } from '@nuo/protocol'
 
 export interface Layout {
   width?: number; height?: number; flex?: number; gap?: number

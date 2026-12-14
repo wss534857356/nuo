@@ -2,8 +2,8 @@ import {
   layoutNextLineRange, materializeLineRange, measureNaturalWidth, prepareWithSegments, setLocale,
   type LayoutCursor, type LayoutLineRange, type PreparedTextWithSegments
 } from '@chenglou/pretext'
-import type { Host, Paragraph, ParagraphLine } from '@paper/protocol/host'
-import type { LineOptions } from '@paper/protocol'
+import type { Host, Paragraph, ParagraphLine } from '@nuo/protocol/host'
+import type { LineOptions } from '@nuo/protocol'
 import { paragraphEngine, type Prepared } from './paragraph.ts'
 
 type Block = PreparedTextWithSegments
@@ -64,7 +64,7 @@ function clip(host:Host,text:string,size:number,weight:number,width:number,ellip
 
 function analyze(host:Host,source:string,size:number,weight:number):Prepared {
   const font=weight+' '+size+'px '+(host.fontFamily?.()??'"Segoe UI","Microsoft YaHei UI",sans-serif')
-  // An explicit break creates a new Paper line even at EOF. The default
+  // An explicit break creates a new Nuo line even at EOF. The default
   // Pretext white-space mode would otherwise collapse it into a space.
   const blocks=source.split('\n').map(s=>prepareWithSegments(s,font))
   let natural=0
@@ -113,7 +113,7 @@ function analyze(host:Host,source:string,size:number,weight:number):Prepared {
 }
 
 // setLocale also invalidates the upstream measurement caches. The factory
-// drops Paper's per-host prepared blocks and width cache at the same epoch.
+// drops Nuo's per-host prepared blocks and width cache at the same epoch.
 export const pretextParagraph=paragraphEngine(analyze,host=>{
   setLocale(host.textLocale?.()||'zh-CN')
 })

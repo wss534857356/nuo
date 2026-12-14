@@ -1,4 +1,4 @@
-import type { DragEvent } from '@paper/components'
+import type { DragEvent } from '@nuo/components'
 
 export const ids = ['a','b','c','d','e'] as const
 export type Id = typeof ids[number]

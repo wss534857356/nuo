@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { setImmediate as flush } from 'node:timers/promises'
 import { test } from 'node:test'
-import { fromWasm } from '@paper/core'
-import type { Core, Options, Presentation, Scene, Stamp } from '@paper/protocol'
+import { fromWasm } from '@nuo/core'
+import type { Core, Options, Presentation, Scene, Stamp } from '@nuo/protocol'
 import {
   ChannelError, FrameDecoder, MAX_BYTES, Rejection, ReplyQueue, createController,
   decodeFrame, decodeReplace, encodeFrame, encodeReplace, semanticsMatch, type Notification
-} from '@paper/protocol'
+} from '@nuo/protocol'
 
 const vectors: {
   packets: Record<string, string>

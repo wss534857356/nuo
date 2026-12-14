@@ -1,4 +1,4 @@
-// Paper's meadow, painted on a 640 x 180 pixel grid. No canvas or native tools.
+// Nuo's meadow, painted on a 640 x 180 pixel grid. No canvas or native tools.
 // Rebuild from runtime/ with: node apps/pomodoro/landscape.mjs
 import { writeFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'

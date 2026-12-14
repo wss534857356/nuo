@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useViewport } from '@paper/runtime'
-import { Button, Column, Path, Row, Spacer, Stack, Text, TextInput, Window } from '@paper/components'
+import { useViewport } from '@nuo/runtime'
+import { Button, Column, Path, Row, Spacer, Stack, Text, TextInput, Window } from '@nuo/components'
 
 const samples=[
   '清晨 06:45，潮水刚退。沿着海边的木栈道往北走，白鹭从礁石背后飞起。远处的灯塔还亮着，地图上把这里标作 North Point。\n\n“再等一会儿。”同行的朋友说。我们收起相机，看第一束光越过海平面。',

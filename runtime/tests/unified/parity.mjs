@@ -29,7 +29,7 @@ try {
         assert.equal(verification.hashes[f],win)
       }
     }
-    for(const f of ['windows/PaperHost.exe','windows/PaperHost.dll','windows/scene.dll','windows/host.js',
+    for(const f of ['windows/NuoHost.exe','windows/NuoHost.dll','windows/scene.dll','windows/host.js',
       'web/host.js','web/scene.wasm','web/style.css','web/index.html','web/canvaskit.wasm']){
       const h=await digest(dir+'/'+f)
       common[f]??=h

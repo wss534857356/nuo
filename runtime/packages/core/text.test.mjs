@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { fromWasm, loadWasm } from './wasm.ts'
 
-const out = process.env.PAPER_CORE_OUT || fileURLToPath(new URL('../../build/unified/', import.meta.url))
+const out = process.env.NUO_CORE_OUT || process.env.PAPER_CORE_OUT || fileURLToPath(new URL('../../build/unified/', import.meta.url))
 const bytes = readFileSync(join(out, 'scene.wasm'))
 const module = new WebAssembly.Module(bytes)
 assert.deepEqual(WebAssembly.Module.imports(module), [])

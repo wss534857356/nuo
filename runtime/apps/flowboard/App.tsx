@@ -1,6 +1,6 @@
 import { useEffect, useReducer, type Dispatch } from 'react'
-import { useViewport } from '@paper/runtime'
-import { Window, Row, Stack, Button, Text, Image, Spacer, Path, DragArea } from '@paper/components'
+import { useViewport } from '@nuo/runtime'
+import { Window, Row, Stack, Button, Text, Image, Spacer, Path, DragArea } from '@nuo/components'
 import { initial, size, locate, port, curve, reduce, drop, moving,
   type Action, type Graph, type Id, type BoardSize } from './graph.ts'
 

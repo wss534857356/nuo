@@ -1,6 +1,6 @@
 import {closeTimers} from './timers.ts'
-import {install} from '@paper/runtime/boot'
-import type { DragPatch, Host } from '@paper/runtime/host'
+import {install} from '@nuo/runtime/boot'
+import type { DragPatch, Host } from '@nuo/runtime/host'
 
 interface NativeBridge {
   Schedule(id:number,ms:number):void

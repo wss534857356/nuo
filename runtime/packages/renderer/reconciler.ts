@@ -40,7 +40,7 @@ export function createRenderer() {
   let priority: number = NoEventPriority
   const context = {}
   const config: Config = {
-    rendererPackageName: '@paper/renderer',
+    rendererPackageName: '@nuo/renderer',
     rendererVersion: '0.2.0', isPrimaryRenderer: true,
     supportsMutation: true, supportsPersistence: false, supportsHydration: false,
     getRootHostContext: () => context, getChildHostContext: () => context,

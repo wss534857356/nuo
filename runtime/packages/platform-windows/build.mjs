@@ -28,4 +28,4 @@ if (dotnet!=='dotnet') env.DOTNET_ROOT=dirname(dotnet)
 run(dotnet,['restore','Host.csproj','-r','win-x64','--locked-mode','--source','https://api.nuget.org/v3/index.json'],env)
 run(dotnet,['publish','Host.csproj','--no-restore','-c','Release','-r','win-x64','--self-contained','true',
             '-p:DebugType=None','-p:DebugSymbols=false','-o',out],env)
-console.log('Generic Windows host: '+join(out,'PaperHost.exe'))
+console.log('Generic Windows host: '+join(out,'NuoHost.exe'))

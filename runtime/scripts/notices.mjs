@@ -58,7 +58,7 @@ async function windowsNotices(out, add, project) {
   }
 }
 
-export async function writeNotices(target, project = {source:'',prefix:'',name:'Paper'}) {
+export async function writeNotices(target, project = {source:'',prefix:'',name:'Nuo'}) {
   if (target !== 'web' && target !== 'windows') throw new Error('Expected web or windows')
   const out = join(root, 'dist', project.prefix + target)
   const groups = new Map()
@@ -69,7 +69,7 @@ export async function writeNotices(target, project = {source:'',prefix:'',name:'
     groups.get(body).add(label)
   }
   const packages = ['react', 'react-reconciler', 'scheduler']
-  if(project.name==='PaperHost') packages.push('@chenglou/pretext')
+  if(project.name==='NuoHost') packages.push('@chenglou/pretext')
   if (target === 'web') {
     if (!project.windowsDir) packages.push('react-dom')
     packages.push('canvaskit-wasm')

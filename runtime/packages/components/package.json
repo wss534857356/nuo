@@ -1,5 +1,5 @@
 {
-  "name": "@paper/components",
+  "name": "@nuo/components",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     ".": "./index.tsx"
   },
   "dependencies": {
-    "@paper/protocol": "0.2.0"
+    "@nuo/protocol": "0.2.0"
   },
   "peerDependencies": {
     "react": "19.3.1"

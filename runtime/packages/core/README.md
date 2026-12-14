@@ -1,4 +1,4 @@
-# Paper 原生与 Web 共享内核
+# Nuo 原生与 Web 共享内核
 
 一个模块同时导出 [PUI1 布局接口](./layout.h)、[PTX1 段落接口](./text.h)、[PDG1 拖动接口](./drag.h)和 [RSC2 场景接口](./scene.h)。宿主提供窗口逻辑尺寸、文字度量和树结构，内核计算盒子坐标。段落默认由 Pretext JS 分行，显式选择 PTX1 时由内核分行。四个接口的缓冲区相互独立，调用布局或预览拖动不会改变已启用或待启用的 RSC2 快照。
 
@@ -21,7 +21,7 @@ node packages/core/drag.test.mjs --web
 node packages/core/text.test.mjs --web
 ~~~
 
-要隔离构建，可把环境变量 `PAPER_CORE_OUT` 指向独立目录，再执行相同的构建和测试命令。内核测试均会读取该目录的产物。常规构建使用默认目录。
+要隔离构建，可把环境变量 `NUO_CORE_OUT` 指向独立目录，再执行相同的构建和测试命令。内核测试均会读取该目录的产物。常规构建使用默认目录。
 
 ## PUI1 调用约定
 

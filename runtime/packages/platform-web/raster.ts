@@ -1,6 +1,6 @@
 import type { CanvasKit, Surface } from 'canvaskit-wasm'
-import type { Replace, WireRect } from '@paper/protocol'
-import type { Widget } from '@paper/runtime/host'
+import type { Replace, WireRect } from '@nuo/protocol'
+import type { Widget } from '@nuo/runtime/host'
 
 // Integer device-pixel bounds, excluding the right and bottom edges.
 type Bounds = [number, number, number, number]

@@ -1,4 +1,4 @@
-import { Rect } from '@paper/components'
+import { Rect } from '@nuo/components'
 import type { View } from './clock.ts'
 
 type Pose = 'idle' | 'reading' | 'rest' | 'happy'

@@ -15,7 +15,7 @@ const texts=['拖动卡片移动位置，按住圆点拖到另一张卡片即可
   '白板里的 Markdown 与 CSS','按 Enter 键继续 →','10:25 剩余 34 分钟','中文 ABC 🤝🏽 跨端']
 const cases=texts.flatMap((text,i)=>Array.from({length:141},(_,n)=>({text,width:80+n,id:'sample-'+i+'-'+(80+n)})))
 function mount(rows,meta,legacy){
-  const {React:{createElement:h},components:{Window,Text},start}=globalThis.Paper
+  const {React:{createElement:h},components:{Window,Text},start}=globalThis.Nuo
   function App(){
     return h(Window,{title:meta.title},rows.map(({text,id,width})=>h(Text,
       {testId:id,key:id,absolute:true,width,fontSize:16,weight:400,lineHeight:21,wrap:true,
@@ -30,7 +30,7 @@ await cp('dist/typography/windows',win,{recursive:true,filter:path=>!path.endsWi
 await writeFile(join(win,'app.js'),source)
 const plan=join(dir,'plan.json')
 await writeFile(plan,JSON.stringify([{op:'state',id:'sweep'}]))
-const run=spawnSync(join(win,'PaperHost.exe'),['--verify',dir,plan],{cwd:win,windowsHide:true,timeout:90000})
+const run=spawnSync(join(win,'NuoHost.exe'),['--verify',dir,plan],{cwd:win,windowsHide:true,timeout:90000})
 if(run.error) throw run.error
 if(run.status!==0) throw Error(await readFile(join(dir,'failure.log'),'utf8'))
 const proof=JSON.parse(await readFile(join(dir,'verification.json'),'utf8'))

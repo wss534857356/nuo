@@ -4,10 +4,10 @@ import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { test, type TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { fromWasm } from '@paper/core'
-import type { Presentation, Scene } from '@paper/protocol'
-import { decodeFrame, FrameDecoder, Rejection } from '@paper/protocol'
-import { createController, ReplyQueue } from '@paper/protocol'
+import { fromWasm } from '@nuo/core'
+import type { Presentation, Scene } from '@nuo/protocol'
+import { decodeFrame, FrameDecoder, Rejection } from '@nuo/protocol'
+import { createController, ReplyQueue } from '@nuo/protocol'
 
 const worker = fileURLToPath(new URL('./recovery-worker.ts', import.meta.url))
 const wasm = readFileSync(new URL('../../build/unified/scene.wasm', import.meta.url))

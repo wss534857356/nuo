@@ -1,4 +1,4 @@
-import type { Core } from '@paper/protocol'
+import type { Core } from '@nuo/protocol'
 // PDG1 has an independent fixed-size scratch region even in large PUI builds.
 const dragInputLimit = 114_740
 export interface BrowserCore extends Core {

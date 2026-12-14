@@ -16,7 +16,7 @@ type Environment = {
 export const Platform = createContext<Environment|null>(null)
 function usePlatform(){
   const current = useContext(Platform)
-  if(!current) throw Error('Component outside Paper application')
+  if(!current) throw Error('Component outside Nuo application')
   return current
 }
 export function useServices(){return usePlatform().services}

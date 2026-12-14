@@ -23,7 +23,7 @@ for (const name of names) {
   const plan = join(scratch,'steps.json')
   const appFile=join(app,'app.js')
   const hashes={}
-  for (const file of ['PaperHost.exe','PaperHost.dll','scene.dll','host.js']) {
+  for (const file of ['NuoHost.exe','NuoHost.dll','scene.dll','host.js']) {
     hashes[file]=digest(join(app,file))
     if (!expected.has(file)) expected.set(file,hashes[file])
     assert.equal(hashes[file],expected.get(file),file+' changed between apps')
@@ -31,7 +31,7 @@ for (const name of names) {
   hashes['app.js']=digest(appFile)
   assert.equal(hashes['app.js'],digest(join(root,'build','unified','apps',name,'app.js')))
   writeFileSync(plan,JSON.stringify(steps))
-  const result=spawnSync(join(app,'PaperHost.exe'),['--verify',scratch,plan],
+  const result=spawnSync(join(app,'NuoHost.exe'),['--verify',scratch,plan],
     {windowsHide:true,timeout:90000})
   if (result.error) throw result.error
   if (result.status !== 0) {

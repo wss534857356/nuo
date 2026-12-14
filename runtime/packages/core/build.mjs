@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 const core = fileURLToPath(new URL('.', import.meta.url))
 const build = fileURLToPath(new URL('../../build/', import.meta.url))
-const out = process.env.PAPER_CORE_OUT ? resolve(process.env.PAPER_CORE_OUT) : join(build, 'unified')
+const customOut = process.env.NUO_CORE_OUT || process.env.PAPER_CORE_OUT
+const out = customOut ? resolve(customOut) : join(build, 'unified')
 const webOnly = process.argv.includes('--web')
 const win = process.platform === 'win32'
 const localZig = join(build, 'compiler', 'ziglang', win ? 'zig.exe' : 'zig')

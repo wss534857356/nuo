@@ -1,7 +1,7 @@
 import * as React from 'react'
 import * as jsx from 'react/jsx-runtime'
-import * as components from '@paper/components'
-import { mountRenderer } from '@paper/renderer'
+import * as components from '@nuo/components'
+import { mountRenderer } from '@nuo/renderer'
 import { useServices, useViewport, Platform, type Services } from './index.tsx'
 import type { Host, HostEvent, AppMeta } from './host.ts'
 
@@ -60,9 +60,11 @@ export function install(factory:HostFactory, fail:(e:unknown)=>void) {
   }
   // The app imports only these public modules. React and the renderer run
   // together in the host and share a single React instance.
-  Object.assign(globalThis,{Paper:Object.freeze({
+  const api=Object.freeze({
     React,jsx,components,runtime:Object.freeze({useServices,useViewport}),start,
-  })})
+  })
+  // Existing API 1 bundles still resolve globalThis.Paper. Keep one runtime.
+  Object.assign(globalThis,{Nuo:api,Paper:api})
   return {send:forward,dispose(){
     if (closed) return
     closed=true

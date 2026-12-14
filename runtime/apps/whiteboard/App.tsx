@@ -1,6 +1,6 @@
 import { memo, useCallback, useState } from 'react'
-import { Window, Column, Row, Stack, Text, Button, TextInput, Image, SceneView, Rect, Spacer } from '@paper/components'
-import { useViewport } from '@paper/runtime'
+import { Window, Column, Row, Stack, Text, Button, TextInput, Image, SceneView, Rect, Spacer } from '@nuo/components'
+import { useViewport } from '@nuo/runtime'
 
 const ink='#153F38', muted='#4B685E', line='#CEDAD1', green='#A4DAC4', orange='#FFB564'
 const tools = {height:44, weight:600, fontSize:15, radius:10, iconSize:18}
@@ -43,7 +43,7 @@ export default function Whiteboard() {
   const moveRight=useCallback(()=>setRight(v=>!v),[])
   const Controls=narrow?Column:Row
   const Boards=width<820?Column:Row
-  return <Window title="纸间 · Paper" background="#F5F6F0" align="stretch">
+  return <Window title="纸间 · Nuo" background="#F5F6F0" align="stretch">
     <Column height={height} padding={[0,narrow?15:34]} align="stretch">
       <Row height={narrow?66:84} gap={10} align="center">
         <Image src="mark.png" width={narrow?26:34} height={narrow?30:38}/>

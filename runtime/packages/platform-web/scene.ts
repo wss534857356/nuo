@@ -1,6 +1,6 @@
-import { applySceneFrame, semanticsMatch, type Presentation, type Replace } from '@paper/protocol'
+import { applySceneFrame, semanticsMatch, type Presentation, type Replace } from '@nuo/protocol'
 import { createRaster } from './raster.ts'
-import type { HostEvent, Widget } from '@paper/runtime/host'
+import type { HostEvent, Widget } from '@nuo/runtime/host'
 import type { Drawing } from './resources.ts'
 
 type Send = (event: HostEvent) => void

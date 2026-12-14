@@ -1,6 +1,6 @@
 import { memo, useEffect, useState, useSyncExternalStore } from 'react'
-import { Window, Row, Column, Stack, Spacer, Text, TextInput, Button, Image, SceneView } from '@paper/components'
-import { useServices, useViewport } from '@paper/runtime'
+import { Window, Row, Column, Stack, Spacer, Text, TextInput, Button, Image, SceneView } from '@nuo/components'
+import { useServices, useViewport } from '@nuo/runtime'
 import { createClock, names, type View, type Mode, type Clock } from './clock.ts'
 import { Mascot, poseOf } from './Mascot.tsx'
 

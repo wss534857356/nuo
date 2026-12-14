@@ -1,5 +1,5 @@
 {
-  "name": "@paper/renderer",
+  "name": "@nuo/renderer",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -8,8 +8,8 @@
   },
   "dependencies": {
     "@chenglou/pretext": "1.0.0",
-    "@paper/components": "0.2.0",
-    "@paper/protocol": "0.2.0",
+    "@nuo/components": "0.2.0",
+    "@nuo/protocol": "0.2.0",
     "react-reconciler": "0.34.0"
   },
   "peerDependencies": {

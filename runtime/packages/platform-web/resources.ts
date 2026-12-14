@@ -1,9 +1,9 @@
 import type { CanvasKit, CanvasKitInitOptions } from 'canvaskit-wasm'
-import { loadWasm } from '@paper/core'
+import { loadWasm } from '@nuo/core'
 
 declare global {
   var CanvasKitInit: (options: CanvasKitInitOptions) => Promise<CanvasKit>
-  var paperFail: (cause: string) => void
+  var nuoFail: (cause: string) => void
 }
 
 async function binary(name: string, signal = AbortSignal.timeout(25000)) {

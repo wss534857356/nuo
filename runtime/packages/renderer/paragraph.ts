@@ -1,7 +1,7 @@
-import type { TextProps } from '@paper/components'
-import type { Host, Paragraph, Widget } from '@paper/protocol/host'
+import type { TextProps } from '@nuo/components'
+import type { Host, Paragraph, Widget } from '@nuo/protocol/host'
 import { Break, Space, Newline, Glue, Justify, PTX_LIMIT, configureText, readParagraph,
-  textPacket, type TextMetrics, type LineOptions } from '@paper/protocol'
+  textPacket, type TextMetrics, type LineOptions } from '@nuo/protocol'
 
 // The host segments extended graphemes and measures glyphs. Word boundaries
 // and legal line-break hints are shared by both hosts. This deliberately

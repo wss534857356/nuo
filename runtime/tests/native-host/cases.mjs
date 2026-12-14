@@ -14,7 +14,7 @@ export const cases={
     steps:[
       shot('first'),click('width1'),state('narrow'),click('align2'),shot('justify'),
       click('trim'),shot('ellipsis'),click('trim'),click('sample1'),state('punctuation'),
-      click('sample2'),shot('emoji'),input('edit','一起写 Paper 2026 👩‍💻'),state('edited'),
+      click('sample2'),shot('emoji'),input('edit','一起写 Nuo 2026 👩‍💻'),state('edited'),
       click('reset'),resize(406,883),shot('compact')
     ],
     verify(s,e) {
@@ -38,7 +38,7 @@ export const cases={
       assert.equal(s.ellipsis.nodes.passage.visibleLines.length,2)
       assert.match(s.ellipsis.nodes.passage.visibleLines[1].text,/…$/)
       assert.ok(s.emoji.nodes.passage.visibleLines.some(l=>l.text.includes('👨‍👩‍👧‍👦')))
-      assert.equal(s.edited.nodes.passage.text,'一起写 Paper 2026 👩‍💻')
+      assert.equal(s.edited.nodes.passage.text,'一起写 Nuo 2026 👩‍💻')
       assert.ok(s.compact.width<s.first.width)
     }
   },

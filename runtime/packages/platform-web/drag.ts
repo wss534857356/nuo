@@ -1,4 +1,4 @@
-import type { HostEvent, HostFrame, Widget } from '@paper/runtime/host'
+import type { HostEvent, HostFrame, Widget } from '@nuo/runtime/host'
 
 // Capture on the stable viewport instead of the movable hit region. React
 // can move the source in paint order without interrupting the pointer stream.

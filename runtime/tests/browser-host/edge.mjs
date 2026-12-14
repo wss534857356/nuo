@@ -7,7 +7,8 @@ import { startServer } from '../../scripts/serve.mjs'
 
 const runtime = fileURLToPath(new URL('../../', import.meta.url))
 export const launch = () => chromium.launch({
-  ...(process.env.PAPER_BROWSER ? { executablePath: process.env.PAPER_BROWSER } : { channel: 'msedge' }),
+  ...(process.env.NUO_BROWSER || process.env.PAPER_BROWSER
+    ? { executablePath: process.env.NUO_BROWSER || process.env.PAPER_BROWSER } : { channel: 'msedge' }),
   headless: true, args: ['--mute-audio']
 })
 

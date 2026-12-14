@@ -9,7 +9,7 @@ const frames = Object.fromEntries(Object.entries(vectors.packets).map(([name, he
   name, Buffer.from(hex.replaceAll(' ', ''), 'hex'),
 ]))
 const limit = 131072
-const out = process.env.PAPER_CORE_OUT || fileURLToPath(new URL('../../build/unified/', import.meta.url))
+const out = process.env.NUO_CORE_OUT || process.env.PAPER_CORE_OUT || fileURLToPath(new URL('../../build/unified/', import.meta.url))
 
 function wasmAPI() {
   const module = new WebAssembly.Module(readFileSync(join(out, 'scene.wasm')))

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>Paper</title>
+  <title>Nuo</title>
   <!-- styles -->
 </head>
 <body>
@@ -27,7 +27,7 @@
         failure.querySelector('span').textContent = String(error)
         failure.hidden = false
       }
-      globalThis.paperFail = fail
+      globalThis.nuoFail = fail
       failure.querySelector('button').onclick = () => location.reload()
       new MutationObserver((_, observer) => {
         if (root.dataset.ready !== 'true') return

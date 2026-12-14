@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $dist = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\dist')).Path
 
-function Write-PaperArchive([string]$Folder, [string]$ArchiveName, [string[]]$Required) {
+function Write-NuoArchive([string]$Folder, [string]$ArchiveName, [string[]]$Required) {
     $source = (Resolve-Path -LiteralPath (Join-Path $release $Folder)).Path
     foreach ($name in $Required) {
         $item = Get-Item -LiteralPath (Join-Path $source $name)
@@ -18,6 +18,8 @@ function Write-PaperArchive([string]$Folder, [string]$ArchiveName, [string[]]$Re
         try {
             foreach ($file in (Get-ChildItem -File -Recurse -LiteralPath $source | Sort-Object FullName)) {
                 if ($file.Extension -eq '.pdb') { continue }
+                # A previous installation may have published into this directory.
+                if ($Folder -eq 'windows' -and $file.Name -match '^PaperHost\.(exe|dll|deps\.json|runtimeconfig\.json)$') { continue }
                 if ($ArchiveName -eq 'application.zip' -and !($file.Name -in @('app.js','app.json') -or
                       $file.FullName.StartsWith((Join-Path $source 'assets\')))) { continue }
                 $entry = $file.FullName.Substring($source.Length + 1).Replace('\','/')
@@ -50,12 +52,12 @@ foreach ($name in $names) {
     if ($name -notmatch '^[a-zA-Z0-9_-]+$') { throw 'Invalid app name' }
     $release = Join-Path $dist $name
     if (!$WebOnly) {
-        Write-PaperArchive 'windows' 'windows-x64.zip' @(
-            'PaperHost.exe','PaperHost.dll','host.js','app.js','app.json','scene.dll','libSkiaSharp.dll','THIRD-PARTY-NOTICES.txt')
+        Write-NuoArchive 'windows' 'windows-x64.zip' @(
+            'NuoHost.exe','NuoHost.dll','host.js','app.js','app.json','scene.dll','libSkiaSharp.dll','THIRD-PARTY-NOTICES.txt')
     }
-    Write-PaperArchive 'web' 'web.zip' @(
+    Write-NuoArchive 'web' 'web.zip' @(
         'index.html','app.js','app.json','host.js','style.css','scene.wasm','canvaskit.js','canvaskit.wasm','THIRD-PARTY-NOTICES.txt')
-    Write-PaperArchive 'web' 'application.zip' @('app.js','app.json')
+    Write-NuoArchive 'web' 'application.zip' @('app.js','app.json')
     $hashes = foreach ($file in @('windows-x64.zip','web.zip','application.zip','index.html')) {
         if ($WebOnly -and $file -eq 'windows-x64.zip' -and !(Test-Path -LiteralPath (Join-Path $release $file))) { continue }
         $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $release $file)).Hash.ToLowerInvariant()

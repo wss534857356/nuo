@@ -1,6 +1,6 @@
 import { startTransition, Suspense, use, useLayoutEffect, useState, type ReactNode } from 'react'
-import { Button, Column, Image, Rect, Row, SceneView, Spacer, Stack, Text, TextInput, Window } from '@paper/components'
-import { useViewport } from '@paper/runtime'
+import { Button, Column, Image, Rect, Row, SceneView, Spacer, Stack, Text, TextInput, Window } from '@nuo/components'
+import { useViewport } from '@nuo/runtime'
 
 export function MeasuredWindow() {
   const { width, height } = useViewport()

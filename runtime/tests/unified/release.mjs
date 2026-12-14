@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { cases } from '../native-host/cases.mjs'
 import { launch } from '../browser-host/edge.mjs'
 
-const base=mkdtempSync(join(tmpdir(),'Paper 验收 '))
+const base=mkdtempSync(join(tmpdir(),'Nuo 验收 '))
 const target=join(base,'Windows'), web=join(base,'Web')
 const hash=file=>createHash('sha256').update(readFileSync(file)).digest('hex')
 const extract=(zip,path)=>{
@@ -46,7 +46,7 @@ try {
     const plan=join(report,'steps.json')
     writeFileSync(plan,JSON.stringify(cases[app].steps))
     try{
-      execFileSync(join(target,'PaperHost.exe'),['--verify',report,plan],
+      execFileSync(join(target,'NuoHost.exe'),['--verify',report,plan],
         {cwd:target,timeout:90000,windowsHide:true})
     }catch(e){
       const file=join(report,'failure.log')
@@ -64,11 +64,11 @@ try {
     page.on('pageerror',e=>errors.push(e.message))
     await page.route('**/*',route=>{
       const url = new URL(route.request().url())
-      if (url.origin!=='https://paper.test' || url.pathname.includes('..')) return route.abort()
+      if (url.origin!=='https://nuo.test' || url.pathname.includes('..')) return route.abort()
       const file=join(web,url.pathname.slice(1)||'index.html')
       return existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404})
     })
-    await page.goto('https://paper.test/')
+    await page.goto('https://nuo.test/')
     if (app==='flowboard') {
       const mid = async name => {
         const b=await page.getByTestId(name).boundingBox()

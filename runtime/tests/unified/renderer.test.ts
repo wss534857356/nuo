@@ -6,10 +6,10 @@ import { test, type TestContext } from 'node:test'
 import { setImmediate as flush } from 'node:timers/promises'
 import { transformSync } from 'esbuild'
 import { createElement as h, memo, type ComponentType } from 'react'
-import { fromWasm } from '@paper/core'
-import { decodeReplace, type Presentation } from '@paper/protocol'
-import type { AppMeta, DragPatch, Host, HostFrame, Widget } from '@paper/protocol/host'
-import { mountRenderer } from '@paper/renderer'
+import { fromWasm } from '@nuo/core'
+import { decodeReplace, type Presentation } from '@nuo/protocol'
+import type { AppMeta, DragPatch, Host, HostFrame, Widget } from '@nuo/protocol/host'
+import { mountRenderer } from '@nuo/renderer'
 
 // Node 24 strips TypeScript directly. Transform only JSX, preserving one
 // instance of React across the runtime, renderer and test components.
@@ -22,8 +22,8 @@ const hook = registerHooks({
     return { format: 'module', source: code, shortCircuit: true }
   },
 })
-const { install } = await import('@paper/runtime/boot')
-const { Window, SceneView, Rect, Stack, DragArea } = await import('@paper/components')
+const { install } = await import('@nuo/runtime/boot')
+const { Window, SceneView, Rect, Stack, DragArea } = await import('@nuo/components')
 const { default: Flowboard } = await import('../../apps/flowboard/App.tsx')
 const { MeasuredWindow, Buttons, Controls, AsyncLayer } = await import('./renderer-fixtures.tsx')
 hook.deregister()
@@ -105,16 +105,20 @@ function setup(t: TestContext) {
 }
 
 function application(t: TestContext, env: ReturnType<typeof memoryHost>, factory = (): Host | Promise<Host> => env.host) {
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'Paper')
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'Nuo')
+  const legacy = Object.getOwnPropertyDescriptor(globalThis, 'Paper')
   const boot = install(factory, e => assert.fail(String(e)))
   t.after(() => {
     if (!env.disposed()) boot.dispose()
-    if (previous) Object.defineProperty(globalThis, 'Paper', previous)
+    if (previous) Object.defineProperty(globalThis, 'Nuo', previous)
+    else Reflect.deleteProperty(globalThis, 'Nuo')
+    if (legacy) Object.defineProperty(globalThis, 'Paper', legacy)
     else Reflect.deleteProperty(globalThis, 'Paper')
   })
   const api = (globalThis as typeof globalThis & {
-    Paper: { start(App: ComponentType, meta: AppMeta): void }
-  }).Paper
+    Nuo: { start(App: ComponentType, meta: AppMeta): void }
+  }).Nuo
+  assert.equal(Reflect.get(globalThis,'Paper'),api,'API 1 bundles must share the Nuo runtime')
   const start = (App: ComponentType) => api.start(App, {
     id: 'layout-test', title: 'Layout', width: 320, height: 200, minWidth: 1, minHeight: 1,
   })

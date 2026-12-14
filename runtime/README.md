@@ -1,6 +1,6 @@
-# Paper 0.2 开发指南
+# Nuo 0.2 开发指南
 
-多行 `Text` 默认使用 Pretext JS。[段落排版示例](./dist/typography/index.html) · [Windows 版](./dist/typography/windows/PaperHost.exe) · [共享 JSX](./apps/typography/App.tsx) · [文字布局设计与实测](../docs/text-layout.md)
+多行 `Text` 默认使用 Pretext JS。[段落排版示例](./dist/typography/index.html) · [Windows 版](./dist/typography/windows/NuoHost.exe) · [共享 JSX](./apps/typography/App.tsx) · [文字布局设计与实测](../docs/text-layout.md)
 
 [打开场景增量实验](./dist/scene-lab.html) · [1,000 个图元的示例与像素对照](../benchmarks/flowboard/scene/README.md)。在 runtime 目录执行 `npm run scene:lab` 构建离线实验页，执行 `npm run scene:check` 对照完整快照。
 
@@ -18,7 +18,7 @@
 
 ~~~tsx
 import { useState } from 'react'
-import { Window, Column, Button, Text } from '@paper/components'
+import { Window, Column, Button, Text } from '@nuo/components'
 
 export default function Hello() {
   const [count, setCount] = useState(0)
@@ -34,9 +34,9 @@ export default function Hello() {
 }
 ~~~
 
-在本目录运行 `npm run app -- hello`。已有宿主时不会调用 Zig 或 .NET。可直接打开 `dist/hello/index.html` 和 `dist/hello/windows/PaperHost.exe`。原生程序要保留所在目录内的全部依赖。修改 TSX 后重新执行同一条命令并重开应用。
+在本目录运行 `npm run app -- hello`。已有宿主时不会调用 Zig 或 .NET。可直接打开 `dist/hello/index.html` 和 `dist/hello/windows/NuoHost.exe`。原生程序要保留所在目录内的全部依赖。修改 TSX 后重新执行同一条命令并重开应用。
 
-`app.json` 和 `assets/` 均可选。清单支持 `id`（与目录名相同）、`title`、`width`、`height`、`minWidth`、`minHeight`、`icon`、`storageKey`、`webStorageKey`。图片路径相对于应用的 `assets/`，例如 `<Image src="mark.png" width={36} height={36} />`。业务包从宿主导入 React、JSX runtime、`@paper/components` 和 `@paper/runtime`，无需另装一份 React。只使用两个 JS 引擎都支持的语言能力。应用代码不要调用 DOM、V8 或 Windows 专用 API。
+`app.json` 和 `assets/` 均可选。清单支持 `id`（与目录名相同）、`title`、`width`、`height`、`minWidth`、`minHeight`、`icon`、`storageKey`、`webStorageKey`。图片路径相对于应用的 `assets/`，例如 `<Image src="mark.png" width={36} height={36} />`。业务包从宿主导入 React、JSX runtime、`@nuo/components` 和 `@nuo/runtime`，无需另装一份 React。只使用两个 JS 引擎都支持的语言能力。应用代码不要调用 DOM、V8 或 Windows 专用 API。
 
 ## 编译
 

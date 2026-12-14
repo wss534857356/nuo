@@ -30,8 +30,10 @@ for(const app of apps) {
 }
 await mkdir(root,{recursive:true})
 
+// Never reuse a pre-rename host with an app bundle targeting globalThis.Nuo.
+const bundlePath=platform=>root+'/nuo-'+platform+'-host.js'
 async function host(platform,entry){
-  const outfile=root+'/'+platform+'-host.js'
+  const outfile=bundlePath(platform)
   if(reuse && existsSync(outfile))return
   // ClearScript has no browser canvas. Inject lexical bindings only in the
   // Windows host bundle, never into user code or the browser's global scope.
@@ -48,7 +50,7 @@ if(!reuse||!existsSync(root+'/scene.wasm')||windows&&!existsSync(root+'/scene.dl
 }
 if(windows){
   await host('windows','packages/platform-windows/main.ts')
-  if(!reuse||!existsSync(root+'/windows/PaperHost.exe')) invoke('packages/platform-windows/build.mjs')
+  if(!reuse||!existsSync(root+'/windows/NuoHost.exe')) invoke('packages/platform-windows/build.mjs')
 }
 if(web) await host('web',webTemplate+'/main.ts')
 if(args.includes('--hosts-only')) process.exit(0)
@@ -67,21 +69,21 @@ async function compile(app){
     const path='dist/'+app+'/'+target
     await mkdir(path,{recursive:true})
     if(target==='windows') {
-      const cached = reuse && existsSync(path+'/PaperHost.exe') && existsSync(path+'/PaperHost.dll') &&
-        await hash(root+'/windows/PaperHost.dll') === await hash(path+'/PaperHost.dll')
+      const cached = reuse && existsSync(path+'/NuoHost.exe') && existsSync(path+'/NuoHost.dll') &&
+        await hash(root+'/windows/NuoHost.dll') === await hash(path+'/NuoHost.dll')
       if(!cached) await cp(root+'/windows',path,{recursive:true})
     }
     if(assets.length) await cp(assetDir,path+'/assets',{recursive:true})
     for (const name of ['app.js','app.json']) await copyFile(output+'/'+name,path+'/'+name)
-    await copyFile(root+'/'+target+'-host.js',path+'/host.js')
+    await copyFile(bundlePath(target),path+'/host.js')
     const binary=target==='web'?'scene.wasm':'scene.dll'
     await copyFile(root+'/'+binary,path+'/'+binary)
-    const notices=await writeNotices(target,{name:'PaperHost',prefix:app+'/',source:'packages',windowsDir:'packages/platform-windows'})
+    const notices=await writeNotices(target,{name:'NuoHost',prefix:app+'/',source:'packages',windowsDir:'packages/platform-windows'})
     if(await hash(path+'/app.js')!==manifest.appJS) throw Error('Application bundle mismatch')
     manifest[target]={host:await hash(path+'/host.js'),core:await hash(path+'/'+binary)}
     if(target==='windows') {
-      manifest[target].exe=await hash(path+'/PaperHost.exe')
-      manifest[target].assembly=await hash(path+'/PaperHost.dll')
+      manifest[target].exe=await hash(path+'/NuoHost.exe')
+      manifest[target].assembly=await hash(path+'/NuoHost.dll')
       return
     }
     await emitWeb({app,path,assets,notices,webTemplate})

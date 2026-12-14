@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-const out = process.env.PAPER_CORE_OUT || fileURLToPath(new URL('../../build/unified/', import.meta.url))
+const out = process.env.NUO_CORE_OUT || process.env.PAPER_CORE_OUT || fileURLToPath(new URL('../../build/unified/', import.meta.url))
 const module = new WebAssembly.Module(readFileSync(join(out, 'scene.wasm')))
 assert.deepEqual(WebAssembly.Module.imports(module), [])
 const wasm = new WebAssembly.Instance(module).exports

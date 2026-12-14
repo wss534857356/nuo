@@ -1,4 +1,4 @@
-import type { AppMeta, Host, HostEvent } from '@paper/runtime/host'
+import type { AppMeta, Host, HostEvent } from '@nuo/runtime/host'
 import { createAudio } from './audio.ts'
 import { assets, createDrawing, layoutCore } from './resources.ts'
 import { createWidgets } from './widgets.ts'
@@ -12,6 +12,7 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
   if (!context) throw Error('浏览器不支持文本测量')
   const asset = assets()
   const audio = createAudio()
+  // Storage keys belong to installed applications. Preserve existing saves across renames.
   const storage = meta.webStorageKey || meta.storageKey || 'paper.' + meta.id
   const abort = new AbortController()
   const { signal } = abort

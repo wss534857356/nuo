@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Window, Column, Row, Button, Text } from '@paper/components'
+import { Window, Column, Row, Button, Text } from '@nuo/components'
 
 // The smallest complete app. No manifest, stylesheets, native code or host entry.
 export default function Counter() {

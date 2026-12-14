@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { setImmediate as flush } from 'node:timers/promises'
-import { fromWasm } from '@paper/core'
+import { fromWasm } from '@nuo/core'
 import { applySceneFrame, createController, decodeFrame, encodeFrame, encodeSceneFrame,
-  FrameDecoder, Rejection, sceneDelta, snapshot, type Replace, type Scene } from '@paper/protocol'
+  FrameDecoder, Rejection, sceneDelta, snapshot, type Replace, type Scene } from '@nuo/protocol'
 
 const wasm=readFileSync(new URL('../../build/unified/scene.wasm',import.meta.url))
 const rect=(id:number,x=id)=>({id,x,y:0,width:1,height:1,fill:'#447788ff'})

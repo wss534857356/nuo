@@ -1,5 +1,5 @@
-import { dragPacket, dragOutput, type DragConnection, type DragPreview } from '@paper/protocol'
-import type { Host, HostEvent } from '@paper/protocol/host'
+import { dragPacket, dragOutput, type DragConnection, type DragPreview } from '@nuo/protocol'
+import type { Host, HostEvent } from '@nuo/protocol/host'
 import type { TreeNode } from './reconciler.ts'
 
 type Pointer = Extract<HostEvent,{kind:'drag'}>

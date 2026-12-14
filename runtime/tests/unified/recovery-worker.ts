@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import koffi from 'koffi'
-import { decodeReplace, encodeFrame, FrameDecoder } from '@paper/protocol'
+import { decodeReplace, encodeFrame, FrameDecoder } from '@nuo/protocol'
 
 const [session, cut, expected] = process.argv.slice(2).map(Number)
 const extension = process.platform === 'win32' ? 'dll' : process.platform === 'darwin' ? 'dylib' : 'so'

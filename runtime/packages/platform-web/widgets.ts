@@ -1,5 +1,5 @@
 import type { Drawing } from './resources.ts'
-import type { DragPatch, HostEvent, HostFrame, Widget } from '@paper/runtime/host'
+import type { DragPatch, HostEvent, HostFrame, Widget } from '@nuo/runtime/host'
 import { createScene } from './scene.ts'
 import { createDrag } from './drag.ts'
 

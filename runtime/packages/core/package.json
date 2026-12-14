@@ -1,5 +1,5 @@
 {
-  "name": "@paper/core",
+  "name": "@nuo/core",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -7,6 +7,6 @@
     ".": "./wasm.ts"
   },
   "dependencies": {
-    "@paper/protocol": "0.2.0"
+    "@nuo/protocol": "0.2.0"
   }
 }
