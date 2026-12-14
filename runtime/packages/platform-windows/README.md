@@ -21,6 +21,14 @@
 4. `Present` 接收已校验的图形快照，准备成功后切换 Skia 图像与对应的无障碍操作。坐标逆变换和绘图共用等比居中的映射。按下和释放必须属于同一快照，两个坐标一起交给 JS 和内核判定。键盘和 UI Automation 调用使用节点 ID。
 5. 应用会话数据在 `%LOCALAPPDATA%\{storageKey 或 id}\session.json`，每次保存用临时文件替换。定时器、挂起任务和输入由同一 Dispatcher 串行调度，提示音在后台线程合成和播放。当前采用软件光栅，尚未验证大规模场景的帧率。
 
+## 段落与文字测量
+
+`MeasureRuns` 每批接收一个字符串数组，使用与段落绘制相同的 WPF 字体、字重、DPI 和字形回退，返回含尾随空格的小数宽度。`Graphemes` 通过 .NET `StringInfo.ParseCombiningCharacters` 拆分字素。`TextLayout` 校验 PTX1 输入、输出缓冲区长度及 16,384 个单元的上限，只有原生布局成功才写回行记录。显示器 DPI 改变时更新文字缓存版本。
+
+`ParagraphView` 按公共渲染器给定的行坐标直接绘制。只有分配额外字间距时才分段定位，同一行的各段共用基线。UI Automation 保留原始正文。移除段落样式后恢复原有单行 TextBlock。原生文本输入仍使用 TextBox。
+
+在验收数据 `states[].nodes` 中，`paragraph.lines` 是公共排版结果，`visibleLines` 是交给 WPF 的绘制记录。后者包含每行的实际前进宽度和基线，各段的 `x` 相对行首，`localX` 相对整个文字控件。宽度单位为 DIP，不能直接当作截图中着色像素的数量。
+
 ## 路径与拖动
 
 - `path` 使用节点左上角作为原点，支持 `M L C Z` 路径、圆角描边与可选填充。路径和 `box.grid` 点阵均允许鼠标命中下层控件。

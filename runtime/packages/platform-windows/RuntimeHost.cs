@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -30,6 +31,10 @@ public sealed class RuntimeHost : IDisposable
     internal int FrameBytes { get; private set; }
     internal int LayoutCalls { get; private set; }
     internal int MeasureCalls { get; private set; }
+    internal int MeasureRunsCalls { get; private set; }
+    internal int MeasuredRuns { get; private set; }
+    internal int GraphemeCalls { get; private set; }
+    internal int TextLayoutCalls { get; private set; }
     internal int MountCalls { get; private set; }
     internal int PatchCalls { get; private set; }
     internal int DragMoves { get; private set; }
@@ -96,6 +101,64 @@ public sealed class RuntimeHost : IDisposable
 
     public double Width() => window.Page.ActualWidth;
     public double Height() => window.Page.ActualHeight;
+
+    // PTX1 uses separate scratch buffers from PUI1, PDG1 and the scene cache.
+    // Validate the typed array views before entering the native writer. Copy
+    // only the encoded lines on success and leave any output tail untouched.
+    public int TextLayout(ITypedArray<byte> input, ITypedArray<byte> output)
+    {
+        const int limit=16384;
+        if (input.Size>32+8*limit) return 4;
+        if (input.Size<32) return 1;
+        var bytes=input.GetBytes();
+        if ((ulong)bytes.Length!=input.Size || !bytes.AsSpan(0,4).SequenceEqual("PTX1"u8)) return 1;
+        uint count=BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4));
+        if (count>limit) return 4;
+        if (bytes.Length!=32+8*count || output.Size!=16+24*(count+1)) return 1;
+        Marshal.Copy(bytes,0,Core.ptx_input(),bytes.Length);
+        int status=Core.ptx_layout((uint)bytes.Length);
+        if (status!=0) return status;
+        var source=Core.ptx_output();
+        uint lines=(uint)Marshal.ReadInt32(source);
+        if (lines>count+1) return 1;
+        var result=new byte[16+24*lines];
+        Marshal.Copy(source,result,0,result.Length);
+        if (output.WriteBytes(result,0,(ulong)result.Length,0)!=(ulong)result.Length) return 1;
+        TextLayoutCalls++;
+        return 0;
+    }
+
+    public string MeasureRuns(string texts,double fontSize,int weight)
+    {
+        var runs=JsonSerializer.Deserialize<string[]>(texts)
+            ?? throw new InvalidDataException("Invalid run batch");
+        var style=new RunStyle(window,fontSize,weight);
+        var widths=new double[runs.Length];
+        var known=new Dictionary<string,double>(StringComparer.Ordinal);
+        for (int i=0;i<runs.Length;i++)
+        {
+            var text=runs[i];
+            if (!known.TryGetValue(text,out var width))
+            {
+                width=text.Length==0 ? 0 : style.Shape(text).WidthIncludingTrailingWhitespace;
+                known.Add(text,width);
+            }
+            widths[i]=width;
+        }
+        MeasureRunsCalls++;
+        MeasuredRuns+=runs.Length;
+        return JsonSerializer.Serialize(widths);
+    }
+
+    public string Graphemes(string text)
+    {
+        var starts=StringInfo.ParseCombiningCharacters(text);
+        var clusters=new string[starts.Length];
+        for (int i=0;i<starts.Length;i++)
+            clusters[i]=text[starts[i]..(i+1<starts.Length ? starts[i+1] : text.Length)];
+        GraphemeCalls++;
+        return JsonSerializer.Serialize(clusters);
+    }
 
     // PDG1 uses one live gesture per module. A buffer is retained for the
     // duration of the gesture only. Never read or write past a typed array view.
@@ -260,6 +323,9 @@ public sealed class RuntimeHost : IDisposable
         [DllImport(Dll)] internal static extern IntPtr pui_input();
         [DllImport(Dll)] internal static extern IntPtr pui_output();
         [DllImport(Dll)] internal static extern int pui_layout(uint length);
+        [DllImport(Dll)] internal static extern IntPtr ptx_input();
+        [DllImport(Dll)] internal static extern IntPtr ptx_output();
+        [DllImport(Dll)] internal static extern int ptx_layout(uint length);
         [DllImport(Dll)] internal static extern IntPtr pdg_input();
         [DllImport(Dll)] internal static extern IntPtr pdg_output();
         [DllImport(Dll)] internal static extern int pdg_begin(uint length);

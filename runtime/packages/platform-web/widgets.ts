@@ -33,18 +33,61 @@ function style(el: HTMLElement, w: Widget) {
     transform: '',
     left: w.x + 'px', top: w.y + 'px', width: w.width + 'px', height: w.height + 'px',
     background: grid + fill, borderRadius: (w.radius ?? 0) + 'px',
-    border: border + 'px solid ' + (w.borderColor || 'transparent'),
+    border: w.paragraph ? 'none' : border + 'px solid ' + (w.borderColor || 'transparent'),
     boxShadow: w.shadow ? '0 ' + (w.shadowY ?? 0) + 'px 0 ' + w.shadow : '',
     opacity: String(w.opacity ?? 1), imageRendering: w.pixelated ? 'pixelated' : '',
     color: w.color ?? 'inherit', fontWeight: String(w.weight ?? 400),
     fontSize: (w.fontSize ?? 16) + 'px', textAlign: align,
-    lineHeight: w.kind === 'text' ? Math.max(0, w.height - border * 2) + 'px' : '',
+    lineHeight: w.kind === 'text' ? (w.paragraph?.lineHeight ?? Math.max(0, w.height - border * 2)) + 'px' : '',
     justifyContent: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start'
   })
   attr(el, 'data-testid', w.testId)
-  attr(el, 'aria-label', w.label)
+  attr(el, 'aria-label', w.label ?? (w.paragraph ? w.text : undefined))
   attr(el, 'aria-live', w.live ? 'polite' : undefined)
   if (w.kind === 'box' || w.kind === 'path') attr(el, 'aria-hidden', true)
+}
+
+function updateText(el: HTMLElement, w: Widget, old: Widget, fresh: boolean) {
+  const paragraph = w.paragraph
+  if (!paragraph) {
+    if (old.paragraph) {
+      el.removeAttribute('data-line-count')
+      el.removeAttribute('data-truncated')
+      el.removeAttribute('role')
+      el.style.removeProperty('--paragraph-border')
+    }
+    if (old.paragraph || el.textContent !== (w.text ?? '')) el.textContent = w.text ?? ''
+    return
+  }
+  // Paint the border separately so fractional CSS border snapping cannot
+  // displace positions that already include the widget's own padding.
+  el.style.setProperty('--paragraph-border', (w.borderWidth ?? 0) + 'px solid ' + (w.borderColor || 'transparent'))
+  if (!fresh && old.paragraph === paragraph) return
+  // A single accessible name retains the original string including any
+  // ellipsized tail. Do not announce the positioned fragments a second time.
+  el.setAttribute('role', 'group')
+  el.dataset.lineCount = String(paragraph.lines.length)
+  el.dataset.truncated = String(paragraph.truncated)
+  const lines = document.createDocumentFragment()
+  paragraph.lines.forEach((line, index) => {
+    const span = document.createElement('span')
+    span.dataset.line = String(index)
+    span.setAttribute('aria-hidden', 'true')
+    span.style.left = line.x + 'px'
+    span.style.top = line.y + 'px'
+    span.style.width = line.width + 'px'
+    if (line.runs?.length) {
+      line.runs.forEach((run, i) => {
+        const part = document.createElement('span')
+        part.dataset.run = String(i)
+        part.style.left = run.x + 'px'
+        part.textContent = run.text
+        span.append(part)
+      })
+    } else span.textContent = line.text
+    lines.append(span)
+  })
+  el.replaceChildren(lines)
 }
 
 function vector(w: Widget, button: boolean) {
@@ -168,7 +211,7 @@ export function createWidgets(root: HTMLElement, drawing: Drawing, send: Send,
       el.style.cursor = w.cursor ?? 'default'
       attr(el, 'aria-disabled', w.disabled)
     } else if (entry.scene) entry.scene.update(w)
-    else if (w.kind === 'text' && el.textContent !== (w.text ?? '')) el.textContent = w.text ?? ''
+    else if (w.kind === 'text') updateText(el, w, old, fresh)
   }
 
   function remove(token: number, entry: Entry) {

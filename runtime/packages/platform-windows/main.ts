@@ -14,6 +14,9 @@ interface NativeBridge {
   Abort(slot:number,revision:number):number
   Hit(slot:number,revision:number,x:number,y:number):number
   Layout(input:Uint8Array,output:Uint8Array):number
+  TextLayout(input:Uint8Array,output:Uint8Array):number
+  MeasureRuns(texts:string,fontSize:number,weight:number):string
+  Graphemes(text:string):string
   DragBegin(input:Uint8Array):number
   DragMove(x:number,y:number,output:Uint8Array):number
   DragEnd():void
@@ -36,6 +39,7 @@ declare global {
   var __timer:(id:number)=>void
   var __dispose:()=>void
 }
+let textEpoch=0
 const host:Host={
   sceneMutations:true,
   core:{
@@ -48,6 +52,7 @@ const host:Host={
     abort:(slot,r)=>native.Abort(slot,r),
     hit:(slot,r,x,y)=>native.Hit(slot,r,x,y),
     layout:(input,output)=>native.Layout(input,output),
+    text:(input,output)=>native.TextLayout(input,output),
     drag:{
       begin:(input:Uint8Array)=>native.DragBegin(input),
       move:(x:number,y:number,output:Uint8Array)=>native.DragMove(x,y,output),
@@ -56,6 +61,9 @@ const host:Host={
   },
   viewport:()=>({width:native.Width(),height:native.Height()}),
   measure:node=>JSON.parse(native.Measure(JSON.stringify(node))),
+  measureRuns:(texts,fontSize,weight)=>JSON.parse(native.MeasureRuns(JSON.stringify(texts),fontSize,weight)),
+  graphemes:text=>JSON.parse(native.Graphemes(text)),
+  textEpoch:()=>textEpoch,
   render:frame=>native.Mount(JSON.stringify(frame)),
   patchDrag:(patch:DragPatch)=>native.PatchDrag(JSON.stringify(patch)),
   present:(token,d)=>native.Present(token,d.bytes,JSON.stringify(d.semantics)),
@@ -68,5 +76,9 @@ const host:Host={
   dispose:closeTimers,
 }
 const app=install(()=>host,e=>native.Report(String(e)))
-globalThis.__event=json=>app.send(JSON.parse(json))
+globalThis.__event=json=>{
+  const event=JSON.parse(json)
+  if(event.kind==='resize' && Number.isInteger(event.textEpoch)) textEpoch=event.textEpoch
+  app.send(event)
+}
 globalThis.__dispose=app.dispose

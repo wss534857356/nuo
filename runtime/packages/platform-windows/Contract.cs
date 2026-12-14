@@ -36,6 +36,7 @@ internal sealed record Widget
     public string? Color { get; init; }
     public string? Placeholder { get; init; }
     public string? Text { get; init; }
+    public Paragraph? Paragraph { get; init; }
     public string? Label { get; init; }
     public string? TestId { get; init; }
     public string? Icon { get; init; }
@@ -64,6 +65,9 @@ internal sealed record Widget
     public bool Live { get; init; }
 }
 internal record TextRequest(string Text, double FontSize=16, int Weight=400);
+internal record Paragraph(double LineHeight,bool Truncated,ParagraphLine[] Lines);
+internal record ParagraphLine(string Text,double X,double Y,double Width,ParagraphRun[]? Runs);
+internal record ParagraphRun(string Text,double X);
 internal record HostFrame(string Title, Widget[] Nodes, double? Progress, bool Paused, bool Modal);
 internal record DragPatch(int[] Tokens, double Dx, double Dy, DragPath[] Paths);
 internal record DragPath(int Token, string D);

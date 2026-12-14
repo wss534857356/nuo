@@ -20,6 +20,7 @@ internal sealed class WidgetHost : Grid, IDisposable
     private readonly Border focus = new() { Visibility=Visibility.Hidden,IsHitTestVisible=false,
         BorderThickness=new Thickness(2),BorderBrush=Brush("#654F40") };
     private readonly TextBlock? text;
+    internal ParagraphView? Paragraph { get; private set; }
     private readonly Image? image;
     private readonly VectorLayer? path;
     private TranslateTransform? offset;
@@ -38,7 +39,7 @@ internal sealed class WidgetHost : Grid, IDisposable
     internal TextBox? Input { get; }
     internal SceneView? Scene { get; }
     internal bool Composing => composing;
-    internal FrameworkElement Target => (FrameworkElement?)Button ?? Input ?? (FrameworkElement?)Scene ?? this;
+    internal FrameworkElement Target => (FrameworkElement?)Button ?? Input ?? (FrameworkElement?)Scene ?? (FrameworkElement?)Paragraph ?? this;
 
     public WidgetHost(MainWindow host, Widget n)
     {
@@ -188,11 +189,31 @@ internal sealed class WidgetHost : Grid, IDisposable
         }
         if (text!=null)
         {
-            text.Text=n.Text??"";
-            text.Foreground=color;
-            text.FontSize=fontSize;
-            text.FontWeight=weight;
-            text.TextAlignment=align;
+            if (n.Paragraph!=null)
+            {
+                if (Paragraph==null)
+                {
+                    Children.Remove(text);
+                    Paragraph=new ParagraphView(host);
+                    Children.Add(Paragraph);
+                }
+                Paragraph.Set(n,color);
+                AutomationProperties.SetHelpText(Paragraph,n.Text??"");
+            }
+            else
+            {
+                if (Paragraph!=null)
+                {
+                    Children.Remove(Paragraph);
+                    Paragraph=null;
+                    Children.Add(text);
+                }
+                text.Text=n.Text??"";
+                text.Foreground=color;
+                text.FontSize=fontSize;
+                text.FontWeight=weight;
+                text.TextAlignment=align;
+            }
         }
         if (image!=null) SetImage(image,n);
         if (Scene!=null) Scene.StyleFrom(n);

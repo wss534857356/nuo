@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private readonly HashSet<WidgetHost> patched=[];
     private HwndSource? source;
     private bool resizing,closing;
+    private int textEpoch;
     private (SceneView Tile,Snapshot Frame,Point ScenePoint)? pointer;
     // Drag identity is independent of the painted layer and its current bounds.
     // A React commit may move it or change its z-order at every pointer sample.
@@ -68,7 +69,7 @@ public partial class MainWindow : Window
             Boot();
         };
         Page.SizeChanged += (_,_)=>Resize();
-        DpiChanged += (_,_)=>Resize(force:true);
+        DpiChanged += (_,_)=> { textEpoch++; Resize(force:true); };
         PreviewKeyDown += HandleKey;
         StateChanged += (_,_)=> {
             if (!closing && WindowState!=WindowState.Minimized) Runtime?.Send(new {kind="wake"});
@@ -124,7 +125,7 @@ public partial class MainWindow : Window
             resizing=false;
             if (last==Page.RenderSize || Page.ActualWidth<1 || Page.ActualHeight<1) return;
             last=Page.RenderSize;
-            Runtime?.Send(new {kind="resize",width=last.Width,height=last.Height});
+            Runtime?.Send(new {kind="resize",width=last.Width,height=last.Height,textEpoch});
         });
     }
 

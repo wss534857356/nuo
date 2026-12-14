@@ -23,7 +23,7 @@ internal sealed class Verification(MainWindow window,string output)
     private readonly List<object> states=[];
     private readonly List<object> samples=[];
     private readonly List<object> dragTraces=[];
-    private int priorLayouts,priorMeasures;
+    private int priorLayouts,priorMeasures,priorTextLayouts,priorBatches,priorRuns,priorSegments;
     private IntPtr hwnd;
     private static void Require(bool result,string message)
     {
@@ -166,6 +166,8 @@ internal sealed class Verification(MainWindow window,string output)
                 v.Node.Token,v.Node.Kind,v.Node.Text,v.Node.Label,x=v.VisibleX,y=v.VisibleY,v.Node.Width,v.Node.Height,
                 d=v.VisiblePath,v.Node.Color,v.Node.Fill,v.Node.StrokeWidth,v.Node.Cursor,v.Node.Grid,
                 v.Node.Selected,v.Node.Modal,enabled=v.IsEnabled, focused=v.IsKeyboardFocusWithin,
+                v.Node.Paragraph,visibleLines=v.Paragraph?.VisibleLines,
+                accessibleName=AutomationProperties.GetName(v.Target),
                 textValue=v.Input?.Text,scene=v.Scene is {} s ? new {
                     session=s.Frame?.Session,view=s.Frame?.View,revision=s.Frame?.Revision,paints=s.PaintCount,
                     shapes=s.Frame?.Shapes.Length,s.FullDraws,s.DirtyDraws,s.Reuses,
@@ -231,6 +233,10 @@ internal sealed class Verification(MainWindow window,string output)
                 var old=window.Runtime!;
                 priorLayouts+=old.LayoutCalls;
                 priorMeasures+=old.MeasureCalls;
+                priorTextLayouts+=old.TextLayoutCalls;
+                priorBatches+=old.MeasureRunsCalls;
+                priorRuns+=old.MeasuredRuns;
+                priorSegments+=old.GraphemeCalls;
                 window.Boot();
                 Require(old.LiveSlots==0 && old.TimerCount==0,"runtime shutdown failure");
                 Observe();
@@ -274,6 +280,8 @@ internal sealed class Verification(MainWindow window,string output)
             states,events,samples,dragTraces,window.Store.Writes,window.BellRequests,
             window.ScenePackets,window.ScenePacketBytes,scenePacketCount=window.ScenePackets.Count,
             layoutCalls=priorLayouts+runtime.LayoutCalls,measureCalls=priorMeasures+runtime.MeasureCalls,
+            textLayoutCalls=priorTextLayouts+runtime.TextLayoutCalls,measureRunsCalls=priorBatches+runtime.MeasureRunsCalls,
+            measuredRuns=priorRuns+runtime.MeasuredRuns,graphemeCalls=priorSegments+runtime.GraphemeCalls,
             dpi=VisualTreeHelper.GetDpi(window).DpiScaleX, isolated=window.Store.Sandbox,
             silent=true, waveformBytes=Chime.Wave.Length, storage=window.Store.Read()
         };

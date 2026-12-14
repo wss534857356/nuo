@@ -63,7 +63,9 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
   }
   const views = createWidgets(root, drawing, send, asset, report)
   const viewport = () => ({ width: root.clientWidth, height: root.clientHeight })
-  const font = getComputedStyle(root).fontFamily
+  let font = getComputedStyle(root).fontFamily
+  let textEpoch = 0, sentEpoch = 0
+  let segmenter: Intl.Segmenter | undefined
 
   let animation = 0, last = viewport(), ratio = devicePixelRatio
   function resize() {
@@ -71,12 +73,15 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
     animation = requestAnimationFrame(() => {
       animation = 0
       const size = viewport()
+      const family = getComputedStyle(root!).fontFamily
+      if (family !== font) { font = family; textEpoch++ }
       if (ratio !== devicePixelRatio) {
         ratio = devicePixelRatio
         views.refreshDensity()
       }
-      if (size.width !== last.width || size.height !== last.height) {
+      if (size.width !== last.width || size.height !== last.height || textEpoch !== sentEpoch) {
         last = size
+        sentEpoch = textEpoch
         send({ kind: 'resize', ...size })
       }
     })
@@ -87,6 +92,14 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
   }
   const observer = new ResizeObserver(resize)
   observer.observe(root)
+  // The selected font may change advances without changing the viewport.
+  const fontChanged = () => { textEpoch++; resize() }
+  document.fonts.addEventListener('loadingdone', fontChanged, { signal })
+  document.fonts.addEventListener('loadingerror', fontChanged, { signal })
+  const families = new MutationObserver(resize)
+  for (const owner of [document.documentElement, document.body, root]) {
+    families.observe(owner, { attributes: true, attributeFilter: ['class', 'style'] })
+  }
   window.addEventListener('resize', resize, { signal })
   window.addEventListener('click', unlock, { capture: true, signal })
   window.addEventListener('keydown', unlock, { capture: true, signal })
@@ -116,6 +129,15 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
       context.font = weight + ' ' + fontSize + 'px ' + font
       return { width: Math.ceil(context.measureText(text).width), height: Math.ceil(fontSize * 1.3) }
     },
+    measureRuns(texts, fontSize, weight) {
+      context.font = weight + ' ' + fontSize + 'px ' + font
+      return texts.map(text => context.measureText(text).width)
+    },
+    graphemes(text) {
+      segmenter ??= new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+      return Array.from(segmenter.segment(text), part => part.segment)
+    },
+    textEpoch: () => textEpoch,
     now: () => Date.now(),
     load: () => localStorage.getItem(storage) ?? '',
     save: value => localStorage.setItem(storage, value),
@@ -153,6 +175,7 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
       if (signal.aborted) return
       abort.abort()
       observer.disconnect()
+      families.disconnect()
       cancelAnimationFrame(animation)
       window.clearTimeout(noticeTimer)
       views.dispose()
