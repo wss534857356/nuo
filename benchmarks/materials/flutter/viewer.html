@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>浮光 · Nuo 与 Flutter 毛玻璃对照</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#20253b;--line:#dcdde8;--violet:#4e4da2;--muted:#62657a}
+body{margin:0;background:#f7f7fb;color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+main{margin:0 auto;padding:30px 22px 44px;max-width:1110px}
+header,.row,.metrics,.controls,nav,.brand{display:flex;align-items:center;gap:12px}
+header,.row,.controls,.metrics{justify-content:space-between}
+header{padding-bottom:22px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:22px}.brand svg{background:var(--violet);border-radius:11px;padding:6px}
+header a{font-size:14px;color:var(--violet);text-underline-offset:4px}
+h1{font-size:clamp(25px,3.4vw,38px);line-height:1.25;letter-spacing:-.04em;margin:26px 0 9px}
+h2,p{margin:0}h2{font-size:18px}p,footer,.hint{color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(278px,1fr);gap:24px;margin:25px 0 20px}
+section,aside{background:white;border:1px solid var(--line);border-radius:20px;min-width:0}
+section{padding:18px}aside{padding:23px;display:flex;flex-direction:column;gap:16px}
+.row{font-weight:650;margin:0 3px 14px}.row span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ed966b;margin-right:7px}
+.row span+span:before{background:var(--violet)}
+#scene{position:relative;overflow:hidden;border-radius:12px;cursor:ew-resize;touch-action:pan-y;user-select:none;background:#292645}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#divider{position:absolute;top:0;bottom:0;width:2px;box-shadow:0 0 5px #20184690;background:white;pointer-events:none}
+#divider:after{position:absolute;content:"‹  ›";white-space:pre;left:1px;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:white;color:#262848;border-radius:50%;width:38px;height:38px;box-shadow:0 2px 6px #20184655;font:700 20px/1 "Segoe UI",sans-serif}
+.controls{margin-top:15px;gap:14px}
+button,input{cursor:pointer;font:inherit;color:inherit}
+button{border:1px solid var(--line);background:#fff;min-height:41px;border-radius:11px;padding:8px 12px;font-size:14px;font-weight:550}
+button[aria-pressed=true]{border-color:var(--violet);background:var(--violet);color:#fff}
+button:hover:not([aria-pressed=true]){border-color:var(--violet);color:var(--violet)}
+:focus-visible{outline:3px solid #db8c60;outline-offset:2px}
+nav{display:grid;gap:8px}nav button{text-align:left;padding-left:14px}
+.controls button{flex:none}
+input{width:100%;min-width:40px;accent-color:var(--violet);height:32px;margin:0}
+.metrics{align-items:start;gap:15px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.metrics output{display:block;font-size:25px;font-weight:680;line-height:1.3;font-variant-numeric:tabular-nums}
+.metrics small{font-size:13px;color:var(--muted)}
+aside p{font-size:14px}
+footer{font-size:13px;padding:0 3px}
+@media(max-width:840px){.grid{grid-template-columns:1fr;gap:14px}main{max-width:716px;padding:20px 14px}nav{grid-template-columns:1fr 1fr}section{padding:12px}aside{padding:18px}.row{font-size:13px}nav button{padding:8px;font-size:13px}.metrics{justify-content:space-around}}
+@media(max-width:460px){.brand{font-size:17px;gap:7px}header a{font-size:13px}.grid{margin-top:16px}nav{grid-template-columns:1fr}h1{margin-top:20px}.controls button{font-size:12px;padding:6px 9px}aside{gap:12px}.metrics output{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>浮光 · Nuo</span><a href="../../runtime/dist/materials/index.html">打开实时实验 ↗</a></header>
+<h1>同一张图，玻璃差在哪里？</h1>
+<p>拖动分割线比较两幅实测画面。打开差异图，查看山脊、字标和圆角边缘。</p>
+<div class="grid">
+<section>
+<div class="row"><span id="left">Nuo</span><span id="right">Flutter Skwasm</span></div>
+<div id="scene">
+<canvas id="canvas" width="640" height="400" aria-label="日落、山林和湖面，中央为毛玻璃上的 Nuo 字标"></canvas>
+<div id="divider"></div>
+</div>
+<div class="controls"><input type="range" id="ratio" min="0" max="100" value="50" aria-label="左右画面分界位置">
+<button id="diff" aria-pressed="false">差异 ×16</button></div>
+</section>
+<aside>
+<h2>对照组合</h2>
+<nav id="pairs" aria-label="切换两侧画面"></nav>
+<div class="metrics" aria-live="polite">
+<div><small>有差异的像素</small><output id="changed">—</output></div>
+<div><small>通道差值超过 8</small><output id="over">—</output></div>
+</div>
+<p id="detail" role="status">正在读取本地截图…</p>
+</aside>
+</div>
+<footer>Edge 159 · Flutter 3.50.3 · 640 × 400，合计 256,000 像素。对比 Nuo 画布原始像素与 Flutter 的一倍屏截图，统计每个像素 RGB 三通道中最大的绝对差。差异图把各通道绝对差放大 16 倍，纯黑代表完全相同。这里只比较画面，未测试渲染速度。</footer>
+</main>
+<script>
+const urls=/* embedded frames */{}
+const by=id=>document.getElementById(id)
+const groups=[
+ ['nuo-blur','sw-blur','Nuo','Flutter Skwasm','两端都在自绘场景里模糊背景，再绘制白色字标。差异图可以看出，主要偏差集中在玻璃区域。'],
+ ['nuo-blur','ck-blur','Nuo','Flutter CanvasKit','即使都采用 CanvasKit，版本、栅格后端、颜色舍入和边缘采样仍可能不同。'],
+ ['ck-blur','sw-blur','Flutter CanvasKit','Flutter Skwasm','两个 Flutter 发布版本使用了相同场景和参数。此结论只对应本张图和本次运行。'],
+ ['nuo-blur','nuo-tint','Nuo 毛玻璃','只染色','两边的底色和透明度相同。右边的山脊和倒影仍有清楚的边缘，左边的玻璃柔化了这些细节。'],
+ ['nuo-plain','sw-plain','Nuo 原图','Flutter 原图','先移除玻璃，检查绘制背景和字标时已经产生的颜色舍入差异。']
+]
+const ctx=by('canvas').getContext('2d',{willReadFrequently:true})
+const frames={}
+let current=0,showDiff=false,delta=null
+function render(){
+  const x=Math.round(Number(by('ratio').value)*6.4)
+  const [a,b]=groups[current]
+  if(!frames[a]||!frames[b]||!delta)return
+  if(showDiff)ctx.putImageData(delta,0,0)
+  else{
+    ctx.putImageData(frames[b],0,0)
+    if(x>0)ctx.putImageData(frames[a],0,0,0,0,x,400)
+  }
+  by('divider').style.left='calc('+by('ratio').value+'% - 1px)'
+  by('divider').hidden=showDiff
+  by('ratio').disabled=showDiff
+  by('diff').setAttribute('aria-pressed',String(showDiff))
+  by('diff').textContent=showDiff?'返回对照':'差异 ×16'
+  by('scene').style.cursor=showDiff?'default':'ew-resize'
+}
+function select(i){
+  current=i
+  const [a,b,left,right,detail]=groups[i]
+  by('left').textContent=left
+  by('right').textContent=right
+  by('detail').textContent=detail
+  const l=frames[a].data,r=frames[b].data
+  delta=ctx.createImageData(640,400)
+  let changed=0,over=0
+  for(let p=0;p<l.length;p+=4){
+    let max=0
+    for(let k=0;k<3;k++){
+      const d=Math.abs(l[p+k]-r[p+k])
+      delta.data[p+k]=d*16
+      max=Math.max(max,d)
+    }
+    delta.data[p+3]=255
+    if(max>0)changed++
+    if(max>8)over++
+  }
+  by('changed').textContent=changed.toLocaleString('en-US')
+  by('over').textContent=over.toLocaleString('en-US')
+  Array.from(by('pairs').children).forEach((n,j)=>n.setAttribute('aria-pressed',String(i===j)))
+  render()
+}
+by('ratio').oninput=render
+by('diff').onclick=()=>{showDiff=!showDiff;render()}
+const area=by('scene')
+function move(e){
+  const r=area.getBoundingClientRect()
+  by('ratio').value=(e.clientX-r.left)*100/r.width
+  render()
+}
+area.onpointerdown=e=>{if(!showDiff && e.isPrimary && e.button===0){area.setPointerCapture(e.pointerId);move(e)}}
+area.onpointermove=e=>{if(!showDiff&&area.hasPointerCapture(e.pointerId))move(e)}
+Promise.all(Object.entries(urls).map(async ([key,url])=>{
+  const img=new Image()
+  img.src='data:image/png;base64,'+url
+  await img.decode()
+  ctx.drawImage(img,0,0)
+  frames[key]=ctx.getImageData(0,0,640,400)
+})).then(()=>{
+  groups.forEach((g,i)=>{
+    const b=document.createElement('button')
+    b.textContent=g[2]+'  /  '+g[3]
+    b.onclick=()=>select(i)
+    by('pairs').append(b)
+  })
+  select(0)
+}).catch(()=>by('detail').textContent='读取截图失败，请重新生成对照页。')
+</script>
+</body>
+</html>

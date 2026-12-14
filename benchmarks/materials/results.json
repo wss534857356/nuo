@@ -1,0 +1,96 @@
+{
+  "flowboard": {
+    "browser": "159.0.4402.55",
+    "sha256": "4891bd6c05abf1fa0860af3b1432aa9593a74ac35526a3fbe94b3b17d76e824d",
+    "samples": [
+      {
+        "dx": 0,
+        "x": 449.5,
+        "hit": "card-c",
+        "transform": "translate(0px, 0px)"
+      },
+      {
+        "dx": 60,
+        "x": 509.5,
+        "hit": "card-c",
+        "transform": "translate(60px, 0px)"
+      },
+      {
+        "dx": 120,
+        "x": 569.5,
+        "hit": "card-c",
+        "transform": "translate(120px, 0px)"
+      },
+      {
+        "dx": 180,
+        "x": 629.5,
+        "hit": "card-c",
+        "transform": "translate(180px, 0px)"
+      }
+    ],
+    "comparison": {
+      "noneVsGlassOutside": {
+        "area": 788160,
+        "changed": 4752
+      },
+      "zeroVsGlassInside": {
+        "area": 18240,
+        "changed": 13046
+      },
+      "zeroVsGlassOutside": {
+        "area": 788160,
+        "changed": 0
+      },
+      "alongDrag": [
+        {
+          "area": 1362,
+          "changed": 1357
+        },
+        {
+          "area": 1362,
+          "changed": 1362
+        },
+        {
+          "area": 1362,
+          "changed": 1234
+        }
+      ],
+      "restored": {
+        "area": 18240,
+        "changed": 0
+      }
+    }
+  },
+  "canvasKit": [
+    {
+      "sigma": 0,
+      "changed": 5536,
+      "outsideBox": 0,
+      "outside3Sigma": 0
+    },
+    {
+      "sigma": 4,
+      "changed": 8544,
+      "outsideBox": 2384,
+      "outside3Sigma": 0
+    },
+    {
+      "sigma": 8,
+      "changed": 10704,
+      "outsideBox": 4544,
+      "outside3Sigma": 0
+    },
+    {
+      "sigma": 12,
+      "changed": 13104,
+      "outsideBox": 6944,
+      "outside3Sigma": 0
+    },
+    {
+      "sigma": 16,
+      "changed": 15504,
+      "outsideBox": 9344,
+      "outside3Sigma": 0
+    }
+  ]
+}

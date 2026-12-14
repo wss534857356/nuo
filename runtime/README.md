@@ -1,5 +1,7 @@
 # Nuo 0.2 开发指南
 
+**浮光 · 样式和动效**　[Web](./dist/materials/index.html) · [Worker](./dist/materials/worker.html) · [Windows](./dist/materials/windows/NuoHost.exe) · [CSS 与 JSX 写法](../docs/styles-and-motion.md) · [Flutter 画面对照](../benchmarks/materials/comparison.html)
+
 **Web Worker 模式**　用同一份应用代码比较 [Worker 双画布](./dist/whiteboard/worker.html) 与 [主线程双画布](./dist/whiteboard/index.html)。HTTP 地址可以加 `?render=worker` 或 `?render=main`。不支持 Worker 的浏览器会在业务代码启动前回退。[线程与输入处理](../docs/async-render.md) · [离线 A/B 实验](../benchmarks/async-render/build/index.html)
 
 从 Paper 更新时，先在本目录运行 `npm ci --ignore-scripts`，把应用的导入路径改为 `@nuo/components` 和 `@nuo/runtime`，再执行 `npm run build`。已编译的 API 1 业务包可以在新宿主运行。Windows 入口为 `NuoHost.exe`。[迁移与存档说明](../TECH.md#从-paper-迁移)
@@ -69,6 +71,8 @@ node tests/unified/release.mjs
 | `npm run build:windows -- whiteboard` | 仅输出白板 Windows 版本 |
 | `npm run flowboard` | 构建交互流程白板，`npm run flowboard:start` 本机预览 |
 | `npm run typography` | 构建段落示例，`npm run typography:start` 本机预览 |
+| `npm run materials` | 构建毛玻璃示例，`npm run materials:start` 本机预览 |
+| `npm run test:materials` | 比较两种 Web 入口的画布像素、滤镜回退、工具条动画、命中和小屏滚动 |
 | `npm run typography:sweep` | 比较两端默认 Pretext 的 846 个断行样本，追加 `-- --ptx1` 可复测旧引擎 |
 | `npm run app -- counter` | 只重打业务包，缺少宿主时才构建所需宿主 |
 | `npm run bundle` | 复用已有宿主重打全部应用，修改框架后应使用完整构建 |
@@ -83,6 +87,9 @@ node tests/unified/release.mjs
 每个 `dist/<名称>/` 内有 `windows/`、`web/`、离线 `index.html` 和 `worker.html`。打包后有 `windows-x64.zip`、包含两种入口的 `web.zip`、仅含业务文件的 `application.zip` 和 `SHA256SUMS.txt`。要测试换包，在宿主副本中解压并替换 `app.js`、`app.json` 和应用资源后重新启动。Windows 包为未签名的自包含程序。不要加载不可信的 JS。
 
 ## 组件与布局
+
+- 常规控件支持旧属性、`style` 对象和 `.nuo.css` 类。数组靠后项覆盖前项，显式属性优先。用 `material="frosted"` 为普通控件增加背景玻璃。用 `motion` 或 `transition` 给位移和透明度添加动画。[支持的属性](../docs/styles-and-motion.md)
+- 在 `SceneView` 的图元之间插入 `BackdropFilter`，可以只模糊已画好的背景，随后绘制清晰的前景。玻璃不加入几何命中。参见[场景例子](./apps/materials/App.tsx)和[样式表](./apps/materials/panel.nuo.css)。
 
 - `Window` 是唯一根，默认按列排列并拉伸子元素的横向自动尺寸。`Row`、`Column` 和 `Stack` 分别横排、纵排和叠放。`absolute` 元素的 `left/top` 相对父外框。
 - `padding` 接受单值、上下/左右二元组、上右下左四元组。`flex` 分配主轴剩余空间。若要多个元素严格等分，先把主轴宽或高设为零再用相同的 `flex`。`align`、`justify` 支持居中及末端对齐，另有交叉轴 `stretch` 和主轴 `space-between`。

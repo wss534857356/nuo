@@ -1,0 +1,305 @@
+{
+  "app": "materials",
+  "appJS": "0dde0377e3f552871a5a3d5f49bbd9ec09130d2ab0fe3778f9ea66d587ff07d6",
+  "assets": {},
+  "windows": {
+    "host": "01be3a0cab1b50cd4a6abb557b21f36bc699c461ab8a15383ea0c9b78f099ce0",
+    "core": "f4b41694bee5cef12b2c2478a7c0c5f935c9a3ad761e815fc3d1a9af145e68f5",
+    "exe": "9a851f173ba1954f88c89fc4c2ed32aacbbfb2d57ca1db7647ffb04af0b6271b",
+    "assembly": "d0e7f7bc8f712707600e204f33a0eaf7fbc9ff5fd902f43c2a0895da5fc13e57"
+  },
+  "web": {
+    "host": "8b9b250e6b4bd633fb8dcdf6a70941ef1839610074772b6206333e55cf7e7ddc",
+    "core": "a7144e47cd61723fa9d81ade1fdd07b587f48e5daacdbf7fe567a03d7a239a6c"
+  },
+  "files": {
+    "windows-x64.zip": {
+      "bytes": 92758176,
+      "sha256": "cd1aa5ead9b1974d26d47c9de0753acf8aaea8730a62d2f3d662d5664d98f142"
+    },
+    "web.zip": {
+      "bytes": 3111817,
+      "sha256": "5244c38b34700fccd3dfcad1d4b6067d84d8252aa99a134ce76e642c81a3cda7"
+    },
+    "application.zip": {
+      "bytes": 4722,
+      "sha256": "0725b7f1bca81c41da907acb788f1ec5a0dd59ff899b0a81439f93f531dbd566"
+    },
+    "index.html": {
+      "bytes": 10249842,
+      "sha256": "a58b96dacb9485e1aaeda1eb697433cd3c653c06fce077f01cea67367492b3de"
+    },
+    "worker.html": {
+      "bytes": 10249851,
+      "sha256": "2a45a882496a6c8c066fcbf7a1e7cafefecbd05127a29e8f55ec4e1ede3d1720"
+    }
+  },
+  "browser": "159.0.4402.55",
+  "checks": [
+    {
+      "mode": "main",
+      "width": 1070,
+      "height": 761,
+      "dpr": 1,
+      "initial": {
+        "width": 640,
+        "height": 400,
+        "full": "c95501e466cfac1ca27eb79e5e8141b8ca610a2274e73cb9509f7ee3a404116b",
+        "outside": "0bc10d02d063189370c1b825efdccf8b930d640e516f66d1a88e8327f5918f03",
+        "sky": [
+          118,
+          108,
+          165,
+          255
+        ],
+        "glyph": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "panel": [
+          129,
+          72,
+          88,
+          255
+        ]
+      },
+      "bySigma": {
+        "4": "f6967655d78ebbada61023e2976201af5e8984b1570e41b3359da91332126aee",
+        "8": "e5275f0a4f9cf2fa423a52132ec7272558eca14d71f9db10deab52afe8324edb",
+        "12": "c95501e466cfac1ca27eb79e5e8141b8ca610a2274e73cb9509f7ee3a404116b",
+        "20": "044dcdd49c2dcbe91fd3fba3ea981bf83c6c89bf5d3822e4148b19e973dd397f"
+      },
+      "clear": "56f65ce3d24ffaf9d7d89ab1f88d1e8876a937d14af63f33165c5c654def1b88",
+      "tint": "93b535319e27b86585ac87345c58e5d965ce7c52ada1aaa0d5d6829cb863c26f",
+      "night": "ee601820d2324278caaa693a4c81bf4f2bed19440604163e7d2f4d8e4a79662e",
+      "screen": {
+        "changed": 0,
+        "outerClip": 0
+      },
+      "widgetDelta": 0.13494921875,
+      "lift": 100,
+      "controlHit": true,
+      "reducedTransparency": true
+    },
+    {
+      "mode": "worker",
+      "width": 1070,
+      "height": 761,
+      "dpr": 1,
+      "initial": {
+        "width": 640,
+        "height": 400,
+        "full": "c95501e466cfac1ca27eb79e5e8141b8ca610a2274e73cb9509f7ee3a404116b",
+        "outside": "0bc10d02d063189370c1b825efdccf8b930d640e516f66d1a88e8327f5918f03",
+        "sky": [
+          118,
+          108,
+          165,
+          255
+        ],
+        "glyph": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "panel": [
+          129,
+          72,
+          88,
+          255
+        ]
+      },
+      "bySigma": {
+        "4": "f6967655d78ebbada61023e2976201af5e8984b1570e41b3359da91332126aee",
+        "8": "e5275f0a4f9cf2fa423a52132ec7272558eca14d71f9db10deab52afe8324edb",
+        "12": "c95501e466cfac1ca27eb79e5e8141b8ca610a2274e73cb9509f7ee3a404116b",
+        "20": "044dcdd49c2dcbe91fd3fba3ea981bf83c6c89bf5d3822e4148b19e973dd397f"
+      },
+      "clear": "56f65ce3d24ffaf9d7d89ab1f88d1e8876a937d14af63f33165c5c654def1b88",
+      "tint": "93b535319e27b86585ac87345c58e5d965ce7c52ada1aaa0d5d6829cb863c26f",
+      "night": "ee601820d2324278caaa693a4c81bf4f2bed19440604163e7d2f4d8e4a79662e",
+      "screen": {
+        "changed": 0,
+        "outerClip": 0
+      },
+      "widgetDelta": 0.13494921875,
+      "lift": 100,
+      "controlHit": true,
+      "reducedTransparency": true
+    },
+    {
+      "mode": "main",
+      "width": 360,
+      "height": 615,
+      "dpr": 2,
+      "initial": {
+        "width": 640,
+        "height": 400,
+        "full": "c95501e466cfac1ca27eb79e5e8141b8ca610a2274e73cb9509f7ee3a404116b",
+        "outside": "0bc10d02d063189370c1b825efdccf8b930d640e516f66d1a88e8327f5918f03",
+        "sky": [
+          118,
+          108,
+          165,
+          255
+        ],
+        "glyph": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "panel": [
+          129,
+          72,
+          88,
+          255
+        ]
+      },
+      "bySigma": {
+        "4": "f6967655d78ebbada61023e2976201af5e8984b1570e41b3359da91332126aee",
+        "8": "e5275f0a4f9cf2fa423a52132ec7272558eca14d71f9db10deab52afe8324edb",
+        "12": "c95501e466cfac1ca27eb79e5e8141b8ca610a2274e73cb9509f7ee3a404116b",
+        "20": "044dcdd49c2dcbe91fd3fba3ea981bf83c6c89bf5d3822e4148b19e973dd397f"
+      },
+      "clear": "56f65ce3d24ffaf9d7d89ab1f88d1e8876a937d14af63f33165c5c654def1b88",
+      "tint": "93b535319e27b86585ac87345c58e5d965ce7c52ada1aaa0d5d6829cb863c26f",
+      "night": "ee601820d2324278caaa693a4c81bf4f2bed19440604163e7d2f4d8e4a79662e",
+      "screen": {
+        "changed": 0,
+        "outerClip": 2
+      },
+      "widgetDelta": 0.13494921875,
+      "lift": 62,
+      "controlHit": true,
+      "reducedTransparency": true
+    },
+    {
+      "mode": "worker",
+      "width": 360,
+      "height": 615,
+      "dpr": 2,
+      "initial": {
+        "width": 640,
+        "height": 400,
+        "full": "c95501e466cfac1ca27eb79e5e8141b8ca610a2274e73cb9509f7ee3a404116b",
+        "outside": "0bc10d02d063189370c1b825efdccf8b930d640e516f66d1a88e8327f5918f03",
+        "sky": [
+          118,
+          108,
+          165,
+          255
+        ],
+        "glyph": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "panel": [
+          129,
+          72,
+          88,
+          255
+        ]
+      },
+      "bySigma": {
+        "4": "f6967655d78ebbada61023e2976201af5e8984b1570e41b3359da91332126aee",
+        "8": "e5275f0a4f9cf2fa423a52132ec7272558eca14d71f9db10deab52afe8324edb",
+        "12": "c95501e466cfac1ca27eb79e5e8141b8ca610a2274e73cb9509f7ee3a404116b",
+        "20": "044dcdd49c2dcbe91fd3fba3ea981bf83c6c89bf5d3822e4148b19e973dd397f"
+      },
+      "clear": "56f65ce3d24ffaf9d7d89ab1f88d1e8876a937d14af63f33165c5c654def1b88",
+      "tint": "93b535319e27b86585ac87345c58e5d965ce7c52ada1aaa0d5d6829cb863c26f",
+      "night": "ee601820d2324278caaa693a4c81bf4f2bed19440604163e7d2f4d8e4a79662e",
+      "screen": {
+        "changed": 0,
+        "outerClip": 2
+      },
+      "widgetDelta": 0.13494921875,
+      "lift": 62,
+      "controlHit": true,
+      "reducedTransparency": true
+    }
+  ],
+  "windowsTest": {
+    "samples": [
+      {
+        "id": "art",
+        "x": 255,
+        "y": 175,
+        "scale": 1,
+        "color": "#ffffffff",
+        "error": 0.4484137536530699
+      },
+      {
+        "id": "art",
+        "x": 200,
+        "y": 165,
+        "scale": 1,
+        "color": "#ff814858",
+        "error": 0.11426620669552028
+      },
+      {
+        "id": "art",
+        "x": 200,
+        "y": 165,
+        "scale": 1,
+        "color": "#ff7e4b5a",
+        "error": 0.11426620669552028
+      }
+    ],
+    "states": [
+      {
+        "state": "night",
+        "toolbarY": 556.25,
+        "buttonY": 565.25,
+        "layoutCalls": 8,
+        "motionFrames": 21,
+        "sceneRevision": 2,
+        "glass": false
+      },
+      {
+        "state": "raised",
+        "toolbarY": 456.25,
+        "buttonY": 465.25,
+        "layoutCalls": 9,
+        "motionFrames": 81,
+        "sceneRevision": 2,
+        "glass": true
+      },
+      {
+        "state": "shifted",
+        "toolbarY": 456.25,
+        "buttonY": 465.25,
+        "layoutCalls": 10,
+        "motionFrames": 81,
+        "sceneRevision": 3,
+        "glass": true
+      },
+      {
+        "state": "lowered",
+        "toolbarY": 556.25,
+        "buttonY": 565.25,
+        "layoutCalls": 12,
+        "motionFrames": 104,
+        "sceneRevision": 3,
+        "glass": false
+      }
+    ]
+  },
+  "parity": {
+    "testIds": 21,
+    "maxDelta": 0
+  },
+  "release": {
+    "app": "materials",
+    "appJS": "0dde0377e3f552871a5a3d5f49bbd9ec09130d2ab0fe3778f9ea66d587ff07d6",
+    "windowsEvents": 19,
+    "webAction": "mode1",
+    "errors": []
+  }
+}

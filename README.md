@@ -4,6 +4,8 @@
 
 [创建应用](./runtime/README.md) · [运行时架构](./TECH.md) · [组件 API](./runtime/packages/components/index.tsx) · [场景协议](./docs/scene-protocol.md) · [文字排版](./docs/text-layout.md)
 
+**浮光 · 毛玻璃与动效**　[和 Flutter 拖动对照](./benchmarks/materials/comparison.html) · [样式指南](./docs/styles-and-motion.md) · [示例源码](./runtime/apps/materials/App.tsx)。在 `runtime` 运行 `npm run build:web -- materials`，打开 [Web 主线程](./runtime/dist/materials/index.html) 或 [Worker](./runtime/dist/materials/worker.html)，拖动太阳并切换「画布内」「控件层」「只染色」。Windows 使用同一份 JSX 和 CSS。
+
 **Web 异步渲染**　打开构建产物里的 `worker.html` 或在地址末尾加 `?render=worker`，即可在独立线程运行 React、Wasm 和 CanvasKit。[运行方式与线程分工](./docs/async-render.md) · [主线程与 Worker 响应对照](./benchmarks/async-render/README.md)
 
 ## 先试流程白板
@@ -27,6 +29,7 @@ npm run flowboard:start
 | [纸间](./runtime/apps/whiteboard/App.tsx) | 在同一页操作两块相互独立的画布 |
 | [番茄时光](./runtime/apps/pomodoro/App.tsx) | 暂停、恢复、修改专注时长和查看当日统计 |
 | [段落排版](./runtime/apps/typography/App.tsx) | 调整栏宽，观察中英文混排、两端对齐与省略号 |
+| [浮光](./runtime/apps/materials/App.tsx) | 编译 CSS、在画布内模糊背景、切换材质、反转工具条动画 |
 
 ## 从 Paper 迁移
 

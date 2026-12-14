@@ -1,0 +1,121 @@
+{
+  "browser": "159.0.4402.55",
+  "flutter": "3.50.3",
+  "viewport": [
+    640,
+    400
+  ],
+  "sources": {
+    "nuo": {
+      "backend": "CanvasKit SW",
+      "app": "0dde0377e3f552871a5a3d5f49bbd9ec09130d2ab0fe3778f9ea66d587ff07d6",
+      "engine": "25ebed8e60158c5854f8dc807b936daca21354f8bfb6a2231266b0a93812f301"
+    },
+    "ck": {
+      "backend": "Flutter CanvasKit",
+      "app": "ac638448082f86d83597f33b5b0d1bddef80c84963a4799e88499019f605de16",
+      "engine": "e269e717aad848981ed07db8573b4f7923ccd557d2e696f2944f541f4ff3df9f"
+    },
+    "sw": {
+      "backend": "Flutter Skwasm",
+      "app": "a28608b53f157d57d692eb2b51fb7747b7c50ad283c01fe02fa2851290cb5e44",
+      "engine": "eee8d9962314004a929380cfcc44ccdec7319710647529265fb9abd3a05cc2a7"
+    }
+  },
+  "measures": {
+    "nuo": {
+      "foreground": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "blurVsTint": {
+        "changed": 34525,
+        "outside": 0,
+        "over8": 22951,
+        "max": 92,
+        "meanRGB": 1.3993
+      },
+      "plainVsNuo": {
+        "changed": 0,
+        "outside": 0,
+        "over8": 0,
+        "max": 0,
+        "meanRGB": 0
+      },
+      "blurVsNuo": {
+        "changed": 0,
+        "outside": 0,
+        "over8": 0,
+        "max": 0,
+        "meanRGB": 0
+      }
+    },
+    "ck": {
+      "foreground": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "blurVsTint": {
+        "changed": 34519,
+        "outside": 0,
+        "over8": 23114,
+        "max": 92,
+        "meanRGB": 1.4138
+      },
+      "plainVsNuo": {
+        "changed": 5539,
+        "outside": 4560,
+        "over8": 0,
+        "max": 2,
+        "meanRGB": 0.0089
+      },
+      "blurVsNuo": {
+        "changed": 30029,
+        "outside": 4560,
+        "over8": 57,
+        "max": 29,
+        "meanRGB": 0.0613
+      }
+    },
+    "sw": {
+      "foreground": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "blurVsTint": {
+        "changed": 34519,
+        "outside": 0,
+        "over8": 23114,
+        "max": 92,
+        "meanRGB": 1.4138
+      },
+      "plainVsNuo": {
+        "changed": 5539,
+        "outside": 4560,
+        "over8": 0,
+        "max": 2,
+        "meanRGB": 0.0089
+      },
+      "blurVsNuo": {
+        "changed": 30029,
+        "outside": 4560,
+        "over8": 57,
+        "max": 29,
+        "meanRGB": 0.0613
+      }
+    },
+    "betweenFlutter": {
+      "changed": 0,
+      "outside": 0,
+      "over8": 0,
+      "max": 0,
+      "meanRGB": 0
+    }
+  }
+}

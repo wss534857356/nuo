@@ -64,6 +64,12 @@
 
 同一 Worker 里的一段同步计算仍可能让应用自己的回调排队。应用可以用 `startTransition` 降低重型视图更新的优先级，同时保留紧急输入。[异步渲染设计](./docs/async-render.md) · [两类输入的实测](./benchmarks/async-render/README.md)
 
+### 样式、动效和玻璃怎样进入画面
+
+构建时 [CSS 编译器](./runtime/scripts/styles.mjs) 把 `.nuo.css` 的单类映射成数据，与类型化样式和现有 JSX 属性合并。布局属性进入 PUI1。普通控件的材质由浏览器或 WPF 合成。场景内的 `BackdropFilter` 则在 CanvasKit 和 SkiaSharp 内部采样已经绘制的像素。主体代码见[样式与动效指南](./docs/styles-and-motion.md)和[实测对照](./benchmarks/materials/README.md)。
+
+动画器记录相对于基准布局的目标位移和时间参数。Worker 在提交时下发目标和子树成员，文档端按屏幕刷新更新展示位置。Windows 使用同一套插值器和 WPF 刷新回调。工具条和按钮在同一帧移动，实际命中区域随控件移动。动画中间帧不需要重新执行 React 或调用布局内核。
+
 ### 多行文本如何参与布局
 
 [三种引擎的实时对照](./benchmarks/typography/index.html)与[性能和一致性结果](./benchmarks/typography/README.md)使用隔离的构建。Pretext 移植版让 C++ 保存数值化段落并计算每行边界。Web 编译为 Wasm，Windows 编译为 DLL。准备文本和生成行字符串仍在 JS 端执行。
@@ -116,7 +122,7 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 3. [C++ 内核](./runtime/packages/core/scene.cpp)暂存变更。位置不变的写入直接指向原记录槽，结构变化才重排索引。准备失败释放候选，只有启用时才改变命中版本与 ID 历史。Suspense 恢复时沿用原有的新会话规则。
 4. [Web](./runtime/packages/platform-web/raster.ts)把旧位置和新位置都计入重绘范围，按原顺序重绘所有相交图元。带编号的调试画布、尺寸变化或重绘区域过大时允许全画布重画。[Windows](./runtime/packages/platform-windows/SceneView.cs)裁剪 Skia 绘制范围，再向 WPF 提交图像。回调留在 JS，宿主每次接收完整语义表。
 
-现阶段支持每个 SceneView 内的一层有序 Rect。JS 仍遍历目标列表，局部重绘也会扫描相交项。协议节省的字节不能直接换算成帧率。流程白板用 DOM 与 SVG 绘制卡片，沿用 PDG1 拖动预览。这条场景更新路径用于双画布、番茄图案和[千图元实验](./benchmarks/flowboard/scene/README.md)。详细字段见[场景协议](./docs/scene-protocol.md)。
+每个 SceneView 支持有序 Rect 和插在其中的背景滤镜。含滤镜的场景变更或移除滤镜时保守地重新绘制该表面，避免局部更新遗漏滤镜输入。纯矩形仍走原有增量路径。JS 仍遍历目标列表，局部重绘也会扫描相交项。协议节省的字节不能直接换算成帧率。流程白板用 DOM 与 SVG 绘制卡片，沿用 PDG1 拖动预览。这条场景更新路径用于双画布、番茄图案和[千图元实验](./benchmarks/flowboard/scene/README.md)。详细字段见[场景协议](./docs/scene-protocol.md)。
 
 **跨端存档。** 番茄钟沿用原 Windows `TomatoTime` 目录及 Web `paper.tomato.v1` 键。浏览器按来源隔离存储，本地文件换路径后可能不能读取旧值。计时恢复以截止时间结算。要在到点时听到铃声，需保留应用或标签页运行。应用之间、设备之间不自动同步。
 
@@ -129,11 +135,12 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 | 只新增一个文件 | 干净目录先构建白板与番茄钟，再加入 `apps/counter/App.tsx`，把 Zig、.NET 路径置为不可用。通过两端验收，6 个宿主与内核文件的摘要和修改时间均未变化。本地记录为 `build/unified/clean-build.json`。 |
 | 包是否共享 | 对每个应用比对两个目标的 `app.js`、`app.json`、资源。跨应用比对两端宿主、原生程序集、DLL、Wasm 和网页模板。[检查代码](./runtime/tests/unified/parity.mjs) |
 | 更换业务包 | 解压计数器的两端宿主，依次换入各应用的 `application.zip`，检查宿主哈希并运行交互测试。[换包测试](./runtime/tests/unified/release.mjs) · `build/unified/release.json` |
-| 首帧布局 | 相同客户区下比较 60 个带测试 ID 的控件，五个应用最大差小于 0.016 逻辑像素。参见[逐节点对照脚本](./runtime/tests/unified/parity.mjs)。 |
-| 内核与 React | 98 项测试覆盖二进制协议、布局、段落、场景、异步提交、交互、挂起与恢复、拒包、计时和白板。[内核测试](./runtime/packages/core/) · [集成测试](./runtime/tests/unified/) |
+| 首帧布局 | 相同客户区下比较 81 个带测试 ID 的控件，六个应用最大差小于 0.016 逻辑像素。浮光的 21 个控件首帧最大差为 0。参见[逐节点对照脚本](./runtime/tests/unified/parity.mjs)。 |
+| 内核与 React | 107 项测试覆盖二进制协议、布局、段落、场景、异步提交、交互、挂起与恢复、拒包、计时、白板、样式和动效。[内核测试](./runtime/packages/core/) · [集成测试](./runtime/tests/unified/) |
+| 毛玻璃 | [浮光四组 Web 检查](./runtime/tests/browser-host/materials.mjs)覆盖两种入口、两种设备像素比、四档模糊强度，另有 [Flutter 画面对照](./benchmarks/materials/README.md)。 |
 | Web Worker | 五个示例的 HTTP 与离线手机视口共 10 组，另含 1 组启动回退。额外注入加载失败、延迟确认、位图展示失败和过期交付。[交互测试](./runtime/tests/browser-host/worker.mjs) · [故障测试](./runtime/tests/browser-host/worker-lifecycle.mjs) |
 | 段落 | 6 条文本在 80 至 220 逻辑像素间逐宽比较，两种引擎分别通过 846 组跨端分行对照。[Pretext 结果](./docs/pretext-sweep.json) · [PTX1 结果](./docs/text-sweep.json) · [交互对照](./runtime/tests/browser-host/typography.mjs) |
-| 平台功能 | 五个 Windows 原生程序和 17 个浏览器场景，包含换行、离线、触摸模拟、拖放与取消、中文输入、键盘、统计、四轮长休及失败重试。[Windows 验收脚本](./runtime/tests/native-host/cases.mjs) · [Web 验收脚本](./runtime/tests/browser-host/check.mjs) |
+| 平台功能 | 六个 Windows 原生程序和 17 个常规浏览器场景，包含换行、离线、触摸模拟、拖放与取消、中文输入、键盘、统计、四轮长休及失败重试。[Windows 验收脚本](./runtime/tests/native-host/cases.mjs) · [Web 验收脚本](./runtime/tests/browser-host/check.mjs) |
 | 实际计时 | 浏览器真实运行一分钟并静音采样 Web Audio。完成一次，采到四个音符。[录测脚本](./runtime/tests/browser-host/check-alarm.mjs) |
 
 **现阶段限制。** 内核支持自有布局子集，最大 4,096 个 UI 节点、128 层。只有自动宽度段落及其可收窄的容器参与负空间压缩。段落暂限单一文字样式和从左至右的排版。每端使用系统字体，字形和实际光栅像素可能不同。当前绘图走软件光栅。尚未交付 macOS、Android、iOS，手机视口只用于测试响应式布局。测试没有替代真实讲述人、物理跨屏移动或扬声器试听。业务包按可信本地代码运行，尚无外部插件沙箱或代码签名。
