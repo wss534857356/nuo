@@ -1,0 +1,28 @@
+{
+  "engine": "pretext",
+  "browser": "159.0.4402.55",
+  "texts": [
+    "拖动卡片移动位置，按住圆点拖到另一张卡片即可连线",
+    "项目进度 75% · React 19.3.1",
+    "白板里的 Markdown 与 CSS",
+    "按 Enter 键继续 →",
+    "10:25 剩余 34 分钟",
+    "中文 ABC 🤝🏽 跨端"
+  ],
+  "widths": [
+    80,
+    220
+  ],
+  "fontSize": 16,
+  "lineHeight": 21,
+  "count": 846,
+  "nativeBatches": 97,
+  "ptxCalls": 0,
+  "matched": 846,
+  "probe": [
+    "项目进度",
+    "75% · React",
+    "19.3.1"
+  ],
+  "differences": []
+}

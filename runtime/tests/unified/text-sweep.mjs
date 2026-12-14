@@ -7,21 +7,24 @@ import {launch} from '../browser-host/edge.mjs'
 
 // Use an isolated application with the release hosts, never replace the demo.
 process.chdir(fileURLToPath(new URL('../../',import.meta.url)))
-const dir=resolve('build/unified/text-sweep')
+const legacy=process.argv.includes('--ptx1')
+const engine=legacy?'ptx1':'pretext'
+const dir=resolve('build/unified/'+(legacy?'text-sweep-ptx1':'text-sweep'))
 const win=join(dir,'windows')
 const texts=['拖动卡片移动位置，按住圆点拖到另一张卡片即可连线','项目进度 75% · React 19.3.1',
   '白板里的 Markdown 与 CSS','按 Enter 键继续 →','10:25 剩余 34 分钟','中文 ABC 🤝🏽 跨端']
 const cases=texts.flatMap((text,i)=>Array.from({length:141},(_,n)=>({text,width:80+n,id:'sample-'+i+'-'+(80+n)})))
-function mount(rows,meta){
+function mount(rows,meta,legacy){
   const {React:{createElement:h},components:{Window,Text},start}=globalThis.Paper
   function App(){
     return h(Window,{title:meta.title},rows.map(({text,id,width})=>h(Text,
-      {testId:id,key:id,absolute:true,width,fontSize:16,weight:400,lineHeight:21,wrap:true},text)))
+      {testId:id,key:id,absolute:true,width,fontSize:16,weight:400,lineHeight:21,wrap:true,
+        ...(legacy?{textEngine:'ptx1'}:{})},text)))
   }
   start(App,meta)
 }
 const meta=JSON.parse(await readFile('dist/typography/web/app.json','utf8'))
-const source='('+mount.toString()+')('+JSON.stringify(cases)+','+JSON.stringify(meta)+')'
+const source='('+mount.toString()+')('+JSON.stringify(cases)+','+JSON.stringify(meta)+','+legacy+')'
 await mkdir(dir,{recursive:true})
 await cp('dist/typography/windows',win,{recursive:true,filter:path=>!path.endsWith('app.js')})
 await writeFile(join(win,'app.js'),source)
@@ -42,21 +45,30 @@ try {
   assert.equal(html.split(app).length,2)
   await page.setContent(html.replace(app,()=>source))
   await page.locator('#app[data-ready=true]').waitFor({timeout:15000})
+  assert.equal(await page.locator('[data-text-engine="'+engine+'"]').count(),cases.length)
   const web=await page.evaluate(()=>Object.fromEntries(Array.from(document.querySelectorAll('[data-line-count]'),
     el=>[el.dataset.testid,[...el.querySelectorAll('[data-line]')].map(l=>l.textContent)])))
   assert.deepEqual(errors,[])
   const differences=[]
   for(const {id,width,text} of cases){
+    assert.equal(nodes[id].paragraph.engine,engine)
     const native=nodes[id].visibleLines.map(l=>l.text)
     assert.ok(web[id]?.length && native.length,id)
     if(JSON.stringify(native)!==JSON.stringify(web[id])) differences.push({id,width,text,native,web:web[id]})
   }
-  const summary={browser:browser.version(),texts,widths:[80,220],fontSize:16,lineHeight:21,count:cases.length,
-    nativeBatches:proof.measureRunsCalls,matched:cases.length-differences.length,probe:web['sample-1-81'],differences}
+  const summary={engine,browser:browser.version(),texts,widths:[80,220],fontSize:16,lineHeight:21,count:cases.length,
+    nativeBatches:proof.measureRunsCalls,ptxCalls:proof.textLayoutCalls,
+    matched:cases.length-differences.length,probe:web['sample-1-81'],differences}
   await writeFile(join(dir,'results.json'),JSON.stringify(summary,null,2)+'\n')
   console.log(summary.matched+'/'+summary.count,'matching paragraph splits, batches:',summary.nativeBatches,
     '81 px:',summary.probe,'first discrepancies:',differences.slice(0,3))
-  assert.equal(summary.nativeBatches,texts.length)
+  if(legacy) {
+    assert.equal(summary.nativeBatches,texts.length)
+    assert.equal(summary.ptxCalls,cases.length)
+  } else {
+    assert.equal(summary.ptxCalls,0)
+    assert.ok(summary.nativeBatches>0 && summary.nativeBatches<cases.length,'Pretext measurement cache ineffective')
+  }
   assert.deepEqual(summary.probe,['项目进度','75% · React','19.3.1'])
   assert.equal(differences.length,0,'Inspect build/unified/text-sweep/results.json')
 }finally{await browser.close()}

@@ -88,7 +88,7 @@ export default function Typography(){
         <Path width={24} height={24} d="M4 7V5H20V7 M12 5V19 M9 19H15" color={white} strokeWidth={2.2}/>
       </Stack>
       <Text fontSize={compact?20:24} weight={700} color={ink}>段落排版</Text>
-      {!compact && <Text fontSize={14} color={muted}>纸间   /   PTX1</Text>}
+      {!compact && <Text fontSize={14} color={muted}>纸间   /   Pretext JS</Text>}
       <Spacer/>
       <Button {...key} testId="reset" width={94} onPress={reset} background={white}
           borderWidth={1} borderColor={line} color={ink}>恢复默认</Button>

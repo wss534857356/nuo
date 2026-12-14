@@ -18,7 +18,8 @@ export const cases={
       click('reset'),resize(406,883),shot('compact')
     ],
     verify(s,e) {
-      assert.ok(e.graphemeCalls>0 && e.measureRunsCalls>0 && e.textLayoutCalls>e.measureRunsCalls)
+      assert.ok(e.measureRunsCalls>0 && e.graphemeCalls>0)
+      assert.equal(e.textLayoutCalls,0,'Pretext paragraphs must not call PTX1')
       for(const frame of Object.values(s)){
         const {probe,passage,rule}=frame.nodes
         assert.deepEqual(probe.visibleLines.map(l=>l.text),['项目进度','75% · React','19.3.1'])
@@ -26,6 +27,7 @@ export const cases={
         assert.equal(passage.height,passage.paragraph.lines.length*passage.paragraph.lineHeight)
         assert.ok(rule.y>=passage.y+passage.height)
         for(const p of [probe,passage]){
+          assert.equal(p.paragraph.engine,'pretext')
           assert.deepEqual(p.visibleLines.map(l=>l.text),p.paragraph.lines.map(l=>l.text))
           for(const row of p.visibleLines) assert.ok(row.width+row.x<=p.width+1,'line overflows '+frame.name)
         }
