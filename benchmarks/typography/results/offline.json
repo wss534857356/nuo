@@ -1,0 +1,58 @@
+{
+  "browser": "159.0.4402.55",
+  "page": "6e19fd921b4cf797ea04eef04587e9f3551c6008638238b420f249a21a44c809",
+  "module": "08aeab34fa76c6631ed1bd5390201a242f59df185ff0f3e9e7384879145b29c7",
+  "verified": [
+    {
+      "width": 1360,
+      "standalone": [
+        "wasm",
+        {
+          "lineCount": 3,
+          "height": 63
+        },
+        [
+          "项目进度",
+          "75% · React",
+          "19.3.1"
+        ],
+        "js"
+      ],
+      "issues": []
+    },
+    {
+      "width": 390,
+      "standalone": [
+        "wasm",
+        {
+          "lineCount": 3,
+          "height": 63
+        },
+        [
+          "项目进度",
+          "75% · React",
+          "19.3.1"
+        ],
+        "js"
+      ],
+      "issues": []
+    },
+    {
+      "width": 320,
+      "standalone": [
+        "wasm",
+        {
+          "lineCount": 3,
+          "height": 63
+        },
+        [
+          "项目进度",
+          "75% · React",
+          "19.3.1"
+        ],
+        "js"
+      ],
+      "issues": []
+    }
+  ]
+}

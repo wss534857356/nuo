@@ -1,0 +1,1996 @@
+{
+  "platform": "web",
+  "date": "2026-12-14T11:22:22.696Z",
+  "node": "v24.9.0",
+  "os": "10.0.26300",
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "version": "159.0.4402.55",
+  "manifest": {
+    "pretext": "1.0.0",
+    "files": {
+      "suite": {
+        "bytes": 125511,
+        "gzip": 52300,
+        "sha256": "1b91a39e929257f3b468388b23802846f4f96c2cfbba97bb6809d078d3739d0a"
+      },
+      "scene": {
+        "bytes": 17025,
+        "gzip": 7210,
+        "sha256": "a7144e47cd61723fa9d81ade1fdd07b587f48e5daacdbf7fe567a03d7a239a6c"
+      },
+      "native": {
+        "bytes": 35328,
+        "gzip": 18348,
+        "sha256": "f4b41694bee5cef12b2c2478a7c0c5f935c9a3ad761e815fc3d1a9af145e68f5"
+      },
+      "port": {
+        "bytes": 2491,
+        "gzip": 1291,
+        "sha256": "1974da5d8e32f053e979e3ae5997e4ec09019def5373681cd4bfb457b21da81a"
+      },
+      "dll": {
+        "bytes": 19968,
+        "gzip": 8386,
+        "sha256": "0ae4187a344a1ee8e939bdc497554f56c79b2b6342f4a4bd085b1fef750523dc"
+      },
+      "source": {
+        "bytes": 6324,
+        "gzip": 2269,
+        "sha256": "3b344a6debe2150c7fd5296b8aea22d86f4e36ca5fdfd2c14d890655827d92a9"
+      }
+    }
+  },
+  "orders": [
+    "012",
+    "120",
+    "201",
+    "210",
+    "021",
+    "102"
+  ],
+  "rounds": [
+    {
+      "ptx1": {
+        "id": "ptx1",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 15.5,
+            "perOp": 0.484375,
+            "checksum": 38067,
+            "measureCalls": 32,
+            "strings": 2780,
+            "graphemeCalls": 32,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 14.799999997019768,
+            "perOp": 0.009249999998137354,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 1600,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 11.900000005960464,
+            "perOp": 0.1239583333954215,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 96,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 6.199999988079071,
+            "perOp": 0.5166666656732559,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 768,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.200000002980232,
+            "perOp": 0.00028888888905445734,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "pretext": {
+        "id": "pretext",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 11.700000002980232,
+            "perOp": 0.36562500009313226,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 10,
+            "perOp": 0.00625,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 8.599999994039536,
+            "perOp": 0.08958333327124517,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 5.5,
+            "perOp": 0.009166666666666667,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 3.199999988079071,
+            "perOp": 0.2666666656732559,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 4.799999997019768,
+            "perOp": 0.0002666666665010982,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "rich": {
+            "n": 160,
+            "elapsed": 3.4000000059604645,
+            "perOp": 0.021250000037252904,
+            "checksum": 1397,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "wasm": {
+        "id": "wasm",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 15,
+            "perOp": 0.46875,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 32,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 7.700000002980232,
+            "perOp": 0.004812500001862645,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 8.299999997019768,
+            "perOp": 0.08645833330228925,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 2.5,
+            "perOp": 0.004166666666666667,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 4.299999997019768,
+            "perOp": 0.35833333308498067,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 64,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.5,
+            "perOp": 0.00030555555555555555,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      }
+    },
+    {
+      "pretext": {
+        "id": "pretext",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 10.299999997019768,
+            "perOp": 0.32187499990686774,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 7.700000002980232,
+            "perOp": 0.004812500001862645,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 8,
+            "perOp": 0.08333333333333333,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 5.399999991059303,
+            "perOp": 0.00899999998509884,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 3.2000000029802322,
+            "perOp": 0.26666666691501933,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.299999997019768,
+            "perOp": 0.000294444444278876,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "rich": {
+            "n": 160,
+            "elapsed": 4.600000008940697,
+            "perOp": 0.028750000055879354,
+            "checksum": 1397,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "wasm": {
+        "id": "wasm",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 11.600000008940697,
+            "perOp": 0.3625000002793968,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 32,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 7.899999991059303,
+            "perOp": 0.0049374999944120646,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 7.800000011920929,
+            "perOp": 0.08125000012417634,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 2.2000000029802322,
+            "perOp": 0.0036666666716337203,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 3.2000000029802322,
+            "perOp": 0.26666666691501933,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 64,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 4.899999991059303,
+            "perOp": 0.0002722222217255168,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "ptx1": {
+        "id": "ptx1",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 13.399999991059303,
+            "perOp": 0.4187499997206032,
+            "checksum": 38067,
+            "measureCalls": 32,
+            "strings": 2780,
+            "graphemeCalls": 32,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 13.5,
+            "perOp": 0.0084375,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 1600,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 10.699999988079071,
+            "perOp": 0.11145833320915699,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 96,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 6.5999999940395355,
+            "perOp": 0.5499999995032946,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 768,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.5,
+            "perOp": 0.00030555555555555555,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      }
+    },
+    {
+      "wasm": {
+        "id": "wasm",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 13.399999991059303,
+            "perOp": 0.4187499997206032,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 32,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 9,
+            "perOp": 0.005625,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 8.599999994039536,
+            "perOp": 0.08958333327124517,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 2.1000000089406967,
+            "perOp": 0.003500000014901161,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 3.6000000089406967,
+            "perOp": 0.30000000074505806,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 64,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.600000008940697,
+            "perOp": 0.0003111111116078165,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "ptx1": {
+        "id": "ptx1",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 14.700000002980232,
+            "perOp": 0.45937500009313226,
+            "checksum": 38067,
+            "measureCalls": 32,
+            "strings": 2780,
+            "graphemeCalls": 32,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 12.299999997019768,
+            "perOp": 0.0076874999981373544,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 1600,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 11,
+            "perOp": 0.11458333333333333,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 96,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 5.399999991059303,
+            "perOp": 0.44999999925494194,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 768,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.299999997019768,
+            "perOp": 0.000294444444278876,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "pretext": {
+        "id": "pretext",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 10.900000005960464,
+            "perOp": 0.3406250001862645,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 7.4000000059604645,
+            "perOp": 0.004625000003725291,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 8.700000002980232,
+            "perOp": 0.09062500003104408,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 6.700000002980232,
+            "perOp": 0.01116666667163372,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 3.2999999970197678,
+            "perOp": 0.2749999997516473,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 4.4000000059604645,
+            "perOp": 0.00024444444477558135,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "rich": {
+            "n": 160,
+            "elapsed": 3,
+            "perOp": 0.01875,
+            "checksum": 1397,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      }
+    },
+    {
+      "wasm": {
+        "id": "wasm",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 12.400000005960464,
+            "perOp": 0.3875000001862645,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 32,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 7.9000000059604645,
+            "perOp": 0.00493750000372529,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 8.200000002980232,
+            "perOp": 0.08541666669771075,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 2.0999999940395355,
+            "perOp": 0.0034999999900658927,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 3.2999999970197678,
+            "perOp": 0.2749999997516473,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 64,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5,
+            "perOp": 0.0002777777777777778,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "pretext": {
+        "id": "pretext",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 10.600000008940697,
+            "perOp": 0.3312500002793968,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 7.200000002980232,
+            "perOp": 0.004500000001862645,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 8.200000002980232,
+            "perOp": 0.08541666669771075,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 7.4000000059604645,
+            "perOp": 0.01233333334326744,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 3.6000000089406967,
+            "perOp": 0.30000000074505806,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 4.700000002980232,
+            "perOp": 0.00026111111127667956,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "rich": {
+            "n": 160,
+            "elapsed": 3.2999999970197678,
+            "perOp": 0.02062499998137355,
+            "checksum": 1397,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "ptx1": {
+        "id": "ptx1",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 14.600000008940697,
+            "perOp": 0.4562500002793968,
+            "checksum": 38067,
+            "measureCalls": 32,
+            "strings": 2780,
+            "graphemeCalls": 32,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 13.900000005960464,
+            "perOp": 0.00868750000372529,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 1600,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 11,
+            "perOp": 0.11458333333333333,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 96,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 6.100000008940697,
+            "perOp": 0.5083333340783914,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 768,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5,
+            "perOp": 0.0002777777777777778,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      }
+    },
+    {
+      "ptx1": {
+        "id": "ptx1",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 13.699999988079071,
+            "perOp": 0.42812499962747097,
+            "checksum": 38067,
+            "measureCalls": 32,
+            "strings": 2780,
+            "graphemeCalls": 32,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 12.599999994039536,
+            "perOp": 0.00787499999627471,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 1600,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 11.099999994039536,
+            "perOp": 0.11562499993791182,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 96,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 5.600000008940697,
+            "perOp": 0.46666666741172474,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 768,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.299999997019768,
+            "perOp": 0.000294444444278876,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "wasm": {
+        "id": "wasm",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 11.099999994039536,
+            "perOp": 0.3468749998137355,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 32,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 8.5,
+            "perOp": 0.0053125,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 8.600000008940697,
+            "perOp": 0.08958333342646559,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 2.0999999940395355,
+            "perOp": 0.0034999999900658927,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 3.7000000029802322,
+            "perOp": 0.308333333581686,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 64,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.5,
+            "perOp": 0.00030555555555555555,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "pretext": {
+        "id": "pretext",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 11.199999988079071,
+            "perOp": 0.34999999962747097,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 7.700000002980232,
+            "perOp": 0.004812500001862645,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 8.200000002980232,
+            "perOp": 0.08541666669771075,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 5.4000000059604645,
+            "perOp": 0.009000000009934107,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 3.5,
+            "perOp": 0.2916666666666667,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 6,
+            "perOp": 0.0003333333333333333,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "rich": {
+            "n": 160,
+            "elapsed": 4.800000011920929,
+            "perOp": 0.030000000074505807,
+            "checksum": 1397,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      }
+    },
+    {
+      "pretext": {
+        "id": "pretext",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 10.100000008940697,
+            "perOp": 0.3156250002793968,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 8.399999991059303,
+            "perOp": 0.005249999994412065,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 7.799999997019768,
+            "perOp": 0.08124999996895592,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 6.299999997019768,
+            "perOp": 0.010499999995032946,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 4.0999999940395355,
+            "perOp": 0.3416666661699613,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.299999997019768,
+            "perOp": 0.000294444444278876,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "rich": {
+            "n": 160,
+            "elapsed": 3.9000000059604645,
+            "perOp": 0.024375000037252903,
+            "checksum": 1397,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "ptx1": {
+        "id": "ptx1",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 14.399999991059303,
+            "perOp": 0.4499999997206032,
+            "checksum": 38067,
+            "measureCalls": 32,
+            "strings": 2780,
+            "graphemeCalls": 32,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 13.600000008940697,
+            "perOp": 0.008500000005587935,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 1600,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 11.599999994039536,
+            "perOp": 0.12083333327124517,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 96,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 6,
+            "perOp": 0.5,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 768,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.299999997019768,
+            "perOp": 0.000294444444278876,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 0,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      },
+      "wasm": {
+        "id": "wasm",
+        "rows": {
+          "prepare": {
+            "n": 32,
+            "elapsed": 12.199999988079071,
+            "perOp": 0.38124999962747097,
+            "checksum": 38067,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 32,
+              "fallback": 0
+            }
+          },
+          "mixed": {
+            "n": 1600,
+            "elapsed": 8.099999994039536,
+            "perOp": 0.00506249999627471,
+            "checksum": 40731,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "long": {
+            "n": 96,
+            "elapsed": 7.9000000059604645,
+            "perOp": 0.08229166672875483,
+            "checksum": 15218,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "count": {
+            "n": 600,
+            "elapsed": 2.6000000089406967,
+            "perOp": 0.004333333348234494,
+            "checksum": 75769,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          },
+          "batch": {
+            "n": 12,
+            "elapsed": 3.2000000029802322,
+            "perOp": 0.26666666691501933,
+            "checksum": 3457,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 64,
+              "fallback": 0
+            }
+          },
+          "cache": {
+            "n": 18000,
+            "elapsed": 5.100000008940697,
+            "perOp": 0.00028333333383003873,
+            "checksum": 72000,
+            "measureCalls": 0,
+            "strings": 0,
+            "graphemeCalls": 0,
+            "textCalls": 0,
+            "coverage": {
+              "compiled": 1,
+              "fallback": 0
+            }
+          }
+        },
+        "availability": {
+          "intl": true,
+          "segmenter": true
+        },
+        "characters": {
+          "mixed": 87,
+          "long": 3696
+        },
+        "webSizes": {
+          "portLinearBytes": 13303808
+        }
+      }
+    }
+  ],
+  "memory": [
+    {
+      "ptx1": {
+        "before": {
+          "jsBytes": 1455248,
+          "backingBytes": 151885
+        },
+        "after": {
+          "jsBytes": 2099068,
+          "backingBytes": 235137
+        },
+        "checksum": 1824,
+        "coverage": {
+          "compiled": 0,
+          "fallback": 0
+        }
+      },
+      "pretext": {
+        "before": {
+          "jsBytes": 1541568,
+          "backingBytes": 371035
+        },
+        "after": {
+          "jsBytes": 2381908,
+          "backingBytes": 378347
+        },
+        "checksum": 1824,
+        "coverage": {
+          "compiled": 0,
+          "fallback": 0
+        }
+      },
+      "wasm": {
+        "before": {
+          "jsBytes": 1541028,
+          "backingBytes": 371035
+        },
+        "after": {
+          "jsBytes": 2442504,
+          "backingBytes": 772859
+        },
+        "checksum": 1824,
+        "coverage": {
+          "compiled": 96,
+          "fallback": 0
+        }
+      }
+    },
+    {
+      "pretext": {
+        "before": {
+          "jsBytes": 1541568,
+          "backingBytes": 371035
+        },
+        "after": {
+          "jsBytes": 2381856,
+          "backingBytes": 378347
+        },
+        "checksum": 1824,
+        "coverage": {
+          "compiled": 0,
+          "fallback": 0
+        }
+      },
+      "wasm": {
+        "before": {
+          "jsBytes": 1541060,
+          "backingBytes": 371035
+        },
+        "after": {
+          "jsBytes": 2436592,
+          "backingBytes": 772859
+        },
+        "checksum": 1824,
+        "coverage": {
+          "compiled": 96,
+          "fallback": 0
+        }
+      },
+      "ptx1": {
+        "before": {
+          "jsBytes": 1455248,
+          "backingBytes": 151885
+        },
+        "after": {
+          "jsBytes": 2099092,
+          "backingBytes": 235137
+        },
+        "checksum": 1824,
+        "coverage": {
+          "compiled": 0,
+          "fallback": 0
+        }
+      }
+    },
+    {
+      "wasm": {
+        "before": {
+          "jsBytes": 1541060,
+          "backingBytes": 371035
+        },
+        "after": {
+          "jsBytes": 2442412,
+          "backingBytes": 772859
+        },
+        "checksum": 1824,
+        "coverage": {
+          "compiled": 96,
+          "fallback": 0
+        }
+      },
+      "ptx1": {
+        "before": {
+          "jsBytes": 1455248,
+          "backingBytes": 151885
+        },
+        "after": {
+          "jsBytes": 2099092,
+          "backingBytes": 235137
+        },
+        "checksum": 1824,
+        "coverage": {
+          "compiled": 0,
+          "fallback": 0
+        }
+      },
+      "pretext": {
+        "before": {
+          "jsBytes": 1541568,
+          "backingBytes": 371035
+        },
+        "after": {
+          "jsBytes": 2381780,
+          "backingBytes": 378347
+        },
+        "checksum": 1824,
+        "coverage": {
+          "compiled": 0,
+          "fallback": 0
+        }
+      }
+    }
+  ],
+  "coverage": {
+    "compiled": 19,
+    "fallback": 1
+  },
+  "webSizes": {
+    "portLinearBytes": 13303808
+  },
+  "availability": {
+    "intl": true,
+    "segmenter": true
+  },
+  "casesSHA256": "ed9b6b9bd84f59dc26c181f61544e0e50823aa7b5c10f0ab90a07b69b178f9fe"
+}

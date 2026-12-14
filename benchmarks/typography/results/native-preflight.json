@@ -1,0 +1,45 @@
+{
+  "globals": {
+    "Intl": "object",
+    "Segmenter": "function",
+    "atob": "function",
+    "window": "undefined",
+    "document": "undefined",
+    "navigator": "undefined"
+  },
+  "config": {
+    "text": "中文 + emoji 🫖",
+    "port": true
+  },
+  "segments": [
+    "Á",
+    "🧑🏽‍💻",
+    "🇭🇰",
+    "中"
+  ],
+  "widths": [
+    64,
+    81.00333333333334,
+    41.44666666666667,
+    8.14,
+    12.523333333333333
+  ],
+  "before": {
+    "jsBytes": 465208,
+    "processBytes": 81588224,
+    "managedBytes": 1848056
+  },
+  "after": {
+    "jsBytes": 469112,
+    "processBytes": 106774528,
+    "managedBytes": 2166808
+  },
+  "ptxLines": 2,
+  "port": [
+    8,
+    0,
+    0,
+    1,
+    0
+  ]
+}

@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7f3">
+<link rel="icon" href="data:,">
+<title>Paper · 文本换行对照</title>
+<style>
+:root {
+  color-scheme:light;
+  --ink:#192e2c; --muted:#536965; --rule:#d2ddd7; --green:#086858; --faint:#f6f7f3;
+  --a:#006f5e; --b:#325db3; --c:#9a4716;
+  --type:"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --mono:ui-monospace,Consolas,monospace;
+  font: 15px/1.55 var(--type);
+  font-synthesis:none; background:var(--faint); color:var(--ink); font-variant-numeric:tabular-nums;
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p,figure { margin:0 }
+.page { width:min(1340px,94%); margin:auto }
+header,.brand,nav,.bar,.left,.fields label,.unit,.heading,.heading h3,.stats,.section,.legend,
+summary,.table-title,.ratio,footer { display:flex; align-items:center }
+header,.section,.bar,.heading,.fields label,.table-title,summary,footer { justify-content:space-between }
+header { padding:16px 0; border-bottom:1px solid var(--rule) }
+.brand { gap:10px; font-size:14px; font-weight:600 }
+.brand strong { font:700 25px Georgia,serif; letter-spacing:-1px }
+.brand span { border-left:1px solid #b6c5bf; padding-left:14px; margin-left:4px; color:var(--muted) }
+nav { gap:22px; font-size:14px }
+a { color:var(--green); text-decoration:none }
+a:hover { text-decoration:underline }
+h1 { font-size:clamp(26px,3.2vw,40px); letter-spacing:-.035em; line-height:1.3; margin:26px 0 6px }
+h2 { font-size:21px; letter-spacing:-.025em; line-height:1.4 }
+h3 { font-size:18px; line-height:1.25 }
+p,footer { color:var(--muted) }
+.intro { margin-bottom:20px }
+textarea,button,input,select { font:inherit; color:inherit }
+button,select,summary,input[type=range] { cursor:pointer; touch-action:manipulation }
+:focus-visible { outline:3px solid #248d7e; outline-offset:3px }
+button,select,.unit { background:white; border:1px solid #becfc7; border-radius:7px; min-height:34px }
+button,select { padding:4px 10px; font-size:14px }
+button { color:var(--green); font-weight:600 }
+button:hover,select:hover { background:#eff8f2; border-color:#82a99c }
+.controls,.panel,.report,details {
+  background:white; border-radius:14px; border:1px solid var(--rule); box-shadow:0 2px 4px #10342704;
+}
+.controls { padding:19px 22px; display:grid; grid-template-columns:1.08fr 1fr; gap:28px }
+.source { display:flex; flex-direction:column; min-width:0 }
+.bar { gap:8px; margin-bottom:10px }
+.bar label { font-weight:600; font-size:16px }
+.left { gap:8px }
+.examples { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:9px }
+.examples button { border:1px solid #dae2de; min-height:29px; font-size:13px; font-weight:500; padding:2px 9px; border-radius:14px }
+.examples button[aria-pressed=true] { color:white; background:var(--green); border-color:var(--green) }
+#count { color:var(--muted); font:13px var(--type) }
+textarea { width:100%; min-height:100px; padding:10px 12px; border:1px solid #cddad2; border-radius:8px;
+  resize:vertical; flex:1; background:#fafbf9; line-height:1.62; font-size:16px }
+.fields { display:grid; grid-template-columns:1fr 1fr; gap:12px 30px; align-content:space-between;
+  padding:1px 0 0 27px; border-left:1px solid var(--rule) }
+.control { min-width:0 }
+.fields label { font-size:14px; font-weight:600; gap:4px }
+.fields small { color:var(--muted); font-size:12px; font-weight:400 }
+.unit { font:14px var(--mono); color:var(--muted); padding:0 7px; gap:4px; min-height:31px; font-weight:400 }
+.unit:focus-within { outline:2px solid #258c76 }
+.unit input { width:44px; text-align:right; font-size:16px; color:var(--ink); border:0; background:none;
+  font-weight:600; outline:none; padding:0; appearance:textfield }
+.unit input::-webkit-inner-spin-button,.unit input::-webkit-outer-spin-button { appearance:none }
+input[type=range] { width:100%; margin:3px 0 0; height:26px; display:block; appearance:none; background:transparent;
+  --track:linear-gradient(to right,var(--green) 0 var(--pct),#d9e3de var(--pct) 100%) }
+input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:var(--track) }
+input[type=range]::-webkit-slider-thumb { margin-top:-6px; appearance:none; width:16px; height:16px;
+  border:2px solid white; border-radius:50%; background:#087660; box-shadow:0 0 0 1px #126553,0 1px 4px #27534a30 }
+input[type=range]::-moz-range-track { height:4px; border-radius:2px; background:var(--track) }
+input[type=range]::-moz-range-thumb { width:14px; height:14px; border:2px solid white; border-radius:50%; background:var(--green) }
+.section { padding:25px 1px 13px; gap:10px; flex-wrap:wrap }
+.legend { gap:14px; font-size:13px; color:var(--muted); flex-wrap:wrap }
+.legend label { display:inline-flex; align-items:center; gap:6px; cursor:pointer }
+.legend input { accent-color:var(--green); width:15px; height:15px; margin:0 }
+#verdict { color:var(--green); font-weight:600 }
+#verdict.diff { color:#95400b }
+#verdict.diff:before { content:''; display:inline-block; width:9px; height:9px; border-radius:2px; background:#f1b54c; margin-right:6px }
+.engines,.reports { display:grid; gap:14px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.panel { min-width:0; overflow:hidden }
+[data-engine=ptx1] { --accent:var(--a); --light:#dff2e9 }
+[data-engine=pretext] { --accent:var(--b); --light:#e6effe }
+[data-engine=wasm] { --accent:var(--c); --light:#fcebd9 }
+.heading { gap:8px; padding:16px 17px 10px; flex-wrap:wrap }
+.heading h3 { gap:9px }
+.letter { background:var(--light); color:var(--accent); font:700 16px/29px var(--mono);
+  text-align:center; width:29px; height:29px; border-radius:7px }
+.path { color:var(--muted); font-size:12px; overflow-wrap:anywhere }
+.stats { margin:0 17px; padding-bottom:12px; gap:8px; color:var(--muted); font-size:14px }
+.stats strong { font-size:17px; color:var(--ink) }
+.divider { color:#afbeb5 }
+.status { margin-left:auto; font-size:12px; overflow-wrap:anywhere }
+.status.cut { color:#96430d }
+.viewport { overflow:auto; border-top:1px solid #e2e9e4; height:var(--pane); position:relative;
+  scrollbar-width:thin; scrollbar-color:#bacbc3 transparent; overscroll-behavior-x:contain }
+.viewport:focus-visible { outline-offset:-3px }
+.sheet { position:relative; min-width:100%; min-height:100% }
+canvas { display:block; position:sticky; top:0; left:0 }
+.footnote { font-size:13px; margin:11px 2px; line-height:1.7 }
+details { border-radius:9px }
+summary { padding:11px 16px; list-style:none; font-size:14px; font-weight:600; color:var(--green) }
+summary::-webkit-details-marker { display:none }
+summary::after { content:'＋'; font-size:17px; line-height:1 }
+details[open] summary::after { content:'−' }
+.scroll { max-height:480px; overflow:auto; border-top:1px solid var(--rule) }
+table { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; table-layout:fixed }
+td,th { font-weight:400; padding:11px; text-align:right; border-bottom:1px solid #e5ebe6; overflow-wrap:anywhere }
+tr:last-child td,tr:last-child th { border-bottom:0 }
+thead th { font-size:13px; color:var(--muted); font-weight:600; background:#f6f8f5 }
+table th:first-child { text-align:left }
+.raw { min-width:620px }
+.raw thead th { position:sticky; top:0 }
+.raw th,.raw td { text-align:left; vertical-align:top; white-space:pre-wrap }
+.raw th:first-child { width:54px; text-align:center }
+.raw .different > * { background:#fff7e6 }
+.raw small { display:block; font:12px var(--mono); color:var(--muted); margin-top:4px }
+#results { padding-top:34px }
+#results>p { margin:6px 0 16px; font-size:14px }
+.reports { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.report { overflow:hidden }
+.table-title { padding:18px; gap:10px }
+.badge { font-size:12px; color:var(--muted) }
+.report th:first-child { width:36%; padding-left:18px }
+.report th[scope=row] { font-weight:600 }
+.report th small { display:block; font-size:12px; color:var(--muted); font-weight:400 }
+.report td { font:15px var(--mono) }
+.report td:last-child,.report th:last-child { padding-right:18px }
+.fast { font-weight:700!important; color:var(--green); background:#edf8f2 }
+.report .ref td { color:var(--muted) }
+.ratio { font-size:13px; align-items:start; padding:14px 18px; gap:7px 18px; flex-wrap:wrap;
+  border-top:1px solid var(--rule); color:var(--muted); background:#fbfcfa }
+.ratio b { color:var(--ink) }
+footer { border-top:1px solid var(--rule); padding:18px 0 32px; margin-top:28px; font-size:13px; gap:14px }
+@media (max-width:1100px) {
+  .page { width:95% }
+  .controls { gap:17px; padding:16px }
+  .fields { padding-left:16px; gap:12px 18px }
+  .heading { align-items:start; flex-direction:column; gap:6px }
+  .engines { gap:10px }
+  .stats { margin-inline:13px; font-size:13px }
+  .report td { font-size:14px }
+}
+@media (max-width:860px) {
+  .page { width:min(94%,690px) }
+  .controls,.engines,.reports { grid-template-columns:minmax(0,1fr) }
+  .fields { border-left:0; border-top:1px solid var(--rule); padding:12px 0 0 }
+  .engines { gap:14px }
+  .heading { flex-direction:row; align-items:center; padding:13px 14px 9px }
+  .stats { padding-bottom:9px }
+  .section { align-items:start }
+  .legend { gap:7px 13px }
+}
+@media (max-width:520px) {
+  .page { width:calc(100% - 28px) }
+  header { padding:12px 0 }
+  .brand strong { font-size:22px }
+  .brand span,nav a:first-child,#count { display:none }
+  .controls { padding:12px; gap:12px }
+  .intro { font-size:14px; margin-bottom:14px }
+  h1 { margin-top:19px; line-height:1.32 }
+  .bar { flex-wrap:wrap; gap:5px }
+  .bar .left { gap:5px }
+  .examples button { font-size:12px; padding:2px 7px; min-height:32px }
+  .fields { gap:8px 15px }
+  .fields label { font-size:13px }
+  .fields small { font-size:10px }
+  .unit { gap:2px; padding-inline:4px; font-size:12px }
+  .unit input { width:34px }
+  .table-title { padding:13px }
+  .report th:first-child { padding-left:11px; width:34% }
+  .report td,.report th { padding:10px 4px; font-size:12px }
+  .report td:last-child,.report th:last-child { padding-right:10px }
+  .report th small,.badge { font-size:11px }
+  .ratio { padding:12px }
+  .section { padding-top:21px }
+  select,button { font-size:13px; padding:4px 8px; min-height:36px }
+  .legend { font-size:12px }
+  .footnote { font-size:12px }
+  h3 { font-size:17px }
+  .bar label { font-size:14px }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">
+      <svg width="30" height="31" viewBox="0 0 30 31" aria-hidden="true">
+        <rect x="1" y="2" width="28" height="27" rx="6" fill="#086858"/>
+        <path d="M7 9h16M7 15h10M7 21h6" stroke="#fffdf5" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M23 14v6h-5m2-2.5L17.5 20l2.5 2.5" stroke="#f4c078" stroke-width="2" fill="none"/>
+      </svg>
+      <strong>Paper</strong><span>排版实验室</span>
+    </div>
+    <nav><a href="#compare">实时对照</a><a href="#results">平台实测 ↓</a></nav>
+  </header>
+  <main>
+    <h1>同一段文字，三种换行结果</h1>
+    <p class="intro">调整栏宽，看汉字、标点和英文单词在哪里换行。三个预览使用相同的字体和绘制方式。</p>
+    <section class="controls" aria-label="排版参数">
+      <div class="source">
+        <div class="bar">
+          <div class="left"><label for="text">原文</label><span id="count"></span></div>
+          <div class="left">
+            <select id="sample" aria-label="选择样本"></select>
+            <button id="reset" type="button">重置</button>
+          </div>
+        </div>
+        <textarea id="text" rows="3" spellcheck="false" placeholder="输入要比较的文字"></textarea>
+        <div class="examples" role="group" aria-label="常用样本">
+          <button type="button" data-sample="mixed">中英混排</button>
+          <button type="button" data-sample="progress">81 px 版本号</button>
+          <button type="button" data-sample="url">网址断行</button>
+          <button type="button" data-sample="soft">软连字符</button>
+        </div>
+      </div>
+      <div class="fields" id="fields"></div>
+    </section>
+    <section id="compare" aria-labelledby="comparison">
+      <div class="section">
+        <h2 id="comparison">实时对照</h2>
+        <div class="legend">
+          <span id="verdict" role="status"></span>
+          <label><input id="guides" type="checkbox" checked>显示行线</label>
+          <label><input id="sync" type="checkbox" checked>同步滚动</label>
+        </div>
+      </div>
+      <div id="engines" class="engines"></div>
+      <p class="footnote" id="explain">虚线标出栏宽，浅黄色标出同一行号下文字不同的行。大段文字可在预览内滚动，窄屏可左右拖动查看宽栏。字体优先使用 Segoe UI、微软雅黑或苹方，字重 400。</p>
+      <details id="raw">
+        <summary>逐行查看文字与行宽</summary>
+        <div class="scroll"><table class="raw" aria-label="逐行文字和行宽"><thead><tr>
+          <th>行</th><th>PTX1</th><th>Pretext JS</th><th>Pretext Wasm</th>
+        </tr></thead><tbody id="rows"></tbody></table></div>
+      </details>
+    </section>
+    <section id="results" aria-labelledby="report-title">
+      <h2 id="report-title">Web 与 Windows 实测</h2>
+      <p id="method"></p>
+      <div class="reports" id="reports"></div>
+      <p class="footnote" id="notes">浅绿色标出三列齐全时用时最短的中位数。相近的数字可能落在测量波动范围内。“—”表示未支持或未测。计行不生成逐行文字，富文本只列 JS 参考值。</p>
+      <details id="memory">
+        <summary>缓存内存与测试范围</summary>
+        <div class="scroll">
+          <table aria-label="内存变化"><thead><tr><th>增量 · KiB</th><th>PTX1</th><th>JS</th><th>移植版</th></tr></thead><tbody id="heap"></tbody></table>
+        </div>
+        <p class="footnote" style="padding:0 16px">缓存 96 个段落、每段 4 种宽度。填充缓存前后各执行一次 GC，比较两次回收后的内存用量。独立执行 3 轮取中位数。不同口径不能相加。Web 移植版另有约 12.69 MiB 的初始 Wasm 线性地址空间，已在取基线前分配。</p>
+        <p class="footnote" style="padding:0 16px">Edge 159 与 Windows WPF / V8。耗时覆盖排版、生成行文字和必要的跨语言调用，不含绘制。每轮先准备 32 条带公共前缀的段落。宽度变化时复用已准备的度量。移植版保留 JS 分词、测量与生成文字的步骤。</p>
+      </details>
+    </section>
+  </main>
+  <footer><span>C 仅移植了部分断行逻辑。Web 使用 C++ / Wasm，Windows 使用 C++ / DLL。选择“软连字符”可观察回退路径。</span><a href="#" style="white-space:nowrap">回到顶部 ↑</a></footer>
+</div>
+<!--AB_BUNDLE-->
+<script>
+(() => {
+  'use strict'
+  const el = id => document.getElementById(id)
+  const node = (tag, text, cls) => {
+    const n = document.createElement(tag)
+    if (text != null) n.textContent = text
+    if (cls) n.className = cls
+    return n
+  }
+  const engines = [['ptx1','PTX1'], ['pretext','Pretext JS'], ['wasm','Pretext Wasm']]
+  const samples = [
+    ['mixed', '中英文混排', 276, '一段文字能放下多少内容，取决于每个字的实际宽度。试着把窗口缩小，看看 Paper 如何处理 React Native、WebAssembly 和“中文标点”。一行容不下的长单词会在哪里断开？'],
+    ['progress', '版本号 · 81 px', 81, '项目进度 75% · React 19.3.1'],
+    ['url', '网址断行', 114, 'https://demo.example.com/a-b/v1.0'],
+    ['soft', '软连字符 · U+00AD', 114, 'soft\u00adhyphenation and inter\u00adnational'],
+    ['punctuation', '中文与标点', 232, '“这句话结束了吗？”她问。书架上，《海边的日记》（修订本）与《春天的信》并排放在一起。'],
+    ['clusters', '表情与组合字符', 193, '春日野餐 🌿 👨‍👩‍👧‍👦，带上草莓 🍓、一杯 café 和冰块。旗帜 🇸🇬 和手势 👍🏽 也能完整显示吗？'],
+    ['words', '英文长单词', 180, 'A short note on interoperability, antidisestablishmentarianism and high-resolution displays.'],
+    ['breaks', '手动换行', 224, '第一行，紧跟一个空行。\n\n下一段从这里开始。\nA small change in width can move a word.'],
+    ['article', '长文滚动', 288, [
+      '清早，街角的印刷店刚刚开门。纸放在一扇大窗旁，光线照在纸上，淡淡的纹理显露出来。师傅翻开去年的样书，让我选一种合适的大小。',
+      '桌上有一张特别窄的车票。车次、日期和站名之间只留了半个字的空隙。换一个目的地，三行字就会变成四行。',
+      '我把车票上的文字抄到电脑里，先放进一个 160 px 的框，又试了 240 px。刚好放得下的 “Morning Express” 被移到了下一行。',
+      '“先读一遍。”师傅把几张试印稿递给我。第一张的右侧很齐，第二张的停顿更自然。我们又给日期和票价各留了一点位置。',
+      '傍晚，成品从桌子另一侧推过来。窗外的车站已经亮起灯，几位乘客提着行李，在站台尽头等最后一趟车。'
+    ].join('\n\n')]
+  ]
+  const config = [
+    ['width','栏宽',32,800,276], ['fontSize','字号',12,40,16],
+    ['lineHeight','行高',14,72,26], ['maxLines','行数上限',0,100,0]
+  ]
+  for (const [id,title] of samples) el('sample').add(new Option(title,id))
+  const custom = new Option('自定义文本','custom')
+  custom.disabled = true
+  el('sample').add(custom)
+  function set(key, value) {
+    const field = el(key)
+    field.value = value
+    el(key+'Value').value = field.value
+    field.style.setProperty('--pct', ((field.value - field.min) * 100 / (field.max - field.min)) + '%')
+    field.setAttribute('aria-valuetext', key === 'maxLines' ? (+field.value ? field.value+' 行' : '不限行') : field.value+' px')
+  }
+  for (const [key, title, min, max, value] of config) {
+    const control = node('div', null, 'control')
+    const row = node('label')
+    const legend = node('span', title)
+    const limited = key === 'maxLines'
+    if (limited) legend.append(node('small', ' · 0 不限'))
+    const unit = node('span', null, 'unit')
+    const num = node('input'), slider = node('input')
+    for (const field of [slider,num]) {
+      field.type = field === slider ? 'range' : 'number'
+      field.min = min
+      field.max = max
+      field.step = 1
+      field.setAttribute('aria-label', title + (field === num ? '数值' : ''))
+    }
+    slider.id = key
+    num.id = key+'Value'
+    num.inputMode = 'numeric'
+    unit.append(num, limited ? '行' : 'px')
+    row.append(legend,unit)
+    control.append(row, slider)
+    el('fields').append(control)
+    set(key, value)
+    slider.oninput = () => { set(key, slider.value); schedule() }
+    num.oninput = () => { if (num.value && num.validity.valid) { set(key,num.value); schedule() } }
+    num.onchange = () => { set(key, num.value || slider.value); schedule() }
+    num.onkeydown = e => { if (e.key === 'Enter') num.blur() }
+  }
+
+  const panels = engines.map(([engine,title],i) => {
+    const card = node('article', null, 'panel')
+    card.dataset.engine = engine
+    const head = node('div',null,'heading')
+    const name = node('h3'), route = node('span',null,'path')
+    name.append(node('span',String.fromCharCode(65+i),'letter'),title)
+    head.append(name,route)
+    const stats = node('div',null,'stats')
+    const count = node('strong',null,'lines'), height = node('span',null,'height'), state = node('span',null,'status')
+    stats.append(count,node('span','/','divider'),height,state)
+    const viewport = node('div',null,'viewport')
+    viewport.tabIndex = 0
+    viewport.setAttribute('role','region')
+    viewport.setAttribute('aria-label',title+' 断行预览，可滚动')
+    const sheet = node('div',null,'sheet')
+    const canvas = node('canvas')
+    canvas.setAttribute('aria-hidden','true')
+    sheet.append(canvas)
+    viewport.append(sheet)
+    card.append(head,stats,viewport)
+    el('engines').append(card)
+    return {engine,card,route,count,height,state,viewport,sheet,canvas,accent:getComputedStyle(card).getPropertyValue('--accent').trim()}
+  })
+
+  let options, frame = 0, differences = new Set(), maxRows = 0, rowWidth = 0
+  const fmt = value => Number.isFinite(value) ? String(+value.toFixed(2)) : '—'
+  const font = size => '400 '+size+'px "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif'
+  // Only the visible canvas has a backing store. Scroll area and raw table
+  // cover every returned line, including blank and manually broken lines.
+  function draw(panel) {
+    const {canvas,viewport,sheet,output,accent} = panel
+    const w = viewport.clientWidth, h = viewport.clientHeight
+    if (!w || !h || !output) return
+    const ratio = window.devicePixelRatio || 1
+    if (canvas.width !== Math.ceil(w*ratio) || canvas.height !== Math.ceil(h*ratio)) {
+      canvas.width = Math.ceil(w*ratio)
+      canvas.height = Math.ceil(h*ratio)
+      canvas.style.width = w+'px'
+      canvas.style.height = h+'px'
+    }
+    const ctx = canvas.getContext('2d')
+    ctx.setTransform(ratio,0,0,ratio,0,0)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0,0,w,h)
+    const {width,fontSize,lineHeight} = options
+    const sx = viewport.scrollLeft, sy = viewport.scrollTop
+    const x = Math.max(41, Math.round((sheet.clientWidth - rowWidth + 20)/2)) - sx
+    const top = 20 - sy
+    const guides = el('guides').checked
+    if (guides) {
+      ctx.beginPath()
+      ctx.strokeStyle = '#b8ccc4'
+      ctx.lineWidth = 1
+      ctx.setLineDash([3,4])
+      for (const edge of [x,x+width]) {
+        ctx.moveTo(edge-.5,8)
+        ctx.lineTo(edge-.5,h-8)
+      }
+      ctx.stroke()
+      ctx.setLineDash([])
+    }
+    ctx.font = font(fontSize)
+    const m = ctx.measureText('明Ag')
+    const asc = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent
+    const desc = m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent
+    const baseline = (lineHeight + asc - desc) / 2
+    const first = Math.max(0,Math.floor((-top-fontSize)/lineHeight))
+    const last = Math.min(maxRows,Math.ceil((h-top+fontSize)/lineHeight))
+    for (let i=first;i<last;i++) {
+      const y = top + i*lineHeight
+      if (differences.has(i)) {
+        ctx.fillStyle = '#fff6dd'
+        ctx.fillRect(x,y,width,lineHeight)
+        ctx.fillStyle = '#edb448'
+        ctx.fillRect(x-1,y+2,2,Math.max(2,lineHeight-4))
+      }
+      if (guides) {
+        ctx.fillStyle = '#edf1ee'
+        ctx.fillRect(x,y+lineHeight-1,width,1)
+      }
+      ctx.fillStyle = differences.has(i) ? '#a8661c' : '#71827d'
+      ctx.font = '11px Consolas,monospace'
+      ctx.textAlign = 'right'
+      ctx.fillText(String(i+1),x-10,y+lineHeight/2+4)
+      ctx.textAlign = 'left'
+      const line = output.lines[i]
+      if (!line) continue
+      ctx.fillStyle = '#172f2a'
+      ctx.font = font(fontSize)
+      ctx.fillText(line.text,x,y+baseline)
+    }
+    if (output.error) {
+      ctx.font = font(14)
+      ctx.fillStyle = accent
+      ctx.fillText('此样本未返回排版结果',14,36)
+    }
+  }
+
+  for (const panel of panels) panel.viewport.addEventListener('scroll',() => {
+    draw(panel)
+    if (!el('sync').checked) return
+    const {scrollTop,scrollLeft} = panel.viewport
+    for (const other of panels) {
+      if (other===panel) continue
+      if (Math.abs(other.viewport.scrollTop-scrollTop)>1) other.viewport.scrollTop=scrollTop
+      if (Math.abs(other.viewport.scrollLeft-scrollLeft)>1) other.viewport.scrollLeft=scrollLeft
+    }
+  },{passive:true})
+
+  function rawRows() {
+    if (!el('raw').open) return
+    const rows=document.createDocumentFragment()
+    for(let i=0;i<maxRows;i++) {
+      const tr=node('tr')
+      tr.append(node('th',String(i+1)))
+      if(differences.has(i)) tr.className='different'
+      for (const panel of panels) {
+        const line=panel.output.lines[i]
+        const td=node('td',line ? line.text || '（空行）' : '—')
+        if (line) td.append(node('small',fmt(line.width)+' px'))
+        tr.append(td)
+      }
+      rows.append(tr)
+    }
+    el('rows').replaceChildren(rows)
+  }
+  el('raw').ontoggle=rawRows
+  function sizeCanvases() {
+    if(!options) return
+    const desired = maxRows*options.lineHeight+40
+    const limit = matchMedia('(max-width:860px)').matches ? 270 : 354
+    el('engines').style.setProperty('--pane',Math.min(limit,Math.max(164,desired+12))+'px')
+    for (const panel of panels) {
+      panel.sheet.style.width = rowWidth+58+'px'
+      panel.sheet.style.height = desired+'px'
+    }
+    panels.forEach(draw)
+  }
+  function render() {
+    frame=0
+    const text=el('text').value
+    for(const button of document.querySelectorAll('[data-sample]')) {
+      button.setAttribute('aria-pressed',String(button.dataset.sample===el('sample').value))
+    }
+    options={text}
+    for (const [key] of config) options[key]=Number(el(key).value)
+    el('count').textContent=Array.from(text).length+' 字符'
+    maxRows=0
+    rowWidth=options.width
+    for (const panel of panels) {
+      let out
+      try {
+        out=window.paperAB.layout(panel.engine,{...options})
+        if(!out || !Array.isArray(out.lines)) throw Error('排版器未返回行数据')
+      } catch (e) {
+        out={lines:[],height:null,path:'暂不可用',error:e.message||String(e)}
+      }
+      panel.output=out
+      panel.route.textContent=out.path||'—'
+      panel.count.textContent=out.lines.length+' 行'
+      panel.height.textContent='高 '+fmt(out.height ?? out.lines.length * options.lineHeight)+' px'
+      panel.state.textContent=out.error || (out.truncated?'已截断':'完整')
+      panel.state.classList.toggle('cut',!!out.error||!!out.truncated)
+      maxRows=Math.max(maxRows,out.lines.length)
+      for(const line of out.lines) if(Number.isFinite(line.width)) rowWidth=Math.max(rowWidth, Math.ceil(line.width))
+    }
+    differences=new Set()
+    for(let i=0;i<maxRows;i++) {
+      const strings=new Set(panels.map(p=>p.output.lines[i]?.text))
+      if(strings.size>1) differences.add(i)
+    }
+    const failure=panels.some(p=>p.output.error)
+    const summary=el('verdict')
+    summary.classList.toggle('diff',differences.size>0 || failure)
+    summary.textContent=failure ? '部分引擎未返回结果' : !text ? '等待输入' :
+      differences.size ? '第 '+([...differences][0]+1)+' 行起出现差异，共 '+differences.size+' 行不同' : '三栏逐行文字相同'
+    sizeCanvases()
+    rawRows()
+    document.documentElement.dataset.ready='true'
+  }
+  function schedule() { if(!frame) frame=requestAnimationFrame(render) }
+  function useSample(id) {
+    const sample=samples.find(s=>s[0]===id)
+    if (!sample) return
+    el('sample').value=id
+    el('text').value=sample[3]
+    for (const [key,,,,v] of config) set(key,key==='width'?sample[2]:v)
+    for(const panel of panels) panel.viewport.scrollTo(0,0)
+    render()
+  }
+  el('text').oninput=()=>{el('sample').value='custom';schedule()}
+  for(const button of document.querySelectorAll('[data-sample]')) button.onclick=()=>useSample(button.dataset.sample)
+  el('sample').onchange=e=>useSample(e.currentTarget.value)
+  el('reset').onclick=()=>useSample('mixed')
+  el('guides').onchange=()=>panels.forEach(draw)
+  el('sync').onchange=()=>{ if(el('sync').checked) panels[0].viewport.dispatchEvent(new Event('scroll')) }
+  window.addEventListener('resize',sizeCanvases)
+  if (typeof ResizeObserver==='function') {
+    const observer=new ResizeObserver(entries=>entries.forEach(({target})=>{
+      const panel=panels.find(p=>p.viewport===target)
+      if(panel)draw(panel)
+    }))
+    for (const panel of panels) observer.observe(panel.viewport)
+  }
+
+  function timing(value) {
+    if (!Number.isFinite(value)) return '—'
+    if(value===0)return '0'
+    if(value<.001)return '<0.001'
+    return String(+value.toFixed(value>=100?1:value>=10?2:3))
+  }
+  function report() {
+    const results=window.abResults
+    const rounds=Number.isInteger(results?.rounds)?results.rounds+' 轮测试的中位数':'测试中位数'
+    el('method').textContent='下表显示固定样本的'+rounds+'，数值越小，耗时越短。改宽包含生成每行文字，计行只返回行数。上面的输入只影响实时预览。'
+    for (const [key,title] of [['web','Web'],['windows','Windows']]) {
+      const port=key==='windows'?'DLL':'Wasm'
+      const data=results?.[key]
+      const section=node('article',null,'report')
+      section.id='report-'+key
+      const head=node('div',null,'table-title')
+      head.append(node('h3',title),node('span','A · PTX1　　 B · JS　　 C · '+port,'badge'))
+      section.append(head)
+      if (!Array.isArray(data?.rows) || !data.rows.length) {
+        section.append(node('p','未附带本平台的实测数据。','ratio'))
+        el('reports').append(section)
+        continue
+      }
+      const table=node('table')
+      table.setAttribute('aria-label',title+' 固定样本耗时')
+      const header=node('tr')
+      for(const name of ['测试项目','PTX1','JS',port]) header.append(node('th',name))
+      table.createTHead().append(header)
+      const body=table.createTBody()
+      for(const item of data.rows) {
+        const row=body.insertRow()
+        row.dataset.key=item.key
+        const label=node('th',item.label)
+        label.scope='row'
+        label.append(node('small',item.unit))
+        row.append(label)
+        const values=engines.map(([id])=>item[id])
+        const comparable=item.key!=='rich'&&values.every(Number.isFinite)
+        if (!comparable) row.className='ref'
+        for(const value of values) {
+          const td=node('td',timing(value))
+          if(Number.isFinite(value)) td.title=String(value)+' '+item.unit
+          if(comparable && value===Math.min(...values)) td.className='fast'
+          row.append(td)
+        }
+      }
+      section.append(table)
+      const check=data.checks
+      if(check) {
+        const bar=node('div',null,'ratio')
+        function metric(name,a,b) {
+          if(!Number.isFinite(a)||!(b>0))return
+          const span=node('span',name+' ')
+          span.append(node('b',a+' / '+b))
+          bar.append(span)
+        }
+        metric('PTX1 与 JS 一致',check.ptxSame,check.total)
+        metric('走移植路径',check.portCases,check.total)
+        metric('移植结果与 JS 一致',check.portExact,check.portCases)
+        if(bar.childElementCount)section.append(bar)
+      }
+      el('reports').append(section)
+      if (data.memory) {
+        const measures=key==='web'?[['jsBytes','Web · JS 堆'],['backingBytes','Web · 外部存储']]:
+          [['jsBytes','Windows · JS 堆'],['managedBytes','Windows · 托管堆'],['processBytes','Windows · 进程私有']]
+        for(const [measure,label] of measures){
+          const row=el('heap').insertRow()
+          row.append(node('th',label))
+          for(const [id] of engines)row.append(node('td',(data.memory[id][measure].median/1024).toFixed(1)))
+        }
+      }
+    }
+  }
+  report()
+  useSample('mixed')
+})()
+</script>
+</body>
+</html>

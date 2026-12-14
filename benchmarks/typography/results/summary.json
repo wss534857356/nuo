@@ -1,0 +1,481 @@
+{
+  "rounds": 6,
+  "web": {
+    "checks": {
+      "total": 965,
+      "portCases": 957,
+      "portExact": 957,
+      "ptxSame": 943
+    },
+    "groups": {
+      "sweep": {
+        "total": 846,
+        "portCases": 846,
+        "portExact": 846,
+        "ptxSame": 846
+      },
+      "stress": {
+        "total": 80,
+        "portCases": 72,
+        "portExact": 72,
+        "ptxSame": 61
+      },
+      "ellipsis": {
+        "total": 39,
+        "portCases": 39,
+        "portExact": 39,
+        "ptxSame": 36
+      }
+    },
+    "rows": [
+      {
+        "key": "prepare",
+        "label": "初次准备 · 32 段",
+        "unit": "ms/段",
+        "ptx1": 0.45313,
+        "pretext": 0.33594,
+        "wasm": 0.38437,
+        "range": {
+          "ptx1": {
+            "median": 0.45313,
+            "min": 0.41875,
+            "max": 0.48438
+          },
+          "pretext": {
+            "median": 0.33594,
+            "min": 0.31563,
+            "max": 0.36563
+          },
+          "wasm": {
+            "median": 0.38437,
+            "min": 0.34687,
+            "max": 0.46875
+          }
+        }
+      },
+      {
+        "key": "mixed",
+        "label": "混排改宽 · 87 字符",
+        "unit": "μs/次",
+        "ptx1": 8.46875,
+        "pretext": 4.8125,
+        "wasm": 5,
+        "range": {
+          "ptx1": {
+            "median": 8.46875,
+            "min": 7.6875,
+            "max": 9.25
+          },
+          "pretext": {
+            "median": 4.8125,
+            "min": 4.5,
+            "max": 6.25
+          },
+          "wasm": {
+            "median": 5,
+            "min": 4.8125,
+            "max": 5.625
+          }
+        }
+      },
+      {
+        "key": "long",
+        "label": "长文改宽 · 3,696 字符",
+        "unit": "μs/次",
+        "ptx1": 115.10417,
+        "pretext": 85.41667,
+        "wasm": 85.9375,
+        "range": {
+          "ptx1": {
+            "median": 115.10417,
+            "min": 111.45833,
+            "max": 123.95833
+          },
+          "pretext": {
+            "median": 85.41667,
+            "min": 81.25,
+            "max": 90.625
+          },
+          "wasm": {
+            "median": 85.9375,
+            "min": 81.25,
+            "max": 89.58333
+          }
+        }
+      },
+      {
+        "key": "batch",
+        "label": "批量改宽 · 64 段",
+        "unit": "ms/批",
+        "ptx1": 0.50417,
+        "pretext": 0.28333,
+        "wasm": 0.2875,
+        "range": {
+          "ptx1": {
+            "median": 0.50417,
+            "min": 0.45,
+            "max": 0.55
+          },
+          "pretext": {
+            "median": 0.28333,
+            "min": 0.26667,
+            "max": 0.34167
+          },
+          "wasm": {
+            "median": 0.2875,
+            "min": 0.26667,
+            "max": 0.35833
+          }
+        }
+      },
+      {
+        "key": "cache",
+        "label": "同宽缓存命中",
+        "unit": "μs/次",
+        "ptx1": 0.29444,
+        "pretext": 0.28056,
+        "wasm": 0.29444,
+        "range": {
+          "ptx1": {
+            "median": 0.29444,
+            "min": 0.27778,
+            "max": 0.30556
+          },
+          "pretext": {
+            "median": 0.28056,
+            "min": 0.24444,
+            "max": 0.33333
+          },
+          "wasm": {
+            "median": 0.29444,
+            "min": 0.27222,
+            "max": 0.31111
+          }
+        }
+      },
+      {
+        "key": "count",
+        "label": "长文只算行数",
+        "unit": "μs/次",
+        "ptx1": null,
+        "pretext": 9.83333,
+        "wasm": 3.58333,
+        "range": {
+          "pretext": {
+            "median": 9.83333,
+            "min": 9,
+            "max": 12.33333
+          },
+          "wasm": {
+            "median": 3.58333,
+            "min": 3.5,
+            "max": 4.33333
+          }
+        }
+      },
+      {
+        "key": "rich",
+        "label": "富文本 · JS 单项",
+        "unit": "μs/次",
+        "ptx1": null,
+        "pretext": 22.8125,
+        "wasm": null,
+        "range": {
+          "pretext": {
+            "median": 22.8125,
+            "min": 18.75,
+            "max": 30
+          }
+        }
+      }
+    ],
+    "memory": {
+      "ptx1": {
+        "jsBytes": {
+          "median": 643844,
+          "min": 643820,
+          "max": 643844
+        },
+        "backingBytes": {
+          "median": 83252,
+          "min": 83252,
+          "max": 83252
+        }
+      },
+      "pretext": {
+        "jsBytes": {
+          "median": 840288,
+          "min": 840212,
+          "max": 840340
+        },
+        "backingBytes": {
+          "median": 7312,
+          "min": 7312,
+          "max": 7312
+        }
+      },
+      "wasm": {
+        "jsBytes": {
+          "median": 901352,
+          "min": 895532,
+          "max": 901476
+        },
+        "backingBytes": {
+          "median": 401824,
+          "min": 401824,
+          "max": 401824
+        }
+      }
+    }
+  },
+  "windows": {
+    "checks": {
+      "total": 965,
+      "portCases": 957,
+      "portExact": 957,
+      "ptxSame": 943
+    },
+    "groups": {
+      "sweep": {
+        "total": 846,
+        "portCases": 846,
+        "portExact": 846,
+        "ptxSame": 846
+      },
+      "stress": {
+        "total": 80,
+        "portCases": 72,
+        "portExact": 72,
+        "ptxSame": 61
+      },
+      "ellipsis": {
+        "total": 39,
+        "portCases": 39,
+        "portExact": 39,
+        "ptxSame": 36
+      }
+    },
+    "rows": [
+      {
+        "key": "prepare",
+        "label": "初次准备 · 32 段",
+        "unit": "ms/段",
+        "ptx1": 5.91766,
+        "pretext": 1.81913,
+        "wasm": 1.86375,
+        "range": {
+          "ptx1": {
+            "median": 5.91766,
+            "min": 5.48253,
+            "max": 6.0602
+          },
+          "pretext": {
+            "median": 1.81913,
+            "min": 1.5119,
+            "max": 2.05607
+          },
+          "wasm": {
+            "median": 1.86375,
+            "min": 1.84675,
+            "max": 2.0583
+          }
+        }
+      },
+      {
+        "key": "mixed",
+        "label": "混排改宽 · 87 字符",
+        "unit": "μs/次",
+        "ptx1": 72.07991,
+        "pretext": 4.57356,
+        "wasm": 74.97528,
+        "range": {
+          "ptx1": {
+            "median": 72.07991,
+            "min": 69.39012,
+            "max": 78.07994
+          },
+          "pretext": {
+            "median": 4.57356,
+            "min": 4.25675,
+            "max": 7.7055
+          },
+          "wasm": {
+            "median": 74.97528,
+            "min": 71.94525,
+            "max": 78.31369
+          }
+        }
+      },
+      {
+        "key": "long",
+        "label": "长文改宽 · 3,696 字符",
+        "unit": "μs/次",
+        "ptx1": 295.90417,
+        "pretext": 74.16615,
+        "wasm": 147.86146,
+        "range": {
+          "ptx1": {
+            "median": 295.90417,
+            "min": 263.35104,
+            "max": 304.12396
+          },
+          "pretext": {
+            "median": 74.16615,
+            "min": 62.53854,
+            "max": 84.025
+          },
+          "wasm": {
+            "median": 147.86146,
+            "min": 143.82917,
+            "max": 157.54583
+          }
+        }
+      },
+      {
+        "key": "batch",
+        "label": "批量改宽 · 64 段",
+        "unit": "ms/批",
+        "ptx1": 4.5071,
+        "pretext": 0.26458,
+        "wasm": 4.85955,
+        "range": {
+          "ptx1": {
+            "median": 4.5071,
+            "min": 4.28694,
+            "max": 4.64109
+          },
+          "pretext": {
+            "median": 0.26458,
+            "min": 0.21469,
+            "max": 0.32092
+          },
+          "wasm": {
+            "median": 4.85955,
+            "min": 4.64799,
+            "max": 5.08568
+          }
+        }
+      },
+      {
+        "key": "cache",
+        "label": "同宽缓存命中",
+        "unit": "μs/次",
+        "ptx1": 0.44794,
+        "pretext": 0.40263,
+        "wasm": 0.35873,
+        "range": {
+          "ptx1": {
+            "median": 0.44794,
+            "min": 0.35349,
+            "max": 0.70832
+          },
+          "pretext": {
+            "median": 0.40263,
+            "min": 0.36731,
+            "max": 0.41479
+          },
+          "wasm": {
+            "median": 0.35873,
+            "min": 0.33873,
+            "max": 0.41578
+          }
+        }
+      },
+      {
+        "key": "count",
+        "label": "长文只算行数",
+        "unit": "μs/次",
+        "ptx1": null,
+        "pretext": 10.723,
+        "wasm": 39.91758,
+        "range": {
+          "pretext": {
+            "median": 10.723,
+            "min": 7.40833,
+            "max": 11.95233
+          },
+          "wasm": {
+            "median": 39.91758,
+            "min": 37.32633,
+            "max": 40.17283
+          }
+        }
+      },
+      {
+        "key": "rich",
+        "label": "富文本 · JS 单项",
+        "unit": "μs/次",
+        "ptx1": null,
+        "pretext": 24.91313,
+        "wasm": null,
+        "range": {
+          "pretext": {
+            "median": 24.91313,
+            "min": 20.57438,
+            "max": 34.41187
+          }
+        }
+      }
+    ],
+    "memory": {
+      "ptx1": {
+        "jsBytes": {
+          "median": 925256,
+          "min": 925184,
+          "max": 925432
+        },
+        "processBytes": {
+          "median": 4472832,
+          "min": 4362240,
+          "max": 4616192
+        },
+        "managedBytes": {
+          "median": 35464,
+          "min": 6520,
+          "max": 37920
+        }
+      },
+      "pretext": {
+        "jsBytes": {
+          "median": 1235216,
+          "min": 1235064,
+          "max": 1235448
+        },
+        "processBytes": {
+          "median": 1507328,
+          "min": 1302528,
+          "max": 3592192
+        },
+        "managedBytes": {
+          "median": 85816,
+          "min": 84320,
+          "max": 91960
+        }
+      },
+      "wasm": {
+        "jsBytes": {
+          "median": 1379432,
+          "min": 1379240,
+          "max": 1391920
+        },
+        "processBytes": {
+          "median": 4825088,
+          "min": 4235264,
+          "max": 5931008
+        },
+        "managedBytes": {
+          "median": 44168,
+          "min": 41976,
+          "max": 45904
+        }
+      }
+    }
+  },
+  "cross": {
+    "ptx1": 965,
+    "pretext": 965,
+    "wasm": 965
+  },
+  "portBytes": 2491,
+  "portLinearBytes": 13303808
+}

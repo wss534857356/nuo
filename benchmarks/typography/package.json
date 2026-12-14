@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node port/build.mjs && node windows/build.mjs && node build.mjs",
+    "build": "node port/build.mjs && node windows/build.mjs && node build.mjs && node module.mjs",
+    "parity": "node port/parity.mjs && node windows/smoke.mjs",
     "bench": "node run.mjs",
     "report": "node report.mjs",
     "check": "node check.mjs"

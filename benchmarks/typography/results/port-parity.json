@@ -1,0 +1,25 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "font": "400 16px \"Segoe UI\",\"Microsoft YaHei UI\",\"PingFang SC\",sans-serif",
+  "locale": "zh-CN",
+  "checks": 1209,
+  "commonChecks": 846,
+  "lineCount": 30802,
+  "corpus": 17,
+  "fallbacks": 5,
+  "replay": {
+    "wasm": {
+      "checks": 1238,
+      "handleEviction": true,
+      "reset": true
+    },
+    "dll": {
+      "checks": 1238,
+      "handleEviction": true,
+      "reset": true
+    }
+  },
+  "arenaEviction": true,
+  "imports": [],
+  "wasmBytes": 2491
+}
