@@ -48,7 +48,7 @@ export default function Whiteboard() {
       <Row height={narrow?66:84} gap={10} align="center">
         <Image src="mark.png" width={narrow?26:34} height={narrow?30:38}/>
         <Text fontSize={narrow?20:24} weight={700} color={ink}>纸间</Text>
-        {width>=420 && <Text fontSize={12} weight={700} color={muted}>P A P E R</Text>}
+        {width>=420 && <Text fontSize={12} weight={700} color={muted}>N U O</Text>}
         <Spacer/>
         <Key color={green} caption="底图 7"/>
         <Key color={orange} caption="方块 9"/>

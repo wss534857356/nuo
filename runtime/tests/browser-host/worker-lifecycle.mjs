@@ -22,7 +22,45 @@ function fixture(){
 
 const {url,server}=await startServer(0,'counter')
 const browser=await launch()
+
+async function startupBoundary(failBeforeApp) {
+  const page=await browser.newPage()
+  page.setDefaultTimeout(15000)
+  const context=page.context()
+  let coreLoads=0,appLoads=0
+  await context.route('**/scene.wasm',route=>{
+    coreLoads++
+    if(failBeforeApp && coreLoads===1)return route.fulfill({status:503,body:''})
+    return route.continue()
+  })
+  await context.route('**/app.js',route=>{
+    appLoads++
+    if(failBeforeApp)return route.continue()
+    return route.fulfill({contentType:'text/javascript',body:"throw Error('Injected app startup error')"})
+  })
+  try{
+    await page.goto(url+'worker.html')
+    const root=page.locator('#app')
+    if(failBeforeApp){
+      await page.locator('#app[data-ready=true][data-render=main]').waitFor()
+      assert.match(await root.getAttribute('data-worker-fallback'),/503/)
+      await page.getByTestId('plus').click()
+      await page.getByTestId('count').getByText('1',{exact:true}).waitFor()
+      assert.equal(coreLoads,2)
+    }else{
+      await page.locator('#failure:visible').waitFor()
+      assert.equal(await root.getAttribute('data-worker-fallback'),null)
+      assert.equal(await page.evaluate(()=>typeof globalThis.Nuo),'undefined')
+      assert.equal(coreLoads,1)
+    }
+    assert.equal(appLoads,1,'App bundle must execute in only one realm')
+  }finally{await page.close()}
+}
+
 try{
+  await startupBoundary(true)
+  await startupBoundary(false)
+  console.log('Worker passed pre-mount fallback and no duplicate application evaluation after startup')
   const page=await browser.newPage()
   page.setDefaultTimeout(12000)
   const errors=[]
