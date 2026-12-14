@@ -217,6 +217,32 @@ function singleScene(id = 1, fill = '#ffb564', onPress = () => {}) {
 }
 const StaticApp = memo(() => singleScene()) // no useViewport subscriber
 
+test('scene | a rect-only update retains the widget layout and sends one put, resize relayouts',options,async t=>{
+  const {host,root,next,scene,resize,frames,pointer}=setup(t)
+  host.sceneMutations=true
+  let layouts=0,pressed=0
+  const layout=host.core.layout
+  host.core.layout=(input,output)=>{layouts++;return layout(input,output)}
+  const board=(x:number,w:number)=>h(Window,{title:'Retained'},h(SceneView,{
+    testId:'one',width:w,height:80,viewBox:[0,0,120,40]},
+    h(Rect,{id:1,x:0,y:0,width:10,height:10,fill:'#ffbe9b'}),
+    h(Rect,{id:2,x,y:0,width:25,height:25,fill:'#ffca60',label:'test',onPress:()=>{pressed=x}})))
+  await next('scene',()=>root.render(board(10,160)))
+  assert.equal(scene('one').bytes.length,100)
+  await next('scene',()=>root.render(board(30,160)))
+  assert.equal(scene('one').bytes.length,72)
+  assert.equal(layouts,1)
+  assert.equal(frames.length,1)
+  pointer(scene('one'),35,35)
+  assert.equal(pressed,30)
+  await next('scene',()=>root.render(board(30,170)))
+  assert.equal(scene('one').bytes.length,40)
+  assert.equal(layouts,2)
+  resize(510,260)
+  await next('frame',()=>root.resize(()=>{}))
+  assert.equal(layouts,3)
+})
+
 test('unified | resize relayouts a memoized app without redrawing its unchanged scene', options, async t => {
   const env = memoryHost(t)
   const boot = application(t, env)

@@ -12,6 +12,40 @@ export type Result = {
   onKey:WindowProps['onKey']
 }
 
+// A SceneView is a leaf for widget layout. Remember only the host properties,
+// never its React children. A changed token, parent, order, listener or style
+// still requires the regular widget commit. Compare viewBox inside SceneView.
+export function rememberWidgets(root:TreeNode,width:number,height:number) {
+  const widgets:{node:TreeNode;parent:number;props:Record<string,unknown>}[]=[]
+  function visit(node:TreeNode,parent:number,record:boolean):boolean {
+    if(node.hidden) return true
+    if(record) {
+      const {children, ...props}=node.props
+      if(node.type==='scene') delete props.viewBox
+      widgets.push({node,parent,props})
+    } else {
+      const item=widgets[cursor++]
+      if(!item || node!==item.node || parent!==item.parent) return false
+      let count=0
+      for(const key of Object.keys(node.props)) {
+        if(key==='children' || key==='viewBox' && node.type==='scene') continue
+        if(!Object.hasOwn(item.props,key) || !Object.is(node.props[key],item.props[key])) return false
+        count++
+      }
+      if(count!==Object.keys(item.props).length) return false
+    }
+    if(node.type!=='scene')
+      for(const child of node.children) if(!visit(child,node.token,record)) return false
+    return true
+  }
+  let cursor=0
+  visit(root,0,true)
+  return (next:TreeNode,w:number,h:number)=>{
+    cursor=0
+    return w===width && h===height && visit(next,0,false) && cursor===widgets.length
+  }
+}
+
 const kind = {row:1,column:2,stack:3,window:2,scene:0,input:0,text:0,button:0,image:0,path:0,drag:0} as const
 const align = {start:0,center:1,end:2,stretch:3}
 const justify = {start:0,center:1,end:2,'space-between':3}

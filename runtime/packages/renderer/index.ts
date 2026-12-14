@@ -3,7 +3,7 @@ import type { Controller, Scene, RectSpec } from '@paper/protocol'
 import { createController, Rejection } from '@paper/protocol'
 import type { Host, HostEvent } from '@paper/protocol/host'
 import { createRenderer, type TreeNode } from './reconciler.ts'
-import { compute, type Result } from './layout.ts'
+import { compute, rememberWidgets, type Result } from './layout.ts'
 import { startPreview } from './drag.ts'
 export { compute } from './layout.ts'
 export type { TreeNode } from './reconciler.ts'
@@ -13,6 +13,7 @@ const reconciler = createRenderer()
 export function mountRenderer(host: Host) {
   let active:Result | undefined
   let tree:TreeNode | undefined
+  let sameWidgets:ReturnType<typeof rememberWidgets> | undefined
   let preview:ReturnType<typeof startPreview>
   function endPreview() {
     preview?.end()
@@ -85,6 +86,14 @@ export function mountRenderer(host: Host) {
   function publish(roots:TreeNode[]){
     if(roots.length!==1 || roots[0].type!=='window') throw Error('Expected one Window at the application root')
     const {width,height} = host.viewport()
+    if(active && !preview && sameWidgets?.(roots[0],width,height)) {
+      // Rect updates never change intrinsic widget sizes. Retain the live
+      // controls, their bindings and layout while publishing the new scene.
+      for(const node of active.scenes) {
+        try {renderScene(node)} catch(e){report(e)}
+      }
+      return
+    }
     const next=compute(host,roots[0],width,height)
     // A full commit supersedes temporary transforms, even during a gesture.
     // Subsequent moves can still use the application's normal onDrag path.
@@ -92,6 +101,7 @@ export function mountRenderer(host: Host) {
     host.render(next.frame)
     tree=roots[0]
     active=next
+    sameWidgets=host.sceneMutations && next.scenes.length ? rememberWidgets(tree,width,height) : undefined
     const live=new Set(next.scenes.map(node=>node.token))
     for(const token of surfaces.keys()) if(!live.has(token)) release(token)
     for(const node of next.scenes) {
@@ -156,6 +166,6 @@ export function mountRenderer(host: Host) {
         }
       })
     },
-    dispose(){endPreview();active=undefined;tree=undefined;for(const token of surfaces.keys()) release(token);root.dispose()},
+    dispose(){endPreview();active=undefined;tree=undefined;sameWidgets=undefined;for(const token of surfaces.keys()) release(token);root.dispose()},
   }
 }

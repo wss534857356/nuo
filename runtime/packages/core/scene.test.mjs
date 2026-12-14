@@ -63,6 +63,34 @@ function rectangles(rev, count, start = 1) {
   return buf
 }
 
+// A separate fixture writer keeps the protocol assertions independent of the
+// production TypeScript encoder and the renderer's choice of packet type.
+function rect(id, x = 0, width = 40, flags = 1, rgba = 0xffc4daa4) {
+  const record = Buffer.from(frames.first.subarray(44, 72))
+  record.writeUInt32LE(id)
+  record.writeFloatLE(x, 4)
+  record.writeFloatLE(width, 12)
+  record.writeUInt32LE(rgba, 20)
+  record.writeUInt32LE(flags, 24)
+  return record
+}
+
+function mutation(revision, base, count, removed = [], puts = []) {
+  const buf = Buffer.alloc(40 + 4 * removed.length + 32 * puts.length)
+  frames.first.copy(buf, 0, 0, 24)
+  buf.writeUInt16LE(6, 4)
+  buf.writeUInt32LE(buf.length - 24, 8)
+  ;[revision, base, count, removed.length, puts.length].forEach((n, i) => buf.writeUInt32LE(n, 20 + i*4))
+  let p = 40
+  for (const id of removed) { buf.writeUInt32LE(id, p); p += 4 }
+  for (const [index, record] of puts) {
+    buf.writeUInt32LE(index, p)
+    record.copy(buf, p+4)
+    p += 32
+  }
+  return buf
+}
+
 for (const [name, load] of [['Wasm', wasmAPI], ['native', nativeAPI]]) {
   if (name === 'native' && process.argv.includes('--web')) continue
   const api = await load()
@@ -238,5 +266,163 @@ for (const [name, load] of [['Wasm', wasmAPI], ['native', nativeAPI]]) {
     assert.equal(stage(s, rectangles(6, 1, 1)), 1)
     apply(s, rectangles(7, 1, 16384))
     assert.equal(hit(s, 7, 0, 0), 16384)
+  })
+
+  test(name + ' | Mutation needs an activated base, callback-only revisions preserve order', t => {
+    const s = slot(t)
+    assert.equal(stage(s, mutation(1, 0, 0)), 2)
+    assert.equal(stage(s, mutation(2, 1, 0)), 2)
+    apply(s, version(frames.first, 3))
+    assert.equal(stage(s, mutation(4, 2, 2), 0), 2)
+    assert.equal(stage(s, mutation(4, 3, 2)), 2)
+    assert.equal(stage(s, mutation(5, 3, 2)), 0)
+    assert.equal(hit(s, 3, 15, 15), 9)
+    assert.equal(hit(s, 5, 15, 15), 0)
+    assert.equal(activate(s, 5), 0)
+    assert.equal(hit(s, 3, 15, 15), 0)
+    assert.equal(hit(s, 5, 15, 15), 9)
+    apply(s, mutation(6, 5, 2, [], [[1, rect(9, 60, 20)]]))
+    assert.equal(hit(s, 6, 15, 15), 7)
+    assert.equal(hit(s, 6, 60, 15), 9)
+    assert.equal(hit(s, 6, 80, 15), 0)
+  })
+
+  test(name + ' | Mutation updates, moves, inserts and deletes without exposing a candidate', t => {
+    const s = slot(t)
+    apply(s, rectangles(1, 4))
+    const update = mutation(2, 1, 3, [2, 3], [
+      [0, rect(4, 0, 10)], [2, rect(5, 15, 5, 0, 0)],
+    ])
+    assert.equal(stage(s, update), 0)
+    api.bytes(s).fill(0xee)
+    assert.equal(hit(s, 1, 15, 2), 4)
+    assert.equal(activate(s, 2), 0) // [4, 1, 5]
+    assert.equal(hit(s, 2, 15, 2), 5) // transparent and non-interactive still blocks
+    assert.equal(hit(s, 2, 1, 2), 1)
+    apply(s, mutation(3, 2, 3, [], [[2, rect(4, 0, 10)]])) // [1, 5, 4]
+    assert.equal(hit(s, 3, 1, 2), 4)
+    assert.equal(hit(s, 3, 15, 2), 5)
+    assert.equal(hit(s, 3, 25, 2), 1)
+    assert.equal(stage(s, mutation(4, 3, 4, [], [[3, rect(2)]])), 1)
+    assert.equal(stage(s, rectangles(5, 1, 3)), 1)
+    // Reuse vacant storage for new IDs after the prior shrink, then clear.
+    apply(s, mutation(6, 3, 5, [], [[0, rect(6)], [4, rect(7, 65, 40)]]))
+    assert.equal(hit(s, 6, 79, 2), 7)
+    assert.equal(hit(s, 6, 80, 2), 0) // mutation preserved the viewBox
+    apply(s, mutation(7, 6, 0, [1, 4, 5, 6, 7]))
+    assert.equal(hit(s, 7, 1, 1), 0)
+    apply(s, mutation(8, 7, 1, [], [[0, rect(0xffffffff)]]))
+    assert.equal(hit(s, 8, 1, 1), 0xffffffff)
+  })
+
+  test(name + ' | Mutation abort, busy view and failed semantics never consume logical IDs', t => {
+    const s = slot(t)
+    apply(s, frames.first)
+    const change = mutation(2, 1, 2, [9], [[1, rect(21)]])
+    assert.equal(stage(s, change), 0)
+    assert.equal(stage(s, mutation(3, 1, 2)), 3)
+    assert.equal(abort(s, 3), 2)
+    assert.equal(abort(s, 2), 0)
+    assert.equal(activate(s, 2), 2)
+    checkHits(s, 'first')
+    assert.equal(stage(s, mutation(4, 2, 2)), 2)
+    assert.equal(stage(s, version(change, 5), 0), 1)
+    assert.equal(stage(s, version(change, 5)), 2)
+    checkHits(s, 'first')
+    apply(s, mutation(6, 1, 3, [], [[2, rect(21)]]))
+    assert.equal(hit(s, 6, 15, 15), 21)
+    apply(s, mutation(7, 6, 2, [21]))
+    assert.equal(hit(s, 7, 15, 15), 9)
+    assert.equal(stage(s, mutation(8, 7, 3, [], [[0, rect(21)]])), 1)
+  })
+
+  test(name + ' | Mutation rejects malformed counts, duplicate edits and invalid geometry atomically', t => {
+    const s = slot(t)
+    apply(s, frames.first)
+    const ok = mutation(2, 1, 2)
+    const bad = [
+      edit(ok.subarray(0, 36), 8, 12), edit(ok, 32, 0xffffffff), edit(ok, 36, 0xffffffff),
+      edit(ok, 28, 0), edit(ok, 28, 3), mutation(2, 1, 1, [0]), mutation(2, 1, 1, [55]),
+      mutation(2, 1, 0, [7, 7]), mutation(2, 1, 2, [7], [[0, rect(7)]]),
+      mutation(2, 1, 2, [], [[1, rect(7)], [0, rect(9)]]),
+      mutation(2, 1, 2, [], [[0, rect(7)], [0, rect(9)]]),
+      mutation(2, 1, 2, [], [[0, rect(7)], [1, rect(7)]]),
+      mutation(2, 1, 4, [], [[0, rect(21)], [1, rect(21)]]),
+      mutation(2, 1, 2, [], [[2, rect(7)]]), mutation(2, 1, 2, [], [[0, rect(31)]]),
+      mutation(2, 1, 3, [], [[0, rect(0)]]), mutation(2, 1, 3, [], [[0, rect(7)]]),
+      mutation(2, 1, 2, [], [[0, rect(7, NaN)]]),
+      mutation(2, 1, 2, [], [[0, rect(7, 0, 0)]]),
+      mutation(2, 1, 2, [], [[0, rect(7, 0, 40, 2)]]),
+    ]
+    assert.equal(stage(s, edit(ok, 16, 20)), -2)
+    assert.equal(stage(s, edit(ok, 12, 42)), -2)
+    assert.equal(stage(s, edit(ok, 8, 15)), -1)
+    assert.equal(stage(s, edit(ok, 4, 0x10006)), -1)
+    assert.equal(stage(s, mutation(2, 1, 4097)), 3)
+    assert.equal(stage(s, mutation(3, 1, 0, Array(4097).fill(1))), 3)
+    let rev = 3
+    for (const msg of bad) {
+      assert.equal(stage(s, version(msg, ++rev)), 1, 'invalid message at revision ' + rev)
+      assert.equal(stage(s, version(ok, rev)), 2)
+      assert.equal(activate(s, rev), 2)
+      checkHits(s, 'first')
+    }
+    apply(s, mutation(++rev, 1, 2, [], [[0, rect(7, 60, 10)]]))
+    assert.equal(hit(s, rev, 66, 2), 7)
+  })
+
+  test(name + ' | Mutation fills the exact byte limit and respects permanent ID capacity', t => {
+    const s = slot(t)
+    apply(s, rectangles(1, 4096))
+    const puts = Array.from({ length: 4094 }, (_, i) => [i, rect(i < 6 ? 4097+i : i+1)])
+    const full = mutation(2, 1, 4096, [1, 2, 3, 4, 5, 6], puts)
+    assert.equal(full.length, limit)
+    apply(s, full)
+    assert.equal(hit(s, 2, 2, 2), 4096)
+    for (let i = 1; i <= 3; ++i) apply(s, rectangles(2+i, 4096, 1 + i*4096))
+    assert.equal(stage(s, mutation(6, 5, 4096, [16384], [[4095, rect(16385)]])), 3)
+    assert.equal(hit(s, 5, 2, 2), 16384)
+    apply(s, mutation(7, 5, 4096, [], [[4095, rect(16384, 60, 10)]]))
+    assert.equal(hit(s, 7, 2, 2), 16383)
+    assert.equal(hit(s, 7, 60, 2), 16384)
+  })
+
+  test(name + ' | seeded mutation stream matches full replacements through growth and reordering', t => {
+    const patch = slot(t), reference = slot(t, 41, 4)
+    let seed = 61479, next = 1, current = [], base = 1
+    function random(n) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      return Math.floor(seed * n / 2 ** 32)
+    }
+    apply(patch, rectangles(1, 0))
+    apply(reference, edit(rectangles(1, 0), 16, 4))
+    for (let rev = 2; rev <= 180; ++rev) {
+      const removed = [], fresh = [], unchanged = []
+      const change = id => rect(id, random(80), random(19)+1, random(2), random(0x100000000))
+      for (const record of current) {
+        const n = random(5), id = record.readUInt32LE()
+        if (n === 0) removed.push(id)
+        else if (n < 3) fresh.push(change(id))
+        else unchanged.push(record)
+      }
+      const inserts = random(14)
+      for (let i = 0; i < inserts; ++i) fresh.push(change(next++))
+      const final = unchanged.slice()
+      for (const record of fresh) final.splice(random(final.length+1), 0, record)
+      const puts = final.flatMap((record, i) => fresh.includes(record) ? [[i,record]] : [])
+      assert.equal(stage(patch, mutation(rev, base, final.length, removed, puts)), 0)
+      if (rev % 7 === 0) {
+        assert.equal(abort(patch, rev), 0)
+      } else {
+        assert.equal(activate(patch, rev), 0)
+        const snapshot = edit(rectangles(rev, final.length), 16, 4)
+        final.forEach((record, i) => record.copy(snapshot, 44 + 28*i))
+        apply(reference, snapshot)
+        current = final
+        base = rev
+      }
+      for (let x = 0; x < 80; ++x)
+        assert.equal(hit(patch, base, x, 12), hit(reference, base, x, 12), 'revision ' + rev + ' x=' + x)
+    }
   })
 }
