@@ -77,4 +77,4 @@ export default function Search() {
 ## 验证
 
 - `npm run test:worker` 验证五个应用的 HTTP 和离线手机模式、启动回退、输入及图像交付故障，要求已经构建 Web 版本。[交互测试](../runtime/tests/browser-host/worker.mjs) · [交付与恢复测试](../runtime/tests/browser-host/worker-lifecycle.mjs)
-- `npm run async:demo` 构建[离线对照实验](../benchmarks/async-render/build/index.html)。[四组 A/B 与三轮 transition 实验](../benchmarks/async-render/README.md)分别记录外层页面响应与 Nuo 内部更新。数据来自合成负载，动画回调次数并不代表 GPU 实际显示帧数。
+- `npm run async:demo` 构建[离线对照实验](../benchmarks/async-render/build/index.html)与[紧急更新演示](../benchmarks/async-render/build/transition.html)。[四组 A/B 与三轮 transition 实验](../benchmarks/async-render/README.md)分别记录外层页面响应与 Nuo 内部更新。数据来自合成负载，动画回调次数并不代表 GPU 实际显示帧数。

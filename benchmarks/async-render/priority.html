@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuo · Worker 内的紧急更新</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f2f5f8;color:#152942;margin:0;font:16px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif}
+main{max-width:920px;width:92%;margin:0 auto 30px}
+nav,.head,.item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:20px 0;border-bottom:1px solid #ccd8e2;color:#057262}
+a{color:#067467;text-decoration:none;font-size:14px}
+h1{font-size:clamp(26px,4vw,36px);margin:32px 0 4px;letter-spacing:-1px}
+p{margin:0 0 22px;color:#48607a;font-size:15px}
+button{border:0;background:#076e60;color:white;padding:11px 19px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.box{background:white;border-radius:16px;border:1px solid #d6e1ea;padding:22px 24px;margin:18px 0}
+.item{border-top:1px solid #e9eef4;padding:19px 0}
+.item:first-child{border:0}
+.item span{display:inline-block;border-radius:7px;background:#e4eaf0;color:#455a72;font:600 14px Consolas,monospace;padding:7px;margin-right:12px}
+.done span{background:#d7f6eb;color:#026d58}
+.item output{font:600 19px Consolas,monospace}
+#readout{padding:14px 18px;background:#ecf6f2;border-radius:10px;color:#11664f}
+pre{padding:20px 24px;background:#16273b;color:#f4f8ff;border-radius:12px;overflow:auto;font:15px/1.7 Consolas,monospace}
+pre b{color:#79dfbf}
+small{color:#536981;display:block}
+iframe{position:absolute;left:-10000px;top:0;width:600px;height:320px;border:0}
+@media(max-width:520px){.box{padding:12px}.item{padding:12px 0;gap:5px}.item output{font-size:16px}.item span{margin-right:6px}pre{font-size:13px}}
+</style>
+<main>
+<nav><b>Nuo　/　应用内更新</b><a href="index.html">← 主线程与 Worker 对照</a></nav>
+<h1>长列表还在计算，点击能先显示吗？</h1>
+<p>在同一个 Worker 里启动 1,000 个组件的低优先级更新。120 毫秒后，页面会向同一应用发出一次紧急点击。</p>
+<div class="head"><strong id="state" role="status">正在加载…</strong><button id="run" disabled>运行演示</button></div>
+<div class="box">
+  <div class="item" id="start"><b><span>01</span>启动长列表</b><output>—</output></div>
+  <div class="item" id="click"><b><span>02</span>发出紧急点击</b><output>—</output></div>
+  <div class="item" id="urgent"><b><span>03</span>紧急结果提交到 DOM</b><output>—</output></div>
+  <div class="item" id="end"><b><span>04</span>长列表提交到 DOM</b><output>—</output></div>
+  <div id="readout" aria-live="polite">点击运行，观察两次提交的先后顺序。</div>
+</div>
+<pre><b>startTransition</b>(() =&gt; setSlow(1))
+setFast(1)  // 紧急点击的处理逻辑</pre>
+<small>运行的是同一份 Nuo 测试应用。每个子组件执行约 1 ms 的人工计算。这里使用程序触发的点击和页面观察到的 DOM 更新时刻，不测物理输入或屏幕显示延迟。请保持页面在前台。</small>
+<div id="stage"></div>
+</main>
+<script type="application/json" id="frame">__FRAME__</script>
+<script>
+const el=id=>document.getElementById(id)
+const src=JSON.parse(el('frame').textContent)
+el('frame').remove()
+let close=()=>{}
+function open(run) {
+  close()
+  const iframe=document.createElement('iframe')
+  iframe.tabIndex=-1
+  iframe.setAttribute('aria-hidden','true')
+  const button=el('run'),label=el('state'),note=el('readout')
+  let observer,timer,finished=false,zero,clicked,urgent
+  button.disabled=true
+  label.textContent='正在准备 Worker…'
+  for(const row of document.querySelectorAll('.item')){
+    row.classList.remove('done')
+    row.querySelector('output').textContent='—'
+  }
+  const stamp=(name,t)=>{
+    el(name).classList.add('done')
+    el(name).querySelector('output').textContent='+'+(t-zero).toFixed(1)+' ms'
+  }
+  const watchdog=setTimeout(()=>finish('未完成','启动或更新超时，请重试。'),15000)
+  close=()=>{clearTimeout(timer);clearTimeout(watchdog);observer?.disconnect();iframe.remove()}
+  function finish(state,text){
+    if(finished)return
+    finished=true
+    label.textContent=state
+    note.textContent=text
+    button.textContent='重新运行'
+    button.disabled=false
+    close()
+  }
+  iframe.onload=()=>{
+    const doc=iframe.contentDocument,control=id=>doc.querySelector('[data-testid="'+id+'"]')
+    const update=()=>{
+      if(finished)return
+      if(doc.querySelector('#failure:not([hidden])'))return finish('启动失败',doc.getElementById('failure').textContent)
+      const status=control('status')?.textContent
+      if(!status)return
+      if(doc.querySelector('#app').dataset.render!=='worker')return finish('已回退','当前环境无法启动 Worker，本次排除。')
+      const time=performance.now()
+      if(!run){
+        label.textContent='Worker 已就绪'
+        button.disabled=false
+        clearTimeout(watchdog);observer.disconnect()
+        return
+      }
+      if(status==='0/0' && zero===undefined) {
+        zero=time
+        stamp('start',time)
+        label.textContent='列表计算中'
+        note.textContent='等待紧急点击…'
+        control('slow').click()
+        timer=setTimeout(()=>{
+          clicked=performance.now()
+          stamp('click',clicked)
+          control('urgent').click()
+        },120)
+      }else if(status==='0/1' && urgent===undefined){
+        urgent=time
+        stamp('urgent',time)
+        note.textContent='紧急结果已提交，列表仍在计算…'
+      }else if(status==='1/1'){
+        stamp('end',time)
+        if(!urgent)return finish('未观察到抢先提交','本轮没有观察到中间状态。请保持页面在前台重试。')
+        finish('紧急结果先提交','点击后 '+(urgent-clicked).toFixed(1)+' ms 观察到紧急结果，比长列表早 '+(time-urgent).toFixed(1)+' ms。')
+      }
+    }
+    observer=new MutationObserver(update)
+    observer.observe(doc.body,{subtree:true,childList:true,characterData:true,attributes:true})
+    update()
+  }
+  iframe.srcdoc=src
+  el('stage').append(iframe)
+}
+el('run').onclick=()=>open(true)
+open(false)
+</script></html>

@@ -8,6 +8,8 @@
 
 ## 自己试
 
+已有本地构建时，打开 [主线程与 Worker 对照](./build/index.html) 或 [Worker 内的紧急更新](./build/transition.html)。两个 HTML 文件都可以直接离线运行。第二个页面会向正在更新长列表的应用发出一次程序点击，实时显示中间提交与最后提交的顺序。[自动化验证](./transition.mjs)用浏览器输入代替程序点击，复用[同一份业务代码](./transition-app.mjs)。
+
 按[开发指南](../../runtime/README.md)准备好 Node、Zig 和 runtime 依赖。在仓库根目录执行以下命令。
 
 ~~~sh

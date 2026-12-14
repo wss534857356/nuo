@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
+import { business } from './transition-app.mjs'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const dist = '../../runtime/dist/counter/'
@@ -35,4 +36,9 @@ await mkdir('build',{recursive:true})
 await writeFile('build/app.js',app)
 await writeFile('build/index.html',html)
 await writeFile('build/manifest.json',JSON.stringify(manifest,null,2)+'\n')
+const priorityApp='('+business.toString()+')()'
+const priorityFrame=original.replace(previous,()=>'<script type="application/octet-stream" data-module="app.js">'+
+  escapeScript(priorityApp)+'</script>').replace('<script data-nuo-entry>','<script data-nuo-entry="worker">')
+const priorityPage=(await text('priority.html')).replace('__FRAME__',()=>JSON.stringify(priorityFrame).replaceAll('<','\\u003c'))
+await writeFile('build/transition.html',priorityPage)
 console.log('Self-contained build/index.html',Buffer.byteLength(html),'bytes',manifest)
