@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f5f2">
+<link rel="icon" href="data:,">
+<title>Nuo · 200 张卡片的计算与拖动</title>
+<style>
+:root{
+  font:15px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  color:#183d36; background:#f2f5f2; font-variant-numeric:tabular-nums;
+  --ink:#164e45; --muted:#506b65; --line:#d6e0dc
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+body{width:min(1496px,96%);margin:auto;padding-bottom:14px}
+header,.title,.counts,.caption,.handle{display:flex;align-items:center}
+header,.caption{justify-content:space-between;gap:10px}
+header{border-bottom:1px solid var(--line);height:68px}
+.title{gap:10px}
+.title strong{font-size:24px;letter-spacing:-.05em}
+h1{font-size:18px;margin-left:5px;padding-left:14px;border-left:1px solid #bccfc7}
+.counts{gap:10px;font-size:14px;color:var(--muted)}
+#switch{font-size:14px;color:var(--ink);border-bottom:1px solid #8eafa9;text-decoration:none}
+#status{padding:4px 11px;border-radius:18px;background:#dceee6;color:#0a614f;font-weight:600}
+main{
+  display:grid;grid-template-columns:minmax(0,1140px) 330px;column-gap:20px;
+  grid-template-areas:"board guide" "board controls" "board report";align-content:center;
+  min-height:min(calc(100vh - 82px),772px);min-height:min(calc(100dvh - 82px),772px);padding-top:14px
+}
+.guide,.controls,.report{background:white;padding:18px 20px;border:1px solid var(--line);min-width:0}
+.guide{grid-area:guide;border-radius:16px 16px 0 0}
+h2{font-size:17px;line-height:1.6;font-weight:600}
+.handle{display:inline-flex;gap:6px;background:var(--ink);color:white;border-radius:7px;padding:4px 9px;margin:0 2px;font-size:15px;white-space:nowrap}
+p{font-size:14px;color:var(--muted);margin-top:8px}
+.controls{grid-area:controls;border-block:0}
+.fields{display:grid;gap:15px}
+label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:14px}
+select{display:block;max-width:100%;width:100%;min-width:0;color:var(--ink);padding:8px 9px;
+  border:1px solid #a8bfb5;background:#f8fbf9;border-radius:9px;cursor:pointer;line-height:1.45;
+  font-family:inherit;font-size:15px;font-weight:600;min-height:42px}
+select:hover{border-color:#478775}
+select:focus-visible{outline:3px solid #278678;outline-offset:2px}
+#description{margin-top:13px;padding-left:10px;border-left:3px solid #e6ad56;min-height:3.1em}
+.report{grid-area:report;border-radius:0 0 16px 16px}
+.caption small{font-size:13px;color:var(--muted)}
+table{border-collapse:separate;border-spacing:0;width:100%;margin-top:10px;table-layout:fixed;font-size:14px}
+th,td{text-align:right;padding:7px 6px;font-weight:400}
+th:first-child{width:27%;text-align:left}
+th:nth-child(3),td:nth-child(3){font-weight:700}
+thead{font-size:13px;color:var(--muted)}
+tbody th{font-weight:600}
+tbody tr[aria-current=true]{background:#e3f3eb;color:#085946}
+tbody tr[aria-current=true]>:first-child{border-radius:6px 0 0 6px;box-shadow:inset 3px 0 #13816b;padding-left:9px}
+tbody tr[aria-current=true]>:last-child{border-radius:0 6px 6px 0}
+.report p{font-size:13px;line-height:1.6}
+#comparison{padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
+#stage{
+  grid-area:board;align-self:center;position:relative;overflow:hidden;width:100%;min-width:0;aspect-ratio:1140/740;
+  max-height:calc(100vh - 104px);max-height:calc(100dvh - 104px)
+}
+#stage iframe{
+  display:block;position:absolute;left:50%;top:50%;border:none;width:1140px;height:740px;transform-origin:0 0;
+  background:white;border-radius:15px;box-shadow:0 0 0 1px #cfdbd4,0 5px 20px #143e3409
+}
+#message{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:92%;
+  font-size:14px;background:#173f38;color:white;border-radius:8px;padding:10px 14px;pointer-events:none}
+#compute{width:min(820px,96%);margin:clamp(18px,7vh,80px) auto}
+#compute h2{font-size:clamp(21px,3vw,32px);line-height:1.3;letter-spacing:-.025em}
+#compute p{font-size:15px}
+#chart{background:white;border:1px solid var(--line);border-radius:18px;margin:24px 0 18px;padding:clamp(16px,4vw,32px)}
+#chart h3{font-size:16px;margin:0;font-weight:600}
+#chart output{font-size:clamp(19px,3vw,30px);font-weight:650;white-space:nowrap}
+#chart article+article{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+#chart p{font-size:14px}
+.track{height:14px;margin:10px 0 12px;border-radius:6px;overflow:hidden;background:#ecf1ee}
+.track i{display:block;height:100%;background:#d68a32;border-radius:inherit}
+#parts i{background:#127565}
+#parts output{color:#127565}
+#chart button{background:var(--ink);color:white;border:none;border-radius:9px;font-weight:600;
+  font-family:inherit;font-size:15px;padding:11px 18px;cursor:pointer;flex-shrink:0}
+#chart button:disabled{opacity:.6;cursor:wait}
+#chart footer{margin-top:28px;flex-wrap:wrap}
+#run-note{color:var(--muted);font-size:14px}
+#probe{position:fixed;inset:0;width:840px;height:540px;pointer-events:none;opacity:0;border:none}
+@media(min-width:940px) and (max-height:710px){
+  header{height:52px}main{min-height:calc(100dvh - 66px);padding-top:8px}
+  #stage{max-height:calc(100dvh - 82px)}
+  .guide,.controls,.report{padding:12px 16px}
+  .fields{gap:9px}
+}
+@media(max-width:939px){
+  body{width:min(94%,790px)}
+  header{height:56px}.title strong{font-size:20px}h1{font-size:16px}
+  main{grid-template-columns:minmax(0,1fr);grid-template-areas:"guide" "controls" "board" "report";padding-top:12px}
+  .guide,.controls,.report{padding:12px 15px}
+  .guide{border-bottom:0;padding-bottom:0}
+  .controls{border-bottom:1px solid var(--line);border-radius:0 0 13px 13px}
+  .fields{grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:10px}
+  .report{border-radius:13px}
+  #stage{max-height:none;margin:12px 0}
+  #description{min-height:0;margin-top:10px}
+  p{margin-top:5px}
+}
+@media(max-width:600px){
+  header{height:52px}
+  .title{gap:6px}.title svg{width:21px}
+  .title strong{font-size:18px}
+  h1{font-size:14px;margin-left:1px;padding-left:8px}
+  .counts>span:first-child{display:none}
+  #status{font-size:11px;padding:3px 7px}
+  .guide,.controls,.report{padding-inline:12px}
+  h2{font-size:16px}
+  .handle{font-size:14px;padding:3px 7px}
+  p,label,.report p{font-size:13px}
+  select{font-size:14px;padding-inline:5px}
+}
+@media(max-width:370px){
+  #chart article .caption{flex-wrap:wrap;gap:4px}
+  .title svg{display:none}
+  .title strong{font-size:16px}
+  h1{font-size:13px;padding-left:6px}
+  .fields{gap:7px}
+  select{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true">
+      <path fill="#91d2b4" d="M0 6 19 0v20L0 26Z"/>
+      <path fill="#164e45" d="m6 2 20 6v20L6 22Z"/>
+      <path fill="#ffb564" d="m15 5 11 3v10Z"/>
+    </svg>
+    <strong>Nuo</strong>
+    <h1>200 张卡片</h1>
+  </div>
+  <div class="counts"><span id="visible">初始可见 15 张</span><span id="status" role="status">正在载入</span><a href="#compute" id="switch">计算中点选 →</a></div>
+</header>
+<section id="compute" hidden>
+  <h2>正在重算 200 张卡片，点一下要等多久？</h2>
+    <p>每张卡模拟 1 毫秒计算。请求重算约 60 毫秒后，程序会点一次「选中」。两组都用 Worker 和 React 的 startTransition，区别在于计算放在哪里。</p>
+  <div id="chart">
+    <article id="batch">
+      <div class="caption"><h3>父组件一次算完 200 张</h3><output></output></div>
+      <div class="track"><i></i></div><p></p>
+    </article>
+    <article id="parts">
+      <div class="caption"><h3>每个卡片组件只算自己</h3><output></output></div>
+      <div class="track"><i></i></div><p></p>
+    </article>
+    <footer class="caption"><span id="run-note" role="status"></span><button type="button" id="rerun">在本机试一次</button></footer>
+  </div>
+  <p><strong>条越短，选中反馈越快。</strong>计时从点选到网页上的选中状态更新为止。选中后，剩余计算会继续，有些卡片还会重算。</p>
+  <p>如果拖动一张卡时其他卡片没有变化，可以跳过它们的计算。<a href="#drag">试试白板局部拖动</a></p>
+</section>
+<main id="drag">
+  <section class="guide">
+    <h2>按住中间的 <span class="handle"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3 1 7l4 4m8-8 4 4-4 4M1 7h16"/></svg>产品方案</span></h2>
+    <p>抓住卡片文字，快速左右来回拖。先只换线程，看看卡片能否跟上指针，再试局部拖动。切换选项会复位。</p>
+  </section>
+  <section class="controls" aria-label="对照设置">
+    <div class="fields">
+      <label for="engine">1　运行线程
+        <select id="engine">
+          <option value="main" selected>主线程</option>
+          <option value="worker">Worker</option>
+        </select>
+      </label>
+      <label for="mode">2　拖动方式
+        <select id="mode">
+          <option value="full" selected>每步更新整板</option>
+          <option value="local">局部拖动</option>
+          <option value="culled">局部 + 只渲染可见卡片</option>
+        </select>
+      </label>
+    </div>
+    <p id="description"></p>
+  </section>
+  <section id="stage" aria-label="可拖动的流程白板" aria-busy="true"></section>
+  <section class="report" aria-labelledby="measure">
+    <div class="caption"><h2 id="measure">参考实测</h2><small>中位数 · 毫秒</small></div>
+    <table aria-label="当前拖动方式下两种线程的用时">
+      <thead><tr><th>线程</th><th>按下</th><th>移动一步</th><th>松开</th></tr></thead>
+      <tbody>
+        <tr data-engine="main"><th scope="row">主线程</th><td data-phase="down"></td><td data-phase="move"></td><td data-phase="up"></td></tr>
+        <tr data-engine="worker"><th scope="row">Worker</th><td data-phase="down"></td><td data-phase="move"></td><td data-phase="up"></td></tr>
+      </tbody>
+    </table>
+    <p>绿色行是当前选择。数字来自预先测试，计到卡片位置更新为止，不含屏幕绘制。</p>
+    <p id="comparison"></p>
+  </section>
+</main>
+<script type="application/json" id="payload">__CARD_PAYLOAD__</script>
+<script>
+(() => {
+  const get = id => document.getElementById(id)
+  const data = JSON.parse(get('payload').textContent)
+  const engine = get('engine'), mode = get('mode'), stage = get('stage')
+  const description = {
+    full: '200 张卡片都在页面里。每移动一步，都要重新计算整块白板的布局。',
+    local: '200 张卡片都在页面里。移动时只更新这张卡片和连线，按下与松开仍会更新整板。',
+    culled: '保留 200 张卡片的数据，只为可见的 15 张创建界面，移动时只更新当前卡片和连线。'
+  }
+  let frame, poll
+  function fit() {
+    if (!frame) return
+    const k = Math.min(stage.clientWidth / 1140, stage.clientHeight / 740, 1)
+    frame.style.transform = 'scale(' + k + ') translate(-50%,-50%)'
+  }
+  function showResults() {
+    for (const row of document.querySelectorAll('tr[data-engine]')) {
+      const key = row.dataset.engine
+      row.setAttribute('aria-current', String(engine.value === key))
+      const values = data.results?.[key]?.[mode.value]
+      for (const cell of row.querySelectorAll('[data-phase]')) {
+        const n = values?.[cell.dataset.phase]
+        cell.textContent = Number.isFinite(n) ? (n > 0 && n < .01 ? '<0.01' : n.toFixed(2)) : '—'
+      }
+    }
+    get('description').textContent = description[mode.value]
+    const {full,local}=data.all[engine.value]
+    get('comparison').textContent = '换到 200 张同时可见的大画布，在' +
+      (engine.value==='main'?'主线程':' Worker ') + '上，移动一步从整板更新的 ' +
+      full.move.toFixed(1) + ' 毫秒降到局部拖动的 ' + local.move.toFixed(1) + ' 毫秒。'
+  }
+  function switchBoard() {
+    clearTimeout(poll)
+    showResults()
+    const thread = engine.value, detail = mode.value
+    const current = frame = document.createElement('iframe')
+    current.title = '流程白板 · ' + engine.selectedOptions[0].text + ' · ' + mode.selectedOptions[0].text
+    const message = document.createElement('div')
+    message.id = 'message'
+    message.textContent = '正在载入白板…'
+    get('status').textContent = '正在载入'
+    stage.dataset.engine = thread
+    stage.dataset.mode = detail
+    stage.dataset.ready = 'false'
+    stage.setAttribute('aria-busy', 'true')
+    const expected = detail === 'culled' ? 15 : 200
+    function ready(remaining) {
+      if (frame !== current) return
+      const doc = current.contentDocument
+      const count = doc?.querySelectorAll('[data-testid^="card-"]').length
+      const app = doc?.querySelector('#app[data-ready=true]')
+      if (app && app.dataset.render !== thread) {
+        stage.setAttribute('aria-busy','false')
+        get('status').textContent = '线程不可用'
+        message.textContent = '未能启动所选线程，请切换选项或用新版 Edge 打开。'
+      } else if (app && count === expected && doc.querySelector('[data-testid="card-c"]')) {
+        message.remove()
+        stage.dataset.ready = 'true'
+        stage.setAttribute('aria-busy','false')
+        get('status').textContent = '已挂载 ' + count + ' 张'
+      } else if (!remaining || doc?.querySelector('#failure:not([hidden])')) {
+        stage.setAttribute('aria-busy','false')
+        get('status').textContent = '载入失败'
+        message.textContent = '未能打开白板，请切换选项重试。'
+      } else poll = setTimeout(() => ready(remaining-1),100)
+    }
+    const safeApp = data.apps[detail].replace(/<\/script/gi,'<\\/script')
+    current.srcdoc = data.template.replaceAll('__ENGINE__', () => thread).replace('__CARD_APP__', () => safeApp)
+    stage.replaceChildren(current,message)
+    fit()
+    ready(150)
+  }
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(stage)
+  window.addEventListener('resize',fit)
+  engine.onchange = mode.onchange = switchBoard
+  engine.value = 'main'
+  mode.value = 'full'
+  function renderTimes(rows, label){
+    const median = a => {
+      a.sort((a,b)=>a-b)
+      return (a[(a.length-1)>>1]+a[a.length>>1])/2
+    }
+    const groups = [false,true].map(split=>rows.filter(r=>r.split===split))
+    const times = groups.map(g=>median(g.map(r=>r.ms)))
+    for (const [i,id] of ['batch','parts'].entries()){
+      const section=get(id)
+      const counts=groups[i].map(r=>r.work)
+      const lo=Math.min(...counts), hi=Math.max(...counts)
+      const span=lo===hi?lo:lo+'–'+hi
+      section.querySelector('output').textContent=times[i].toFixed(1)+' 毫秒'
+      section.querySelector('i').style.width=100*times[i]/Math.max(...times)+'%'
+      section.querySelector('p').textContent='处理选中操作时，已经计算了 '+span+' 张卡片。'
+    }
+    get('run-note').textContent=label
+  }
+  const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms))
+  async function probe(split){
+    const el=document.createElement('iframe')
+    el.id='probe'
+    el.tabIndex=-1
+    el.setAttribute('aria-hidden','true')
+    const app='('+data.calculate+')('+split+')'
+    el.srcdoc=data.template.replace('__ENGINE__','worker').replace('__CARD_APP__',()=>app)
+    document.body.append(el)
+    try{
+      const until=performance.now()+10000
+      while(!el.contentDocument.querySelector('#app[data-ready=true]')){
+        if(performance.now()>until)throw Error('计算页面启动超时')
+        await sleep(20)
+      }
+      const doc=el.contentDocument
+      if(doc.getElementById('app').dataset.render!=='worker')throw Error('浏览器未启用 Worker')
+      const q=id=>doc.querySelector('[data-testid='+id+']')
+      const observed=new Promise((resolve,reject)=>{
+        let feedback
+        const observer=new MutationObserver(()=>{
+          const status=q('status').textContent
+          if(!status.endsWith('/1'))return
+          const trace=JSON.parse(q('trace').textContent)
+          feedback??={split,ms:performance.now()-sent,work:trace.count}
+          if(status!=='1/1')return
+          observer.disconnect()
+          clearTimeout(timer)
+          const stamp=performance.timeOrigin+sent
+          if(!trace.first || stamp<=trace.first || stamp>=trace.last)reject(Error('点选没有落在计算期间，请重试'))
+          else resolve(feedback)
+        })
+        observer.observe(doc.getElementById('app'),{subtree:true,childList:true,characterData:true})
+        const timer=setTimeout(()=>{observer.disconnect();reject(Error('计算超时，请重试'))},8000)
+      })
+      q('batch').click()
+      await sleep(60)
+      const sent=performance.now()
+      q('pick').click()
+      return await observed
+    }finally{el.remove()}
+  }
+  renderTimes(data.timing,'参考实测 · 每组 4 次点选的中位数')
+  get('rerun').onclick=async()=>{
+    get('rerun').disabled=true
+    try{
+      get('run-note').textContent='正在测试整批计算…'
+      const batch=await probe(false)
+      get('run-note').textContent='正在测试分卡计算…'
+      const parts=await probe(true)
+      renderTimes([batch,parts],'本机实测 · 每组 1 次自动点选')
+    }catch(e){get('run-note').textContent=e.message+'。图中保留上次结果。'}
+    finally{get('rerun').disabled=false}
+  }
+  function route(){
+    const compute=location.hash!=='#drag'
+    get('compute').hidden=!compute
+    get('drag').hidden=get('visible').hidden=get('status').hidden=compute
+    get('switch').href=compute?'#drag':'#compute'
+    get('switch').textContent=compute?'白板拖动 →':'计算中点选 →'
+    if(compute){
+      clearTimeout(poll)
+      stage.replaceChildren()
+      frame=null
+    }else switchBoard()
+    window.scrollTo(0,0)
+  }
+  window.addEventListener('hashchange',route)
+  route()
+})()
+</script>
+</body>
+</html>
