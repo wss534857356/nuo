@@ -1,0 +1,321 @@
+{
+  "started": "2026-12-14T06:49:45.496Z",
+  "browser": "159.0.4402.55",
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "node": "v24.9.0",
+  "os": "10.0.26300",
+  "desktop": {
+    "width": 1140,
+    "height": 740
+  },
+  "portrait": {
+    "width": 390,
+    "height": 844
+  },
+  "steps": 60,
+  "pairs": 4,
+  "origin": {
+    "x": 583,
+    "y": 369
+  },
+  "trajectory": [
+    [
+      584,
+      374
+    ],
+    [
+      585,
+      379
+    ],
+    [
+      586,
+      383
+    ],
+    [
+      587,
+      388
+    ],
+    [
+      588,
+      392
+    ],
+    [
+      589,
+      396
+    ],
+    [
+      590,
+      400
+    ],
+    [
+      591,
+      403
+    ],
+    [
+      592,
+      406
+    ],
+    [
+      593,
+      409
+    ],
+    [
+      594,
+      411
+    ],
+    [
+      595,
+      413
+    ],
+    [
+      596,
+      414
+    ],
+    [
+      597,
+      415
+    ],
+    [
+      598,
+      415
+    ],
+    [
+      599,
+      415
+    ],
+    [
+      600,
+      414
+    ],
+    [
+      601,
+      413
+    ],
+    [
+      602,
+      411
+    ],
+    [
+      603,
+      409
+    ],
+    [
+      604,
+      406
+    ],
+    [
+      605,
+      403
+    ],
+    [
+      606,
+      400
+    ],
+    [
+      607,
+      396
+    ],
+    [
+      608,
+      392
+    ],
+    [
+      609,
+      388
+    ],
+    [
+      610,
+      383
+    ],
+    [
+      611,
+      379
+    ],
+    [
+      612,
+      374
+    ],
+    [
+      613,
+      369
+    ],
+    [
+      614,
+      364
+    ],
+    [
+      615,
+      359
+    ],
+    [
+      616,
+      355
+    ],
+    [
+      617,
+      350
+    ],
+    [
+      618,
+      346
+    ],
+    [
+      619,
+      342
+    ],
+    [
+      620,
+      338
+    ],
+    [
+      621,
+      335
+    ],
+    [
+      622,
+      332
+    ],
+    [
+      623,
+      329
+    ],
+    [
+      624,
+      327
+    ],
+    [
+      625,
+      325
+    ],
+    [
+      626,
+      324
+    ],
+    [
+      627,
+      323
+    ],
+    [
+      628,
+      323
+    ],
+    [
+      629,
+      323
+    ],
+    [
+      630,
+      324
+    ],
+    [
+      631,
+      325
+    ],
+    [
+      632,
+      327
+    ],
+    [
+      633,
+      329
+    ],
+    [
+      634,
+      332
+    ],
+    [
+      635,
+      335
+    ],
+    [
+      636,
+      338
+    ],
+    [
+      637,
+      342
+    ],
+    [
+      638,
+      346
+    ],
+    [
+      639,
+      350
+    ],
+    [
+      640,
+      355
+    ],
+    [
+      641,
+      359
+    ],
+    [
+      642,
+      364
+    ],
+    [
+      643,
+      369
+    ]
+  ],
+  "oracle": "234a80a956b34149ab9bf63880ce40f4b43504621f2320f215adccb34c6a0021",
+  "builds": {
+    "before": {
+      "manifest": {
+        "index.html": "4d227de993c459d2b66030549baa728859a75e8f9c3af70b5d72a14c182819d0",
+        "host.js": "4d74d4fe26bb9e605f94914846502e9bd06611a443ba58ce9bb7f01a4e695e68",
+        "app.js": "d3ea98e492c9a6ec58a4467850e868e284097f2c5c8523102de5b1914bcb2a11",
+        "scene.wasm": "94f1ddd9fa924efc9ff7bfa124a8c166af63b20d22624ef4f59b814556f6ccac",
+        "style.css": "a1b1f95b87a0dfa0e3cea353ff973b455df9fbfa3fdd40ef37743054492e69dc",
+        "assets/mark.png": "946f67ddaacd15a57c1a1a97a8cbd55c5b54a432ccb40cfd8cbed7febd45aaca"
+      },
+      "symbols": [
+        "memory",
+        "rsc_version",
+        "rsc_capabilities",
+        "rsc_create",
+        "rsc_destroy",
+        "rsc_input",
+        "rsc_stage",
+        "rsc_activate",
+        "rsc_abort",
+        "rsc_hit",
+        "pui_input",
+        "pui_output",
+        "pui_layout"
+      ]
+    },
+    "after": {
+      "manifest": {
+        "index.html": "4d227de993c459d2b66030549baa728859a75e8f9c3af70b5d72a14c182819d0",
+        "host.js": "df4118c4b224b423341b5fef68fb0b81a39dba4650a0859a418289cf2d5558e3",
+        "app.js": "71489a4ee87060e491a61275d26767711b6abd1956764a034070d35b44f2aaf2",
+        "scene.wasm": "cb421799be2de4034af40246b9afcfd9c5f01d9b5f1f5f815e5cab4a6165e500",
+        "style.css": "a1b1f95b87a0dfa0e3cea353ff973b455df9fbfa3fdd40ef37743054492e69dc",
+        "assets/mark.png": "946f67ddaacd15a57c1a1a97a8cbd55c5b54a432ccb40cfd8cbed7febd45aaca"
+      },
+      "symbols": [
+        "memory",
+        "rsc_version",
+        "rsc_capabilities",
+        "rsc_create",
+        "rsc_destroy",
+        "rsc_input",
+        "rsc_stage",
+        "rsc_activate",
+        "rsc_abort",
+        "rsc_hit",
+        "pui_input",
+        "pui_output",
+        "pui_layout",
+        "pdg_input",
+        "pdg_output",
+        "pdg_end",
+        "pdg_begin",
+        "pdg_move"
+      ]
+    }
+  }
+}

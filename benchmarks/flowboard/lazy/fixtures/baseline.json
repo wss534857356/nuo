@@ -1,0 +1,46 @@
+{
+  "source": "runtime/dist/flowboard/web",
+  "frozen": "2026-12-14T13:52:18+08:00",
+  "files": {
+    "app.js": {
+      "sha256": "d3ea98e492c9a6ec58a4467850e868e284097f2c5c8523102de5b1914bcb2a11",
+      "bytes": 9964
+    },
+    "app.json": {
+      "sha256": "0dfdb034183bcf1de52db573db18e4c187a88c67c8ec1e705410cc4f536710ce",
+      "bytes": 167
+    },
+    "canvaskit.js": {
+      "sha256": "443777592179808354031cf411d8d43cac9f6b98d1227123c5c22d401b0fbf7f",
+      "bytes": 120877
+    },
+    "canvaskit.wasm": {
+      "sha256": "25ebed8e60158c5854f8dc807b936daca21354f8bfb6a2231266b0a93812f301",
+      "bytes": 7317345
+    },
+    "host.js": {
+      "sha256": "5c309e53c919701fcff775f3f74337fb5118f7c5915a7a20e5394c773f33eb09",
+      "bytes": 181229
+    },
+    "index.html": {
+      "sha256": "25416610c63a4f79a868f7c3706210689007774fe97b79c7c9dfdbe76f5765b9",
+      "bytes": 1808
+    },
+    "scene.wasm": {
+      "sha256": "94f1ddd9fa924efc9ff7bfa124a8c166af63b20d22624ef4f59b814556f6ccac",
+      "bytes": 7112
+    },
+    "style.css": {
+      "sha256": "a1b1f95b87a0dfa0e3cea353ff973b455df9fbfa3fdd40ef37743054492e69dc",
+      "bytes": 3465
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "sha256": "23f8b3847cdb330d5ca87efbdcc4dce196f911421c21b6cde44a887b55b4448b",
+      "bytes": 2966
+    },
+    "assets/mark.png": {
+      "sha256": "946f67ddaacd15a57c1a1a97a8cbd55c5b54a432ccb40cfd8cbed7febd45aaca",
+      "bytes": 989
+    }
+  }
+}

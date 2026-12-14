@@ -1,0 +1,55 @@
+* { box-sizing: border-box }
+html, body, #app { margin: 0; height: 100%; width: 100% }
+body, #app { height: 100dvh }
+body { font: 16px "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif }
+#app, .ui-modal { position: relative; overflow: hidden; isolation: isolate }
+.ui-modal {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0; background: transparent;
+  max-width: none; max-height: none; overflow: auto
+}
+.ui-modal::backdrop { background: transparent }
+.ui-node { position: absolute; overflow: hidden; margin: 0; padding: 0; white-space: pre }
+.ui-node:is([data-kind=box], [data-kind=image], [data-kind=text], [data-kind=path]) { pointer-events: none }
+.ui-node[data-kind=path], .ui-node[data-kind=path] > svg { overflow: visible }
+.ui-node[data-kind=path] > svg { display: block; width: 100%; height: 100% }
+.ui-node[data-kind=drag] { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.ui-node[data-kind=drag][aria-disabled=true] { pointer-events: none }
+.ui-node[data-kind=image] { object-fit: fill }
+button, input { font: inherit; color: inherit; border: none; margin: 0; background: transparent }
+button { padding: 0; cursor: pointer; touch-action: manipulation; user-select: none }
+button.ui-node { display: flex; gap: 8px; align-items: center; line-height: 1 }
+button.ui-node > :is(img, svg) { flex-shrink: 0 }
+button.ui-node > span { text-overflow: ellipsis; overflow: hidden }
+button.ui-node:not(:disabled):hover { filter: brightness(.96) }
+button.ui-node:not(:disabled):active { filter: brightness(.9); translate: 0 1px }
+button:disabled { cursor: default }
+input.ui-node { min-width: 0; appearance: textfield }
+input.ui-node::-webkit-inner-spin-button, input.ui-node::-webkit-outer-spin-button { appearance: none }
+.ui-node::placeholder { color: inherit; opacity: .62 }
+:is(button, input):focus-visible {
+  outline: 2px solid #167a82; outline-offset: 2px; box-shadow: 0 0 0 2px white
+}
+.ui-node[data-kind=scene] { touch-action: manipulation; user-select: none; isolation: isolate; pointer-events: none }
+.ui-node[data-kind=scene][data-interactive=true], .ui-retry { pointer-events: auto }
+.ui-node > canvas, .ui-node > [data-node] { position: absolute; pointer-events: none }
+.ui-node > [data-node] {
+  overflow: hidden; line-height: 1; font-weight: 600; display: flex;
+  justify-content: end; align-items: end
+}
+.ui-node > button[data-node]:enabled { pointer-events: auto }
+.ui-node > button[data-node]:focus-visible {
+  outline: 3px solid #133836; outline-offset: -6px; box-shadow: inset 0 0 0 7px white
+}
+#loading:not([hidden]), #failure:not([hidden]) {
+  position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center;
+  gap: 16px; padding: 24px; color: #2b4245; background: #fafaf6; overflow-wrap: anywhere
+}
+.ui-notice, .ui-audio, .ui-retry {
+  position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); top: 10px; padding: 9px 16px;
+  max-width: 92vw; white-space: normal; overflow-wrap: anywhere;
+  background: #193d42; color: white; border-radius: 10px; font: 14px/1.45 system-ui,sans-serif
+}
+.ui-notice { top: auto; bottom: 12px }
+.ui-retry { position: absolute; width: max-content; top: 50%; transform: translate(-50%, -50%); max-width: 100% }
+.ui-retry button, .ui-notice button { margin-inline-start: 12px; text-decoration: underline }
+#failure button { padding: 10px 22px; color: white; background: #193d42; border-radius: 8px }

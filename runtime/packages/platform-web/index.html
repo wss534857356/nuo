@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Paper</title>
+  <!-- styles -->
+</head>
+<body>
+  <main id="app"></main>
+  <div id="loading" role="status">正在载入…</div>
+  <div id="failure" role="alert" hidden>
+    <strong>无法启动应用</strong>
+    <span></span>
+    <button type="button">重试</button>
+  </div>
+  <script>
+    (() => {
+      const failure = document.getElementById('failure')
+      const loading = document.getElementById('loading')
+      const root = document.getElementById('app')
+      const timer = setTimeout(() => fail('载入超时，请稍后重试'), 30000)
+      function fail(error) {
+        clearTimeout(timer)
+        loading.hidden = true
+        failure.querySelector('span').textContent = String(error)
+        failure.hidden = false
+      }
+      globalThis.paperFail = fail
+      failure.querySelector('button').onclick = () => location.reload()
+      new MutationObserver((_, observer) => {
+        if (root.dataset.ready !== 'true') return
+        observer.disconnect()
+        clearTimeout(timer)
+        loading.hidden = failure.hidden = true
+      }).observe(root, {attributes: true, attributeFilter: ['data-ready']})
+      window.addEventListener('error', e => {
+        if (e.target instanceof HTMLScriptElement && !e.target.dataset.deferred) fail('无法加载脚本 ' + e.target.src)
+        else if (e.message && !root.dataset.ready) fail(e.message)
+      }, true)
+      window.addEventListener('unhandledrejection', e => {
+        if (!root.dataset.ready) fail(e.reason)
+      })
+    })()
+  </script>
+  <!-- scripts -->
+</body>
+</html>

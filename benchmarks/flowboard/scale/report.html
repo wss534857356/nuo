@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper · 白板与渲染性能实测</title>
+<style>
+:root{--ink:#183630;--sub:#506660;--line:#d7e0dc;--accent:#126759;--paper:#f4f6f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.62 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1080px,94%);margin:auto;padding:30px 0 64px}
+h1,h2,p{margin:0} h1{font-size:clamp(26px,4vw,41px);line-height:1.24;letter-spacing:-.035em;margin:22px 0 10px}
+h2{font-size:22px;letter-spacing:-.02em;margin:0 0 7px}
+p{color:var(--sub);max-width:88ch}
+header,.filters,.legend,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #cedad4;padding-bottom:15px;font:650 13px/1.6 Consolas,monospace;letter-spacing:.08em}
+header span:first-child{color:var(--accent)}
+button,select{font:inherit;color:inherit;border:1px solid #c3d1ca;background:white;cursor:pointer;border-radius:8px;font-size:14px;min-height:40px;padding:7px 15px}
+button[aria-selected=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover{border-color:#127764}button:focus-visible,select:focus-visible{outline:3px solid #e8903b;outline-offset:3px}
+nav{margin:28px 0 14px;gap:7px}
+section,details{border:1px solid var(--line);border-radius:14px;background:white;padding:clamp(16px,3.2vw,32px);margin-bottom:16px}
+details{padding-block:16px;font-size:14px}summary{font-weight:650;cursor:pointer}li{padding:3px 0;color:var(--sub)}
+[hidden]{display:none!important}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0}
+.stat{border-left:3px solid var(--accent);padding:2px 14px}
+.stat strong{display:block;font-size:clamp(22px,3vw,30px);line-height:1.25;font-variant-numeric:tabular-nums;margin:4px 0}
+.stat small,.note,footer{color:var(--sub);font-size:13px}
+.filters,.legend{margin:20px 0 16px}
+label{display:flex;flex-direction:column;gap:4px;color:var(--sub);font-size:13px}select{color:var(--ink);min-width:144px}
+.legend span{display:flex;align-items:center;gap:6px;font-size:13px}.dot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.plot{display:grid;gap:11px;margin:15px 0 20px}
+.bar{display:grid;grid-template-columns:220px 1fr 88px;align-items:center;gap:12px;font-size:14px}
+.track{background:#eff3f0;height:21px;border-radius:4px;position:relative}
+.track i{height:100%;display:block;border-radius:4px;background:var(--c);min-width:1px;transition:width .2s}
+.value,td{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.value{font-weight:700}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+th,td{padding:10px 9px;border-bottom:1px solid #e1e7e3}
+th{font-weight:600;color:#506660;background:#f5f8f6;text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+td:first-child{font-weight:550}td em{color:var(--accent);font-style:normal}
+.caption{margin:8px 0;font-size:13px;color:#48635d}.callout{border-radius:9px;background:#e9f5eb;padding:12px 16px;margin-top:15px;color:#215545}
+footer{margin-top:12px}a{color:#156958}
+@media(max-width:710px){h1{font-size:clamp(20px,6.18vw,28px);text-wrap:balance}.stat{padding:5px 10px}.summary{grid-template-columns:1fr;gap:12px}
+.stat strong{display:inline-block;font-size:22px;margin:0 7px}.stat small{display:block}
+.bar{grid-template-columns:1fr auto;gap:5px;font-size:13px}.track{grid-row:2;grid-column:1/-1;height:15px}
+.filters{align-items:stretch;flex-direction:column}nav button{padding-inline:10px}.note,footer{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<header><span>PAPER &nbsp; / &nbsp; WEB BENCHMARK</span><span id="date"></span></header>
+<h1>1,000 张卡片，只有 15 张看得见</h1>
+<p>在这个白板里，决定拖动是否流畅的首要因素是挂载了多少张卡片。两个实现只保留可见卡片后，拖动时的主线程开销都减少了 97% 以上。</p>
+<div class="summary" id="facts"></div>
+<nav aria-label="测试类别" role="tablist"></nav>
+<section id="panel" role="tabpanel">
+<h2 id="title"></h2><p id="intro"></p>
+<div class="filters">
+<label id="loadRow">负载<select id="load"></select></label>
+<label id="sizeRow">规模<select id="size"></select></label>
+<label id="metricRow">指标<select id="metric"></select></label>
+</div>
+<div id="units" class="caption" aria-live="polite"></div>
+<div class="plot" id="bars"></div>
+<div class="scroll" id="table"></div>
+<p id="annotation" class="note"></p>
+<div id="insight" class="callout"></div>
+</section>
+<details open><summary>这些数据能说明什么</summary>
+<ul>
+<li>复杂卡片保留原始 JSX、文本、图标、端口与三条连线。每轮真实鼠标输入 30 步，依次等待浏览器返回。每个实现每档 3 轮。屏外卡片仍在组件树里，除非明确标注裁剪。</li>
+<li>矩形对照在 1,000 × 600、DPR 1 的同一浏览器中，使用相同的坐标、颜色和更新序列。控件组逐项创建控件，画布组走绘制指令。Flutter CanvasKit 与单线程 Skwasm 分别验证了实际加载的引擎。</li>
+<li>主线程计时取 CDP TaskDuration 的增量，含采样和同窗口任务，不含全部 GPU 成本。更新间隔同时等框架确认和浏览器帧回调。没有物理屏幕呈现时间。不同渲染器的确认阶段不同，指标不能当作手指到屏幕的延迟。</li>
+<li>1 万个图元和 500 / 1,000 张完整卡片采用隔离的 Paper 扩容版。正式上限为每棵布局树 4,096 个 UI 节点、每块画布 4,096 个矩形。裁剪实验仅过滤不可见卡片，不涉及平移或缩放。</li>
+<li id="env"></li>
+</ul>
+</details>
+<footer>全部数据内嵌，可离线查看。图表从零起算，切换场景时横轴会随之改变。数值来自单台机器，适合分析此工作负载，不提供通用框架排名。</footer>
+</main>
+<script type="application/json" id="source">__BENCH_DATA__</script>
+<script>
+const $=s=>document.getElementById(s)
+const data=JSON.parse($('source').textContent)
+const labels={paper:'Paper DOM',skia:'Paper Skia',rnw:'React Native Web',react:'React DOM',ck:'Flutter CanvasKit',sw:'Flutter Skwasm',ckPaint:'Flutter CanvasKit · 绘制',swPaint:'Flutter Skwasm · 绘制'}
+const palette={paper:'#126758',skia:'#479482',rnw:'#675da7',react:'#785eb0',ck:'#326ca3',sw:'#468ab6',ckPaint:'#4a729c',swPaint:'#75a1c8'}
+const num=(v,d=2)=>v==null?'—':Number(v).toFixed(d)
+const n=v=>v.toLocaleString('en-US')
+const categories={cards:'复杂白板',matrix:'渲染对照',stages:'Paper 分段',diff:'更新优化',lazy:'首次加载',abi:'跨语言调用',memory:'内存'}
+const roles={drag:'移动一个矩形',animation:'全部移动',update:'更新 1% 颜色',mount:'创建并清空',edges:'连线更新',flex:'嵌套布局'}
+const measures={taskMs:'主线程耗时 · ms',intervalP95:'更新间隔 P95 · ms',intervalP99:'更新间隔 P99 · ms',medianStepsPerSecond:'完成步数 / 秒'}
+const count=data.summary.length, cards=data.cards.filter(r=>r.size===1000)
+$('facts').innerHTML=[
+  ['Paper · 每步',num(cards[0].taskMs)+' → '+num(data.culled[0].taskMs),'毫秒 · 全挂载到视口裁剪'],
+  ['RN Web · 每步',num(cards[1].taskMs)+' → '+num(data.culled[1].taskMs),'毫秒 · 相同输入轨迹'],
+  ['白板启动',num(data.lazy.lazy.medianBodyBytes/1000,1)+' KB','HTTP 压缩响应正文 · 按需加载后']
+].map(([a,b,c])=>'<div class="stat">'+a+'<strong>'+b+'</strong><small>'+c+'</small></div>').join('')
+$('date').textContent=data.env.started.slice(0,10)+' · EDGE '+data.env.browser.split('.')[0]
+$('env').textContent=data.env.cpu+' · Windows x64 · '+data.targets.ck.gpu+'。'+count+' 组汇总，共校验 '+n(data.checks)+' 个采样像素。'
+function options(key,map,value){
+  $(key+'Row').hidden=!map
+  $(key).innerHTML=Object.entries(map||{}).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')
+  if(value!=null)$(key).value=value
+}
+function table(headers,rows){
+  $('table').innerHTML='<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function plot(items,unit){
+  $('units').textContent=unit
+  const max=Math.max(...items.map(v=>v[1]),.000001)
+  $('bars').innerHTML=items.map(([name,v,color,decimals])=>
+    '<div class="bar"><div>'+name+'</div><div class="track"><i style="--c:'+color+';width:'+Math.max(0,v/max*100)+'%"></i></div><div class="value">'+num(v,decimals??2)+'</div></div>').join('')
+}
+function copy(title,intro,annotation,insight) {
+  for(const [id,v] of Object.entries({title,intro,annotation,insight}))$(id).textContent=v
+}
+let mode=''
+function select(key) {
+  mode=key
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',String(key===b.dataset.key))
+  options('load');options('metric');options('size')
+  if(key==='cards')options('size',{100:'100 张',500:'500 张',1000:'1,000 张'},1000)
+  if(key==='matrix'){
+    options('load',roles,'drag');options('metric',measures,'taskMs');setSizes()
+  }
+  if(key==='stages')options('load',{drag:roles.drag,animation:roles.animation,update:roles.update},'drag')
+  if(key==='abi')options('size',Object.fromEntries(data.hits.map(h=>[h.n,n(h.n)+' 次'])),100000)
+  if(key==='lazy')options('metric',{medianBodyBytes:'响应正文 · KB',medianReadyMs:'首屏检查 · ms'})
+  render()
+}
+function setSizes(){
+  const rows=data.summary.filter(r=>r.name===$('load').value)
+  const map=Object.fromEntries(rows.map(r=>[r.n,n(r.n)]))
+  options('size',map,map[1000]?1000:rows.at(-1).n)
+}
+function render(){
+  const size=+$('size').value, key=$('load').value, metric=$('metric').value
+  if(mode==='cards'){
+    const rows=data.cards.filter(r=>r.size===size).map(r=>({...r,mode:'全量'}))
+    if(size===1000)rows.push(...data.culled.map(r=>({...r,mode:'裁剪'})))
+    const name=r=>labels[r.target]+' · '+r.mode
+    copy('同一张流程白板，改变挂载规模','总数据量 '+n(size)+' 张，视口固定可见 15 张。每次移动中心卡片，同时更新三条曲线。',
+      '位置间隔依据读到实际更新的帧计算。每项为三轮中位数。Flutter 没有参与这组真实白板测试。',
+      size===1000?'保留全部图数据，只挂载视口内的 15 张卡片。两端均验证了 999 张未移动卡片的位置、三条边和可见画布像素。':'完整卡片包含多个控件。Paper 挂载了 '+n(rows[0].tree.widgets)+' 个 UI 节点。')
+    plot(rows.map(r=>[name(r),r.taskMs,palette[r.target]]),'每次移动的主线程任务时间 · ms，越低越好')
+    table(['实现','任务 ms','三轮范围 ms','位置间隔 P95 ms','位置变化 / 秒'],rows.map(r=>[name(r),num(r.taskMs),r.taskRange.map(x=>num(x)).join(' – '),num(r.updateIntervalP95,1),num(r.updatesHz,1)]))
+  } else if(mode==='matrix'){
+    const rank=['paper','react','rnw','ck','sw','skia','ckPaint','swPaint']
+    const rows=data.summary.filter(r=>r.n===size&&r.name===key).sort((a,b)=>rank.indexOf(a.target)-rank.indexOf(b.target))
+    const paired=['mount','flex'].includes(key)
+    const note={mount:'一次操作包括创建和清空，间隔列只统计创建步骤。',update:'以相同置换选取每轮 1% 的元素交替换色，仍提交完整的场景描述。',drag:'一个矩形沿相同轨迹移动，其余保持静止。这里没有鼠标事件、文字、图标与连线。',animation:'所有矩形均改变位置，每步确认后才能推进。',edges:'一次提交一条共享路径，包含指定数量的直线段，不包含逐线命中。',flex:'按层交替行列，加入左上内边距。每次操作包含挂载和清空。'}[key]
+    const unit=measures[metric]
+    copy(roles[key]+' · '+n(size),note,
+      '每个实现 '+rows[0].runs+' 轮，合计 '+rows[0].visibleSteps+' 个非空样本。'+(rows.length===8?'前五行是控件树，后三行是画布。':'')+(rows[0].visibleSteps<100?'样本较少，尾百分位只作观察。':'')+(size===10000?'Paper 使用扩容实验版。':''),
+      paired?'主线程时间和吞吐以一个完整周期为单位，单步间隔与成对任务时间的分母不同。':'主线程时间是各轮平均值的中位数。间隔取所有有效样本的百分位，包含等待刷新时机的时间。')
+    plot(rows.map(r=>[labels[r.target],r[metric],palette[r.target]]),unit+(metric==='medianStepsPerSecond'?'，越高越好':'，越低越好'))
+    table(['实现','主线程 ms','P95 ms','P99 ms','超过 25 ms','完成步数 / 秒'],rows.map(r=>[
+      labels[r.target],num(r.taskMs),num(r.intervalP95,1),num(r.intervalP99,1),r.over25+' / '+r.visibleSteps,num(r.medianStepsPerSecond,1)]))
+  } else if(mode==='diff'){
+    const rows=['drag','update','animation'].map(name=>{
+      const value=t=>data.diff.find(r=>r.name===name&&r.target===t).taskMs
+      return {label:roles[name],a:value('plain'),b:value('diff')}
+    })
+    copy('跳过未变化的控件','1,000 个矩形，原路径与实验路径交替运行 4 轮。实验版比较控件的所有展示属性，值相同就跳过 DOM 写入。','单独 A/B，不和主矩阵跨轮做差。跳过逻辑仅在基准构建注入，保留原来的节点排序和事件处理。','只动一个矩形和只换 1% 颜色时，跳过重复赋值能减少一半以上的主线程开销。全量动画仍需每项写入。')
+    plot(rows.flatMap(r=>[[r.label+' · 原版',r.a,'#9e7153'],[r.label+' · 实验版',r.b,'#126758']]),'主线程任务时间 · ms / 步')
+    table(['操作','原版 ms','实验版 ms','变化'],rows.map(r=>[r.label,num(r.a),num(r.b),num(100*(r.b/r.a-1),1)+'%']))
+  } else if(mode==='lazy'){
+    const parts=[['预加载',data.lazy.eager,'#a66d46'],['按需加载',data.lazy.lazy,'#126758']]
+    copy('加载前后 · 原始五节点白板','同一份 app.js 和 scene.wasm，在本机 HTTP 服务器上交错运行 8 对，缓存关闭。','就绪时间从导航开始，等待卡片与连线出现、字体就绪和两次帧回调。浏览器进程和系统文件缓存可能复用。',
+    '按需版本仍用 Wasm 计算布局。未出现 SceneView 时无需加载 CanvasKit。单文件离线版保留绘图资源。')
+    plot(parts.map(([k,o,c])=>[k,o[metric]/(metric==='medianBodyBytes'?1000:1),c]),$('metric').selectedOptions[0].textContent)
+    table(['模式','响应正文 B','就绪中位 ms','最短 ms','最长 ms'],parts.map(([k,o])=>[k,n(o.medianBodyBytes),num(o.medianReadyMs),num(o.minMs),num(o.maxMs)]))
+  } else if(mode==='stages'){
+    const rows=data.breakdown.filter(r=>r.test.endsWith('-'+key+'-1000'))
+    const fields={reactAndTree:'元素创建与 React 提交前段',layoutPrep:'遍历与属性整理',puiPack:'PUI1 编码及分配',puiKernel:'Wasm 排版调用',puiTransfer:'调用与复制的余项',readAndMap:'读取坐标、映射回调',writeWidgets:'宿主控件写入',rscPrepare:'场景准备与暂存',raster:'CanvasKit 光栅与替换',total:'从提交到宿主确认'}
+    copy('Paper 内部分段 · 1,000 个矩形','同一套输入，单独启用打点版本。列出每步的均值，单位毫秒。','打点区间是实现边界，可能含调度和分配。极短步骤受计时器精度限制，分项与总计可能存在间隙。',
+      'DOM 路径逐控件排版。Skia 路径只用两个布局节点，其余 1,000 个图元通过 RSC2 交给场景内核，因此布局阶段不能直接对等比较。')
+    plot(rows.map((r,i)=>[i===0?'Paper DOM':'Paper Skia',r.stats.total.mean,i===0?palette.paper:palette.skia]),'提交到宿主确认 · ms，不含整帧合成')
+    table(['区间','Paper DOM','Paper Skia'],Object.entries(fields).map(([k,name])=>[name,...rows.map(r=>num(r.stats[k]?.mean,3))]))
+  } else if(mode==='abi'){
+    const r=data.hits.find(r=>r.n===size)
+    const cells=[['Wasm · 逐条',r.wasmDirect],['Wasm · 批量',r.wasmBatch],['DLL · 逐条',r.dllDirect],['DLL · 批量',r.dllBatch]]
+    copy('相同查询，改变跨语言调用次数','在有 64 个矩形的场景中，执行 '+n(size)+' 次坐标查询。批量路径有 '+r.chunks+' 批。','7 轮中位数。Node 调用 DLL 使用 Koffi。与 Windows WPF 用户操作的耗时分开解释。',
+      '单次命中适合直接调用。查询数大时，成批复制坐标和结果可以显著减少调用成本。批量入口只用于实验。')
+    plot(cells.map(([k,v],i)=>[k,v,i<2?palette.paper:palette.rnw,size<100?6:3]),'查询总时间 · ms')
+    table(['查询数','Wasm 逐条','Wasm 批量','DLL 逐条','DLL 批量'],data.hits.map(h=>[n(h.n),...[h.wasmDirect,h.wasmBatch,h.dllDirect,h.dllBatch].map(v=>num(v,h.n<100?6:3))]))
+  } else {
+    copy('100 次创建与清空','每次创建 1,000 个矩形，随后清空。在整个序列前后各请求一次垃圾回收。','单轮诊断。JS 堆、浏览器管理的外部缓冲和 DOM 节点仅描述各自的变化，不包含全部 Wasm、渲染线程、GPU 和进程内存。','内存增长需要多轮趋势与分配快照定位。一次正向差值不能证明有泄漏，负向差值也不说明不存在泄漏。')
+    plot([], '前后差值，单位 KiB 或节点数')
+    table(['实现','JS 堆 Δ KiB','外部缓冲 Δ KiB','DOM 节点 Δ'],data.heap.map(h=>[labels[h.target],num(h.delta.usedSize/1024,1),num(h.delta.backingStorageSize/1024,1),h.delta.nodes]))
+  }
+}
+for(const [id,label] of Object.entries(categories)){
+ const b=document.createElement('button');b.dataset.key=id;b.textContent=label;b.type='button';b.setAttribute('role','tab')
+ b.onclick=()=>select(id);document.querySelector('nav').append(b)
+}
+$('load').onchange=()=>{if(mode==='matrix')setSizes();render()}
+$('metric').onchange=$('size').onchange=render
+select('cards')
+</script></body></html>

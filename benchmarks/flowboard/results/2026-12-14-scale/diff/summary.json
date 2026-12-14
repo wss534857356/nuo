@@ -1,0 +1,161 @@
+{
+  "env": {
+    "started": "2026-12-14T06:18:00.513Z",
+    "browser": "159.0.4402.55",
+    "os": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+    "node": "v24.9.0",
+    "viewport": {
+      "width": 1000,
+      "height": 600
+    },
+    "deviceScaleFactor": 1,
+    "groups": [
+      "plain",
+      "diff"
+    ],
+    "rounds": 4,
+    "smoke": false,
+    "completed": "2026-12-14T06:18:33.819Z"
+  },
+  "summary": [
+    {
+      "target": "plain",
+      "name": "update",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 80,
+      "taskMs": 11.6069,
+      "scriptMs": 0.016799999999999975,
+      "styleAndLayoutMs": 0.1551,
+      "medianAckMs": 9.950000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.899999991059303,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 59.97901948548614,
+      "tasks": [
+        12.357600000000001,
+        11.7163,
+        11.497499999999999,
+        11.29625
+      ]
+    },
+    {
+      "target": "plain",
+      "name": "drag",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 256,
+      "taskMs": 12.7251484375,
+      "scriptMs": 0.015210937500000007,
+      "styleAndLayoutMs": 1.327296875,
+      "medianAckMs": 9.299999997019768,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.80000001192093,
+      "intervalP99": 17.100000008940697,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00375076174848,
+      "tasks": [
+        12.32675,
+        12.748812500000001,
+        12.8886875,
+        12.701484374999998
+      ]
+    },
+    {
+      "target": "plain",
+      "name": "animation",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 256,
+      "taskMs": 21.030460937500003,
+      "scriptMs": 0.06273437500000002,
+      "styleAndLayoutMs": 5.2684999999999995,
+      "medianAckMs": 10.299999997019768,
+      "medianClearAckMs": null,
+      "intervalP50": 21.099999994039536,
+      "intervalP95": 27,
+      "intervalP99": 28.700000002980232,
+      "over25": 54,
+      "medianStepsPerSecond": 45.07945474633072,
+      "tasks": [
+        21.717812500000004,
+        21.272156250000002,
+        20.788765625000003,
+        20.484109375
+      ]
+    },
+    {
+      "target": "diff",
+      "name": "update",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 80,
+      "taskMs": 4.8802,
+      "scriptMs": 0.038175000000000014,
+      "styleAndLayoutMs": 0.15585,
+      "medianAckMs": 3.199999988079071,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.899999991059303,
+      "intervalP99": 17.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 60.006006000876155,
+      "tasks": [
+        5.010500000000001,
+        5.18735,
+        4.64165,
+        4.7498999999999985
+      ]
+    },
+    {
+      "target": "diff",
+      "name": "drag",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 256,
+      "taskMs": 5.968781250000001,
+      "scriptMs": 0.022117187499999975,
+      "styleAndLayoutMs": 1.3524453125,
+      "medianAckMs": 2.5999999940395355,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00093764615548,
+      "tasks": [
+        6.061437500000001,
+        6.215453125000001,
+        5.876125,
+        5.787125
+      ]
+    },
+    {
+      "target": "diff",
+      "name": "animation",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 256,
+      "taskMs": 21.0937890625,
+      "scriptMs": 0.015414062499999992,
+      "styleAndLayoutMs": 5.2784765625,
+      "medianAckMs": 10.400000005960464,
+      "medianClearAckMs": null,
+      "intervalP50": 21.200000002980232,
+      "intervalP95": 27.299999997019768,
+      "intervalP99": 29,
+      "over25": 65,
+      "medianStepsPerSecond": 44.656669335927546,
+      "tasks": [
+        21.778546875000004,
+        21.393703125,
+        20.793875000000003,
+        20.705859375000003
+      ]
+    }
+  ]
+}

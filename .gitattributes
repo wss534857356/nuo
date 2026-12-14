@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.wasm binary
+*.gz binary
+# These regression fixtures are identified by the SHA256 of the exact bytes.
+benchmarks/flowboard/retained/baseline/** -text
+benchmarks/flowboard/retained/reference.ts -text

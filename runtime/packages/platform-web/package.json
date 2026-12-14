@@ -1,0 +1,15 @@
+{
+  "name": "@paper/platform-web",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@paper/core": "0.2.0",
+    "@paper/protocol": "0.2.0",
+    "@paper/runtime": "0.2.0",
+    "canvaskit-wasm": "0.42.0"
+  }
+}

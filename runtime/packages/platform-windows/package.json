@@ -1,0 +1,13 @@
+{
+  "name": "@paper/platform-windows",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./main.ts"
+  },
+  "dependencies": {
+    "@paper/protocol": "0.2.0",
+    "@paper/runtime": "0.2.0"
+  }
+}

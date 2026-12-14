@@ -1,0 +1,226 @@
+[
+  {
+    "round": 1,
+    "target": "before",
+    "perMoveMs": {
+      "LayoutDuration": 0.20671666666666663,
+      "RecalcStyleDuration": 0.21081666666666668,
+      "ScriptDuration": 2.06905,
+      "TaskDuration": 4.035283333333334
+    },
+    "during": {
+      "label": "before release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    },
+    "released": {
+      "label": "after release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    }
+  },
+  {
+    "round": 1,
+    "target": "after",
+    "perMoveMs": {
+      "LayoutDuration": 0.04153333333333334,
+      "RecalcStyleDuration": 0.18250000000000002,
+      "ScriptDuration": 0.14914999999999998,
+      "TaskDuration": 1.7065
+    },
+    "during": {
+      "label": "before release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    },
+    "released": {
+      "label": "after release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    }
+  },
+  {
+    "round": 2,
+    "target": "after",
+    "perMoveMs": {
+      "LayoutDuration": 0.04184999999999999,
+      "RecalcStyleDuration": 0.18015,
+      "ScriptDuration": 0.15441666666666665,
+      "TaskDuration": 1.6441666666666666
+    },
+    "during": {
+      "label": "before release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    },
+    "released": {
+      "label": "after release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    }
+  },
+  {
+    "round": 2,
+    "target": "before",
+    "perMoveMs": {
+      "LayoutDuration": 0.17576666666666665,
+      "RecalcStyleDuration": 0.21361666666666665,
+      "ScriptDuration": 2.0295166666666664,
+      "TaskDuration": 3.983
+    },
+    "during": {
+      "label": "before release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    },
+    "released": {
+      "label": "after release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    }
+  },
+  {
+    "round": 3,
+    "target": "before",
+    "perMoveMs": {
+      "LayoutDuration": 0.17308333333333334,
+      "RecalcStyleDuration": 0.20760000000000003,
+      "ScriptDuration": 1.930416666666667,
+      "TaskDuration": 3.7564333333333337
+    },
+    "during": {
+      "label": "before release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    },
+    "released": {
+      "label": "after release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    }
+  },
+  {
+    "round": 3,
+    "target": "after",
+    "perMoveMs": {
+      "LayoutDuration": 0.04263333333333332,
+      "RecalcStyleDuration": 0.18298333333333333,
+      "ScriptDuration": 0.15715,
+      "TaskDuration": 1.7393666666666667
+    },
+    "during": {
+      "label": "before release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    },
+    "released": {
+      "label": "after release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    }
+  },
+  {
+    "round": 4,
+    "target": "after",
+    "perMoveMs": {
+      "LayoutDuration": 0.04143333333333333,
+      "RecalcStyleDuration": 0.17841666666666667,
+      "ScriptDuration": 0.1501,
+      "TaskDuration": 1.6461000000000003
+    },
+    "during": {
+      "label": "before release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    },
+    "released": {
+      "label": "after release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    }
+  },
+  {
+    "round": 4,
+    "target": "before",
+    "perMoveMs": {
+      "LayoutDuration": 0.1597,
+      "RecalcStyleDuration": 0.19341666666666668,
+      "ScriptDuration": 1.9118666666666668,
+      "TaskDuration": 3.7278000000000002
+    },
+    "during": {
+      "label": "before release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    },
+    "released": {
+      "label": "after release",
+      "center": [
+        517.5,
+        329
+      ],
+      "edges": 3,
+      "digest": "b580461bbfa72185"
+    }
+  }
+]

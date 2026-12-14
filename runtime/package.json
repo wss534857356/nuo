@@ -1,0 +1,52 @@
+{
+  "name": "paper-react-runtime",
+  "private": true,
+  "version": "0.2.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "scripts": {
+    "build": "node scripts/workspace.mjs",
+    "build:web": "node scripts/workspace.mjs --web",
+    "build:windows": "node scripts/workspace.mjs --windows",
+    "build:hosts": "node scripts/workspace.mjs --hosts-only",
+    "app": "node scripts/workspace.mjs --reuse-host",
+    "bundle": "node scripts/workspace.mjs --reuse-host",
+    "start": "node scripts/serve.mjs",
+    "flowboard": "node scripts/workspace.mjs flowboard",
+    "flowboard:start": "node scripts/serve.mjs flowboard",
+    "flowboard:package": "powershell.exe -NoProfile -NonInteractive -File scripts/package.ps1 flowboard",
+    "timer": "node scripts/workspace.mjs pomodoro",
+    "timer:web": "node scripts/workspace.mjs --web pomodoro",
+    "timer:windows": "node scripts/workspace.mjs --windows pomodoro",
+    "timer:start": "node scripts/serve.mjs pomodoro",
+    "timer:test": "npm run typecheck && node --experimental-strip-types --test tests/unified/timer.test.ts && npm run test:web && node tests/native-host/check.mjs pomodoro",
+    "timer:package": "powershell.exe -NoProfile -NonInteractive -File scripts/package.ps1 pomodoro",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test packages/core/*.test.mjs tests/unified/*.test.ts",
+    "test:windows": "node tests/native-host/check.mjs",
+    "test:web": "node tests/browser-host/check.mjs",
+    "test:alarm": "node tests/browser-host/check-alarm.mjs",
+    "test:parity": "node tests/unified/parity.mjs",
+    "verify": "npm run typecheck && npm test && npm run test:windows && npm run test:web && npm run test:parity",
+    "package": "powershell.exe -NoProfile -NonInteractive -File scripts/package.ps1"
+  },
+  "dependencies": {
+    "canvaskit-wasm": "0.42.0",
+    "react": "19.3.1",
+    "react-reconciler": "0.34.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-reconciler": "0.34.1",
+    "esbuild": "0.28.2",
+    "koffi": "3.5.0",
+    "playwright-core": "1.66.0",
+    "typescript": "5.9.3"
+  }
+}

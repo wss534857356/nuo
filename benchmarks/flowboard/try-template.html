@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纸间 · 白板性能体验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2ef;font:15px/1.5 system-ui,sans-serif;color:#173d35;height:100dvh;display:flex;flex-direction:column}
+header,.toolbar,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:12px 3vw;background:#153f38;color:#fff;justify-content:space-between}
+strong{font-size:18px}select,button{padding:8px 12px;border-radius:7px;border:1px solid #adc6bb;background:white;color:#153f38;font:inherit;cursor:pointer}
+button{background:#fbe8c1;border-color:#fbe8c1;font-weight:600}
+footer{padding:9px 3vw;font-size:14px;background:white;justify-content:space-between}
+#area{flex:1;min-height:0;position:relative;overflow:hidden}
+iframe{border:0;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transform-origin:0 0;background:white}
+#status{font-weight:600} [hidden]{display:none!important}
+@media(max-width:690px){header{padding:8px 10px;gap:6px}select,button{font-size:13px;padding:7px 5px}.toolbar{gap:5px}footer{font-size:12px}strong{display:none}}
+</style>
+<header><strong>纸间 · 白板性能体验</strong>
+<div class="toolbar" id="tools">
+<select id="engine" aria-label="框架"><option value="retained">Paper · 局部更新</option><option value="paper">Paper · 原版</option><option value="rnw">React Native Web</option></select>
+<select id="size" aria-label="挂载方式"><option value="clipped">1,000 张 · 只挂载可见卡片</option><option value="full">1,000 张 · 全部挂载</option><option value="five">5 张 · 普通白板</option></select>
+</div><button id="open">原版性能报告</button></header>
+<footer id="hint"><span>拖动「产品方案」，切换局部更新和原版比较。切换会复位。</span><span id="status" role="status"></span></footer>
+<div id="area"></div>
+<script type="application/json" id="data">OFFLINE_DATA</script>
+<script>
+const data=JSON.parse(document.getElementById('data').textContent)
+const get=id=>document.getElementById(id)
+const area=get('area'),engine=get('engine'),size=get('size')
+let report=false, frame
+function fit(){
+  if(!frame)return
+  const a=area.clientWidth,b=area.clientHeight
+  const fixed=!report&&size.value!=='five'
+  const w=fixed?1140:a,h=fixed?740:b,scale=fixed?Math.min(a/w,b/h,1):1
+  Object.assign(frame.style,{width:w+'px',height:h+'px',transform:'scale('+scale+') translate(-50%,-50%)'})
+}
+new ResizeObserver(fit).observe(area)
+function load(){
+  get('tools').hidden=get('hint').hidden=report
+  get('open').textContent=report?'返回白板':'原版性能报告'
+  frame=document.createElement('iframe')
+  frame.title=report?'性能报告':'白板'
+  area.replaceChildren(frame)
+  fit()
+  if(report){frame.srcdoc=data.report;return}
+  const current=frame, paper=engine.value!=='rnw', mode=size.value
+  const latest=engine.value==='retained', source=latest?data.latest:data
+  const stock=latest&&mode==='five'
+  const host=stock?source.host:paper?source.paper:source.rnw
+  get('status').textContent='正在挂载…'
+  const base='*{box-sizing:border-box}html,body,#app{width:100%;height:100%;margin:0}body{font:16px "Segoe UI","Microsoft YaHei UI",sans-serif}#app{display:flex;flex-direction:column;overflow:hidden}'
+  const script=src=>'<script>'+src.replace(/<\/script/gi,'<\\/script')+'<\/script>'
+  const binary=(type,name,src)=>'<script type="application/octet-stream" data-'+type+'="'+name+'">'+src+'<\/script>'
+  frame.onload=()=>{
+    const start=performance.now()
+    function ready(){
+      if(frame!==current)return
+      const doc=current.contentDocument
+      const n=doc.querySelectorAll('[data-testid^="card-"]').length
+      if(n){get('status').textContent='已挂载 '+n+' 张 · '+(mode==='five'?'自由拖拽':'视口可见 15 张');return}
+      if(performance.now()-start>9000){get('status').textContent='加载失败，请切换模式重试';return}
+      setTimeout(ready,100)
+    }
+    ready()
+  }
+  frame.srcdoc='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><style>'+(paper?source.style:base)+'</style><body><main id="app"></main>'+
+    binary('wasm','scene.wasm',stock?source.core:source.wasm)+binary('asset','mark.png',source.mark)+script(host)+script(source[mode])+'</body></html>'
+}
+get('open').onclick=()=>{report=!report;load()}
+engine.onchange=size.onchange=load
+load()
+</script></html>

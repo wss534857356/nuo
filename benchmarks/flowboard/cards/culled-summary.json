@@ -1,0 +1,111 @@
+{
+  "env": {
+    "utc": "2026-12-14T06:09:57.995Z",
+    "browser": "159.0.4402.55",
+    "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+    "node": "v24.9.0",
+    "viewport": {
+      "width": 1140,
+      "height": 740
+    },
+    "steps": 30,
+    "rounds": 3,
+    "rnw": "0.21.4",
+    "end": "2026-12-14T06:10:07.466Z"
+  },
+  "manifest": {
+    "app": "76301b9378e526120353b3e2e7609d56e72cf74abd4dbaf23dc7a9600eb25147",
+    "original": "a8617941a6d582ef5bb3710349f32ec33ef03782c92cd165da5cc46823506104",
+    "card": "38be6ee1e51251686dc095f23d3de535e9bdf4c0cba921e648fc7834ff5fe96b",
+    "graph": "234a80a956b34149ab9bf63880ce40f4b43504621f2320f215adccb34c6a0021",
+    "inputs": [
+      "paper:react",
+      "paper:@paper/runtime",
+      "paper:@paper/components",
+      "../../../runtime/apps/flowboard/graph.ts",
+      "paper:react/jsx-runtime",
+      "../../../runtime/apps/flowboard/App.tsx",
+      "../../../runtime/apps/flowboard/benchmark.ts"
+    ],
+    "capacityGuards": [
+      "core/wasm.ts",
+      "protocol/codec.ts",
+      "protocol/layout.ts",
+      "renderer/layout.ts"
+    ],
+    "wideWasm": "b7cc7d0df646a30c5d7d1def72b70652a66e780bbe988db4a861d23516671a99",
+    "wideHost": "ded2d99912a6a85b61af71bc0a4cb04fb2c2418af5f84d6b6455f60c024176cc",
+    "stockWasm": "94f1ddd9fa924efc9ff7bfa124a8c166af63b20d22624ef4f59b814556f6ccac",
+    "stockHost": "5c309e53c919701fcff775f3f74337fb5118f7c5915a7a20e5394c773f33eb09",
+    "rnwHost": "8e85db195288611fc65b1dfe2c942beb79c1be8777345e09523684fcbb45f96b",
+    "baseline": "578220b38809d328b6df15e088b593556a348e86d952640d23cd551738aaf85a",
+    "culled": true
+  },
+  "rows": [
+    {
+      "size": 1000,
+      "target": "paper",
+      "tree": {
+        "ports": 30,
+        "visible": 15,
+        "elements": 271,
+        "widgets": 227
+      },
+      "taskMs": 6.3497666666666674,
+      "scriptMs": 4.2574000000000005,
+      "layoutStyleMs": 0.5089666666666666,
+      "frameP95": 16.799999999999955,
+      "over25": 0,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 5.5,
+      "elapsedMs": 483.20000000298023,
+      "taskRange": [
+        6.263933333333332,
+        6.693699999999998
+      ],
+      "inputHz": 60.016556291020564,
+      "updatesHz": 59.966914804515824,
+      "updateIntervalP95": 17.30000001192093
+    },
+    {
+      "size": 1000,
+      "target": "rnw",
+      "tree": {
+        "ports": 30,
+        "visible": 15,
+        "elements": 273,
+        "widgets": 0
+      },
+      "taskMs": 7.8946666666666685,
+      "scriptMs": 6.249433333333332,
+      "layoutStyleMs": 0.15293333333333342,
+      "frameP95": 16.899999999999977,
+      "over25": 0,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 17.100000008940697,
+      "elapsedMs": 483,
+      "taskRange": [
+        7.773866666666666,
+        8.339866666666666
+      ],
+      "inputHz": 60.041407867494826,
+      "updatesHz": 60.041407867494826,
+      "updateIntervalP95": 16.900000005960464
+    }
+  ],
+  "visuals": [
+    {
+      "size": 1000,
+      "pixels": 843600,
+      "changed": 199,
+      "boardChanged": 0,
+      "meanChannelDiff": 0.0009084084084084084,
+      "vsFull": {
+        "paper": 0,
+        "rnw": 0
+      }
+    }
+  ]
+}

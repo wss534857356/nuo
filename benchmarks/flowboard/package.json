@@ -1,0 +1,20 @@
+{
+  "name": "paper-flowboard-comparison",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "bench": "node run.mjs",
+    "build:scale": "node core/build.mjs && node scale/build.mjs",
+    "bench:scale": "node scale/run.mjs",
+    "bench:phases": "node scale/probe.mjs",
+    "report": "node scale/collect.mjs && node scale/report.mjs && node scale/check-report.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native-web": "0.21.4",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "pomodoro",
+  "title": "番茄时光",
+  "width": 1040,
+  "height": 830,
+  "minWidth": 312,
+  "minHeight": 568,
+  "icon": "tomato.png",
+  "storageKey": "TomatoTime",
+  "webStorageKey": "paper.tomato.v1"
+}

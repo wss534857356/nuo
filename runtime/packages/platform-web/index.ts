@@ -1,0 +1,165 @@
+import type { AppMeta, Host, HostEvent } from '@paper/runtime/host'
+import { createAudio } from './audio.ts'
+import { assets, createDrawing, layoutCore } from './resources.ts'
+import { createWidgets } from './widgets.ts'
+
+export async function createWebHost(events: (event: HostEvent) => void, meta: AppMeta): Promise<Host> {
+  const root = document.getElementById('app')
+  if (!root) throw Error('Missing #app')
+  const core = await layoutCore()
+  const drawing = createDrawing()
+  const context = document.createElement('canvas').getContext('2d')
+  if (!context) throw Error('浏览器不支持文本测量')
+  const asset = assets()
+  const audio = createAudio()
+  const storage = meta.webStorageKey || meta.storageKey || 'paper.' + meta.id
+  const abort = new AbortController()
+  const { signal } = abort
+  let mounted = false
+  const send = (e: HostEvent) => { if (mounted && !signal.aborted) events(e) }
+  document.title = meta.title
+  if (meta.icon) {
+    const icon = document.querySelector<HTMLLinkElement>('link[rel=icon]') ?? document.createElement('link')
+    icon.rel = 'icon'
+    icon.href = asset(meta.icon)
+    if (!icon.isConnected) document.head.append(icon)
+  }
+  root.style.minWidth = meta.minWidth + 'px'
+  root.style.minHeight = meta.minHeight + 'px'
+
+  const notice = document.createElement('div')
+  notice.className = 'ui-notice'
+  notice.hidden = true
+  notice.setAttribute('role', 'status')
+  const sound = document.createElement('button')
+  sound.className = 'ui-audio'
+  sound.type = 'button'
+  sound.textContent = '启用提示音'
+  sound.hidden = true
+  document.body.append(notice, sound)
+  let noticeTimer = 0
+  const report = (message: string, retry?: () => void) => {
+    if (signal.aborted) return
+    // A presentation failure already has a persistent, per-view retry control.
+    for (const detail of document.querySelectorAll('.ui-retry > span')) {
+      if (detail.textContent && message.endsWith(detail.textContent)) return
+    }
+    const empty = root.querySelector<HTMLElement>('[data-kind=scene]:not([data-revision])')
+    if (!retry && empty) retry = () => send({ kind: 'retry', token: Number(empty.dataset.token) })
+    window.clearTimeout(noticeTimer)
+    notice.textContent = message
+    notice.hidden = false
+    if (retry) {
+      const button = document.createElement('button')
+      button.textContent = '重试'
+      button.type = 'button'
+      button.onclick = () => {
+        notice.hidden = true
+        notice.replaceChildren()
+        retry()
+      }
+      notice.append(button)
+    } else noticeTimer = window.setTimeout(() => { notice.hidden = true }, 4500)
+  }
+  const views = createWidgets(root, drawing, send, asset, report)
+  const viewport = () => ({ width: root.clientWidth, height: root.clientHeight })
+  const font = getComputedStyle(root).fontFamily
+
+  let animation = 0, last = viewport(), ratio = devicePixelRatio
+  function resize() {
+    if (animation || signal.aborted) return
+    animation = requestAnimationFrame(() => {
+      animation = 0
+      const size = viewport()
+      if (ratio !== devicePixelRatio) {
+        ratio = devicePixelRatio
+        views.refreshDensity()
+      }
+      if (size.width !== last.width || size.height !== last.height) {
+        last = size
+        send({ kind: 'resize', ...size })
+      }
+    })
+  }
+  function unlock() {
+    audio.unlock()
+    sound.hidden = !audio.needsGesture()
+  }
+  const observer = new ResizeObserver(resize)
+  observer.observe(root)
+  window.addEventListener('resize', resize, { signal })
+  window.addEventListener('click', unlock, { capture: true, signal })
+  window.addEventListener('keydown', unlock, { capture: true, signal })
+  window.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.isComposing || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+    const key = e.key === ' ' ? 'Space' : e.key
+    if (key !== 'Space' && key !== 'Enter' && key !== 'Escape') return
+    if (e.target instanceof HTMLInputElement) {
+      if (key === 'Space') return
+      if (!e.target.closest('dialog')) { e.target.blur(); e.preventDefault(); return }
+    }
+    if (key !== 'Escape' && e.target instanceof Element && e.target.closest('button, [contenteditable=true]')) return
+    e.preventDefault()
+    send({ kind: 'key', key })
+  }, { signal })
+  const wake = () => send({ kind: 'wake' })
+  window.addEventListener('focus', wake, { signal })
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) { send({ kind: 'retry' }); resize() }
+    wake()
+  }, { signal })
+  document.addEventListener('visibilitychange', wake, { signal })
+
+  return {
+    core, viewport,
+    measure({ text = '', weight = 400, fontSize = 16 }) {
+      context.font = weight + ' ' + fontSize + 'px ' + font
+      return { width: Math.ceil(context.measureText(text).width), height: Math.ceil(fontSize * 1.3) }
+    },
+    now: () => Date.now(),
+    load: () => localStorage.getItem(storage) ?? '',
+    save: value => localStorage.setItem(storage, value),
+    ring() {
+      audio.ring()
+      sound.hidden = !audio.needsGesture()
+    },
+    scheduleBell(at) {
+      audio.schedule(at)
+      sound.hidden = !audio.needsGesture()
+    },
+    report,
+    patchDrag: views.patchDrag,
+    render(frame) {
+      if (signal.aborted) return
+      document.title = frame.title || meta.title
+      views.render(frame)
+      if (drawing.pending && !frame.nodes.some(n => n.kind === 'scene')) drawing.cancel()
+      mounted = true
+      if (root.dataset.ready !== 'true') root.dataset.ready = 'true'
+    },
+    sceneTimeoutMs: 30000,
+    preparePresent(token, data) {
+      const scene = views.scene(token)
+      if (!scene) throw Error('Inactive surface')
+      return scene.prepare(data)
+    },
+    present(token, data) {
+      const scene = views.scene(token)
+      if (!scene) throw Error('Inactive surface')
+      scene.present(data)
+    },
+    dispose() {
+      if (signal.aborted) return
+      abort.abort()
+      observer.disconnect()
+      cancelAnimationFrame(animation)
+      window.clearTimeout(noticeTimer)
+      views.dispose()
+      drawing.cancel()
+      audio.close()
+      notice.remove()
+      sound.remove()
+      delete root.dataset.ready
+    }
+  }
+}

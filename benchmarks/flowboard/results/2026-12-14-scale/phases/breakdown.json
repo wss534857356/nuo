@@ -1,0 +1,335 @@
+{
+  "env": {
+    "started": "2026-12-14T06:16:48.761Z",
+    "browser": "159.0.4402.55",
+    "os": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+    "node": "v24.9.0",
+    "viewport": {
+      "width": 1000,
+      "height": 600
+    },
+    "deviceScaleFactor": 1,
+    "groups": [
+      "probe",
+      "probeSkia"
+    ],
+    "rounds": 3,
+    "smoke": false,
+    "completed": "2026-12-14T06:17:13.347Z"
+  },
+  "result": [
+    {
+      "test": "probe-update-1000",
+      "samples": 60,
+      "stats": {
+        "reactAndTree": {
+          "mean": 0.8866666669646899,
+          "median": 0.8999999910593033
+        },
+        "layoutPrep": {
+          "mean": 0.8266666663189729,
+          "median": 0.7999999970197678
+        },
+        "puiPack": {
+          "mean": 0.2833333340783914,
+          "median": 0.20000000298023224
+        },
+        "puiKernel": {
+          "mean": 0.05166666681567828,
+          "median": 0.04999999701976776
+        },
+        "puiTransfer": {
+          "mean": 0.03666666646798452,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.14666666612029075,
+          "median": 0.10000000894069672
+        },
+        "writeWidgets": {
+          "mean": 7.595000000546376,
+          "median": 7.5
+        },
+        "puiInputBytes": {
+          "mean": 88104,
+          "median": 88104
+        },
+        "widgetCount": {
+          "mean": 1001,
+          "median": 1001
+        },
+        "total": {
+          "mean": 9.868333333482346,
+          "median": 9.700000002980232
+        }
+      }
+    },
+    {
+      "test": "probe-drag-1000",
+      "samples": 192,
+      "stats": {
+        "reactAndTree": {
+          "mean": 0.7421874995343387,
+          "median": 0.7000000029802322
+        },
+        "layoutPrep": {
+          "mean": 0.8015624998758236,
+          "median": 0.7999999970197678
+        },
+        "puiPack": {
+          "mean": 0.1739583338300387,
+          "median": 0.20000000298023224
+        },
+        "puiKernel": {
+          "mean": 0.05260416640279194,
+          "median": 0.04999999701976776
+        },
+        "puiTransfer": {
+          "mean": 0.018229166356225807,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.10572916665114462,
+          "median": 0.09999999403953552
+        },
+        "writeWidgets": {
+          "mean": 7.364583333798994,
+          "median": 7.299999997019768
+        },
+        "puiInputBytes": {
+          "mean": 88104,
+          "median": 88104
+        },
+        "widgetCount": {
+          "mean": 1001,
+          "median": 1001
+        },
+        "total": {
+          "mean": 9.306249999751648,
+          "median": 9.200000002980232
+        }
+      }
+    },
+    {
+      "test": "probe-animation-1000",
+      "samples": 192,
+      "stats": {
+        "reactAndTree": {
+          "mean": 0.722916666806365,
+          "median": 0.7000000029802322
+        },
+        "layoutPrep": {
+          "mean": 0.8999999996740371,
+          "median": 0.7999999970197678
+        },
+        "puiPack": {
+          "mean": 0.33958333389212686,
+          "median": 0.20000000298023224
+        },
+        "puiKernel": {
+          "mean": 0.06718749925494194,
+          "median": 0.09999999403953552
+        },
+        "puiTransfer": {
+          "mean": 0.028645833178112905,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.1520833338921269,
+          "median": 0.10000000894069672
+        },
+        "writeWidgets": {
+          "mean": 7.973437500419095,
+          "median": 8
+        },
+        "puiInputBytes": {
+          "mean": 88104,
+          "median": 88104
+        },
+        "widgetCount": {
+          "mean": 1001,
+          "median": 1001
+        },
+        "total": {
+          "mean": 10.246354166651145,
+          "median": 10.199999988079071
+        }
+      }
+    },
+    {
+      "test": "probeSkia-update-1000",
+      "samples": 60,
+      "stats": {
+        "reactAndTree": {
+          "mean": 1.076666665325562,
+          "median": 1
+        },
+        "layoutPrep": {
+          "mean": 0.041666668156782785,
+          "median": 0
+        },
+        "puiPack": {
+          "mean": 0.04500000029802322,
+          "median": 0
+        },
+        "puiKernel": {
+          "mean": 0.0016666665673255921,
+          "median": 0
+        },
+        "puiTransfer": {
+          "mean": 0.010000000149011612,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.011666666467984517,
+          "median": 0
+        },
+        "writeWidgets": {
+          "mean": 0.13499999990065892,
+          "median": 0.10000000894069672
+        },
+        "puiInputBytes": {
+          "mean": 192,
+          "median": 192
+        },
+        "widgetCount": {
+          "mean": 2,
+          "median": 2
+        },
+        "total": {
+          "mean": 6.855000000447035,
+          "median": 6.800000004470348
+        },
+        "rscPrepare": {
+          "mean": 0.7766666658222675,
+          "median": 0.7999999970197678
+        },
+        "rscInputBytes": {
+          "mean": 28044,
+          "median": 28044
+        },
+        "raster": {
+          "mean": 4.648333334177733,
+          "median": 4.600000008940697
+        }
+      }
+    },
+    {
+      "test": "probeSkia-drag-1000",
+      "samples": 192,
+      "stats": {
+        "reactAndTree": {
+          "mean": 0.9005208330539366,
+          "median": 0.8999999910593033
+        },
+        "layoutPrep": {
+          "mean": 0.031249999922389787,
+          "median": 0
+        },
+        "puiPack": {
+          "mean": 0.027604167194416124,
+          "median": 0
+        },
+        "puiKernel": {
+          "mean": 0.008333333535119891,
+          "median": 0
+        },
+        "puiTransfer": {
+          "mean": 0.016666666759798925,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.0078125,
+          "median": 0
+        },
+        "writeWidgets": {
+          "mean": 0.14166666575086614,
+          "median": 0.10000000894069672
+        },
+        "puiInputBytes": {
+          "mean": 192,
+          "median": 192
+        },
+        "widgetCount": {
+          "mean": 2,
+          "median": 2
+        },
+        "total": {
+          "mean": 5.880208333333333,
+          "median": 5.799999997019768
+        },
+        "rscPrepare": {
+          "mean": 0.7729166672409823,
+          "median": 0.7000000029802322
+        },
+        "rscInputBytes": {
+          "mean": 28044,
+          "median": 28044
+        },
+        "raster": {
+          "mean": 3.879687499565383,
+          "median": 3.8999999910593033
+        }
+      }
+    },
+    {
+      "test": "probeSkia-animation-1000",
+      "samples": 192,
+      "stats": {
+        "reactAndTree": {
+          "mean": 1.0338541665114462,
+          "median": 1
+        },
+        "layoutPrep": {
+          "mean": 0.03437500004656613,
+          "median": 0
+        },
+        "puiPack": {
+          "mean": 0.03593750041909516,
+          "median": 0
+        },
+        "puiKernel": {
+          "mean": 0.00572916679084301,
+          "median": 0
+        },
+        "puiTransfer": {
+          "mean": 0.017708333286767203,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.009895833131546775,
+          "median": 0
+        },
+        "writeWidgets": {
+          "mean": 0.1374999995653828,
+          "median": 0.10000000894069672
+        },
+        "puiInputBytes": {
+          "mean": 192,
+          "median": 192
+        },
+        "widgetCount": {
+          "mean": 2,
+          "median": 2
+        },
+        "total": {
+          "mean": 6.084895833084981,
+          "median": 5.9000000059604645
+        },
+        "rscPrepare": {
+          "mean": 0.8041666666201005,
+          "median": 0.7999999970197678
+        },
+        "rscInputBytes": {
+          "mean": 28044,
+          "median": 28044
+        },
+        "raster": {
+          "mean": 3.909895833969737,
+          "median": 3.800000011920929
+        }
+      }
+    }
+  ]
+}

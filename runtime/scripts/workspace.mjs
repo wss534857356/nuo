@@ -1,0 +1,89 @@
+import { build } from 'esbuild'
+import { existsSync } from 'node:fs'
+import { cp, mkdir, readFile, readdir, writeFile, copyFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
+import { writeNotices } from './notices.mjs'
+import { compileApp } from './build.mjs'
+import { emitWeb } from './web.mjs'
+
+process.chdir(fileURLToPath(new URL('..', import.meta.url)))
+const args=process.argv.slice(2)
+const targets = args.filter(a=>!a.startsWith('--')).map(name=>name.replace(/^apps[/\\]/,''))
+const reuse=args.includes('--reuse-host')
+const windows=process.platform==='win32' && !args.includes('--web')
+const web=!args.includes('--windows')
+if(!windows&&!web) throw Error('No supported platform requested')
+const root='build/unified'
+const webTemplate='packages/platform-web'
+const invoke=(...args)=>execFileSync(process.execPath,args,{stdio:'inherit',windowsHide:true})
+const hash = async path => createHash('sha256').update(await readFile(path)).digest('hex')
+const es = {
+  bundle:true,format:'iife',platform:'browser',target:'es2022',minify:!args.includes('--debug'),
+  jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},legalComments:'inline',
+  metafile:true,
+}
+const apps = targets.length ? targets : (await readdir('apps')).filter(a=>existsSync('apps/'+a+'/App.tsx'))
+for(const app of apps) {
+  if(!/^[a-zA-Z0-9_-]+$/.test(app)||!existsSync('apps/'+app+'/App.tsx')) throw Error('Expected apps/<name>/App.tsx: '+app)
+}
+await mkdir(root,{recursive:true})
+
+async function host(platform,entry){
+  const outfile=root+'/'+platform+'-host.js'
+  if(reuse && existsSync(outfile))return
+  const result=await build({...es,entryPoints:[entry],outfile})
+  if(Object.keys(result.metafile.inputs).some(name=>name.startsWith('apps/'))) throw Error('Host imported app code')
+  await writeFile(root+'/'+platform+'-host.meta.json',JSON.stringify(result.metafile,null,2))
+}
+
+if(!reuse||!existsSync(root+'/scene.wasm')||windows&&!existsSync(root+'/scene.dll')){
+  invoke('packages/core/build.mjs',...(windows?[]:['--web']))
+}
+if(windows){
+  await host('windows','packages/platform-windows/main.ts')
+  if(!reuse||!existsSync(root+'/windows/PaperHost.exe')) invoke('packages/platform-windows/build.mjs')
+}
+if(web) await host('web',webTemplate+'/main.ts')
+if(args.includes('--hosts-only')) process.exit(0)
+
+async function compile(app){
+  const base='apps/'+app, output=root+'/apps/'+app
+  await compileApp(app,base,output,es)
+  const assetDir=base+'/assets'
+  const assets=existsSync(assetDir)?(await readdir(assetDir,{recursive:true,withFileTypes:true})).filter(e=>e.isFile())
+    .map(e=>e.parentPath.replaceAll('\\','/').slice(assetDir.length+1)+(e.parentPath.length>assetDir.length?'/':'')+e.name):[]
+  for(const name of assets) if(!/^[\w./-]+$/.test(name)) throw Error('Use a simple asset path: '+name)
+  const manifest={app,appJS:await hash(output+'/app.js'),assets:{}}
+  for (const name of assets) manifest.assets[name]=await hash(assetDir+'/'+name)
+
+  async function deploy(target) {
+    const path='dist/'+app+'/'+target
+    await mkdir(path,{recursive:true})
+    if(target==='windows') {
+      const cached = reuse && existsSync(path+'/PaperHost.exe') && existsSync(path+'/PaperHost.dll') &&
+        await hash(root+'/windows/PaperHost.dll') === await hash(path+'/PaperHost.dll')
+      if(!cached) await cp(root+'/windows',path,{recursive:true})
+    }
+    if(assets.length) await cp(assetDir,path+'/assets',{recursive:true})
+    for (const name of ['app.js','app.json']) await copyFile(output+'/'+name,path+'/'+name)
+    await copyFile(root+'/'+target+'-host.js',path+'/host.js')
+    const binary=target==='web'?'scene.wasm':'scene.dll'
+    await copyFile(root+'/'+binary,path+'/'+binary)
+    const notices=await writeNotices(target,{name:'PaperHost',prefix:app+'/',source:'packages',windowsDir:'packages/platform-windows'})
+    if(await hash(path+'/app.js')!==manifest.appJS) throw Error('Application bundle mismatch')
+    manifest[target]={host:await hash(path+'/host.js'),core:await hash(path+'/'+binary)}
+    if(target==='windows') {
+      manifest[target].exe=await hash(path+'/PaperHost.exe')
+      manifest[target].assembly=await hash(path+'/PaperHost.dll')
+      return
+    }
+    await emitWeb({app,path,assets,notices,webTemplate})
+  }
+  if(windows) await deploy('windows')
+  if(web) await deploy('web')
+  await writeFile(output+'/manifest.json',JSON.stringify(manifest,null,2)+'\n')
+  console.log(app,'app.js',manifest.appJS,'→ dist/'+app)
+}
+for(const app of apps) await compile(app)

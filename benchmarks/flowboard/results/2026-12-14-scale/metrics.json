@@ -1,0 +1,3938 @@
+{
+  "env": {
+    "started": "2026-12-14T06:10:29.501Z",
+    "browser": "159.0.4402.55",
+    "os": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+    "node": "v24.9.0",
+    "viewport": {
+      "width": 1000,
+      "height": 600
+    },
+    "deviceScaleFactor": 1,
+    "groups": [
+      "paper",
+      "rnw",
+      "sw",
+      "ck",
+      "react",
+      "skia",
+      "ckPaint",
+      "swPaint"
+    ],
+    "rounds": 3,
+    "smoke": false,
+    "completed": "2026-12-14T06:16:47.165Z"
+  },
+  "summary": [
+    {
+      "target": "paper",
+      "name": "mount",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 5.958749999999998,
+      "scriptMs": 0.07974999999999996,
+      "styleAndLayoutMs": 0.814875,
+      "medianAckMs": 2.2000000029802322,
+      "medianClearAckMs": 0.5,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17,
+      "intervalP99": 17.400000005960464,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250468356223,
+      "tasks": [
+        4.889625000000001,
+        6.013125000000001,
+        5.958749999999998
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "update",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 2.1983500000000005,
+      "scriptMs": 0.016549999999999898,
+      "styleAndLayoutMs": 0.05984999999999996,
+      "medianAckMs": 1.3999999910593033,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 16.799999997019768,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00600060059656,
+      "tasks": [
+        1.7880000000000007,
+        2.2401500000000008,
+        2.1983500000000005
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "mount",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 36.01525,
+      "scriptMs": 0.028999999999999946,
+      "styleAndLayoutMs": 5.23,
+      "medianAckMs": 22.400000005960464,
+      "medianClearAckMs": 2.0999999940395355,
+      "intervalP50": 23.100000001490116,
+      "intervalP95": 23.799999997019768,
+      "intervalP99": 26.400000005960464,
+      "over25": 1,
+      "medianStepsPerSecond": 26.525198938205722,
+      "tasks": [
+        33.543875,
+        36.332875,
+        36.01525
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "update",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 11.0898,
+      "scriptMs": 0.015300000000000036,
+      "styleAndLayoutMs": 0.14480000000000012,
+      "medianAckMs": 9.5,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 16.799999997019768,
+      "intervalP99": 16.899999991059303,
+      "over25": 0,
+      "medianStepsPerSecond": 60.02400960330466,
+      "tasks": [
+        10.633100000000006,
+        11.229099999999997,
+        11.0898
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "drag",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 2.232265625,
+      "scriptMs": 0.014874999999999914,
+      "styleAndLayoutMs": 0.23285937499999998,
+      "medianAckMs": 1.2999999970197678,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00375023472497,
+      "tasks": [
+        1.909921874999998,
+        2.534375000000002,
+        2.232265625
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "drag",
+      "n": 500,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 6.793937499999999,
+      "scriptMs": 0.01732812500000009,
+      "styleAndLayoutMs": 0.70728125,
+      "medianAckMs": 5,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17.5,
+      "over25": 0,
+      "medianStepsPerSecond": 59.99812505842429,
+      "tasks": [
+        6.5099375,
+        7.8979375,
+        6.793937499999999
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "drag",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 12.714312500000002,
+      "scriptMs": 0.016046875000000002,
+      "styleAndLayoutMs": 1.2705312499999997,
+      "medianAckMs": 9.299999997019768,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 17,
+      "intervalP99": 18.700000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 60.0150037514409,
+      "tasks": [
+        12.344000000000001,
+        13.229203125000002,
+        12.714312500000002
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "animation",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 20.74346875,
+      "scriptMs": 0.016671874999999975,
+      "styleAndLayoutMs": 4.9607343749999995,
+      "medianAckMs": 10.199999988079071,
+      "medianClearAckMs": null,
+      "intervalP50": 20.94999999552965,
+      "intervalP95": 27.100000008940697,
+      "intervalP99": 29,
+      "over25": 39,
+      "medianStepsPerSecond": 45.73061807788496,
+      "tasks": [
+        20.74346875,
+        21.389906250000006,
+        20.710000000000008
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "edges",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 0.9412692307692124,
+      "scriptMs": 0.015038461538461632,
+      "styleAndLayoutMs": 0.13476923076922892,
+      "medianAckMs": 0.29999999701976776,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00461574008499,
+      "tasks": [
+        0.9109230769230869,
+        1.2083846153845963,
+        0.9412692307692124
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "edges",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 1.1650384615384641,
+      "scriptMs": 0.01496153846153848,
+      "styleAndLayoutMs": 0.12646153846153896,
+      "medianAckMs": 0.4000000059604645,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 16.899999991059303,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00461574008499,
+      "tasks": [
+        1.0193076923076847,
+        1.1650384615384641,
+        1.2074999999999938
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "edges",
+      "n": 5000,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 1.8423846153846026,
+      "scriptMs": 0.015769230769230792,
+      "styleAndLayoutMs": 0.17542307692307407,
+      "medianAckMs": 1.0999999940395355,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17,
+      "intervalP99": 17.5,
+      "over25": 0,
+      "medianStepsPerSecond": 59.976931949250286,
+      "tasks": [
+        1.7291923076922895,
+        2.11623076923074,
+        1.8423846153846026
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "flex",
+      "n": 10,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 2.22325000000001,
+      "scriptMs": 0.04887500000000031,
+      "styleAndLayoutMs": 0.2570000000000003,
+      "medianAckMs": 0.5,
+      "medianClearAckMs": 0.29999999701976776,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250470032184,
+      "tasks": [
+        2.465374999999992,
+        2.22325000000001,
+        1.9758749999999603
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "flex",
+      "n": 50,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 3.681500000000004,
+      "scriptMs": 0.03787500000000058,
+      "styleAndLayoutMs": 0.48100000000000226,
+      "medianAckMs": 1.3000000044703484,
+      "medianClearAckMs": 0.4000000059604645,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17,
+      "intervalP99": 17.099999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 29.98500749491211,
+      "tasks": [
+        3.8813749999999647,
+        3.681500000000004,
+        3.031000000000006
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "flex",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 4.651125000000089,
+      "scriptMs": 0.03387500000000005,
+      "styleAndLayoutMs": 0.6847499999999979,
+      "medianAckMs": 1.8999999910593033,
+      "medianClearAckMs": 0.45000000298023224,
+      "intervalP50": 16.69999999552965,
+      "intervalP95": 16.80000001192093,
+      "intervalP99": 16.899999991059303,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250468356223,
+      "tasks": [
+        4.651125000000089,
+        5.1875000000000115,
+        4.151499999999975
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "memory",
+      "n": 1000,
+      "runs": 1,
+      "visibleSteps": 100,
+      "taskMs": 37.995569999999994,
+      "scriptMs": 0.11396999999999996,
+      "styleAndLayoutMs": 5.78412,
+      "medianAckMs": 23.049999997019768,
+      "medianClearAckMs": 1.7000000029802322,
+      "intervalP50": 23.75,
+      "intervalP95": 30.200000002980232,
+      "intervalP99": 35.900000005960464,
+      "over25": 27,
+      "medianStepsPerSecond": 26.014568158168576,
+      "tasks": [
+        37.995569999999994
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "mount",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 9,
+      "taskMs": 1096.6076666666668,
+      "scriptMs": 0.05766666666666651,
+      "styleAndLayoutMs": 57.83099999999999,
+      "medianAckMs": 936.3999999910593,
+      "medianClearAckMs": 18.700000002980232,
+      "intervalP50": 938.7000000029802,
+      "intervalP95": 1018.7999999970198,
+      "intervalP99": 1018.7999999970198,
+      "over25": 9,
+      "medianStepsPerSecond": 0.9144389916819279,
+      "tasks": [
+        1130.4456666666665,
+        1059.3083333333332,
+        1096.6076666666668
+      ]
+    },
+    {
+      "target": "paper",
+      "name": "update",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 107.97912500000007,
+      "scriptMs": 0.01262500000000005,
+      "styleAndLayoutMs": 0.7440000000000015,
+      "medianAckMs": 96.80000000447035,
+      "medianClearAckMs": null,
+      "intervalP50": 107.80000000447035,
+      "intervalP95": 116.20000000298023,
+      "intervalP99": 117.79999999701977,
+      "over25": 24,
+      "medianStepsPerSecond": 9.440641963587124,
+      "tasks": [
+        112.69550000000007,
+        107.97912500000007,
+        107.32112500000002
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "mount",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 4.857000000000002,
+      "scriptMs": 0.08450000000000038,
+      "styleAndLayoutMs": 0.5395000000000001,
+      "medianAckMs": 2.0999999940395355,
+      "medianClearAckMs": 0.45000000298023224,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17.700000002980232,
+      "intervalP99": 18.099999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 30.007501876139756,
+      "tasks": [
+        4.007000000000001,
+        6.739999999999999,
+        4.857000000000002
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "update",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 2.18325,
+      "scriptMs": 0.03765000000000018,
+      "styleAndLayoutMs": 0.04160000000000001,
+      "medianAckMs": 1.3999999910593033,
+      "medianClearAckMs": null,
+      "intervalP50": 16.649999998509884,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17.399999991059303,
+      "over25": 0,
+      "medianStepsPerSecond": 60.02400960330466,
+      "tasks": [
+        2.0417500000000004,
+        2.59255,
+        2.18325
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "mount",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 26.942874999999997,
+      "scriptMs": 0.09599999999999972,
+      "styleAndLayoutMs": 4.436,
+      "medianAckMs": 15.600000001490116,
+      "medianClearAckMs": 2.7999999970197678,
+      "intervalP50": 17.149999998509884,
+      "intervalP95": 18.600000008940697,
+      "intervalP99": 19.600000008940697,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250468356223,
+      "tasks": [
+        26.621499999999994,
+        29.20325,
+        26.942874999999997
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "update",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 11.799499999999997,
+      "scriptMs": 0.027800000000000047,
+      "styleAndLayoutMs": 0.10955000000000029,
+      "medianAckMs": 9.100000008940697,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 16.899999991059303,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00600060059656,
+      "tasks": [
+        11.891050000000003,
+        11.397949999999996,
+        11.799499999999997
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "mount",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 9,
+      "taskMs": 550.5409999999999,
+      "scriptMs": 0.04200000000000037,
+      "styleAndLayoutMs": 55.570666666666654,
+      "medianAckMs": 424.30000001192093,
+      "medianClearAckMs": 24.099999994039536,
+      "intervalP50": 424.8999999910593,
+      "intervalP95": 528,
+      "intervalP99": 528,
+      "over25": 9,
+      "medianStepsPerSecond": 1.8175209014805223,
+      "tasks": [
+        585.659,
+        521.5559999999999,
+        550.5409999999999
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "update",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 120.59625000000007,
+      "scriptMs": 0.02037499999999956,
+      "styleAndLayoutMs": 0.46975000000000144,
+      "medianAckMs": 104.80000000447035,
+      "medianClearAckMs": null,
+      "intervalP50": 122.44999999552965,
+      "intervalP95": 170.29999999701977,
+      "intervalP99": 204.70000000298023,
+      "over25": 24,
+      "medianStepsPerSecond": 8.467400508070739,
+      "tasks": [
+        160.46724999999995,
+        120.59625000000007,
+        115.42212500000004
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "drag",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 2.4763437499999985,
+      "scriptMs": 0.024203125000000138,
+      "styleAndLayoutMs": 0.21315625000000024,
+      "medianAckMs": 1.4000000059604645,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 60.02063209161071,
+      "tasks": [
+        2.5550625000000107,
+        2.4763437499999985,
+        2.296437499999998
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "drag",
+      "n": 500,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 7.119578125000012,
+      "scriptMs": 0.020703125000000107,
+      "styleAndLayoutMs": 0.6979687499999998,
+      "medianAckMs": 4.950000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 17,
+      "intervalP99": 21.5,
+      "over25": 1,
+      "medianStepsPerSecond": 59.992500936712446,
+      "tasks": [
+        7.618484374999984,
+        7.119578125000012,
+        7.033359374999993
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "drag",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 13.355609374999993,
+      "scriptMs": 0.024734375000000017,
+      "styleAndLayoutMs": 1.4166874999999985,
+      "medianAckMs": 9.200000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17.099999994039536,
+      "intervalP99": 17.599999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 60.01500375060229,
+      "tasks": [
+        13.707515625,
+        13.355609374999993,
+        12.470828125
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "animation",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 17.912593749999996,
+      "scriptMs": 0.020140624999999975,
+      "styleAndLayoutMs": 3.0628593750000004,
+      "medianAckMs": 10.700000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 17.700000002980232,
+      "intervalP95": 23.400000005960464,
+      "intervalP99": 24.200000002980232,
+      "over25": 1,
+      "medianStepsPerSecond": 54.616828810516104,
+      "tasks": [
+        18.780921874999994,
+        16.789828125000003,
+        17.912593749999996
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "edges",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 0.6763076923076684,
+      "scriptMs": 0.01173076923076922,
+      "styleAndLayoutMs": 0.0918846153846144,
+      "medianAckMs": 0.10000000894069672,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.899999991059303,
+      "intervalP99": 17.099999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 59.99077064984409,
+      "tasks": [
+        0.8319230769230784,
+        0.6763076923076684,
+        0.6318461538461324
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "edges",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 0.8591923076923289,
+      "scriptMs": 0.016115384615384185,
+      "styleAndLayoutMs": 0.10115384615384483,
+      "medianAckMs": 0.29999999701976776,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 17,
+      "intervalP99": 17.099999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 59.976931949250286,
+      "tasks": [
+        0.9930769230769726,
+        0.8591923076923289,
+        0.7921923076923238
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "edges",
+      "n": 5000,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 1.6733461538462207,
+      "scriptMs": 0.02157692307692277,
+      "styleAndLayoutMs": 0.10061538461538488,
+      "medianAckMs": 0.9000000059604645,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 17.100000008940697,
+      "intervalP99": 17.400000005960464,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00461574008499,
+      "tasks": [
+        1.7340384615384716,
+        1.6551923076922965,
+        1.6733461538462207
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "flex",
+      "n": 10,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 2.0445000000000046,
+      "scriptMs": 0.05374999999999998,
+      "styleAndLayoutMs": 0.2227499999999938,
+      "medianAckMs": 0.4000000059604645,
+      "medianClearAckMs": 0.10000000894069672,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250470032184,
+      "tasks": [
+        2.156124999999953,
+        2.0445000000000046,
+        1.9198750000000153
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "flex",
+      "n": 50,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 3.0421249999998956,
+      "scriptMs": 0.07162500000000051,
+      "styleAndLayoutMs": 0.47462500000001323,
+      "medianAckMs": 1.0499999970197678,
+      "medianClearAckMs": 0.20000000298023224,
+      "intervalP50": 16.69999999552965,
+      "intervalP95": 21.200000002980232,
+      "intervalP99": 22,
+      "over25": 0,
+      "medianStepsPerSecond": 29.985007496586814,
+      "tasks": [
+        3.0421249999998956,
+        2.818500000000057,
+        4.038500000000056
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "flex",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 4.47062499999995,
+      "scriptMs": 0.039249999999999355,
+      "styleAndLayoutMs": 0.5796250000000003,
+      "medianAckMs": 1.7000000029802322,
+      "medianClearAckMs": 0.3999999910593033,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17.599999994039536,
+      "intervalP99": 17.700000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250468356223,
+      "tasks": [
+        5.341749999999923,
+        4.321374999999961,
+        4.47062499999995
+      ]
+    },
+    {
+      "target": "rnw",
+      "name": "memory",
+      "n": 1000,
+      "runs": 1,
+      "visibleSteps": 100,
+      "taskMs": 35.89355,
+      "scriptMs": 0.05954000000000001,
+      "styleAndLayoutMs": 5.771229999999999,
+      "medianAckMs": 18.30000000447035,
+      "medianClearAckMs": 3.149999998509884,
+      "intervalP50": 20.399999998509884,
+      "intervalP95": 33.20000000298023,
+      "intervalP99": 47.1000000089407,
+      "over25": 27,
+      "medianStepsPerSecond": 25.936300446044225,
+      "tasks": [
+        35.89355
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "mount",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 3.0862500000000024,
+      "scriptMs": 2.0523749999999987,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.450000002980232,
+      "medianClearAckMs": 15.350000001490116,
+      "intervalP50": 17.400000005960464,
+      "intervalP95": 18.200000002980232,
+      "intervalP99": 18.599999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 29.9401197601451,
+      "tasks": [
+        4.344500000000001,
+        2.8386249999999973,
+        3.0862500000000024
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "update",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 1.8710000000000004,
+      "scriptMs": 1.310750000000001,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.700000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17.299999997019768,
+      "intervalP99": 18.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 59.84440454764108,
+      "tasks": [
+        1.8710000000000004,
+        1.7439999999999984,
+        2.089949999999999
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "mount",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 6.811875000000002,
+      "scriptMs": 5.346750000000001,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 17.75,
+      "medianClearAckMs": 13,
+      "intervalP50": 19.850000001490116,
+      "intervalP95": 21.200000002980232,
+      "intervalP99": 22.5,
+      "over25": 0,
+      "medianStepsPerSecond": 29.88419872958886,
+      "tasks": [
+        9.038124999999994,
+        6.21675,
+        6.811875000000002
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "update",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 3.8302000000000027,
+      "scriptMs": 3.1922000000000006,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 19.099999994039536,
+      "intervalP99": 20.700000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 59.470710675519584,
+      "tasks": [
+        4.483399999999998,
+        3.303300000000001,
+        3.8302000000000027
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "mount",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 9,
+      "taskMs": 33.007333333333314,
+      "scriptMs": 32.02299999999999,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 29.799999997019768,
+      "medianClearAckMs": 8.299999997019768,
+      "intervalP50": 41,
+      "intervalP95": 56.20000000298023,
+      "intervalP99": 56.20000000298023,
+      "over25": 9,
+      "medianStepsPerSecond": 22.388059701492537,
+      "tasks": [
+        46.79733333333336,
+        31.45400000000002,
+        33.007333333333314
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "update",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 21.513000000000005,
+      "scriptMs": 20.8715,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 18.799999997019768,
+      "medianClearAckMs": null,
+      "intervalP50": 30.399999998509884,
+      "intervalP95": 44.5,
+      "intervalP99": 45.8999999910593,
+      "over25": 15,
+      "medianStepsPerSecond": 35.16483516483517,
+      "tasks": [
+        26.608875000000005,
+        21.513000000000005,
+        20.65275000000001
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "drag",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 1.3511093749999994,
+      "scriptMs": 0.8866406250000007,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 18.200000002980232,
+      "intervalP99": 21.299999997019768,
+      "over25": 0,
+      "medianStepsPerSecond": 59.947545897674516,
+      "tasks": [
+        2.229140624999997,
+        1.0757031250000006,
+        1.3511093749999994
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "drag",
+      "n": 500,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 2.682703124999998,
+      "scriptMs": 2.1287500000000024,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.399999991059303,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 18,
+      "intervalP99": 25.19999998807907,
+      "over25": 2,
+      "medianStepsPerSecond": 59.90265818095804,
+      "tasks": [
+        2.682703124999998,
+        2.7242343749999987,
+        2.5928437500000006
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "drag",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 3.499453125000003,
+      "scriptMs": 2.987671875,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 14.899999991059303,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999999552965,
+      "intervalP95": 18.5,
+      "intervalP99": 20,
+      "over25": 0,
+      "medianStepsPerSecond": 59.81308411214953,
+      "tasks": [
+        4.4704375,
+        3.396234374999998,
+        3.499453125000003
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "animation",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 4.053937499999996,
+      "scriptMs": 3.4456562500000016,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 14.799999997019768,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 18.700000002980232,
+      "intervalP99": 21.5,
+      "over25": 0,
+      "medianStepsPerSecond": 59.81308411214953,
+      "tasks": [
+        4.994546874999998,
+        4.053937499999996,
+        3.4400937500000013
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "edges",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 2.936461538461533,
+      "scriptMs": 2.2368846153846182,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15,
+      "medianClearAckMs": null,
+      "intervalP50": 16.649999998509884,
+      "intervalP95": 18.799999997019768,
+      "intervalP99": 19.900000005960464,
+      "over25": 0,
+      "medianStepsPerSecond": 59.797608096086044,
+      "tasks": [
+        3.1571153846153917,
+        2.936461538461533,
+        2.0131153846153835
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "edges",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 3.879615384615385,
+      "scriptMs": 3.380923076923076,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 13.700000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999999552965,
+      "intervalP95": 20.599999994039536,
+      "intervalP99": 198.29999999701977,
+      "over25": 1,
+      "medianStepsPerSecond": 59.469350411305506,
+      "tasks": [
+        3.879615384615385,
+        5.221576923076915,
+        3.4782692307692327
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "edges",
+      "n": 5000,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 15.304923076923071,
+      "scriptMs": 14.6066923076923,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 8.899999998509884,
+      "medianClearAckMs": null,
+      "intervalP50": 16.900000005960464,
+      "intervalP95": 39.19999998807907,
+      "intervalP99": 72.09999999403954,
+      "over25": 12,
+      "medianStepsPerSecond": 46.263345195729535,
+      "tasks": [
+        15.304923076923071,
+        15.308653846153849,
+        8.70296153846154
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "flex",
+      "n": 10,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 3.32325,
+      "scriptMs": 1.3867499999999922,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.30000001192093,
+      "medianClearAckMs": 16,
+      "intervalP50": 16.900000005960464,
+      "intervalP95": 20.799999997019768,
+      "intervalP99": 23,
+      "over25": 0,
+      "medianStepsPerSecond": 29.9401197601451,
+      "tasks": [
+        3.32325,
+        5.288500000000029,
+        2.0144999999999746
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "flex",
+      "n": 50,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 3.132999999999997,
+      "scriptMs": 2.0660000000000123,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.19999999552965,
+      "medianClearAckMs": 15.900000005960464,
+      "intervalP50": 16.950000002980232,
+      "intervalP95": 19.400000005960464,
+      "intervalP99": 19.899999991059303,
+      "over25": 0,
+      "medianStepsPerSecond": 29.9401197601451,
+      "tasks": [
+        3.7613749999999557,
+        3.132999999999997,
+        2.563250000000017
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "flex",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 3.2983750000000756,
+      "scriptMs": 2.1419999999999773,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.5,
+      "medianClearAckMs": 15.599999994039536,
+      "intervalP50": 17.149999998509884,
+      "intervalP95": 18,
+      "intervalP99": 19.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 29.917726252137907,
+      "tasks": [
+        3.2983750000000756,
+        3.7863750000000085,
+        3.083749999999996
+      ]
+    },
+    {
+      "target": "sw",
+      "name": "memory",
+      "n": 1000,
+      "runs": 1,
+      "visibleSteps": 100,
+      "taskMs": 6.010099999999997,
+      "scriptMs": 4.623659999999998,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 17,
+      "medianClearAckMs": 14,
+      "intervalP50": 18.799999997019768,
+      "intervalP95": 20.900000005960464,
+      "intervalP99": 22,
+      "over25": 0,
+      "medianStepsPerSecond": 29.987705040906416,
+      "tasks": [
+        6.010099999999997
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "mount",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 5.749500000000005,
+      "scriptMs": 4.311875,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.899999991059303,
+      "medianClearAckMs": 14.450000002980232,
+      "intervalP50": 17.950000002980232,
+      "intervalP95": 20.799999997019768,
+      "intervalP99": 21.099999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 29.89536621723735,
+      "tasks": [
+        5.749500000000005,
+        7.332500000000006,
+        5.292375000000002
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "update",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 2.5257,
+      "scriptMs": 1.9785500000000014,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.75,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17.5,
+      "intervalP99": 19.100000008940697,
+      "over25": 0,
+      "medianStepsPerSecond": 59.66587112118789,
+      "tasks": [
+        2.611000000000002,
+        2.3724999999999996,
+        2.5257
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "mount",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 13.02500000000001,
+      "scriptMs": 11.653375000000008,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 23.30000000447035,
+      "medianClearAckMs": 7.700000002980232,
+      "intervalP50": 24.950000002980232,
+      "intervalP95": 27.700000002980232,
+      "intervalP99": 31.100000008940697,
+      "over25": 10,
+      "medianStepsPerSecond": 29.817368617550738,
+      "tasks": [
+        13.02500000000001,
+        14.069250000000006,
+        12.779125000000002
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "update",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 7.589299999999999,
+      "scriptMs": 7.0291,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.349999994039536,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 21.19999998807907,
+      "intervalP99": 23.69999998807907,
+      "over25": 0,
+      "medianStepsPerSecond": 58.80623346177745,
+      "tasks": [
+        8.318649999999995,
+        7.534699999999999,
+        7.589299999999999
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "mount",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 9,
+      "taskMs": 88.33566666666667,
+      "scriptMs": 85.20133333333331,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 84.5,
+      "medianClearAckMs": 11.399999991059303,
+      "intervalP50": 93.79999999701977,
+      "intervalP95": 107.90000000596046,
+      "intervalP99": 107.90000000596046,
+      "over25": 9,
+      "medianStepsPerSecond": 9.836065573770492,
+      "tasks": [
+        100.98433333333334,
+        88.33566666666667,
+        84.78633333333333
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "update",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 58.09450000000002,
+      "scriptMs": 56.908624999999994,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 59.399999998509884,
+      "medianClearAckMs": null,
+      "intervalP50": 68.45000000298023,
+      "intervalP95": 78.19999998807907,
+      "intervalP99": 81.09999999403954,
+      "over25": 24,
+      "medianStepsPerSecond": 14.806588932156444,
+      "tasks": [
+        64.96300000000005,
+        58.09450000000002,
+        58.056875000000005
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "drag",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 2.0886874999999985,
+      "scriptMs": 1.588171874999999,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.899999998509884,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17.599999994039536,
+      "intervalP99": 19,
+      "over25": 0,
+      "medianStepsPerSecond": 59.9250936329588,
+      "tasks": [
+        2.458562499999997,
+        1.9563125000000015,
+        2.0886874999999985
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "drag",
+      "n": 500,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 4.597781250000002,
+      "scriptMs": 4.1135625000000005,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.599999994039536,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 17.799999997019768,
+      "intervalP99": 20.599999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 59.757236227824464,
+      "tasks": [
+        4.802421875000004,
+        4.389703124999998,
+        4.597781250000002
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "drag",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 7.3213437500000005,
+      "scriptMs": 6.832937499999997,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.299999997019768,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 20.599999994039536,
+      "intervalP99": 27.100000008940697,
+      "over25": 2,
+      "medianStepsPerSecond": 59.61251862841563,
+      "tasks": [
+        9.908124999999997,
+        7.3213437500000005,
+        7.169343749999994
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "animation",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 7.425828125000006,
+      "scriptMs": 6.920671874999999,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.200000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 16.600000008940697,
+      "intervalP95": 18.600000008940697,
+      "intervalP99": 24.599999994039536,
+      "over25": 1,
+      "medianStepsPerSecond": 59.60696656487899,
+      "tasks": [
+        9.515328125,
+        7.425828125000006,
+        7.369968750000004
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "edges",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 2.746846153846153,
+      "scriptMs": 2.1549999999999923,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 14.850000001490116,
+      "medianClearAckMs": null,
+      "intervalP50": 16.600000008940697,
+      "intervalP95": 19.099999994039536,
+      "intervalP99": 21,
+      "over25": 0,
+      "medianStepsPerSecond": 59.71520441096439,
+      "tasks": [
+        4.356961538461529,
+        2.4126538461538303,
+        2.746846153846153
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "edges",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 4.738038461538461,
+      "scriptMs": 4.216769230769233,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 13.5,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 19.799999997019768,
+      "intervalP99": 22.600000008940697,
+      "over25": 0,
+      "medianStepsPerSecond": 59.48295584615545,
+      "tasks": [
+        6.962461538461533,
+        4.45738461538462,
+        4.738038461538461
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "edges",
+      "n": 5000,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 11.230576923076923,
+      "scriptMs": 10.779423076923077,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 8.800000011920929,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 18.099999994039536,
+      "intervalP99": 28.69999998807907,
+      "over25": 3,
+      "medianStepsPerSecond": 58.54537266460022,
+      "tasks": [
+        11.799269230769228,
+        11.102615384615365,
+        11.230576923076923
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "flex",
+      "n": 10,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 3.316874999999997,
+      "scriptMs": 2.1885000000000376,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.399999998509884,
+      "medianClearAckMs": 15.75,
+      "intervalP50": 17.099999994039536,
+      "intervalP95": 18.100000008940697,
+      "intervalP99": 18.5,
+      "over25": 0,
+      "medianStepsPerSecond": 29.906542056074766,
+      "tasks": [
+        3.609499999999932,
+        2.6501250000000587,
+        3.316874999999997
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "flex",
+      "n": 50,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 3.737499999999949,
+      "scriptMs": 2.7138749999999767,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.900000005960464,
+      "medianClearAckMs": 15.25,
+      "intervalP50": 17.599999994039536,
+      "intervalP95": 19.399999991059303,
+      "intervalP99": 20.399999991059303,
+      "over25": 0,
+      "medianStepsPerSecond": 29.906542056074766,
+      "tasks": [
+        4.52687499999993,
+        3.5764999999999825,
+        3.737499999999949
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "flex",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 4.851625000000026,
+      "scriptMs": 3.7073750000000127,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.899999998509884,
+      "medianClearAckMs": 15.25,
+      "intervalP50": 17.599999994039536,
+      "intervalP95": 19.700000002980232,
+      "intervalP99": 20.900000005960464,
+      "over25": 0,
+      "medianStepsPerSecond": 29.87303958210989,
+      "tasks": [
+        5.251999999999923,
+        3.499249999999954,
+        4.851625000000026
+      ]
+    },
+    {
+      "target": "ck",
+      "name": "memory",
+      "n": 1000,
+      "runs": 1,
+      "visibleSteps": 100,
+      "taskMs": 13.829770000000003,
+      "scriptMs": 12.597730000000002,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 22.700000002980232,
+      "medianClearAckMs": 8.300000004470348,
+      "intervalP50": 24.25,
+      "intervalP95": 27.399999991059303,
+      "intervalP99": 28.5,
+      "over25": 27,
+      "medianStepsPerSecond": 30.017410097937315,
+      "tasks": [
+        13.829770000000003
+      ]
+    },
+    {
+      "target": "react",
+      "name": "mount",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 3.232500000000001,
+      "scriptMs": 0.09774999999999975,
+      "styleAndLayoutMs": 0.525625,
+      "medianAckMs": 0.6999999955296516,
+      "medianClearAckMs": 0.20000000298023224,
+      "intervalP50": 16.69999999552965,
+      "intervalP95": 17,
+      "intervalP99": 17.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250468356223,
+      "tasks": [
+        2.8918749999999984,
+        3.3802499999999998,
+        3.232500000000001
+      ]
+    },
+    {
+      "target": "react",
+      "name": "update",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 0.9125499999999995,
+      "scriptMs": 0.01889999999999982,
+      "styleAndLayoutMs": 0.04455000000000002,
+      "medianAckMs": 0.19999998807907104,
+      "medianClearAckMs": null,
+      "intervalP50": 16.649999998509884,
+      "intervalP95": 16.899999991059303,
+      "intervalP99": 18.299999997019768,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00600060059656,
+      "tasks": [
+        0.8679999999999992,
+        1.1642,
+        0.9125499999999995
+      ]
+    },
+    {
+      "target": "react",
+      "name": "mount",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 13.973875000000003,
+      "scriptMs": 0.054749999999999244,
+      "styleAndLayoutMs": 3.40875,
+      "medianAckMs": 5,
+      "medianClearAckMs": 1.3500000014901161,
+      "intervalP50": 16.649999998509884,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 29.985007496586814,
+      "tasks": [
+        13.973875000000003,
+        14.45525,
+        13.014875000000002
+      ]
+    },
+    {
+      "target": "react",
+      "name": "update",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 2.7398499999999992,
+      "scriptMs": 0.03479999999999976,
+      "styleAndLayoutMs": 0.11909999999999976,
+      "medianAckMs": 0.5999999940395355,
+      "medianClearAckMs": null,
+      "intervalP50": 16.649999998509884,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17.5,
+      "over25": 0,
+      "medianStepsPerSecond": 60.02400960330466,
+      "tasks": [
+        3.041299999999997,
+        2.7398499999999992,
+        2.3983499999999993
+      ]
+    },
+    {
+      "target": "react",
+      "name": "mount",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 9,
+      "taskMs": 331.0383333333334,
+      "scriptMs": 2.371333333333334,
+      "styleAndLayoutMs": 36.425333333333334,
+      "medianAckMs": 231.40000000596046,
+      "medianClearAckMs": 13.699999988079071,
+      "intervalP50": 231.70000000298023,
+      "intervalP95": 300.5,
+      "intervalP99": 300.5,
+      "over25": 9,
+      "medianStepsPerSecond": 3.0223655047078157,
+      "tasks": [
+        331.0383333333334,
+        356.23,
+        302.21866666666665
+      ]
+    },
+    {
+      "target": "react",
+      "name": "update",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 18.62024999999995,
+      "scriptMs": 0.02149999999999895,
+      "styleAndLayoutMs": 0.5068750000000004,
+      "medianAckMs": 4.500000007450581,
+      "medianClearAckMs": null,
+      "intervalP50": 18.599999994039536,
+      "intervalP95": 31.30000001192093,
+      "intervalP99": 31.599999994039536,
+      "over25": 4,
+      "medianStepsPerSecond": 47.42145820900221,
+      "tasks": [
+        18.573375000000002,
+        20.733625000000032,
+        18.62024999999995
+      ]
+    },
+    {
+      "target": "react",
+      "name": "drag",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 0.9616718750000003,
+      "scriptMs": 0.013812499999999936,
+      "styleAndLayoutMs": 0.1966562500000002,
+      "medianAckMs": 0.10000000894069672,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 59.99812505926243,
+      "tasks": [
+        0.9616718750000003,
+        1.0785000000000031,
+        0.9321562500000034
+      ]
+    },
+    {
+      "target": "react",
+      "name": "drag",
+      "n": 500,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 2.1613437500000026,
+      "scriptMs": 0.017250000000000012,
+      "styleAndLayoutMs": 0.5827187499999994,
+      "medianAckMs": 0.29999999701976776,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 17,
+      "intervalP99": 18.599999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00937646507267,
+      "tasks": [
+        2.1613437500000026,
+        3.4442968749999956,
+        2.0108906250000045
+      ]
+    },
+    {
+      "target": "react",
+      "name": "drag",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 4.081515625000004,
+      "scriptMs": 0.019656250000000035,
+      "styleAndLayoutMs": 1.3071406249999997,
+      "medianAckMs": 0.5,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17.200000002980232,
+      "intervalP99": 18.599999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00375023472497,
+      "tasks": [
+        4.081515625000004,
+        4.881828125000001,
+        3.557109374999999
+      ]
+    },
+    {
+      "target": "react",
+      "name": "animation",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 8.716843750000008,
+      "scriptMs": 0.016406250000000143,
+      "styleAndLayoutMs": 3.0395624999999997,
+      "medianAckMs": 1.2999999970197678,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17.200000002980232,
+      "intervalP99": 18,
+      "over25": 0,
+      "medianStepsPerSecond": 59.99812505842429,
+      "tasks": [
+        8.716843750000008,
+        9.469625000000002,
+        7.847234375000005
+      ]
+    },
+    {
+      "target": "react",
+      "name": "edges",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 0.7869999999999736,
+      "scriptMs": 0.014269230769230628,
+      "styleAndLayoutMs": 0.09919230769230761,
+      "medianAckMs": 0.10000000894069672,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 17.400000005960464,
+      "intervalP99": 17.799999997019768,
+      "over25": 0,
+      "medianStepsPerSecond": 60.01846722027039,
+      "tasks": [
+        0.7869999999999736,
+        1.1235000000000037,
+        0.6288076923076903
+      ]
+    },
+    {
+      "target": "react",
+      "name": "edges",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 0.8503461538461684,
+      "scriptMs": 0.014769230769230594,
+      "styleAndLayoutMs": 0.11226923076922882,
+      "medianAckMs": 0.20000000298023224,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17.100000008940697,
+      "over25": 0,
+      "medianStepsPerSecond": 60.01846722027039,
+      "tasks": [
+        0.8503461538461684,
+        1.759576923076916,
+        0.8267692307692293
+      ]
+    },
+    {
+      "target": "react",
+      "name": "edges",
+      "n": 5000,
+      "runs": 3,
+      "visibleSteps": 78,
+      "taskMs": 1.8226538461538766,
+      "scriptMs": 0.021692307692307504,
+      "styleAndLayoutMs": 0.10030769230769229,
+      "medianAckMs": 0.9000000059604645,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.899999991059303,
+      "intervalP99": 17.299999997019768,
+      "over25": 0,
+      "medianStepsPerSecond": 60.01846722027039,
+      "tasks": [
+        1.8226538461538766,
+        2.1130769230769313,
+        1.5280384615384577
+      ]
+    },
+    {
+      "target": "react",
+      "name": "flex",
+      "n": 10,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 1.7828749999999616,
+      "scriptMs": 0.03325000000000029,
+      "styleAndLayoutMs": 0.21662499999999807,
+      "medianAckMs": 0.20000000298023224,
+      "medianClearAckMs": 0.10000000894069672,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17.099999994039536,
+      "intervalP99": 17.099999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250470032184,
+      "tasks": [
+        1.7828749999999616,
+        5.772875000000011,
+        1.3227500000000392
+      ]
+    },
+    {
+      "target": "react",
+      "name": "flex",
+      "n": 50,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 2.3520000000000207,
+      "scriptMs": 0.05612500000000062,
+      "styleAndLayoutMs": 0.3688749999999977,
+      "medianAckMs": 0.4000000059604645,
+      "medianClearAckMs": 0.19999999552965164,
+      "intervalP50": 16.69999999552965,
+      "intervalP95": 17.600000008940697,
+      "intervalP99": 17.900000005960464,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250468356223,
+      "tasks": [
+        2.7633750000000123,
+        2.3520000000000207,
+        1.8568750000000356
+      ]
+    },
+    {
+      "target": "react",
+      "name": "flex",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 2.8897500000000242,
+      "scriptMs": 0.04750000000000067,
+      "styleAndLayoutMs": 0.5760000000000001,
+      "medianAckMs": 0.5,
+      "medianClearAckMs": 0.20000000298023224,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 16.899999991059303,
+      "intervalP99": 16.899999991059303,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250470032184,
+      "tasks": [
+        3.4736250000000357,
+        2.8897500000000242,
+        2.359
+      ]
+    },
+    {
+      "target": "react",
+      "name": "memory",
+      "n": 1000,
+      "runs": 1,
+      "visibleSteps": 100,
+      "taskMs": 17.456570000000003,
+      "scriptMs": 0.057880000000000015,
+      "styleAndLayoutMs": 4.81496,
+      "medianAckMs": 5.5,
+      "medianClearAckMs": 1.4500000029802322,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17,
+      "intervalP99": 18.299999997019768,
+      "over25": 0,
+      "medianStepsPerSecond": 29.99940001194612,
+      "tasks": [
+        17.456570000000003
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "mount",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 5.586874999999998,
+      "scriptMs": 2.6001250000000007,
+      "styleAndLayoutMs": 0.24037500000000003,
+      "medianAckMs": 3.350000001490116,
+      "medianClearAckMs": 0.4000000059604645,
+      "intervalP50": 16.599999994039536,
+      "intervalP95": 16.700000002980232,
+      "intervalP99": 16.899999991059303,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250470032184,
+      "tasks": [
+        5.586874999999998,
+        5.921625,
+        5.042500000000002
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "update",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 4.717599999999999,
+      "scriptMs": 2.5489500000000005,
+      "styleAndLayoutMs": 0.14604999999999996,
+      "medianAckMs": 3.2999999970197678,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 60.02400960330466,
+      "tasks": [
+        4.507349999999999,
+        4.812600000000001,
+        4.717599999999999
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "mount",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 9.336749999999999,
+      "scriptMs": 5.40475,
+      "styleAndLayoutMs": 0.2482500000000001,
+      "medianAckMs": 7.050000004470348,
+      "medianClearAckMs": 0.5999999940395355,
+      "intervalP50": 16.69999999552965,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 29.996250468356223,
+      "tasks": [
+        10.871375000000002,
+        9.336749999999999,
+        8.385125
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "update",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 8.04845,
+      "scriptMs": 4.841799999999999,
+      "styleAndLayoutMs": 0.13755000000000006,
+      "medianAckMs": 6.8499999940395355,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17,
+      "intervalP99": 17.900000005960464,
+      "over25": 0,
+      "medianStepsPerSecond": 59.934072519692485,
+      "tasks": [
+        8.493050000000002,
+        8.04845,
+        7.851649999999999
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "drag",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 4.162281249999999,
+      "scriptMs": 2.5431250000000003,
+      "styleAndLayoutMs": 0.141953125,
+      "medianAckMs": 3.1000000089406967,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17.5,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00375023388667,
+      "tasks": [
+        4.616718749999999,
+        4.162281249999999,
+        3.9962968749999996
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "drag",
+      "n": 500,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 6.324625,
+      "scriptMs": 3.8141875,
+      "styleAndLayoutMs": 0.158609375,
+      "medianAckMs": 5,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17,
+      "intervalP99": 17.5,
+      "over25": 0,
+      "medianStepsPerSecond": 59.99812505926243,
+      "tasks": [
+        7.063750000000001,
+        6.324625,
+        5.715156249999999
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "drag",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 7.749765625000002,
+      "scriptMs": 4.631500000000002,
+      "styleAndLayoutMs": 0.16628125000000005,
+      "medianAckMs": 7,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 17,
+      "intervalP99": 17.80000001192093,
+      "over25": 1,
+      "medianStepsPerSecond": 59.99812505842429,
+      "tasks": [
+        9.577734375,
+        7.706468750000004,
+        7.749765625000002
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "animation",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 8.198718750000001,
+      "scriptMs": 4.7271406250000005,
+      "styleAndLayoutMs": 0.15345312500000002,
+      "medianAckMs": 7.100000008940697,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 17.399999991059303,
+      "intervalP99": 18.100000008940697,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00375023472497,
+      "tasks": [
+        8.6983125,
+        7.9978281249999945,
+        8.198718750000001
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "memory",
+      "n": 1000,
+      "runs": 1,
+      "visibleSteps": 100,
+      "taskMs": 9.924439999999999,
+      "scriptMs": 5.02084,
+      "styleAndLayoutMs": 0.26265,
+      "medianAckMs": 6.800000004470348,
+      "medianClearAckMs": 0.7999999970197678,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 16.80000001192093,
+      "intervalP99": 16.900000005960464,
+      "over25": 0,
+      "medianStepsPerSecond": 30.12864933256926,
+      "tasks": [
+        9.924439999999999
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "mount",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 9,
+      "taskMs": 50.099999999999994,
+      "scriptMs": 32.62333333333334,
+      "styleAndLayoutMs": 0.22566666666666663,
+      "medianAckMs": 46.1000000089407,
+      "medianClearAckMs": 1.9000000059604645,
+      "intervalP50": 46.599999994039536,
+      "intervalP95": 58.5,
+      "intervalP99": 58.5,
+      "over25": 9,
+      "medianStepsPerSecond": 17.996400719534293,
+      "tasks": [
+        58.338666666666654,
+        50.099999999999994,
+        50.09166666666667
+      ]
+    },
+    {
+      "target": "skia",
+      "name": "update",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 46.43612500000001,
+      "scriptMs": 31.495,
+      "styleAndLayoutMs": 0.12399999999999997,
+      "medianAckMs": 44.55000000447035,
+      "medianClearAckMs": null,
+      "intervalP50": 45.79999999701977,
+      "intervalP95": 56.5,
+      "intervalP99": 86.19999998807907,
+      "over25": 24,
+      "medianStepsPerSecond": 21.62162162162162,
+      "tasks": [
+        54.850125,
+        46.43612500000001,
+        43.60025000000001
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "mount",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 4.883499999999999,
+      "scriptMs": 3.460000000000005,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.75,
+      "medianClearAckMs": 14.600000001490116,
+      "intervalP50": 17.950000002980232,
+      "intervalP95": 19.700000002980232,
+      "intervalP99": 20.30000001192093,
+      "over25": 0,
+      "medianStepsPerSecond": 29.906542056074766,
+      "tasks": [
+        6.1235000000000035,
+        4.883499999999999,
+        4.647749999999999
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "update",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 2.5559500000000015,
+      "scriptMs": 1.9647999999999999,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.700000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 18.099999994039536,
+      "intervalP99": 18.799999997019768,
+      "over25": 0,
+      "medianStepsPerSecond": 59.59475565991413,
+      "tasks": [
+        2.495200000000003,
+        2.5559500000000015,
+        2.9460999999999986
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "mount",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 10.237375000000007,
+      "scriptMs": 9.042999999999996,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 20.700000002980232,
+      "medianClearAckMs": 9.950000002980232,
+      "intervalP50": 22.899999998509884,
+      "intervalP95": 25.5,
+      "intervalP99": 25.5,
+      "over25": 2,
+      "medianStepsPerSecond": 29.88419872958886,
+      "tasks": [
+        10.237375000000007,
+        9.106875,
+        11.605875000000001
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "update",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 6.882899999999998,
+      "scriptMs": 6.307199999999996,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.200000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 22.5,
+      "intervalP99": 30.599999994039536,
+      "over25": 2,
+      "medianStepsPerSecond": 58.77167205458464,
+      "tasks": [
+        8.012700000000006,
+        6.882899999999998,
+        6.096849999999998
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "mount",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 9,
+      "taskMs": 51.21366666666663,
+      "scriptMs": 49.632333333333314,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 56,
+      "medianClearAckMs": 2.9000000059604645,
+      "intervalP50": 64.90000000596046,
+      "intervalP95": 68.69999998807907,
+      "intervalP99": 68.69999998807907,
+      "over25": 9,
+      "medianStepsPerSecond": 13.742556115625085,
+      "tasks": [
+        53.94933333333333,
+        51.21366666666663,
+        50.88833333333335
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "update",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 51.20487500000001,
+      "scriptMs": 50.227,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 50.75,
+      "medianClearAckMs": null,
+      "intervalP50": 59.75,
+      "intervalP95": 71.8999999910593,
+      "intervalP99": 74.8999999910593,
+      "over25": 24,
+      "medianStepsPerSecond": 16.546018614270942,
+      "tasks": [
+        51.87687499999999,
+        51.1635,
+        51.20487500000001
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "drag",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 2.27996875,
+      "scriptMs": 1.6608124999999974,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.799999997019768,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 17.799999997019768,
+      "intervalP99": 18.799999997019768,
+      "over25": 0,
+      "medianStepsPerSecond": 59.9250936329588,
+      "tasks": [
+        2.27996875,
+        2.4315937500000024,
+        1.981421875
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "drag",
+      "n": 500,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 4.121125000000003,
+      "scriptMs": 3.5281406249999954,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.5,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 18,
+      "intervalP99": 20.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 59.81308411214953,
+      "tasks": [
+        4.121125000000003,
+        4.404250000000002,
+        3.8849531249999965
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "drag",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 6.409046874999998,
+      "scriptMs": 5.778343750000005,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.199999988079071,
+      "medianClearAckMs": null,
+      "intervalP50": 16.649999998509884,
+      "intervalP95": 18.200000002980232,
+      "intervalP99": 22.599999994039536,
+      "over25": 0,
+      "medianStepsPerSecond": 59.7293513765749,
+      "tasks": [
+        6.409046874999998,
+        6.523828125000006,
+        5.884531249999998
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "animation",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 6.5340312499999955,
+      "scriptMs": 5.964421875,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.299999997019768,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 18.5,
+      "intervalP99": 21.799999997019768,
+      "over25": 0,
+      "medianStepsPerSecond": 59.67365967365967,
+      "tasks": [
+        6.5340312499999955,
+        6.743062500000001,
+        5.856703125000001
+      ]
+    },
+    {
+      "target": "ckPaint",
+      "name": "memory",
+      "n": 1000,
+      "runs": 1,
+      "visibleSteps": 100,
+      "taskMs": 8.137160000000003,
+      "scriptMs": 7.158920000000002,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 20.149999998509884,
+      "medianClearAckMs": 11.099999994039536,
+      "intervalP50": 21.599999994039536,
+      "intervalP95": 23.599999994039536,
+      "intervalP99": 25.400000005960464,
+      "over25": 2,
+      "medianStepsPerSecond": 30.097817908201655,
+      "tasks": [
+        8.137160000000003
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "mount",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 3.133375000000001,
+      "scriptMs": 1.9793749999999986,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.400000005960464,
+      "medianClearAckMs": 15.400000005960464,
+      "intervalP50": 17.5,
+      "intervalP95": 18.100000008940697,
+      "intervalP99": 18.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 29.9401197601451,
+      "tasks": [
+        3.421874999999998,
+        3.133375000000001,
+        2.764625000000003
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "update",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 2.0926500000000017,
+      "scriptMs": 1.421,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.700000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 16.700000002980232,
+      "intervalP95": 18.100000008940697,
+      "intervalP99": 18.799999997019768,
+      "over25": 0,
+      "medianStepsPerSecond": 59.82650313875804,
+      "tasks": [
+        2.1059999999999994,
+        2.0926500000000017,
+        1.7453000000000025
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "mount",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 4.059750000000001,
+      "scriptMs": 3.1774999999999998,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.799999997019768,
+      "medianClearAckMs": 14.099999994039536,
+      "intervalP50": 18.850000001490116,
+      "intervalP95": 19.399999991059303,
+      "intervalP99": 20.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 29.951329090896756,
+      "tasks": [
+        3.959000000000004,
+        4.398000000000006,
+        4.059750000000001
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "update",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 60,
+      "taskMs": 2.8309999999999973,
+      "scriptMs": 2.3566000000000003,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 14.900000005960464,
+      "medianClearAckMs": null,
+      "intervalP50": 16.600000008940697,
+      "intervalP95": 17.900000005960464,
+      "intervalP99": 19.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 59.594755662560225,
+      "tasks": [
+        3.005249999999998,
+        2.8309999999999973,
+        2.6441500000000007
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "mount",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 9,
+      "taskMs": 17.00466666666667,
+      "scriptMs": 15.64033333333333,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 20.700000002980232,
+      "medianClearAckMs": 1.6000000089406967,
+      "intervalP50": 31.69999998807907,
+      "intervalP95": 35.70000000298023,
+      "intervalP99": 35.70000000298023,
+      "over25": 9,
+      "medianStepsPerSecond": 29.850746268656717,
+      "tasks": [
+        21.451999999999988,
+        17.00466666666667,
+        16.40466666666666
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "update",
+      "n": 10000,
+      "runs": 3,
+      "visibleSteps": 24,
+      "taskMs": 16.158000000000005,
+      "scriptMs": 15.5695,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 6.149999998509884,
+      "medianClearAckMs": null,
+      "intervalP50": 18.450000002980232,
+      "intervalP95": 33.3999999910593,
+      "intervalP99": 36.79999999701977,
+      "over25": 9,
+      "medianStepsPerSecond": 43.83561643835616,
+      "tasks": [
+        18.962374999999977,
+        16.158000000000005,
+        16.126625000000004
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "drag",
+      "n": 100,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 1.276359375000001,
+      "scriptMs": 0.8063124999999998,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 17.299999997019768,
+      "intervalP99": 18.600000008940697,
+      "over25": 0,
+      "medianStepsPerSecond": 59.95316159250586,
+      "tasks": [
+        1.3133906250000007,
+        1.276359375000001,
+        1.171171875
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "drag",
+      "n": 500,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 1.8678906250000002,
+      "scriptMs": 1.4294218749999996,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.5,
+      "medianClearAckMs": null,
+      "intervalP50": 16.600000008940697,
+      "intervalP95": 17.5,
+      "intervalP99": 18.299999997019768,
+      "over25": 0,
+      "medianStepsPerSecond": 59.95316159250586,
+      "tasks": [
+        1.8678906250000002,
+        2.0035781250000007,
+        1.7923437500000015
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "drag",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 2.7812656250000014,
+      "scriptMs": 2.338406250000001,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 18.400000005960464,
+      "intervalP99": 19.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 59.863436535737364,
+      "tasks": [
+        2.7812656250000014,
+        2.982125000000002,
+        2.6844218750000004
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "animation",
+      "n": 1000,
+      "runs": 3,
+      "visibleSteps": 192,
+      "taskMs": 2.914500000000004,
+      "scriptMs": 2.328140624999999,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 15.099999994039536,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999999552965,
+      "intervalP95": 17.900000005960464,
+      "intervalP99": 19.100000008940697,
+      "over25": 0,
+      "medianStepsPerSecond": 59.8802395202902,
+      "tasks": [
+        2.914500000000004,
+        3.0445781249999992,
+        2.3626406249999987
+      ]
+    },
+    {
+      "target": "swPaint",
+      "name": "memory",
+      "n": 1000,
+      "runs": 1,
+      "visibleSteps": 100,
+      "taskMs": 3.64471,
+      "scriptMs": 2.7531500000000024,
+      "styleAndLayoutMs": 0,
+      "medianAckMs": 16.5,
+      "medianClearAckMs": 14.700000002980232,
+      "intervalP50": 18.099999994039536,
+      "intervalP95": 18.700000002980232,
+      "intervalP99": 20,
+      "over25": 0,
+      "medianStepsPerSecond": 30.06343384530608,
+      "tasks": [
+        3.64471
+      ]
+    }
+  ],
+  "heap": [
+    {
+      "target": "paper",
+      "before": {
+        "usedSize": 2956088,
+        "totalSize": 3743744,
+        "embedderHeapUsedSize": 712232,
+        "backingStorageSize": 203330,
+        "documents": 1,
+        "nodes": 20,
+        "jsEventListeners": 23
+      },
+      "after": {
+        "usedSize": 3014984,
+        "totalSize": 3743744,
+        "embedderHeapUsedSize": 712688,
+        "backingStorageSize": 203330,
+        "documents": 1,
+        "nodes": 20,
+        "jsEventListeners": 23
+      },
+      "delta": {
+        "usedSize": 58896,
+        "totalSize": 0,
+        "embedderHeapUsedSize": 456,
+        "backingStorageSize": 0,
+        "documents": 0,
+        "nodes": 0,
+        "jsEventListeners": 0
+      }
+    },
+    {
+      "target": "skia",
+      "before": {
+        "usedSize": 4182876,
+        "totalSize": 5054464,
+        "embedderHeapUsedSize": 408712,
+        "backingStorageSize": 326803,
+        "documents": 1,
+        "nodes": 20,
+        "jsEventListeners": 23
+      },
+      "after": {
+        "usedSize": 4280196,
+        "totalSize": 4792320,
+        "embedderHeapUsedSize": 408120,
+        "backingStorageSize": 326803,
+        "documents": 1,
+        "nodes": 20,
+        "jsEventListeners": 23
+      },
+      "delta": {
+        "usedSize": 97320,
+        "totalSize": -262144,
+        "embedderHeapUsedSize": -592,
+        "backingStorageSize": 0,
+        "documents": 0,
+        "nodes": 0,
+        "jsEventListeners": 0
+      }
+    },
+    {
+      "target": "react",
+      "before": {
+        "usedSize": 2958372,
+        "totalSize": 3481600,
+        "embedderHeapUsedSize": 524216,
+        "backingStorageSize": 245280,
+        "documents": 1,
+        "nodes": 13,
+        "jsEventListeners": 159
+      },
+      "after": {
+        "usedSize": 2960812,
+        "totalSize": 3481600,
+        "embedderHeapUsedSize": 522680,
+        "backingStorageSize": 245280,
+        "documents": 1,
+        "nodes": 13,
+        "jsEventListeners": 159
+      },
+      "delta": {
+        "usedSize": 2440,
+        "totalSize": 0,
+        "embedderHeapUsedSize": -1536,
+        "backingStorageSize": 0,
+        "documents": 0,
+        "nodes": 0,
+        "jsEventListeners": 0
+      }
+    },
+    {
+      "target": "rnw",
+      "before": {
+        "usedSize": 3496820,
+        "totalSize": 4005888,
+        "embedderHeapUsedSize": 625152,
+        "backingStorageSize": 316604,
+        "documents": 1,
+        "nodes": 14,
+        "jsEventListeners": 173
+      },
+      "after": {
+        "usedSize": 3550992,
+        "totalSize": 4268032,
+        "embedderHeapUsedSize": 614232,
+        "backingStorageSize": 316604,
+        "documents": 1,
+        "nodes": 14,
+        "jsEventListeners": 173
+      },
+      "delta": {
+        "usedSize": 54172,
+        "totalSize": 262144,
+        "embedderHeapUsedSize": -10920,
+        "backingStorageSize": 0,
+        "documents": 0,
+        "nodes": 0,
+        "jsEventListeners": 0
+      }
+    },
+    {
+      "target": "ck",
+      "before": {
+        "usedSize": 7644460,
+        "totalSize": 9121792,
+        "embedderHeapUsedSize": 471520,
+        "backingStorageSize": 1423777,
+        "documents": 1,
+        "nodes": 52,
+        "jsEventListeners": 40
+      },
+      "after": {
+        "usedSize": 7750112,
+        "totalSize": 8597504,
+        "embedderHeapUsedSize": 471520,
+        "backingStorageSize": 1423777,
+        "documents": 1,
+        "nodes": 52,
+        "jsEventListeners": 40
+      },
+      "delta": {
+        "usedSize": 105652,
+        "totalSize": -524288,
+        "embedderHeapUsedSize": 0,
+        "backingStorageSize": 0,
+        "documents": 0,
+        "nodes": 0,
+        "jsEventListeners": 0
+      }
+    },
+    {
+      "target": "sw",
+      "before": {
+        "usedSize": 5280652,
+        "totalSize": 5632000,
+        "embedderHeapUsedSize": 451840,
+        "backingStorageSize": 131957,
+        "documents": 1,
+        "nodes": 49,
+        "jsEventListeners": 39
+      },
+      "after": {
+        "usedSize": 5281396,
+        "totalSize": 5632000,
+        "embedderHeapUsedSize": 451840,
+        "backingStorageSize": 131957,
+        "documents": 1,
+        "nodes": 49,
+        "jsEventListeners": 39
+      },
+      "delta": {
+        "usedSize": 744,
+        "totalSize": 0,
+        "embedderHeapUsedSize": 0,
+        "backingStorageSize": 0,
+        "documents": 0,
+        "nodes": 0,
+        "jsEventListeners": 0
+      }
+    },
+    {
+      "target": "ckPaint",
+      "before": {
+        "usedSize": 7018624,
+        "totalSize": 8073216,
+        "embedderHeapUsedSize": 467032,
+        "backingStorageSize": 1423747,
+        "documents": 1,
+        "nodes": 52,
+        "jsEventListeners": 40
+      },
+      "after": {
+        "usedSize": 7258192,
+        "totalSize": 8335360,
+        "embedderHeapUsedSize": 467032,
+        "backingStorageSize": 1423747,
+        "documents": 1,
+        "nodes": 52,
+        "jsEventListeners": 40
+      },
+      "delta": {
+        "usedSize": 239568,
+        "totalSize": 262144,
+        "embedderHeapUsedSize": 0,
+        "backingStorageSize": 0,
+        "documents": 0,
+        "nodes": 0,
+        "jsEventListeners": 0
+      }
+    },
+    {
+      "target": "swPaint",
+      "before": {
+        "usedSize": 5220916,
+        "totalSize": 5894144,
+        "embedderHeapUsedSize": 442920,
+        "backingStorageSize": 131927,
+        "documents": 1,
+        "nodes": 49,
+        "jsEventListeners": 39
+      },
+      "after": {
+        "usedSize": 5259988,
+        "totalSize": 5894144,
+        "embedderHeapUsedSize": 442920,
+        "backingStorageSize": 131927,
+        "documents": 1,
+        "nodes": 49,
+        "jsEventListeners": 39
+      },
+      "delta": {
+        "usedSize": 39072,
+        "totalSize": 0,
+        "embedderHeapUsedSize": 0,
+        "backingStorageSize": 0,
+        "documents": 0,
+        "nodes": 0,
+        "jsEventListeners": 0
+      }
+    }
+  ],
+  "diff": [
+    {
+      "target": "plain",
+      "name": "update",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 80,
+      "taskMs": 11.6069,
+      "scriptMs": 0.016799999999999975,
+      "styleAndLayoutMs": 0.1551,
+      "medianAckMs": 9.950000002980232,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.899999991059303,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 59.97901948548614,
+      "tasks": [
+        12.357600000000001,
+        11.7163,
+        11.497499999999999,
+        11.29625
+      ]
+    },
+    {
+      "target": "plain",
+      "name": "drag",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 256,
+      "taskMs": 12.7251484375,
+      "scriptMs": 0.015210937500000007,
+      "styleAndLayoutMs": 1.327296875,
+      "medianAckMs": 9.299999997019768,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.80000001192093,
+      "intervalP99": 17.100000008940697,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00375076174848,
+      "tasks": [
+        12.32675,
+        12.748812500000001,
+        12.8886875,
+        12.701484374999998
+      ]
+    },
+    {
+      "target": "plain",
+      "name": "animation",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 256,
+      "taskMs": 21.030460937500003,
+      "scriptMs": 0.06273437500000002,
+      "styleAndLayoutMs": 5.2684999999999995,
+      "medianAckMs": 10.299999997019768,
+      "medianClearAckMs": null,
+      "intervalP50": 21.099999994039536,
+      "intervalP95": 27,
+      "intervalP99": 28.700000002980232,
+      "over25": 54,
+      "medianStepsPerSecond": 45.07945474633072,
+      "tasks": [
+        21.717812500000004,
+        21.272156250000002,
+        20.788765625000003,
+        20.484109375
+      ]
+    },
+    {
+      "target": "diff",
+      "name": "update",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 80,
+      "taskMs": 4.8802,
+      "scriptMs": 0.038175000000000014,
+      "styleAndLayoutMs": 0.15585,
+      "medianAckMs": 3.199999988079071,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.899999991059303,
+      "intervalP99": 17.200000002980232,
+      "over25": 0,
+      "medianStepsPerSecond": 60.006006000876155,
+      "tasks": [
+        5.010500000000001,
+        5.18735,
+        4.64165,
+        4.7498999999999985
+      ]
+    },
+    {
+      "target": "diff",
+      "name": "drag",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 256,
+      "taskMs": 5.968781250000001,
+      "scriptMs": 0.022117187499999975,
+      "styleAndLayoutMs": 1.3524453125,
+      "medianAckMs": 2.5999999940395355,
+      "medianClearAckMs": null,
+      "intervalP50": 16.69999998807907,
+      "intervalP95": 16.900000005960464,
+      "intervalP99": 17,
+      "over25": 0,
+      "medianStepsPerSecond": 60.00093764615548,
+      "tasks": [
+        6.061437500000001,
+        6.215453125000001,
+        5.876125,
+        5.787125
+      ]
+    },
+    {
+      "target": "diff",
+      "name": "animation",
+      "n": 1000,
+      "runs": 4,
+      "visibleSteps": 256,
+      "taskMs": 21.0937890625,
+      "scriptMs": 0.015414062499999992,
+      "styleAndLayoutMs": 5.2784765625,
+      "medianAckMs": 10.400000005960464,
+      "medianClearAckMs": null,
+      "intervalP50": 21.200000002980232,
+      "intervalP95": 27.299999997019768,
+      "intervalP99": 29,
+      "over25": 65,
+      "medianStepsPerSecond": 44.656669335927546,
+      "tasks": [
+        21.778546875000004,
+        21.393703125,
+        20.793875000000003,
+        20.705859375000003
+      ]
+    }
+  ],
+  "breakdown": [
+    {
+      "test": "probe-update-1000",
+      "samples": 60,
+      "stats": {
+        "reactAndTree": {
+          "mean": 0.8866666669646899,
+          "median": 0.8999999910593033
+        },
+        "layoutPrep": {
+          "mean": 0.8266666663189729,
+          "median": 0.7999999970197678
+        },
+        "puiPack": {
+          "mean": 0.2833333340783914,
+          "median": 0.20000000298023224
+        },
+        "puiKernel": {
+          "mean": 0.05166666681567828,
+          "median": 0.04999999701976776
+        },
+        "puiTransfer": {
+          "mean": 0.03666666646798452,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.14666666612029075,
+          "median": 0.10000000894069672
+        },
+        "writeWidgets": {
+          "mean": 7.595000000546376,
+          "median": 7.5
+        },
+        "puiInputBytes": {
+          "mean": 88104,
+          "median": 88104
+        },
+        "widgetCount": {
+          "mean": 1001,
+          "median": 1001
+        },
+        "total": {
+          "mean": 9.868333333482346,
+          "median": 9.700000002980232
+        }
+      }
+    },
+    {
+      "test": "probe-drag-1000",
+      "samples": 192,
+      "stats": {
+        "reactAndTree": {
+          "mean": 0.7421874995343387,
+          "median": 0.7000000029802322
+        },
+        "layoutPrep": {
+          "mean": 0.8015624998758236,
+          "median": 0.7999999970197678
+        },
+        "puiPack": {
+          "mean": 0.1739583338300387,
+          "median": 0.20000000298023224
+        },
+        "puiKernel": {
+          "mean": 0.05260416640279194,
+          "median": 0.04999999701976776
+        },
+        "puiTransfer": {
+          "mean": 0.018229166356225807,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.10572916665114462,
+          "median": 0.09999999403953552
+        },
+        "writeWidgets": {
+          "mean": 7.364583333798994,
+          "median": 7.299999997019768
+        },
+        "puiInputBytes": {
+          "mean": 88104,
+          "median": 88104
+        },
+        "widgetCount": {
+          "mean": 1001,
+          "median": 1001
+        },
+        "total": {
+          "mean": 9.306249999751648,
+          "median": 9.200000002980232
+        }
+      }
+    },
+    {
+      "test": "probe-animation-1000",
+      "samples": 192,
+      "stats": {
+        "reactAndTree": {
+          "mean": 0.722916666806365,
+          "median": 0.7000000029802322
+        },
+        "layoutPrep": {
+          "mean": 0.8999999996740371,
+          "median": 0.7999999970197678
+        },
+        "puiPack": {
+          "mean": 0.33958333389212686,
+          "median": 0.20000000298023224
+        },
+        "puiKernel": {
+          "mean": 0.06718749925494194,
+          "median": 0.09999999403953552
+        },
+        "puiTransfer": {
+          "mean": 0.028645833178112905,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.1520833338921269,
+          "median": 0.10000000894069672
+        },
+        "writeWidgets": {
+          "mean": 7.973437500419095,
+          "median": 8
+        },
+        "puiInputBytes": {
+          "mean": 88104,
+          "median": 88104
+        },
+        "widgetCount": {
+          "mean": 1001,
+          "median": 1001
+        },
+        "total": {
+          "mean": 10.246354166651145,
+          "median": 10.199999988079071
+        }
+      }
+    },
+    {
+      "test": "probeSkia-update-1000",
+      "samples": 60,
+      "stats": {
+        "reactAndTree": {
+          "mean": 1.076666665325562,
+          "median": 1
+        },
+        "layoutPrep": {
+          "mean": 0.041666668156782785,
+          "median": 0
+        },
+        "puiPack": {
+          "mean": 0.04500000029802322,
+          "median": 0
+        },
+        "puiKernel": {
+          "mean": 0.0016666665673255921,
+          "median": 0
+        },
+        "puiTransfer": {
+          "mean": 0.010000000149011612,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.011666666467984517,
+          "median": 0
+        },
+        "writeWidgets": {
+          "mean": 0.13499999990065892,
+          "median": 0.10000000894069672
+        },
+        "puiInputBytes": {
+          "mean": 192,
+          "median": 192
+        },
+        "widgetCount": {
+          "mean": 2,
+          "median": 2
+        },
+        "total": {
+          "mean": 6.855000000447035,
+          "median": 6.800000004470348
+        },
+        "rscPrepare": {
+          "mean": 0.7766666658222675,
+          "median": 0.7999999970197678
+        },
+        "rscInputBytes": {
+          "mean": 28044,
+          "median": 28044
+        },
+        "raster": {
+          "mean": 4.648333334177733,
+          "median": 4.600000008940697
+        }
+      }
+    },
+    {
+      "test": "probeSkia-drag-1000",
+      "samples": 192,
+      "stats": {
+        "reactAndTree": {
+          "mean": 0.9005208330539366,
+          "median": 0.8999999910593033
+        },
+        "layoutPrep": {
+          "mean": 0.031249999922389787,
+          "median": 0
+        },
+        "puiPack": {
+          "mean": 0.027604167194416124,
+          "median": 0
+        },
+        "puiKernel": {
+          "mean": 0.008333333535119891,
+          "median": 0
+        },
+        "puiTransfer": {
+          "mean": 0.016666666759798925,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.0078125,
+          "median": 0
+        },
+        "writeWidgets": {
+          "mean": 0.14166666575086614,
+          "median": 0.10000000894069672
+        },
+        "puiInputBytes": {
+          "mean": 192,
+          "median": 192
+        },
+        "widgetCount": {
+          "mean": 2,
+          "median": 2
+        },
+        "total": {
+          "mean": 5.880208333333333,
+          "median": 5.799999997019768
+        },
+        "rscPrepare": {
+          "mean": 0.7729166672409823,
+          "median": 0.7000000029802322
+        },
+        "rscInputBytes": {
+          "mean": 28044,
+          "median": 28044
+        },
+        "raster": {
+          "mean": 3.879687499565383,
+          "median": 3.8999999910593033
+        }
+      }
+    },
+    {
+      "test": "probeSkia-animation-1000",
+      "samples": 192,
+      "stats": {
+        "reactAndTree": {
+          "mean": 1.0338541665114462,
+          "median": 1
+        },
+        "layoutPrep": {
+          "mean": 0.03437500004656613,
+          "median": 0
+        },
+        "puiPack": {
+          "mean": 0.03593750041909516,
+          "median": 0
+        },
+        "puiKernel": {
+          "mean": 0.00572916679084301,
+          "median": 0
+        },
+        "puiTransfer": {
+          "mean": 0.017708333286767203,
+          "median": 0
+        },
+        "readAndMap": {
+          "mean": 0.009895833131546775,
+          "median": 0
+        },
+        "writeWidgets": {
+          "mean": 0.1374999995653828,
+          "median": 0.10000000894069672
+        },
+        "puiInputBytes": {
+          "mean": 192,
+          "median": 192
+        },
+        "widgetCount": {
+          "mean": 2,
+          "median": 2
+        },
+        "total": {
+          "mean": 6.084895833084981,
+          "median": 5.9000000059604645
+        },
+        "rscPrepare": {
+          "mean": 0.8041666666201005,
+          "median": 0.7999999970197678
+        },
+        "rscInputBytes": {
+          "mean": 28044,
+          "median": 28044
+        },
+        "raster": {
+          "mean": 3.909895833969737,
+          "median": 3.800000011920929
+        }
+      }
+    }
+  ],
+  "cards": [
+    {
+      "size": 100,
+      "target": "paper",
+      "tree": {
+        "ports": 200,
+        "visible": 15,
+        "elements": 1631,
+        "widgets": 1417
+      },
+      "taskMs": 27.125433333333334,
+      "scriptMs": 21.556,
+      "layoutStyleMs": 2.3366666666666664,
+      "frameP95": 16.90000000000009,
+      "over25": 0,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 26,
+      "elapsedMs": 1033.0999999940395,
+      "taskRange": [
+        25.79106666666667,
+        35.24966666666666
+      ],
+      "inputHz": 28.070854709289822,
+      "updatesHz": 28.087167070217916,
+      "updateIntervalP95": 49.29999999701977
+    },
+    {
+      "size": 100,
+      "target": "rnw",
+      "tree": {
+        "ports": 200,
+        "visible": 15,
+        "elements": 1633,
+        "widgets": 0
+      },
+      "taskMs": 37.985933333333335,
+      "scriptMs": 34.292833333333334,
+      "layoutStyleMs": 0.3402333333333332,
+      "frameP95": 16.90000000000009,
+      "over25": 0,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 35.5,
+      "elapsedMs": 1466.8999999910593,
+      "taskRange": [
+        35.58653333333334,
+        41.59723333333333
+      ],
+      "inputHz": 19.769582112057233,
+      "updatesHz": 19.81009631797385,
+      "updateIntervalP95": 53.5
+    },
+    {
+      "size": 500,
+      "target": "paper",
+      "tree": {
+        "ports": 1000,
+        "visible": 15,
+        "elements": 8031,
+        "widgets": 7017
+      },
+      "taskMs": 116.6388,
+      "scriptMs": 96.47986666666665,
+      "layoutStyleMs": 10.374699999999999,
+      "frameP95": 116.60000000000036,
+      "over25": 29,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 114.1000000089407,
+      "elapsedMs": 3649.7999999970198,
+      "taskRange": [
+        115.44179999999997,
+        126.35983333333337
+      ],
+      "inputHz": 7.94564085703975,
+      "updatesHz": 7.979528382363531,
+      "updateIntervalP95": 137.90000000596046
+    },
+    {
+      "size": 500,
+      "target": "rnw",
+      "tree": {
+        "ports": 1000,
+        "visible": 15,
+        "elements": 8033,
+        "widgets": 0
+      },
+      "taskMs": 165.16250000000002,
+      "scriptMs": 157.90613333333332,
+      "layoutStyleMs": 0.9917999999999997,
+      "frameP95": 133.5,
+      "over25": 31,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 171.5,
+      "elapsedMs": 4973.70000000298,
+      "taskRange": [
+        165.01966666666667,
+        171.51576666666668
+      ],
+      "inputHz": 5.830669320623001,
+      "updatesHz": 5.823994858828788,
+      "updateIntervalP95": 196
+    },
+    {
+      "size": 1000,
+      "target": "paper",
+      "tree": {
+        "ports": 2000,
+        "visible": 15,
+        "elements": 16031,
+        "widgets": 14017
+      },
+      "taskMs": 242.9964333333333,
+      "scriptMs": 199.96489999999997,
+      "layoutStyleMs": 20.943466666666666,
+      "frameP95": 249.79999999999927,
+      "over25": 29,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 242.70000000298023,
+      "elapsedMs": 7333.5,
+      "taskRange": [
+        232.74976666666666,
+        252.2758666666667
+      ],
+      "inputHz": 3.9544555805549875,
+      "updatesHz": 3.9595849262697977,
+      "updateIntervalP95": 272.5
+    },
+    {
+      "size": 1000,
+      "target": "rnw",
+      "tree": {
+        "ports": 2000,
+        "visible": 15,
+        "elements": 16033,
+        "widgets": 0
+      },
+      "taskMs": 359.73903333333334,
+      "scriptMs": 346.9469333333334,
+      "layoutStyleMs": 2.2879333333333336,
+      "frameP95": 333.3000000000011,
+      "over25": 30,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 379.5,
+      "elapsedMs": 10650.29999999702,
+      "taskRange": [
+        325.1680333333333,
+        378.85659999999996
+      ],
+      "inputHz": 2.722927992639467,
+      "updatesHz": 2.7303625733204164,
+      "updateIntervalP95": 411.1000000089407
+    }
+  ],
+  "culled": [
+    {
+      "size": 1000,
+      "target": "paper",
+      "tree": {
+        "ports": 30,
+        "visible": 15,
+        "elements": 271,
+        "widgets": 227
+      },
+      "taskMs": 6.3497666666666674,
+      "scriptMs": 4.2574000000000005,
+      "layoutStyleMs": 0.5089666666666666,
+      "frameP95": 16.799999999999955,
+      "over25": 0,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 5.5,
+      "elapsedMs": 483.20000000298023,
+      "taskRange": [
+        6.263933333333332,
+        6.693699999999998
+      ],
+      "inputHz": 60.016556291020564,
+      "updatesHz": 59.966914804515824,
+      "updateIntervalP95": 17.30000001192093
+    },
+    {
+      "size": 1000,
+      "target": "rnw",
+      "tree": {
+        "ports": 30,
+        "visible": 15,
+        "elements": 273,
+        "widgets": 0
+      },
+      "taskMs": 7.8946666666666685,
+      "scriptMs": 6.249433333333332,
+      "layoutStyleMs": 0.15293333333333342,
+      "frameP95": 16.899999999999977,
+      "over25": 0,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 17.100000008940697,
+      "elapsedMs": 483,
+      "taskRange": [
+        7.773866666666666,
+        8.339866666666666
+      ],
+      "inputHz": 60.041407867494826,
+      "updatesHz": 60.041407867494826,
+      "updateIntervalP95": 16.900000005960464
+    }
+  ],
+  "lazy": {
+    "eager": {
+      "medianReadyMs": 381.45000000298023,
+      "minMs": 263.90000000596046,
+      "maxMs": 600.9000000059605,
+      "medianBodyBytes": 3071430,
+      "minBytes": 3071430,
+      "maxBytes": 3071430
+    },
+    "lazy": {
+      "medianReadyMs": 143.75000000745058,
+      "minMs": 116,
+      "maxMs": 240.1000000089407,
+      "medianBodyBytes": 70849,
+      "minBytes": 70849,
+      "maxBytes": 70849
+    },
+    "medianPairDeltaMs": 169.65000000596046,
+    "fasterPairs": 8
+  },
+  "hits": [
+    {
+      "n": 1,
+      "chunks": 1,
+      "wasmDirect": 0.00005822206605778989,
+      "wasmBatch": 0.00012309930883944623,
+      "dllDirect": 0.00014797393606193535,
+      "dllBatch": 0.00020239425379090648
+    },
+    {
+      "n": 10,
+      "chunks": 1,
+      "wasmDirect": 0.0006842579750349395,
+      "wasmBatch": 0.0004180649378951137,
+      "dllDirect": 0.0013068093385211544,
+      "dllBatch": 0.0005912951167727071
+    },
+    {
+      "n": 100,
+      "chunks": 1,
+      "wasmDirect": 0.007830597014922952,
+      "wasmBatch": 0.004256637168142215,
+      "dllDirect": 0.013296610169502747,
+      "dllBatch": 0.0045377919320582025
+    },
+    {
+      "n": 1000,
+      "chunks": 1,
+      "wasmDirect": 0.06806249999999636,
+      "wasmBatch": 0.051645454545450775,
+      "dllDirect": 0.14268749999996544,
+      "dllBatch": 0.056007692307695416
+    },
+    {
+      "n": 10000,
+      "chunks": 3,
+      "wasmDirect": 1.0207499999996799,
+      "wasmBatch": 0.4194666666665701,
+      "dllDirect": 1.602900000000318,
+      "dllBatch": 0.3560499999998683
+    },
+    {
+      "n": 100000,
+      "chunks": 25,
+      "wasmDirect": 10.503600000000006,
+      "wasmBatch": 4.870699999999488,
+      "dllDirect": 17.526700000000346,
+      "dllBatch": 4.459399999999732
+    }
+  ],
+  "targets": {
+    "paper": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "activeEngine": {
+        "skwasm": false,
+        "canvasKit": false,
+        "isolated": false
+      },
+      "requests": [
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm"
+        ]
+      ],
+      "pixelChecks": 2170,
+      "digest": "c81ae3e6602784af54c593c2163d28fbbd8b2b9d73485b4c2a1062ac6e3d19a6"
+    },
+    "paper-10k": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "activeEngine": {
+        "skwasm": false,
+        "canvasKit": false,
+        "isolated": false
+      },
+      "requests": [
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm"
+        ]
+      ],
+      "pixelChecks": 503,
+      "digest": "719ceb3148d22c6bec94cecf41b20252ab1546f699890950fd187b7748bec1f0"
+    },
+    "rnw": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "activeEngine": {
+        "skwasm": false,
+        "canvasKit": false,
+        "isolated": false
+      },
+      "requests": [
+        [
+          "",
+          "style.css",
+          "main.js"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js"
+        ]
+      ],
+      "pixelChecks": 2673,
+      "digest": "a02dbd66a9842d63491f99efc5d8718c2f22f5905fdb2b8ab5d153f27dddb54d"
+    },
+    "sw": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "activeEngine": {
+        "skwasm": true,
+        "canvasKit": false,
+        "isolated": false
+      },
+      "requests": [
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/skwasm.wasm",
+          "canvaskit/skwasm.js",
+          "main.dart.mjs",
+          "main.dart.wasm",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ],
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/skwasm.wasm",
+          "canvaskit/skwasm.js",
+          "main.dart.mjs",
+          "main.dart.wasm",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ],
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/skwasm.wasm",
+          "canvaskit/skwasm.js",
+          "main.dart.mjs",
+          "main.dart.wasm",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ]
+      ],
+      "pixelChecks": 2673,
+      "digest": "cfa9a0baa0357d4b078ee02512f8bce5c3b19c4abd207a3746608089fe9e656f"
+    },
+    "ck": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "activeEngine": {
+        "skwasm": false,
+        "canvasKit": true,
+        "isolated": false
+      },
+      "requests": [
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/chromium/canvaskit.wasm",
+          "canvaskit/chromium/canvaskit.js",
+          "main.dart.js",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ],
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/chromium/canvaskit.wasm",
+          "canvaskit/chromium/canvaskit.js",
+          "main.dart.js",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ],
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/chromium/canvaskit.wasm",
+          "canvaskit/chromium/canvaskit.js",
+          "main.dart.js",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ]
+      ],
+      "pixelChecks": 2673,
+      "digest": "62835ee9842462c76f032bd576836154e090a6236c141b7bd574a3a9627e7a6e"
+    },
+    "react": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "activeEngine": {
+        "skwasm": false,
+        "canvasKit": false,
+        "isolated": false
+      },
+      "requests": [
+        [
+          "",
+          "style.css",
+          "main.js"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js"
+        ]
+      ],
+      "pixelChecks": 2673,
+      "digest": "32e8317a61fa893e09217d42afd7ad3eacf2cab2825891a98da8f6c0f7a2c5f0"
+    },
+    "skia": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "activeEngine": {
+        "skwasm": false,
+        "canvasKit": false,
+        "isolated": false
+      },
+      "requests": [
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm",
+          "canvaskit.wasm",
+          "canvaskit.js"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm",
+          "canvaskit.wasm",
+          "canvaskit.js"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm",
+          "canvaskit.wasm",
+          "canvaskit.js"
+        ]
+      ],
+      "pixelChecks": 1543,
+      "digest": "c81ae3e6602784af54c593c2163d28fbbd8b2b9d73485b4c2a1062ac6e3d19a6"
+    },
+    "skia-10k": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "activeEngine": {
+        "skwasm": false,
+        "canvasKit": false,
+        "isolated": false
+      },
+      "requests": [
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm",
+          "canvaskit.wasm",
+          "canvaskit.js"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm",
+          "canvaskit.wasm",
+          "canvaskit.js"
+        ],
+        [
+          "",
+          "style.css",
+          "main.js",
+          "scene.wasm",
+          "canvaskit.wasm",
+          "canvaskit.js"
+        ]
+      ],
+      "pixelChecks": 503,
+      "digest": "719ceb3148d22c6bec94cecf41b20252ab1546f699890950fd187b7748bec1f0"
+    },
+    "ckPaint": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "activeEngine": {
+        "skwasm": false,
+        "canvasKit": true,
+        "isolated": false
+      },
+      "requests": [
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/chromium/canvaskit.wasm",
+          "canvaskit/chromium/canvaskit.js",
+          "main.dart.js",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ],
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/chromium/canvaskit.wasm",
+          "canvaskit/chromium/canvaskit.js",
+          "main.dart.js",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ],
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/chromium/canvaskit.wasm",
+          "canvaskit/chromium/canvaskit.js",
+          "main.dart.js",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ]
+      ],
+      "pixelChecks": 2046,
+      "digest": "62835ee9842462c76f032bd576836154e090a6236c141b7bd574a3a9627e7a6e"
+    },
+    "swPaint": {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "activeEngine": {
+        "skwasm": true,
+        "canvasKit": false,
+        "isolated": false
+      },
+      "requests": [
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/skwasm.wasm",
+          "canvaskit/skwasm.js",
+          "main.dart.mjs",
+          "main.dart.wasm",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ],
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/skwasm.wasm",
+          "canvaskit/skwasm.js",
+          "main.dart.mjs",
+          "main.dart.wasm",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ],
+        [
+          "",
+          "flutter_bootstrap.js",
+          "canvaskit/skwasm.wasm",
+          "canvaskit/skwasm.js",
+          "main.dart.mjs",
+          "main.dart.wasm",
+          "assets/FontManifest.json",
+          "assets/fonts/Roboto-Regular.ttf"
+        ]
+      ],
+      "pixelChecks": 2046,
+      "digest": "cfa9a0baa0357d4b078ee02512f8bce5c3b19c4abd207a3746608089fe9e656f"
+    }
+  },
+  "checks": 19503
+}

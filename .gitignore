@@ -1,0 +1,5 @@
+# Local research checkouts and generated archives
+/.archify/
+/archive/
+/sources/
+/benchmarks/*.zip

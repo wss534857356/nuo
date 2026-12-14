@@ -1,0 +1,68 @@
+{
+  "started": "2026-12-14T06:49:45.496Z",
+  "finished": "2026-12-14T06:50:20.174Z",
+  "steps": 60,
+  "pairs": 4,
+  "summary": {
+    "before": {
+      "taskMs": 3.869716666666667,
+      "minTaskMs": 3.7278000000000002,
+      "maxTaskMs": 4.035283333333334,
+      "scriptMs": 1.9799666666666667,
+      "styleAndLayoutMs": 0.38503333333333334,
+      "calls": {
+        "down": {
+          "pui_layout": 1,
+          "pdg_begin": 0,
+          "pdg_move": 0,
+          "pdg_end": 0,
+          "inputs": 0
+        },
+        "move": {
+          "pui_layout": 60,
+          "pdg_begin": 0,
+          "pdg_move": 0,
+          "pdg_end": 0,
+          "inputs": 60
+        },
+        "up": {
+          "pui_layout": 1,
+          "pdg_begin": 0,
+          "pdg_move": 0,
+          "pdg_end": 0,
+          "inputs": 0
+        }
+      }
+    },
+    "after": {
+      "taskMs": 1.6763000000000001,
+      "minTaskMs": 1.6441666666666666,
+      "maxTaskMs": 1.7393666666666667,
+      "scriptMs": 0.15225833333333333,
+      "styleAndLayoutMs": 0.2230166666666667,
+      "calls": {
+        "down": {
+          "pui_layout": 1,
+          "pdg_begin": 1,
+          "pdg_move": 0,
+          "pdg_end": 0,
+          "inputs": 0
+        },
+        "move": {
+          "pui_layout": 0,
+          "pdg_begin": 0,
+          "pdg_move": 60,
+          "pdg_end": 0,
+          "inputs": 60
+        },
+        "up": {
+          "pui_layout": 1,
+          "pdg_begin": 0,
+          "pdg_move": 0,
+          "pdg_end": 1,
+          "inputs": 0
+        }
+      }
+    }
+  }
+}

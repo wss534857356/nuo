@@ -1,0 +1,606 @@
+{
+  "env": {
+    "started": "2026-12-14T05:58:31.533Z",
+    "browser": "159.0.4402.55",
+    "os": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+    "node": "v24.9.0",
+    "viewport": {
+      "width": 1140,
+      "height": 740
+    },
+    "dpr": 1,
+    "rounds": 8,
+    "cache": "new context, Network.setCacheDisabled, no-store",
+    "gzip": 6,
+    "finished": "2026-12-14T05:58:49.042Z"
+  },
+  "summary": {
+    "eager": {
+      "medianReadyMs": 381.45000000298023,
+      "minMs": 263.90000000596046,
+      "maxMs": 600.9000000059605,
+      "medianBodyBytes": 3071430,
+      "minBytes": 3071430,
+      "maxBytes": 3071430
+    },
+    "lazy": {
+      "medianReadyMs": 143.75000000745058,
+      "minMs": 116,
+      "maxMs": 240.1000000089407,
+      "medianBodyBytes": 70849,
+      "minBytes": 70849,
+      "maxBytes": 70849
+    },
+    "medianPairDeltaMs": 169.65000000596046,
+    "fasterPairs": 8
+  },
+  "raw": [
+    {
+      "round": 1,
+      "target": "eager",
+      "readyMs": 451,
+      "loadMs": 145.70000000298023,
+      "canvasKit": true,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "canvaskit.js",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "canvaskit.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 3071430,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 1,
+      "target": "lazy",
+      "readyMs": 181,
+      "loadMs": 104.8999999910593,
+      "canvasKit": false,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 70849,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 2,
+      "target": "lazy",
+      "readyMs": 142.6000000089407,
+      "loadMs": 74.6000000089407,
+      "canvasKit": false,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 70849,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 2,
+      "target": "eager",
+      "readyMs": 600.9000000059605,
+      "loadMs": 126.70000000298023,
+      "canvasKit": true,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "canvaskit.js",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "canvaskit.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 3071430,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 3,
+      "target": "eager",
+      "readyMs": 373.6000000089407,
+      "loadMs": 122.1000000089407,
+      "canvasKit": true,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "canvaskit.js",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "canvaskit.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 3071430,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 3,
+      "target": "lazy",
+      "readyMs": 198.79999999701977,
+      "loadMs": 128.59999999403954,
+      "canvasKit": false,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 70849,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 4,
+      "target": "lazy",
+      "readyMs": 240.1000000089407,
+      "loadMs": 174.29999999701977,
+      "canvasKit": false,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 70849,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 4,
+      "target": "eager",
+      "readyMs": 389.29999999701977,
+      "loadMs": 141.79999999701977,
+      "canvasKit": true,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "canvaskit.js",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "canvaskit.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 3071430,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 5,
+      "target": "eager",
+      "readyMs": 392.70000000298023,
+      "loadMs": 103.59999999403954,
+      "canvasKit": true,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "canvaskit.js",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "canvaskit.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 3071430,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 5,
+      "target": "lazy",
+      "readyMs": 144.90000000596046,
+      "loadMs": 84,
+      "canvasKit": false,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 70849,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 6,
+      "target": "lazy",
+      "readyMs": 139.5,
+      "loadMs": 73.59999999403954,
+      "canvasKit": false,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 70849,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 6,
+      "target": "eager",
+      "readyMs": 304,
+      "loadMs": 84.20000000298023,
+      "canvasKit": true,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "canvaskit.js",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "canvaskit.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 3071430,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 7,
+      "target": "eager",
+      "readyMs": 263.90000000596046,
+      "loadMs": 68.29999999701977,
+      "canvasKit": true,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "canvaskit.js",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "canvaskit.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 3071430,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 7,
+      "target": "lazy",
+      "readyMs": 116,
+      "loadMs": 61.20000000298023,
+      "canvasKit": false,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 70849,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 8,
+      "target": "lazy",
+      "readyMs": 124.79999999701977,
+      "loadMs": 67.09999999403954,
+      "canvasKit": false,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 70849,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    },
+    {
+      "round": 8,
+      "target": "eager",
+      "readyMs": 267,
+      "loadMs": 71.40000000596046,
+      "canvasKit": true,
+      "cards": 5,
+      "edges": 3,
+      "requested": [
+        "index.html",
+        "style.css",
+        "canvaskit.js",
+        "host.js",
+        "app.js",
+        "scene.wasm",
+        "canvaskit.wasm",
+        "assets/mark.png",
+        "assets/mark.png"
+      ],
+      "bodyBytes": 3071430,
+      "center": [
+        570,
+        376
+      ],
+      "moved": [
+        630,
+        412
+      ],
+      "linkedAndUndone": true,
+      "reset": true
+    }
+  ],
+  "files": {
+    "eager": {
+      "index.html": {
+        "raw": 1808,
+        "served": 885,
+        "sha256": "25416610c63a4f79a868f7c3706210689007774fe97b79c7c9dfdbe76f5765b9"
+      },
+      "host.js": {
+        "raw": 181229,
+        "served": 58608,
+        "sha256": "5c309e53c919701fcff775f3f74337fb5118f7c5915a7a20e5394c773f33eb09"
+      },
+      "app.js": {
+        "raw": 9964,
+        "served": 4463,
+        "sha256": "d3ea98e492c9a6ec58a4467850e868e284097f2c5c8523102de5b1914bcb2a11"
+      },
+      "style.css": {
+        "raw": 3465,
+        "served": 1257,
+        "sha256": "a1b1f95b87a0dfa0e3cea353ff973b455df9fbfa3fdd40ef37743054492e69dc"
+      },
+      "scene.wasm": {
+        "raw": 7112,
+        "served": 3005,
+        "sha256": "94f1ddd9fa924efc9ff7bfa124a8c166af63b20d22624ef4f59b814556f6ccac"
+      },
+      "canvaskit.js": {
+        "raw": 120877,
+        "served": 37597,
+        "sha256": "443777592179808354031cf411d8d43cac9f6b98d1227123c5c22d401b0fbf7f"
+      },
+      "canvaskit.wasm": {
+        "raw": 7317345,
+        "served": 2963637,
+        "sha256": "25ebed8e60158c5854f8dc807b936daca21354f8bfb6a2231266b0a93812f301"
+      },
+      "assets/mark.png": {
+        "raw": 989,
+        "served": 989,
+        "sha256": "946f67ddaacd15a57c1a1a97a8cbd55c5b54a432ccb40cfd8cbed7febd45aaca"
+      }
+    },
+    "lazy": {
+      "index.html": {
+        "raw": 1801,
+        "served": 886,
+        "sha256": "4d227de993c459d2b66030549baa728859a75e8f9c3af70b5d72a14c182819d0"
+      },
+      "host.js": {
+        "raw": 183266,
+        "served": 59260,
+        "sha256": "4d74d4fe26bb9e605f94914846502e9bd06611a443ba58ce9bb7f01a4e695e68"
+      },
+      "app.js": {
+        "raw": 9964,
+        "served": 4463,
+        "sha256": "d3ea98e492c9a6ec58a4467850e868e284097f2c5c8523102de5b1914bcb2a11"
+      },
+      "style.css": {
+        "raw": 3465,
+        "served": 1257,
+        "sha256": "a1b1f95b87a0dfa0e3cea353ff973b455df9fbfa3fdd40ef37743054492e69dc"
+      },
+      "scene.wasm": {
+        "raw": 7112,
+        "served": 3005,
+        "sha256": "94f1ddd9fa924efc9ff7bfa124a8c166af63b20d22624ef4f59b814556f6ccac"
+      },
+      "canvaskit.js": {
+        "raw": 120877,
+        "served": 37597,
+        "sha256": "443777592179808354031cf411d8d43cac9f6b98d1227123c5c22d401b0fbf7f"
+      },
+      "canvaskit.wasm": {
+        "raw": 7317345,
+        "served": 2963637,
+        "sha256": "25ebed8e60158c5854f8dc807b936daca21354f8bfb6a2231266b0a93812f301"
+      },
+      "assets/mark.png": {
+        "raw": 989,
+        "served": 989,
+        "sha256": "946f67ddaacd15a57c1a1a97a8cbd55c5b54a432ccb40cfd8cbed7febd45aaca"
+      }
+    }
+  }
+}

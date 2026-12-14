@@ -1,0 +1,223 @@
+{
+  "env": {
+    "utc": "2026-12-14T06:01:10.252Z",
+    "browser": "159.0.4402.55",
+    "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+    "node": "v24.9.0",
+    "viewport": {
+      "width": 1140,
+      "height": 740
+    },
+    "steps": 30,
+    "rounds": 3,
+    "rnw": "0.21.4",
+    "end": "2026-12-14T06:04:28.039Z"
+  },
+  "manifest": {
+    "app": "578220b38809d328b6df15e088b593556a348e86d952640d23cd551738aaf85a",
+    "original": "a8617941a6d582ef5bb3710349f32ec33ef03782c92cd165da5cc46823506104",
+    "card": "38be6ee1e51251686dc095f23d3de535e9bdf4c0cba921e648fc7834ff5fe96b",
+    "graph": "234a80a956b34149ab9bf63880ce40f4b43504621f2320f215adccb34c6a0021",
+    "inputs": [
+      "paper:react",
+      "paper:@paper/runtime",
+      "paper:@paper/components",
+      "../../../runtime/apps/flowboard/graph.ts",
+      "paper:react/jsx-runtime",
+      "../../../runtime/apps/flowboard/App.tsx",
+      "../../../runtime/apps/flowboard/benchmark.ts"
+    ],
+    "capacityGuards": [
+      "core/wasm.ts",
+      "protocol/codec.ts",
+      "protocol/layout.ts",
+      "renderer/layout.ts"
+    ],
+    "wideWasm": "b7cc7d0df646a30c5d7d1def72b70652a66e780bbe988db4a861d23516671a99",
+    "wideHost": "ded2d99912a6a85b61af71bc0a4cb04fb2c2418af5f84d6b6455f60c024176cc",
+    "stockWasm": "94f1ddd9fa924efc9ff7bfa124a8c166af63b20d22624ef4f59b814556f6ccac",
+    "stockHost": "5c309e53c919701fcff775f3f74337fb5118f7c5915a7a20e5394c773f33eb09",
+    "rnwHost": "8e85db195288611fc65b1dfe2c942beb79c1be8777345e09523684fcbb45f96b"
+  },
+  "rows": [
+    {
+      "size": 100,
+      "target": "paper",
+      "tree": {
+        "ports": 200,
+        "visible": 15,
+        "elements": 1631,
+        "widgets": 1417
+      },
+      "taskMs": 27.125433333333334,
+      "scriptMs": 21.556,
+      "layoutStyleMs": 2.3366666666666664,
+      "frameP95": 16.90000000000009,
+      "over25": 0,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 26,
+      "elapsedMs": 1033.0999999940395,
+      "taskRange": [
+        25.79106666666667,
+        35.24966666666666
+      ],
+      "inputHz": 28.070854709289822,
+      "updatesHz": 28.087167070217916,
+      "updateIntervalP95": 49.29999999701977
+    },
+    {
+      "size": 100,
+      "target": "rnw",
+      "tree": {
+        "ports": 200,
+        "visible": 15,
+        "elements": 1633,
+        "widgets": 0
+      },
+      "taskMs": 37.985933333333335,
+      "scriptMs": 34.292833333333334,
+      "layoutStyleMs": 0.3402333333333332,
+      "frameP95": 16.90000000000009,
+      "over25": 0,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 35.5,
+      "elapsedMs": 1466.8999999910593,
+      "taskRange": [
+        35.58653333333334,
+        41.59723333333333
+      ],
+      "inputHz": 19.769582112057233,
+      "updatesHz": 19.81009631797385,
+      "updateIntervalP95": 53.5
+    },
+    {
+      "size": 500,
+      "target": "paper",
+      "tree": {
+        "ports": 1000,
+        "visible": 15,
+        "elements": 8031,
+        "widgets": 7017
+      },
+      "taskMs": 116.6388,
+      "scriptMs": 96.47986666666665,
+      "layoutStyleMs": 10.374699999999999,
+      "frameP95": 116.60000000000036,
+      "over25": 29,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 114.1000000089407,
+      "elapsedMs": 3649.7999999970198,
+      "taskRange": [
+        115.44179999999997,
+        126.35983333333337
+      ],
+      "inputHz": 7.94564085703975,
+      "updatesHz": 7.979528382363531,
+      "updateIntervalP95": 137.90000000596046
+    },
+    {
+      "size": 500,
+      "target": "rnw",
+      "tree": {
+        "ports": 1000,
+        "visible": 15,
+        "elements": 8033,
+        "widgets": 0
+      },
+      "taskMs": 165.16250000000002,
+      "scriptMs": 157.90613333333332,
+      "layoutStyleMs": 0.9917999999999997,
+      "frameP95": 133.5,
+      "over25": 31,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 171.5,
+      "elapsedMs": 4973.70000000298,
+      "taskRange": [
+        165.01966666666667,
+        171.51576666666668
+      ],
+      "inputHz": 5.830669320623001,
+      "updatesHz": 5.823994858828788,
+      "updateIntervalP95": 196
+    },
+    {
+      "size": 1000,
+      "target": "paper",
+      "tree": {
+        "ports": 2000,
+        "visible": 15,
+        "elements": 16031,
+        "widgets": 14017
+      },
+      "taskMs": 242.9964333333333,
+      "scriptMs": 199.96489999999997,
+      "layoutStyleMs": 20.943466666666666,
+      "frameP95": 249.79999999999927,
+      "over25": 29,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 242.70000000298023,
+      "elapsedMs": 7333.5,
+      "taskRange": [
+        232.74976666666666,
+        252.2758666666667
+      ],
+      "inputHz": 3.9544555805549875,
+      "updatesHz": 3.9595849262697977,
+      "updateIntervalP95": 272.5
+    },
+    {
+      "size": 1000,
+      "target": "rnw",
+      "tree": {
+        "ports": 2000,
+        "visible": 15,
+        "elements": 16033,
+        "widgets": 0
+      },
+      "taskMs": 359.73903333333334,
+      "scriptMs": 346.9469333333334,
+      "layoutStyleMs": 2.2879333333333336,
+      "frameP95": 333.3000000000011,
+      "over25": 30,
+      "observed": 30,
+      "received": 30,
+      "observedP95": 379.5,
+      "elapsedMs": 10650.29999999702,
+      "taskRange": [
+        325.1680333333333,
+        378.85659999999996
+      ],
+      "inputHz": 2.722927992639467,
+      "updatesHz": 2.7303625733204164,
+      "updateIntervalP95": 411.1000000089407
+    }
+  ],
+  "visuals": [
+    {
+      "size": 100,
+      "pixels": 843600,
+      "changed": 2,
+      "boardChanged": 0,
+      "meanChannelDiff": 0.00004662557294136241
+    },
+    {
+      "size": 500,
+      "pixels": 843600,
+      "changed": 199,
+      "boardChanged": 0,
+      "meanChannelDiff": 0.0009084084084084084
+    },
+    {
+      "size": 1000,
+      "pixels": 843600,
+      "changed": 199,
+      "boardChanged": 0,
+      "meanChannelDiff": 0.0009084084084084084
+    }
+  ]
+}

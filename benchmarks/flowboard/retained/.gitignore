@@ -1,0 +1,5 @@
+# These two files belong to the full copied Web build. Neither was requested
+# by the flowboard; the benchmark deliberately serves only the six used assets.
+/baseline/canvaskit.js
+/baseline/canvaskit.wasm
+/diagnostics/

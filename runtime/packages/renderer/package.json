@@ -1,0 +1,17 @@
+{
+  "name": "@paper/renderer",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@paper/components": "0.2.0",
+    "@paper/protocol": "0.2.0",
+    "react-reconciler": "0.34.0"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  }
+}

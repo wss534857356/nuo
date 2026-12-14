@@ -1,0 +1,86 @@
+{
+  "browser": "159.0.4402.55",
+  "hostSha256": "4d74d4fe26bb9e605f94914846502e9bd06611a443ba58ce9bb7f01a4e695e68",
+  "checks": [
+    {
+      "label": "No evaluation in standalone flowboard",
+      "target": "lazy",
+      "offline": true,
+      "httpRequests": 0,
+      "glue": 0,
+      "wasm": 0
+    },
+    {
+      "label": "whiteboard hosted",
+      "target": "whiteboard",
+      "offline": false,
+      "httpRequests": 9,
+      "glue": 1,
+      "wasm": 1,
+      "surfaces": 2
+    },
+    {
+      "label": "pomodoro hosted",
+      "target": "pomodoro",
+      "offline": false,
+      "httpRequests": 12,
+      "glue": 1,
+      "wasm": 1,
+      "surfaces": 1
+    },
+    {
+      "label": "whiteboard standalone",
+      "target": "whiteboard",
+      "offline": true,
+      "httpRequests": 0,
+      "glue": 0,
+      "wasm": 0,
+      "surfaces": 2
+    },
+    {
+      "label": "pomodoro standalone",
+      "target": "pomodoro",
+      "offline": true,
+      "httpRequests": 0,
+      "glue": 0,
+      "wasm": 0,
+      "surfaces": 1
+    },
+    {
+      "label": "retry HTTP 503 canvaskit.js",
+      "target": "lazy",
+      "offline": false,
+      "httpRequests": 9,
+      "glue": 2,
+      "wasm": 2
+    },
+    {
+      "label": "retry HTTP 503 canvaskit.wasm",
+      "target": "lazy",
+      "offline": false,
+      "httpRequests": 8,
+      "glue": 1,
+      "wasm": 2
+    },
+    {
+      "label": "all unmount during load, then remount",
+      "target": "lazy",
+      "offline": false,
+      "httpRequests": 8,
+      "glue": 1,
+      "wasm": 2
+    },
+    {
+      "label": "shared load survives one unmount",
+      "target": "lazy",
+      "offline": false,
+      "httpRequests": 7,
+      "glue": 1,
+      "wasm": 1
+    }
+  ],
+  "screenshots": {
+    "eager": "4c21da7aa171ae8ba8e6d10eae0b3263a949cd2e54b9371d5c6a1556974fe879",
+    "lazy": "4c21da7aa171ae8ba8e6d10eae0b3263a949cd2e54b9371d5c6a1556974fe879"
+  }
+}

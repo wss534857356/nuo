@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一次点击如何穿过 React 和 Wasm</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f5ef;color:#172d30;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+  main{width:min(1080px,92%);margin:6vh auto}
+  header, .meta, .actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header{padding-bottom:16px;border-bottom:1px solid #bccac6}
+  .mono,code,header{font:600 13px/1.6 Consolas,monospace;letter-spacing:.025em}
+  header span{color:#056e58}
+  h1{font-size:clamp(26px,3.7vw,44px);line-height:1.25;letter-spacing:-.04em;margin:32px 0 12px}
+  p{margin:0;color:#4a6162}
+  section{display:grid;grid-template-columns:1.55fr 1fr;margin:28px 0 16px;border:1px solid #c7d2cc;border-radius:16px;overflow:hidden;background:#fff}
+  .left, aside{padding:24px;min-width:0}
+  .meta{font-size:14px}
+  .meta .mono{color:#486360}
+  svg{display:block;width:100%;margin:24px 0;border:1px solid #e2e8e3;border-radius:10px;cursor:crosshair;
+    background:radial-gradient(#cddad4 .8px,transparent 1px) center/16px 16px #f7faf7}
+  svg text{font:bold 4px Consolas,monospace;pointer-events:none;user-select:none}
+  #target{pointer-events:none}
+  button{font-family:inherit;font-weight:600;font-size:15px;line-height:1.4;padding:11px 16px;border:1px solid #babfbf;color:inherit;background:white;border-radius:8px;cursor:pointer;min-height:44px}
+  button:first-child{background:#153934;color:white;border-color:#153934}
+  button:hover{box-shadow:0 2px 7px #183b3230}
+  button:focus-visible{outline:3px solid #eb9f33;outline-offset:3px}
+  aside{background:#133532;color:#f3faf0;display:flex;flex-direction:column;justify-content:center}
+  aside .mono{color:#9edfc5}
+  article{padding:16px 0;border-bottom:1px solid #335652}
+  article:last-of-type{border:0}
+  article div{margin-top:4px;min-height:26px;font-size:15px}
+  code{background:#0d2926;color:#c5e9de;display:block;padding:10px 14px;border-radius:7px;white-space:pre;overflow:auto}
+  footer{font-size:13px;color:#526665}
+  @media(max-width:780px){section{grid-template-columns:1fr}main{margin:20px auto}.left,aside{padding:16px}
+  h1{margin-top:24px}header{font-size:12px}section{margin-top:20px}button{font-size:14px;padding:9px 11px}article{padding:10px 0}}
+</style>
+<main>
+  <header>REACT &nbsp; / &nbsp; WASM <span id="status">正在加载本地模块</span></header>
+  <h1>同一个坐标，为什么会点到不同的图形？</h1>
+  <p>连续点击两次白色圆点。第一次会移开图形 9，第二次会点到它下面的图形 7。点一下图形 9 就能把它移回来。</p>
+  <section>
+    <div class="left">
+      <div class="meta"><strong>白板</strong><span class="mono" id="version"></span></div>
+      <svg id="board" viewBox="-6 -5 92 50" aria-label="两块可点击的矩形，白色圆点位于坐标 15,15">
+        <rect x="60" y="10" width="20" height="20" fill="none" stroke="#829b95" stroke-dasharray="1.2 1" stroke-width=".25"/>
+        <g id="shapes"></g>
+        <g id="target" transform="translate(15 15)" fill="white" stroke="#132f2e" stroke-width=".32">
+          <circle r="1.8"/><circle r=".35" fill="#132f2e"/>
+        </g>
+      </svg>
+      <div class="actions">
+        <button id="probe" disabled>点击 (15, 15)</button>
+        <button id="move" disabled>移开图形 9</button>
+      </div>
+    </div>
+    <aside aria-live="polite">
+      <article><span class="mono">01 &nbsp; C++ / WebAssembly</span><div id="hit">等待点击。Wasm 根据当前场景判定命中。</div></article>
+      <article><span class="mono">02 &nbsp; React / useState</span><div id="action">只有图形 9 注册了 JS 回调。</div></article>
+      <article><span class="mono">03 &nbsp; React / commit</span><div id="result"></div></article>
+      <code id="packet"></code>
+    </aside>
+  </section>
+  <footer>数据包的首行是协议版本、操作、场景版本。其余每行记录一个图形的 ID、横坐标、纵坐标、宽和高。SVG 负责显示，Wasm 负责保存场景和命中测试。</footer>
+</main>
+<!-- bundle -->
+</html>

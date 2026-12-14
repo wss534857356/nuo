@@ -1,0 +1,293 @@
+{
+  "ck": {
+    "browser": "159.0.4402.55",
+    "env": {
+      "width": 1000,
+      "height": 600,
+      "dpr": 1,
+      "isolated": false,
+      "skwasm": false,
+      "canvaskit": true
+    },
+    "requests": [
+      "/",
+      "/flutter_bootstrap.js",
+      "/canvaskit/chromium/canvaskit.wasm",
+      "/canvaskit/chromium/canvaskit.js",
+      "/main.dart.js",
+      "/assets/FontManifest.json",
+      "/assets/fonts/Roboto-Regular.ttf"
+    ],
+    "failures": [],
+    "consoleLog": [
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+    ],
+    "probes": [
+      {
+        "type": 0,
+        "count": 10000,
+        "points": [
+          [
+            2,
+            1,
+            "317968"
+          ],
+          [
+            12,
+            1,
+            "f29c48"
+          ],
+          [
+            22,
+            1,
+            "6375ca"
+          ],
+          [
+            32,
+            1,
+            "cf4855"
+          ],
+          [
+            8,
+            1,
+            "ffffff"
+          ]
+        ]
+      },
+      {
+        "type": 1,
+        "count": 5000,
+        "points": [
+          [
+            80,
+            50,
+            "317968"
+          ],
+          [
+            69,
+            40,
+            "ffffff"
+          ],
+          [
+            500,
+            500,
+            "ffffff"
+          ]
+        ]
+      },
+      {
+        "type": 2,
+        "count": 1,
+        "points": [
+          [
+            99,
+            99,
+            "ffffff"
+          ],
+          [
+            100,
+            100,
+            "cf4855"
+          ],
+          [
+            115,
+            115,
+            "cf4855"
+          ],
+          [
+            116,
+            116,
+            "ffffff"
+          ]
+        ]
+      },
+      {
+        "type": 3,
+        "count": 10000,
+        "points": [
+          [
+            2,
+            1,
+            "317968"
+          ],
+          [
+            12,
+            1,
+            "f29c48"
+          ],
+          [
+            8,
+            1,
+            "ffffff"
+          ]
+        ]
+      },
+      {
+        "type": 0,
+        "count": 0,
+        "points": [
+          [
+            2,
+            1,
+            "ffffff"
+          ],
+          [
+            112,
+            112,
+            "ffffff"
+          ]
+        ]
+      }
+    ]
+  },
+  "sw": {
+    "browser": "159.0.4402.55",
+    "env": {
+      "width": 1000,
+      "height": 600,
+      "dpr": 1,
+      "isolated": false,
+      "skwasm": true,
+      "canvaskit": false
+    },
+    "requests": [
+      "/",
+      "/flutter_bootstrap.js",
+      "/canvaskit/skwasm.wasm",
+      "/main.dart.mjs",
+      "/canvaskit/skwasm.js",
+      "/main.dart.wasm",
+      "/assets/FontManifest.json",
+      "/assets/fonts/Roboto-Regular.ttf"
+    ],
+    "failures": [],
+    "consoleLog": [
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+    ],
+    "probes": [
+      {
+        "type": 0,
+        "count": 10000,
+        "points": [
+          [
+            2,
+            1,
+            "317968"
+          ],
+          [
+            12,
+            1,
+            "f29c48"
+          ],
+          [
+            22,
+            1,
+            "6375ca"
+          ],
+          [
+            32,
+            1,
+            "cf4855"
+          ],
+          [
+            8,
+            1,
+            "ffffff"
+          ]
+        ]
+      },
+      {
+        "type": 1,
+        "count": 5000,
+        "points": [
+          [
+            80,
+            50,
+            "317968"
+          ],
+          [
+            69,
+            40,
+            "ffffff"
+          ],
+          [
+            500,
+            500,
+            "ffffff"
+          ]
+        ]
+      },
+      {
+        "type": 2,
+        "count": 1,
+        "points": [
+          [
+            99,
+            99,
+            "ffffff"
+          ],
+          [
+            100,
+            100,
+            "cf4855"
+          ],
+          [
+            115,
+            115,
+            "cf4855"
+          ],
+          [
+            116,
+            116,
+            "ffffff"
+          ]
+        ]
+      },
+      {
+        "type": 3,
+        "count": 10000,
+        "points": [
+          [
+            2,
+            1,
+            "317968"
+          ],
+          [
+            12,
+            1,
+            "f29c48"
+          ],
+          [
+            8,
+            1,
+            "ffffff"
+          ]
+        ]
+      },
+      {
+        "type": 0,
+        "count": 0,
+        "points": [
+          [
+            2,
+            1,
+            "ffffff"
+          ],
+          [
+            112,
+            112,
+            "ffffff"
+          ]
+        ]
+      }
+    ]
+  }
+}

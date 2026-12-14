@@ -1,0 +1,199 @@
+{
+  "env": {
+    "time": "2026-12-14T06:18:36.640Z",
+    "os": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+    "browser": "159.0.4402.55",
+    "node": "v24.9.0",
+    "react": "19.3.1",
+    "rnw": "0.21.4",
+    "rounds": 8,
+    "steps": 90,
+    "viewport": {
+      "width": 1140,
+      "height": 740
+    }
+  },
+  "results": {
+    "paper": {
+      "payload": {
+        "median": 70849,
+        "min": 70849,
+        "max": 70849
+      },
+      "ready": {
+        "median": 114.6499999910593,
+        "min": 111.09999999403954,
+        "max": 343.5
+      },
+      "received": {
+        "median": 90,
+        "min": 90,
+        "max": 90
+      },
+      "observed": {
+        "median": 90,
+        "min": 90,
+        "max": 90
+      },
+      "moveTask": {
+        "median": 3.832183333333333,
+        "min": 3.778211111111111,
+        "max": 3.9122888888888894
+      },
+      "moveScript": {
+        "median": 2.0752555555555556,
+        "min": 2.0482888888888886,
+        "max": 2.1233555555555554
+      },
+      "moveStyleLayout": {
+        "median": 0.39183333333333337,
+        "min": 0.3770888888888888,
+        "max": 0.4105111111111111
+      },
+      "frameP95": {
+        "median": 16.800000000000182,
+        "min": 16.800000000000182,
+        "max": 16.90000000000009
+      },
+      "intervalsOver25": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "observedP95": {
+        "median": 2.8500000089406967,
+        "min": 2.7999999970197678,
+        "max": 3.0999999940395355
+      },
+      "observedMedian": {
+        "median": 2.524999998509884,
+        "min": 2.5,
+        "max": 2.5999999940395355
+      }
+    },
+    "rnw": {
+      "payload": {
+        "median": 107807,
+        "min": 107807,
+        "max": 107807
+      },
+      "ready": {
+        "median": 141.55000000447035,
+        "min": 138.80000001192093,
+        "max": 167.6000000089407
+      },
+      "received": {
+        "median": 90,
+        "min": 90,
+        "max": 90
+      },
+      "observed": {
+        "median": 90,
+        "min": 90,
+        "max": 90
+      },
+      "moveTask": {
+        "median": 4.519916666666667,
+        "min": 4.369511111111111,
+        "max": 4.871944444444445
+      },
+      "moveScript": {
+        "median": 3.117105555555556,
+        "min": 3.004322222222223,
+        "max": 3.277722222222222
+      },
+      "moveStyleLayout": {
+        "median": 0.1311222222222222,
+        "min": 0.1257888888888889,
+        "max": 0.14692222222222226
+      },
+      "frameP95": {
+        "median": 16.800000000000182,
+        "min": 16.800000000000182,
+        "max": 16.800000000000182
+      },
+      "intervalsOver25": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "observedP95": {
+        "median": 17.049999997019768,
+        "min": 17,
+        "max": 17.100000008940697
+      },
+      "observedMedian": {
+        "median": 16.80000001192093,
+        "min": 16.799999997019768,
+        "max": 16.899999991059303
+      }
+    }
+  },
+  "files": {
+    "paper": {
+      "index.html": {
+        "raw": 1801,
+        "served": 886,
+        "sha256": "4d227de993c459d2b66030549baa728859a75e8f9c3af70b5d72a14c182819d0"
+      },
+      "host.js": {
+        "raw": 183266,
+        "served": 59260,
+        "sha256": "4d74d4fe26bb9e605f94914846502e9bd06611a443ba58ce9bb7f01a4e695e68"
+      },
+      "app.js": {
+        "raw": 9964,
+        "served": 4463,
+        "sha256": "d3ea98e492c9a6ec58a4467850e868e284097f2c5c8523102de5b1914bcb2a11"
+      },
+      "assets/mark.png": {
+        "raw": 989,
+        "served": 989,
+        "sha256": "946f67ddaacd15a57c1a1a97a8cbd55c5b54a432ccb40cfd8cbed7febd45aaca"
+      },
+      "scene.wasm": {
+        "raw": 7112,
+        "served": 3005,
+        "sha256": "94f1ddd9fa924efc9ff7bfa124a8c166af63b20d22624ef4f59b814556f6ccac"
+      },
+      "style.css": {
+        "raw": 3465,
+        "served": 1257,
+        "sha256": "a1b1f95b87a0dfa0e3cea353ff973b455df9fbfa3fdd40ef37743054492e69dc"
+      },
+      "canvaskit.js": {
+        "raw": 120877,
+        "served": 37597,
+        "sha256": "443777592179808354031cf411d8d43cac9f6b98d1227123c5c22d401b0fbf7f"
+      },
+      "canvaskit.wasm": {
+        "raw": 7317345,
+        "served": 2963637,
+        "sha256": "25ebed8e60158c5854f8dc807b936daca21354f8bfb6a2231266b0a93812f301"
+      }
+    },
+    "rnw": {
+      "index.html": {
+        "raw": 525,
+        "served": 401,
+        "sha256": "25b56b6ebdd70377eddbaac32867b4744ae42fec43fb235065f8e93384f2e50c"
+      },
+      "host.js": {
+        "raw": 322364,
+        "served": 101954,
+        "sha256": "8e85db195288611fc65b1dfe2c942beb79c1be8777345e09523684fcbb45f96b"
+      },
+      "app.js": {
+        "raw": 9964,
+        "served": 4463,
+        "sha256": "d3ea98e492c9a6ec58a4467850e868e284097f2c5c8523102de5b1914bcb2a11"
+      },
+      "assets/mark.png": {
+        "raw": 989,
+        "served": 989,
+        "sha256": "946f67ddaacd15a57c1a1a97a8cbd55c5b54a432ccb40cfd8cbed7febd45aaca"
+      }
+    }
+  }
+}

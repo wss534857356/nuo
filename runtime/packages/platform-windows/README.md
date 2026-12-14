@@ -1,0 +1,37 @@
+# Windows x64 宿主
+
+运行 `node packages/platform-windows/build.mjs` 一次，在 `build/unified/windows` 生成自包含的 .NET 10 发布目录。保留所有文件，打包器将它们复制进各应用，并加入下列产物。
+
+| 文件 | 作用 |
+| --- | --- |
+| `PaperHost.exe` 和 `PaperHost.dll` | 共用的 WPF 窗口、控件、输入、Skia 图形表面和 ClearScript V8 |
+| `scene.dll` | PUI1 布局和 RSC2 场景内核 |
+| `host.js` | React 单例、协调器、公共组件和宿主绑定 |
+| `app.json` | 应用 ID、标题、首选与最小窗口尺寸、可选图标和存储键 |
+| `app.js` | 通过宿主公开模块声明窗口的应用代码 |
+| `assets/` | 当前应用的本地图像 |
+
+从发布目录启动时无需 Node、浏览器或外部 .NET 安装。Windows 10 2004 及以后、x64。构建时可设置 `NATIVEUI_DOTNET` 指向 .NET 10 的可执行文件。脚本会寻找本机和缓存 SDK，必要时下载并校验微软的 ZIP，解压到临时目录。NuGet 依赖使用 `packages.lock.json`。仅装载受信任的本地 JS，此宿主不提供第三方脚本隔离。
+
+## 一次更新
+
+1. 读取清单，创建 WPF 窗口。V8 依次执行宿主和应用脚本。客户区尺寸以 DIP 表示。
+2. `RuntimeHost.Measure` 使用 WPF 文字度量。布局数据以 `Uint8Array` 进入 `pui_layout`，成功后才向 JS 输出视图写入矩形。
+3. `Mount` 接收 [HostFrame](../protocol/host.ts)。`WidgetHost` 按 token 复用原生控件，按已算好的绝对坐标绘制，不在 C# 层重排业务页面。对话框显示时禁用外层交互，限制焦点范围并在关闭后恢复。
+4. `Present` 接收已校验的图形快照，准备成功后切换 Skia 图像与对应的无障碍操作。坐标逆变换和绘图共用等比居中的映射。按下和释放必须属于同一快照，两个坐标一起交给 JS 和内核判定。键盘和 UI Automation 调用使用节点 ID。
+5. 应用会话数据在 `%LOCALAPPDATA%\{storageKey 或 id}\session.json`，每次保存用临时文件替换。定时器、挂起任务和输入由同一 Dispatcher 串行调度，提示音在后台线程合成和播放。当前采用软件光栅，尚未验证大规模场景的帧率。
+
+## 路径与拖动
+
+- `path` 使用节点左上角作为原点，支持 `M L C Z` 路径、圆角描边与可选填充。路径和 `box.grid` 点阵均允许鼠标命中下层控件。
+- `drag` 在按下时记录 token，并由窗口捕获鼠标。经过 DPI 和滚动变换后，回调收到整张 Layer 上的 DIP 坐标。拖过其他节点或触发 React 重排时，事件仍发往同一个 token。释放产生 `up`，按 Escape、失焦或系统撤销捕获产生一次 `cancel`。
+- 声明拖动预览时，`DragBegin` 接收 PDG1 快照。宿主检查魔数、边数和输入长度 `52 + 28 × count`，最多 4,096 条边。每次 `DragMove` 接收指针坐标并写入精确长度为 `8 + 96 × count` 的输出视图。失败或 `DragEnd` 后需重新开始手势。
+- `PatchDrag` 先验证 token 和路径，再原位更新 WPF 的 `TranslateTransform` 与 `DrawingVisual`。位移基于最近的完整布局，未列出的节点维持原样。下一次完整 `Mount` 会先清除全部临时效果，取消拖动时即使传入与原来相同的帧也会复位。
+
+## 验收
+
+应用打包完成后，从 `runtime/` 执行 `node tests/native-host/check.mjs`。测试的业务样例和断言位于 [tests/native-host](../../tests/native-host/)，宿主只知道通用操作。命令 `PaperHost.exe --verify 输出目录 步骤.json` 屏幕外启动同一份发布程序，隔离数据并禁用声音播放。
+
+每次运行记录视口、关键节点矩形、输入和事件、原生截图、测量与布局调用次数。测试通过 UI Automation、Win32 窗口消息、WPF 组合输入路由以及可控时钟验证。拖动测试向本进程窗口发送按下、移动和释放消息，在移动之间让 React 完成提交。测试模式不占用用户桌面的鼠标捕获。四档离屏缩放检查采样像素和逆映射误差。物理鼠标移出窗口、输入法候选框、讲述人、物理跨屏和扬声器仍需设备验证。
+
+每个 `drag` 的记录都写入 `verification.json` 的 `dragTraces`。比较按下后的 `start`、四个 `moves` 和释放后的 `end`。传入 `retained: true` 可断言每次移动只增加一次补丁，未重新调用完整布局或挂载，控件实例、捕获 token 与实际视觉坐标保持一致。传入 `preview` 截图名可在最后一次移动后、释放前采集窗口。
