@@ -3,6 +3,7 @@ import type { Core } from '@paper/protocol'
 const dragInputLimit = 114_740
 export interface BrowserCore extends Core {
   layout(input: Uint8Array, output: Uint8Array): number
+  text(input: Uint8Array, output: Uint8Array): number
   drag: {
     begin(input: Uint8Array): number
     move(x: number, y: number, output: Uint8Array): number
@@ -15,6 +16,9 @@ interface NativeExports {
   pui_input(): number
   pui_output(): number
   pui_layout(length: number): number
+  ptx_input(): number
+  ptx_output(): number
+  ptx_layout(length: number): number
   pdg_input(): number
   pdg_output(): number
   pdg_begin(length: number): number
@@ -39,6 +43,24 @@ function bind(instance: WebAssembly.Instance): BrowserCore {
     api.pdg_end()
   }
   return {
+    text(input, output) {
+      if (input.length > 131_104) return 4
+      if (input.length < 32) return 1
+      const header = new DataView(input.buffer, input.byteOffset, input.byteLength)
+      if (header.getUint32(0, true) !== 0x31585450) return 1
+      const count = header.getUint32(4, true)
+      if (count > 16_384) return 4
+      if (input.length !== 32 + count * 8 || output.length !== 16 + (count + 1) * 24) return 1
+      const ptr = api.ptx_input() >>> 0
+      new Uint8Array(api.memory.buffer, ptr, input.length).set(input)
+      const status = api.ptx_layout(input.length)
+      if (status) return status
+      const result = api.ptx_output() >>> 0
+      const lines = new DataView(api.memory.buffer, result, 4).getUint32(0, true)
+      if (!lines || lines > count + 1) return 1
+      output.set(new Uint8Array(api.memory.buffer, result, 16 + lines * 24))
+      return 0
+    },
     drag: {
       begin(input) {
         if (input.length < 52 || input.length > dragInputLimit) {

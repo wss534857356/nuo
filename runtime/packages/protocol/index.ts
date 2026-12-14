@@ -1,6 +1,7 @@
 export * from './codec.ts'
 export * from './mutation.ts'
 export * from './layout.ts'
+export * from './text.ts'
 export * from './drag.ts'
 export type * from './contract.ts'
 export { createController, ReplyQueue } from './controller.ts'

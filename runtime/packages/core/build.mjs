@@ -14,6 +14,7 @@ const entryPoints = [
   'rsc_stage', 'rsc_activate', 'rsc_abort', 'rsc_hit',
   'pui_input', 'pui_output', 'pui_layout',
   'pdg_input', 'pdg_output', 'pdg_begin', 'pdg_move', 'pdg_end',
+  'ptx_input', 'ptx_output', 'ptx_layout',
 ]
 
 function findZig() {
@@ -32,7 +33,8 @@ function compile(name, ...options) {
   const path = join(out, name)
   execFileSync(zig, [
     'cc', '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-fno-exceptions',
-    '-fno-rtti', '-ffp-contract=off', '-s', 'scene.cpp', 'layout.cpp', 'drag.cpp', ...options, '-o', path,
+    '-fno-rtti', '-ffp-contract=off', '-s', 'scene.cpp', 'layout.cpp', 'drag.cpp', 'text.cpp',
+    ...options, '-o', path,
   ], { cwd: core, stdio: 'inherit' })
   console.log('Built', path)
   return path

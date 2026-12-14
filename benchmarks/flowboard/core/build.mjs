@@ -7,6 +7,7 @@ const runtime = resolve('../../../runtime')
 const zig = process.env.ZIG || resolve(runtime, 'build/compiler/ziglang/zig.exe')
 const api = ['rsc_version','rsc_capabilities','rsc_abort','pui_input','pui_output','pui_layout','rsc_input','rsc_create','rsc_destroy',
   'pdg_input','pdg_output','pdg_begin','pdg_move','pdg_end',
+  'ptx_input','ptx_output','ptx_layout',
   'rsc_stage','rsc_activate','rsc_hit','probe_commit','probe_layout','probe_points','probe_ids','probe_hits']
 const replace = (text, from, to) => {
   if (!text.includes(from)) throw Error('Input source changed: '+from)
@@ -17,7 +18,7 @@ for (const config of playground ? ['extended'] : ['control', 'extended']) {
   const dir = resolve('build', playground?'playground':config)
   mkdirSync(dir,{recursive:true})
   copyFileSync('loop.cpp',resolve(dir,'loop.cpp'))
-  for (const file of ['scene.h','scene.cpp','layout.h','layout.cpp','drag.h','drag.cpp','layout.ts','codec.ts']) {
+  for (const file of ['scene.h','scene.cpp','layout.h','layout.cpp','drag.h','drag.cpp','text.h','text.cpp','layout.ts','codec.ts']) {
     let src = readFileSync(resolve(runtime,'packages',file.endsWith('.ts')?'protocol':'core',file),'utf8')
     if (config==='extended') {
       if (file==='layout.cpp') src=replace(src,'MaxNodes = 4096','MaxNodes = 16384')
@@ -28,7 +29,7 @@ for (const config of playground ? ['extended'] : ['control', 'extended']) {
     writeFileSync(resolve(dir,file),src)
   }
   const cc = (...args) => execFileSync(zig,['cc','-std=c++17','-O2','-fno-exceptions','-fno-rtti',
-    '-ffp-contract=off','-s','scene.cpp','layout.cpp','drag.cpp','loop.cpp',...args],{cwd:dir,stdio:'inherit'})
+    '-ffp-contract=off','-s','scene.cpp','layout.cpp','drag.cpp','text.cpp','loop.cpp',...args],{cwd:dir,stdio:'inherit'})
   cc('-target','wasm32-freestanding','-ffreestanding','-nostdlib','-mbulk-memory','-Wl,--no-entry',
     '-Wl,--export-memory',...api.map(fn=>'-Wl,--export='+fn),'-o','scene.wasm')
   if(!playground) cc('-target','x86_64-windows-gnu','-shared','-o','scene.dll')

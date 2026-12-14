@@ -22,7 +22,7 @@ export type Paint = {
   opacity?: number
   fontSize?: number // logical px
   weight?: number // 400, 500, 600, 700
-  textAlign?: 'left'|'center'|'right'
+  textAlign?: 'left'|'center'|'right'|'justify'
   shadow?: string // solid shadow, offset in y
   shadowY?: number
 }
@@ -39,6 +39,11 @@ export interface DragCore {
   move(x:number,y:number,output:Uint8Array):number
   end():void
 }
+export type ParagraphLine = {
+  text:string; x:number; y:number; width:number
+  runs?:{text:string;x:number}[] // Relative to x, only for justified lines.
+}
+export type Paragraph = {lineHeight:number; truncated:boolean; lines:ParagraphLine[]}
 export type Widget = Paint & {
   kind: 'box'|'text'|'button'|'input'|'image'|'scene'|'path'|'drag'
   d?: string
@@ -50,6 +55,7 @@ export type Widget = Paint & {
   testId?: string  // AutomationId or data-testid
   label?: string // accessible name
   text?: string // button, static text or controlled input value
+  paragraph?: Paragraph
   placeholder?: string
   maxLength?: number
   numeric?: boolean
@@ -83,9 +89,16 @@ export type HostEvent =
   | {kind:'press'; token:number; session:number;view:number;revision:number;source:1|2|3;
       x?:number;y?:number;downX?:number;downY?:number;id?:number} // scene coordinates
 export interface Host {
-  core: Core & { layout(input:Uint8Array,output:Uint8Array):number; drag?: DragCore }
+  core: Core & {
+    layout(input:Uint8Array,output:Uint8Array):number
+    text?(input:Uint8Array,output:Uint8Array):number
+    drag?: DragCore
+  }
   viewport():{width:number;height:number}
   measure(node: Pick<Widget,'text'|'fontSize'|'weight'>):{width:number;height:number}
+  measureRuns?(texts:readonly string[],fontSize:number,weight:number):number[]
+  graphemes?(text:string):string[]
+  textEpoch?():number
   render(frame:HostFrame):void
   patchDrag?(patch:DragPatch):void
   // Lazy presenters can acquire resources before the atomic host swap.
