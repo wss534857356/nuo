@@ -1,7 +1,8 @@
 import { layoutPacket, type LayoutRecord } from '@paper/protocol'
 import type { Host, Widget, HostFrame } from '@paper/protocol/host'
-import type { DragEvent, DragPreview, Layout, WindowProps } from '@paper/components'
+import type { DragEvent, DragPreview, Layout, TextProps, WindowProps } from '@paper/components'
 import type { TreeNode } from './reconciler.ts'
+import { paragraphFor } from './paragraph.ts'
 
 type Item = {node:TreeNode; widget:Widget}
 type Listener = {onPress?:()=>void; onChangeText?:(value:string)=>void; onDrag?:(e:DragEvent)=>void; preview?:DragPreview}
@@ -64,6 +65,7 @@ const published = [
 export function compute(host:Host, root:TreeNode, width:number, height:number): Result {
   const items:Item[] = []
   const records:LayoutRecord[] = []
+  const paragraphs=new Map<number,ReturnType<typeof paragraphFor>>()
   const scenes:TreeNode[] = []
   const listeners:Result['listeners'] = new Map()
   const tests = new Set<string>()
@@ -93,9 +95,16 @@ export function compute(host:Host, root:TreeNode, width:number, height:number): 
       if (tests.has(p.testId)) throw Error('Duplicate testId '+p.testId)
       tests.add(p.testId)
     }
-    const intrinsic = measure(host,widget,p)
+    const padding=expand(p.padding)
+    const text=node.props as Partial<TextProps>
+    const multiline=name==='text' && (text.wrap!==undefined || text.maxLines!==undefined ||
+      text.overflow!==undefined || text.lineHeight!==undefined || text.textAlign==='justify' ||
+      /[\r\n\u2028\u2029]/.test(widget.text??''))
+    const paragraph=multiline?paragraphFor(host,widget,text,padding):undefined
+    if(paragraph) paragraphs.set(index,paragraph)
+    const intrinsic=paragraph ? {width:paragraph.naturalWidth,height:paragraph.lineHeight} : measure(host,widget,p)
     records.push({
-      ...p, id:token, parent, container, padding:expand(p.padding),
+      ...p, id:token, parent, container:paragraph?4:container, padding,
       align:align[p.align??'start'], justify:justify[p.justify??'start'],
       intrinsicWidth:intrinsic.width, intrinsicHeight:intrinsic.height,
     })
@@ -108,14 +117,37 @@ export function compute(host:Host, root:TreeNode, width:number, height:number): 
     } else if (node.children.length) throw Error(name+' must be a leaf')
   }
   visit(root,-1,false,1)
-  const input = layoutPacket(records,width,height)
   const bytes = new Uint8Array(items.length*16)
-  const code = host.core.layout(input, bytes)
-  if(code) throw Error('C++ pui_layout rejected the tree (status '+code+')')
   const positions = new DataView(bytes.buffer)
+  function layout(){
+    const code=host.core.layout(layoutPacket(records,width,height),bytes)
+    if(code) throw Error('C++ pui_layout rejected the tree (status '+code+')')
+  }
+  layout()
+  // Horizontal allocation in PUI1 is independent of height. A single
+  // feedback pass therefore suffices even for nested, auto-sized parents.
+  let reflow=false
+  for(const [index,prepared] of paragraphs){
+    const record=records[index]
+    const result=prepared.layout(positions.getFloat32(index*16+8,true))
+    items[index].widget.paragraph=result
+    const height=result.lineHeight*result.lines.length
+    if(record.height===undefined && record.intrinsicHeight!==height){
+      record.intrinsicHeight=height
+      reflow=true
+    }
+  }
+  if(reflow) layout()
   const nodes = items.map(({node,widget},i) => {
     const read = (n:number)=>positions.getFloat32(i*16+n*4,true)
     Object.assign(widget,{x:read(0),y:read(1),width:read(2),height:read(3)})
+    if(widget.paragraph){
+      const {padding}=records[i]
+      if(widget.paragraph.lines.length*widget.paragraph.lineHeight+padding[0]+padding[2]>widget.height+1e-4){
+        const limited=paragraphs.get(i)!.layout(widget.width,widget.height)
+        widget.paragraph=limited.truncated?limited:{...limited,truncated:true}
+      }
+    }
     if(!widget.disabled && (!hasDialog || widget.modal)) {
       const {onPress,onChangeText,onDrag,preview}=node.props as Listener
       if(onPress || onChangeText || onDrag) listeners.set(node.token,{onPress,onChangeText,onDrag,preview})

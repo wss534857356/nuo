@@ -14,6 +14,7 @@ export function mountRenderer(host: Host) {
   let active:Result | undefined
   let tree:TreeNode | undefined
   let sameWidgets:ReturnType<typeof rememberWidgets> | undefined
+  let textEpoch=0
   let preview:ReturnType<typeof startPreview>
   function endPreview() {
     preview?.end()
@@ -86,7 +87,8 @@ export function mountRenderer(host: Host) {
   function publish(roots:TreeNode[]){
     if(roots.length!==1 || roots[0].type!=='window') throw Error('Expected one Window at the application root')
     const {width,height} = host.viewport()
-    if(active && !preview && sameWidgets?.(roots[0],width,height)) {
+    const epoch=host.textEpoch?.()??0
+    if(active && !preview && epoch===textEpoch && sameWidgets?.(roots[0],width,height)) {
       // Rect updates never change intrinsic widget sizes. Retain the live
       // controls, their bindings and layout while publishing the new scene.
       for(const node of active.scenes) {
@@ -101,6 +103,7 @@ export function mountRenderer(host: Host) {
     host.render(next.frame)
     tree=roots[0]
     active=next
+    textEpoch=epoch
     sameWidgets=host.sceneMutations && next.scenes.length ? rememberWidgets(tree,width,height) : undefined
     const live=new Set(next.scenes.map(node=>node.token))
     for(const token of surfaces.keys()) if(!live.has(token)) release(token)

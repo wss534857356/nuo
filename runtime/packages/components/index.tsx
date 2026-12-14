@@ -39,7 +39,15 @@ export const Row = (props: Container) => createElement('row',props)
 export const Column = (props: Container) => createElement('column',props)
 export const Stack = (props: Container & {dragLayer?:string}) => createElement('stack',props)
 export const Spacer = (props: Layout) => createElement('stack', {flex:1,...props})
-export const Text = ({children,...rest}: Attributes & {children:Caption}) =>
+export type TextProps = Omit<Attributes,'textAlign'> & {
+  children:Caption
+  textAlign?:'left'|'center'|'right'|'justify'
+  wrap?:boolean
+  lineHeight?:number
+  maxLines?:number
+  overflow?:'clip'|'ellipsis'
+}
+export const Text = ({children,...rest}: TextProps) =>
   createElement('text', {...rest,text:caption(children)})
 export const Button = ({children,...rest}: ButtonProps) =>
   createElement('button', {...rest,text:caption(children)})
