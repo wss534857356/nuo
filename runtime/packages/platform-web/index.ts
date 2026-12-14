@@ -138,6 +138,7 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
       if (root.dataset.ready !== 'true') root.dataset.ready = 'true'
     },
     sceneTimeoutMs: 30000,
+    sceneMutations: true,
     preparePresent(token, data) {
       const scene = views.scene(token)
       if (!scene) throw Error('Inactive surface')

@@ -1,12 +1,12 @@
-import type { CanvasKit } from 'canvaskit-wasm'
-import { decodeReplace, semanticsMatch, type Presentation, type Replace } from '@paper/protocol'
+import { applySceneFrame, semanticsMatch, type Presentation, type Replace } from '@paper/protocol'
+import { createRaster } from './raster.ts'
 import type { HostEvent, Widget } from '@paper/runtime/host'
 import type { Drawing } from './resources.ts'
 
 type Send = (event: HostEvent) => void
 type View = ReturnType<typeof fit>
 type Pointer = { id: number; x: number; y: number }
-type Snapshot = { frame: Replace; semantics: Presentation['semantics'] }
+type Snapshot = { frame: Replace; semantics: Presentation['semantics']; kind: number; bytes: number }
 
 // One letterbox transform for canvas, accessible controls and pointer samples.
 function fit(node: Widget, frame: Replace) {
@@ -28,54 +28,11 @@ function fit(node: Widget, frame: Replace) {
 function position(el: HTMLElement, x: number, y: number, width: number, height: number) {
   Object.assign(el.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' })
 }
-function raster(kit: CanvasKit, node: Widget, frame: Replace, view: View) {
-  const [x, y, w, h] = frame.viewBox
-  const viewportScale = view.scale * Math.min(3, devicePixelRatio || 1)
-  const scale = Math.min(node.pixelated ? 1 : viewportScale, 4096 / Math.max(w, h))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(w * scale))
-  canvas.height = Math.max(1, Math.round(h * scale))
-  position(canvas, view.left, view.top, view.width, view.height)
-  if (node.pixelated) canvas.style.imageRendering = 'pixelated'
-  canvas.setAttribute('aria-hidden', 'true')
-  const surface = kit.MakeSWCanvasSurface(canvas)
-  if (!surface) throw Error('无法创建绘图表面')
-  let paint: InstanceType<CanvasKit['Paint']> | undefined
-  try {
-    const ctx = surface.getCanvas()
-    ctx.clear(kit.TRANSPARENT)
-    paint = new kit.Paint()
-    paint.setAntiAlias(!node.pixelated)
-    const sx = canvas.width / w, sy = canvas.height / h
-    const edge = node.pixelated ? Math.round : (v: number) => v
-    const outline = node.showIds && !node.pixelated
-    for (const item of frame.rects) {
-      if (item.fill.endsWith('00') && !outline) continue
-      // Round shared endpoints, never sizes, so adjacent cells cannot leave a seam.
-      const left = edge((item.x - x) * sx), top = edge((item.y - y) * sy)
-      const right = edge((item.x + item.width - x) * sx), bottom = edge((item.y + item.height - y) * sy)
-      const rect = kit.XYWHRect(left, top, right - left, bottom - top)
-      paint.setStyle(kit.PaintStyle.Fill)
-      paint.setColor(kit.parseColorString(item.fill))
-      ctx.drawRect(rect, paint)
-      if (outline) {
-        paint.setStyle(kit.PaintStyle.Stroke)
-        paint.setStrokeWidth(Math.max(1, 1.25 * sx / (view.scale || 1)))
-        paint.setColor(kit.Color(28, 49, 49, .55))
-        ctx.drawRect(rect, paint)
-      }
-    }
-    surface.flush()
-  } finally {
-    paint?.delete()
-    surface.dispose()
-  }
-  return canvas
-}
 
 // The presenter prepares a detached candidate. Keep the old bitmap, event
 // stamp and semantic buttons together if allocation or decoding fails.
 export function createScene(element: HTMLElement, drawing: Drawing, send: Send, initial: Widget) {
+  const raster = createRaster()
   let node = initial
   let disposed = false
   let active: Snapshot | null = null
@@ -124,7 +81,6 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
     const view = fit(node, frame)
     const fragment = document.createDocumentFragment()
     if (!drawing.current) throw Error('画布资源尚未就绪')
-    fragment.append(raster(drawing.current, node, frame, view))
     const labels = new Map(semantics.map(entry => [entry.id, entry.label]))
     const [x, y, width, height] = frame.viewBox
     const focus = document.activeElement
@@ -161,8 +117,17 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
       }
       fragment.append(region)
     }
+    const base = !redraw && next.kind === 6 ? active?.frame ?? null : null
+    const { canvas, mode, painted, dirtyPixels } = raster.draw(drawing.current, node, frame, view.scale, base)
+    if (mode === 'full') {
+      position(canvas, view.left, view.top, view.width, view.height)
+      if (node.pixelated) canvas.style.imageRendering = 'pixelated'
+    }
     if (redraw && failure) fragment.append(failure)
     else failure = undefined
+    if (canvas !== element.firstChild || element.childNodes.length !== 1 || fragment.hasChildNodes()) {
+      element.replaceChildren(canvas, fragment)
+    }
     down = null
     active = next
     transform = view
@@ -171,15 +136,21 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
     element.dataset.view = String(frame.view)
     element.dataset.revision = String(frame.revision)
     element.dataset.interactive = String(!!semantics.length && !node.disabled)
-    element.replaceChildren(fragment)
+    element.dataset.packetKind = String(next.kind)
+    element.dataset.packetBytes = String(next.bytes)
+    element.dataset.rasterMode = mode
+    element.dataset.shapeCount = String(frame.rects.length)
+    element.dataset.paintedCount = String(painted)
+    element.dataset.dirtyPixels = String(dirtyPixels)
     restore?.focus({ preventScroll: true })
   }
   function present(data: Presentation) {
     if (disposed) throw Error('Inactive surface')
     try {
-      const frame = decodeReplace(data.bytes)
+      const frame = applySceneFrame(active?.frame ?? null, data.bytes)
       if (!semanticsMatch(frame, data)) throw Error('图形与辅助操作不一致')
-      draw({ frame, semantics: data.semantics })
+      const kind = new DataView(data.bytes.buffer, data.bytes.byteOffset, data.bytes.byteLength).getUint16(4, true)
+      draw({ frame, semantics: data.semantics, kind, bytes: data.bytes.byteLength })
     } catch (e) {
       error(e)
       throw e
@@ -217,6 +188,7 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
     },
     dispose() {
       disposed = true
+      raster.dispose()
       active = transform = down = null
       element.onpointerdown = element.onpointerup = element.onpointercancel = element.onlostpointercapture = null
       element.replaceChildren()
