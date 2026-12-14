@@ -28,6 +28,10 @@ try {
       const [checksum,f]=s.split('  ')
       assert.equal(hash(folder+'/'+f),checksum)
     }
+    const binaries=execFileSync('tar.exe',['-tf',folder+'/windows-x64.zip'],{windowsHide:true,encoding:'utf8'}).split(/\r?\n/)
+    for (const extension of ['exe','dll','runtimeconfig.json','deps.json'])
+      assert.ok(binaries.includes('NuoHost.'+extension),app+' incomplete Nuo host')
+    assert.ok(!binaries.some(f=>/^PaperHost\./i.test(f)),app+' includes old host files')
     const zip=folder+'/application.zip'
     // Only app.js, app.json and application assets may change.
     for(const file of execFileSync('tar.exe',['-tf',zip],{windowsHide:true,encoding:'utf8'}).trim().split(/\r?\n/)){
@@ -41,6 +45,9 @@ try {
     }
     assert.equal(hash(join(web,'app.js')),expected.apps[app].appJS)
     assert.equal(hash(join(target,'app.js')),expected.apps[app].appJS)
+    const bundle=readFileSync(join(web,'app.js'),'utf8')
+    assert.match(bundle,/globalThis\.Nuo\.start\(/)
+    assert.doesNotMatch(bundle,/globalThis\.Paper\b/)
     const report=join(base,app)
     mkdirSync(report)
     const plan=join(report,'steps.json')
@@ -69,6 +76,7 @@ try {
       return existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404})
     })
     await page.goto('https://nuo.test/')
+    assert.ok(await page.evaluate(()=>!!globalThis.Nuo && globalThis.Nuo===globalThis.Paper))
     if (app==='flowboard') {
       const mid = async name => {
         const b=await page.getByTestId(name).boundingBox()
