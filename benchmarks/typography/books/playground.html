@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7f3">
+<link rel="icon" href="data:,">
+<title>莎士比亚作品集 · Paper 长文本排版</title>
+<style>
+:root {
+  --ink:#192f2b; --muted:#536963; --green:#086858; --rule:#d1dcd5; --warm:#fffefa;
+  --type:"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --mono:Consolas,ui-monospace,monospace;
+  color-scheme:light; font:15px/1.55 var(--type); font-variant-numeric:tabular-nums;
+  background:#f6f7f3; color:var(--ink); font-synthesis:none
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p,dl,dd,dt { margin:0 }
+body { width:min(1310px,94%); margin:auto }
+header,nav,.brand,.intro,.metrics,.row,.section,.foot,.steps,.position,.counter,.font-size,
+.choice,.page-title,.readout,.results-head,footer { display:flex; align-items:center }
+header,.intro,.row,.section,.readout,.results-head,footer,.foot,.page-title { justify-content:space-between }
+header { border-bottom:1px solid var(--rule); padding:15px 0 }
+.brand { gap:10px }
+.brand b { font:700 25px Georgia,serif; letter-spacing:-1px }
+.brand span { font-size:14px; color:var(--muted); border-left:1px solid #b6c5bf; padding-left:13px; margin-left:3px }
+a { color:var(--green); text-decoration:none; white-space:nowrap }
+a:hover { text-decoration:underline }
+nav { gap:24px; font-size:14px; font-weight:600 }
+.intro { padding:24px 0; gap:20px; flex-wrap:wrap }
+h1 { font-size:clamp(26px,3vw,38px); letter-spacing:-.035em; line-height:1.3 }
+h2 { font-size:21px; line-height:1.35; letter-spacing:-.02em }
+h3 { font-size:18px }
+.kicker { font:14px Georgia,serif; color:var(--green); letter-spacing:.18em; margin-top:6px }
+.metrics { gap:24px }
+.metrics > div { display:grid; gap:2px }
+.metrics > div+div { padding-left:24px; border-left:1px solid var(--rule) }
+.metrics dt { color:var(--muted); font-size:13px }
+.metrics dd { font-weight:600; font-size:22px; line-height:1.2 }
+.layout { display:grid; grid-template-columns:306px minmax(0,1fr); gap:18px; align-items:start }
+aside,.reader,.report { border:1px solid var(--rule); border-radius:14px; background:white; box-shadow:0 2px 5px #213e3605 }
+aside { padding:20px }
+section + section,aside>section + div { margin-top:18px; padding-top:18px; border-top:1px solid #e1e7e3 }
+.row { font-size:14px; font-weight:600; gap:10px }
+.row small,.hint,.foot,footer,.results-head span { color:var(--muted); font-weight:400; font-size:13px }
+button,input,select { font:inherit; color:inherit; font-variant-numeric:tabular-nums; min-width:0 }
+button,select { border:1px solid #c4d1ca; background:white; border-radius:8px; cursor:pointer }
+button { color:var(--green); padding:7px 11px; font-size:14px; font-weight:600; touch-action:manipulation }
+button:disabled { cursor:default; opacity:.42 }
+button:not(:disabled):hover { background:#f1f7f2; border-color:#84ab9e }
+:focus-visible { outline:3px solid #178a77; outline-offset:2px }
+.choices { display:grid; gap:7px; margin-top:10px }
+.choice { width:100%; text-align:left; gap:10px; color:var(--ink); padding:8px 10px; font-size:15px }
+.choice[data-engine=ptx1] { --accent:#006f5e; --tint:#def3ea; --bg:#f1faf6 }
+.choice[data-engine=pretext] { --accent:#325db3; --tint:#e6effe; --bg:#f2f6ff }
+.choice[data-engine=wasm] { --accent:#994815; --tint:#fcebd9; --bg:#fffbf6 }
+.choice i { font:700 15px/26px var(--mono); width:26px; text-align:center; border-radius:6px; background:var(--tint); color:var(--accent) }
+.choice[aria-pressed=true] { color:var(--accent); background:var(--bg); border-color:var(--accent); box-shadow:0 0 0 .5px var(--accent) }
+.choice[aria-pressed=true]::after { content:'✓'; margin-left:auto }
+select { font-size:14px; margin-top:8px; width:100%; height:38px; padding-inline:8px; text-overflow:ellipsis }
+.position { margin-top:15px; gap:6px; font-size:13px; color:var(--muted) }
+.position strong { color:var(--green); margin-left:auto }
+.counter { gap:6px }
+input[type=number] { width:66px; height:32px; padding:0 6px; appearance:textfield; border:1px solid #bdcec4;
+ border-radius:7px; font:600 15px var(--mono); text-align:center; color:var(--ink) }
+input[type=number]::-webkit-inner-spin-button { appearance:none }
+input[type=range] { width:100%; margin:4px 0; height:25px; display:block; appearance:none; background:transparent; cursor:pointer;
+ --bar:linear-gradient(to right,var(--green) 0 var(--portion),#dae3de var(--portion) 100%) }
+input[type=range]::-webkit-slider-runnable-track { background:var(--bar); height:4px; border-radius:5px }
+input[type=range]::-webkit-slider-thumb { appearance:none; width:16px; height:16px; border:2px solid white;
+ background:#097563; border-radius:50%; margin-top:-6px; box-shadow:0 0 0 1px #126553 }
+input[type=range]::-moz-range-track { background:var(--bar); height:4px; border-radius:5px }
+input[type=range]::-moz-range-thumb { background:var(--green); border:2px solid white; border-radius:50%; width:14px; height:14px }
+.jumps { display:grid; grid-template-columns:repeat(5,1fr); gap:4px }
+.jumps button { padding:5px 0; font-size:13px; border-color:transparent; background:#eef4f0 }
+#widthValue { color:var(--green); font-family:var(--mono); font-size:15px }
+.font-size { gap:9px; font-size:14px; font-weight:400 }
+.font-size button { padding:4px; width:36px; height:32px }
+.font-size output { min-width:42px; text-align:center }
+.row.font-control { margin-top:9px }
+.hint { line-height:1.65 }
+.reader { overflow:hidden; min-width:0 }
+.page-title { gap:15px; min-height:72px; padding:13px 21px; border-bottom:1px solid var(--rule) }
+.work { min-width:0 }
+#work { font:600 19px/1.3 Georgia,"Segoe UI",serif; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; letter-spacing:.015em }
+#place { display:block; font-size:13px; color:var(--muted); margin-bottom:4px }
+.steps { flex-shrink:0; gap:8px }
+.steps button { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:8px 13px }
+.steps svg { stroke:currentColor; stroke-width:1.7; fill:none }
+#next { background:var(--green); border-color:var(--green); color:white }
+#next:not(:disabled):hover { background:#075447 }
+.readout { background:#f0f6f2; border-bottom:1px solid #dce7df; padding:10px 21px; gap:6px 16px; flex-wrap:wrap; font-size:13px; color:#46625a }
+.readout strong { color:#113d33; font-size:15px; font-weight:600 }
+.readout .route { flex:1; min-width:max-content }
+#path { font:600 13px var(--mono); color:var(--green) }
+#path.fallback { color:#98460f }
+#sheet { position:relative; height:clamp(403px,54vh,740px); overflow:auto; scrollbar-gutter:stable;
+  background:var(--warm); scrollbar-color:#b8cabe transparent; scrollbar-width:thin; overscroll-behavior:contain }
+#sheet:focus-visible { outline-offset:-3px }
+#pageBody { position:relative; margin:0 auto; padding:24px 0 30px; box-sizing:content-box; text-align:left;
+ font:400 17px/28px var(--type); font-variant-numeric:normal; color:#1c2b27; font-synthesis:none; tab-size:4 }
+#pageBody span { position:relative; display:block; height:1lh; white-space:pre; overflow-wrap:normal }
+#pageBody span::before { position:absolute; top:0; right:calc(100% + 13px); color:#81978d; user-select:none; font:11px var(--mono);
+ line-height:var(--row-height); font-variant-numeric:tabular-nums }
+#sheet.guides #pageBody span::before { content:attr(data-number) }
+#sheet.guides #pageBody { border-inline:1px dashed #d9e2dd }
+#sheet.guides #pageBody span { box-shadow:inset 0 -1px #ecefe9 }
+#message { position:absolute; top:22px; left:20px; right:20px; text-align:center; padding:15px; color:#93522a; background:#fff6df; border-radius:9px }
+.foot { padding:12px 20px; gap:6px 12px; border-top:1px solid #e2e8e3; flex-wrap:wrap }
+.foot label { display:inline-flex; gap:5px; align-items:center; cursor:pointer; flex-shrink:0 }
+.foot input { accent-color:var(--green); width:15px; height:15px; margin:0 }
+#busy { color:var(--green); font-size:13px }
+#results { padding-top:32px }
+#results>p { margin:8px 0 14px; font-size:14px; color:var(--muted) }
+.reports { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.report { overflow:hidden }
+.results-head { padding:16px; flex-wrap:wrap; gap:8px }
+table { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; table-layout:fixed }
+th,td { font-weight:400; text-align:right; overflow-wrap:anywhere; border-bottom:1px solid #e2ebe6; padding:10px }
+th { text-align:left; width:40%; font-weight:600; padding-left:16px }
+th:last-child,td:last-child { padding-right:16px }
+thead td,thead th { font:600 13px var(--type); color:var(--muted); background:#f2f6f3 }
+tbody td { font:15px var(--mono) }
+th small { display:block; color:var(--muted); font-size:12px; font-weight:400 }
+tr:last-child>* { border-bottom:0 }
+.fast { color:var(--green); font-weight:700; background:#edf8f2 }
+footer { padding:16px 0 22px; gap:16px; border-top:1px solid var(--rule) }
+@media(max-width:980px) {
+  .layout { grid-template-columns:250px minmax(0,1fr); gap:12px }
+  aside { padding:15px }
+  .page-title { align-items:start; gap:8px; padding:13px }
+  .readout { padding:8px 13px }
+  .steps button { padding:7px }
+  .steps button span { display:none }
+  .reports { grid-template-columns:1fr }
+}
+@media(max-width:760px) {
+  body { width:min(94%,660px) }
+  header { padding:12px 0 }
+  .brand b { font-size:22px }
+  nav { font-size:13px }
+  .brand span,nav a:first-child { display:none }
+  .intro { padding:17px 0; gap:12px }
+  .metrics { width:100%; gap:14px }
+  .metrics > div { display:flex; flex-direction:column-reverse; gap:2px }
+  .metrics > div+div { padding-left:14px }
+  .metrics dd { font-size:17px }
+  .metrics dt { font-size:12px }
+  .layout { grid-template-columns:minmax(0,1fr) }
+  aside { padding:13px; display:grid; gap:12px; grid-template-columns:1fr 1fr; min-width:0 }
+  aside>section { min-width:0 }
+  aside>section:first-child,aside>section:nth-child(2) { grid-column:1/-1 }
+  section + section,aside>section + div { margin:0; padding:0; border:0 }
+  .choices { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:6px }
+  .choice { gap:4px; padding:6px 2px; justify-content:center; font-size:13px }
+  .choice i,.choice[aria-pressed=true]::after { display:none }
+  .row { font-size:13px }
+  .jump-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center }
+  select { margin-top:6px; height:36px }
+  .position { margin:6px 0 0 }
+  .position .caption,.position strong { display:none }
+  .jumps button { padding:6px 0 }
+  input[type=number] { width:48px; height:36px }
+  #widthValue { font-size:14px }
+  .font-control { flex-direction:column }
+  .font-control .font-size { gap:4px }
+  .row.font-control { margin:0; gap:4px }
+  .hint { font-size:12px }
+  aside>div.hint { display:none }
+  .page-title { align-items:center; min-height:62px }
+  #work { font-size:16px }
+  #sheet { height:clamp(330px,58dvh,590px) }
+  .readout { gap:5px 12px; font-size:12px }
+  .readout .route { flex-basis:100% }
+  .foot { padding:9px 12px; font-size:12px }
+  .steps button { height:38px; width:38px }
+  .stats-note { font-size:13px }
+  .results-head { padding:12px }
+  .results-head span { font-size:12px }
+  th,td { padding:9px 4px; font-size:12px }
+  th { width:35%; padding-left:10px }
+  td:last-child { padding-right:9px }
+  thead th,thead td,tbody td { font-size:12px }
+}
+@media(max-width:390px) {
+  .metrics { gap:9px }
+  .metrics > div+div { padding-left:9px }
+  .metrics dd { font-size:16px }
+  .choice { font-size:12px }
+  .choices { gap:4px }
+  .font-control .font-size { gap:0 }
+  .font-size button { width:32px }
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="brand">
+    <svg width="30" height="31" viewBox="0 0 30 31" aria-hidden="true">
+      <rect x="1" y="2" width="28" height="27" rx="6" fill="#086858"/>
+      <path d="M7 9h16M7 15h10M7 21h6" stroke="#fffdf5" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M23 14v6h-5m2-2.5L17.5 20l2.5 2.5" stroke="#f4c078" stroke-width="2" fill="none"/>
+    </svg>
+    <b>Paper</b><span>排版实验室</span>
+  </div>
+  <nav><a href="#reader">阅读预览</a><a href="#results">整书实测 ↓</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <div><h1>莎士比亚作品集</h1><p class="kicker" lang="en">WILLIAM SHAKESPEARE</p></div>
+    <dl class="metrics">
+      <div><dt>空白分词</dt><dd id="words">—</dd></div>
+      <div><dt>全文字符</dt><dd id="characters">—</dd></div>
+      <div><dt>阅读块</dt><dd id="blocks">—</dd></div>
+    </dl>
+  </div>
+  <div class="layout" id="reader">
+    <aside aria-label="阅读设置">
+      <section>
+        <div class="row">断行引擎<span id="busy" role="status"></span></div>
+        <div class="choices" role="group" aria-label="选择断行引擎">
+          <button class="choice" data-engine="ptx1" aria-pressed="true"><i>A</i>PTX1</button>
+          <button class="choice" data-engine="pretext" aria-pressed="false"><i>B</i>Pretext JS</button>
+          <button class="choice" data-engine="wasm" aria-pressed="false"><i>C</i>Pretext Wasm</button>
+        </div>
+      </section>
+      <section>
+        <label class="row" for="chapter">作品目录</label>
+        <div class="jump-row">
+          <select id="chapter" aria-label="跳转作品"></select>
+          <div class="position">
+            <span class="caption">阅读块</span>
+            <label class="counter"><input id="blockNumber" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="跳转到第几块"> / <span id="total">—</span></label>
+            <strong id="percentage">0%</strong>
+          </div>
+        </div>
+        <input id="progress" type="range" min="0" max="1" step="1" value="0" aria-label="阅读位置">
+        <div class="jumps" aria-label="按整书比例跳转">
+          <button data-jump="0">开头</button><button data-jump="25">25%</button><button data-jump="50">50%</button>
+          <button data-jump="75">75%</button><button data-jump="100">结尾</button>
+        </div>
+      </section>
+      <section>
+        <label class="row" for="width">栏宽 <output id="widthValue" for="width"></output></label>
+        <input type="range" id="width" min="120" max="840" step="1" value="620">
+      </section>
+      <section class="row font-control">
+        <span>字号</span>
+        <div class="font-size">
+          <button id="smaller" aria-label="减小字号">A−</button>
+          <output id="fontSize">17 px</output>
+          <button id="larger" aria-label="增大字号">A+</button>
+        </div>
+      </section>
+      <div class="hint">每次只排一个连续片段，保留原文换行与空行。拖动后松手，或使用左右方向键切换阅读块。</div>
+    </aside>
+    <article class="reader" aria-labelledby="work">
+      <div class="page-title">
+        <div class="work"><span id="place"></span><h2 lang="en" id="work"></h2></div>
+        <div class="steps">
+          <button id="prev" aria-label="上一块"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2L4 8l6 6"/></svg><span>上一块</span></button>
+          <button id="next" aria-label="下一块"><span>下一块</span><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="readout" aria-live="polite">
+        <span class="route">执行路径　<b id="path">—</b></span>
+        <span>本块 <strong id="lineCount">—</strong> 行</span>
+        <span>JS 调用耗时 <strong id="layoutMs">—</strong> ms</span>
+      </div>
+      <div id="sheet" class="guides" tabindex="0" role="region" aria-label="英文原文，可上下滚动">
+        <div id="pageBody" lang="en"></div>
+        <div id="message" role="alert" hidden></div>
+      </div>
+      <div class="foot">
+        <span id="lineRange"></span>
+        <label><input id="guides" type="checkbox" checked>显示行号与栏线</label>
+      </div>
+    </article>
+  </div>
+  <div id="results">
+    <h2>Web 与 Windows 整书实测</h2>
+    <p>上方只测当前块的排版调用，可能命中缓存。下表用 16 px 字号、21 px 行高逐块扫描全书，保留原始换行或将块内换行合并为空格。首排为准备和 640 px 断行之和。改宽是在每块度量仍可用时按 320 px 再排一次。两种计时都不含绘制。</p>
+    <div class="reports" id="reports"></div>
+    <p id="parity"></p>
+    <h2>一次传入整本书</h2>
+    <p id="single"></p>
+    <p>浅绿色标出三列都有结果时的最小值。“—”表示无测量值。整书各扫一遍，跳读取 40 个位置，连续改宽取 40 组均值的中位数。内存为强制回收后的 JS 堆增量，未计原生分配和 Wasm 线性内存。C 只移植断行逻辑。</p>
+    <p>文本来自 <a href="https://www.gutenberg.org/ebooks/100" target="_blank" rel="noopener">Project Gutenberg #100</a>。测试使用正文，跳过电子书说明和目录。<a id="source" download="pg100.txt">保存含声明与许可的原始文本</a></p>
+  </div>
+</main>
+<footer><span>Paper · 长文本排版对照</span><a href="#top">回到顶部 ↑</a></footer>
+<!--BOOK_BUNDLE-->
+<script>
+(() => {
+  'use strict'
+  const el = id => document.getElementById(id)
+  const node = (tag, text, cls) => {
+    const n = document.createElement(tag)
+    if (text != null) n.textContent = text
+    if (cls) n.className = cls
+    return n
+  }
+  const format = value => Number.isFinite(value) ? value.toLocaleString('en-US') : '—'
+  const engines = ['ptx1','pretext','wasm']
+  const blocks = window.bookBlocks || []
+  const meta = window.bookMeta || {}
+  const end = blocks.length - 1
+  const chapters = (meta.chapters || []).filter(c => Number.isInteger(c.index) && c.index>=0 && c.index<=end)
+    .slice().sort((a,b) => a.index-b.index)
+  if (!chapters.length || chapters[0].index !== 0) chapters.unshift({name:'卷首',index:0})
+  const body = el('pageBody'), sheet = el('sheet')
+  const width = el('width'), progress = el('progress'), number = el('blockNumber')
+  const selected = { engine:'pretext', index:0, preferred:640, fontSize:16 }
+  let active = null, waiting = 0, generation = 0
+  const snap = (n,lo,hi) => Math.max(lo,Math.min(hi,Math.round(n)))
+  const limits = () => Math.max(120,Math.min(840,Math.floor(sheet.clientWidth-78)))
+  const chapterAt = index => {
+    let lo = 0, hi = chapters.length
+    while (hi-lo > 1) {
+      const mid = (lo+hi) >>> 1
+      if (chapters[mid].index <= index) lo = mid
+      else hi = mid
+    }
+    return chapters[lo]
+  }
+  function updateTrack(control) {
+    const portion = (control.value - control.min) / Math.max(1,control.max - control.min)
+    control.style.setProperty('--portion', (portion * 100) + '%')
+  }
+
+  function renderReports() {
+    for(const [key,title,port] of [['web','Web','Wasm'],['windows','Windows','DLL']]) {
+      const rows = window.bookResults?.[key]?.rows
+      const panel = node('article',null,'report')
+      panel.id = 'report-'+key
+      const head = node('div',null,'results-head')
+      head.append(node('h3',title),node('span','A · PTX1　 B · Pretext JS　 C · '+port))
+      panel.append(head)
+      if(Array.isArray(rows) && rows.length) {
+        const table = node('table')
+        table.setAttribute('aria-label',title+' 整书实测')
+        const header = table.createTHead().insertRow()
+        header.append(node('th','测试项目'),node('td','PTX1'),node('td','JS'),node('td',port))
+        const tbody = table.createTBody()
+        for(const item of rows) {
+          const tr=tbody.insertRow()
+          const title=node('th',item.label)
+          title.scope='row'
+          title.append(node('small',item.unit))
+          tr.append(title)
+          const values=engines.map(engine=>item[engine])
+          const comparable=values.every(Number.isFinite) && /s|秒/.test(item.unit)
+          for(const value of values) {
+            const td=node('td',Number.isFinite(value)?formatNumber(value):'—')
+            if(Number.isFinite(value))td.title=String(value)+' '+item.unit
+            if(comparable && value===Math.min(...values)) td.className='fast'
+            tr.append(td)
+          }
+        }
+        panel.append(table)
+      } else {
+        const pending=node('p','未附带本平台的测量数据。','hint')
+        pending.style.padding='0 16px 16px'
+        panel.append(pending)
+      }
+      el('reports').append(panel)
+    }
+  }
+  function formatNumber(n) {
+    if(!n) return '0'
+    if(n<.001)return '<0.001'
+    return String(+n.toFixed(n>=100?1:n>=10?2:3))
+  }
+  function controls() {
+    const {index,engine,fontSize,preferred} = selected
+    const chapter = chapterAt(index)
+    progress.value=String(index)
+    number.value=String(index+1)
+    el('chapter').value=String(chapter.index)
+    el('percentage').textContent=(end>0 ? Math.round(index*100/end) : 0)+'%'
+    progress.setAttribute('aria-valuetext','第 '+(index+1)+' 块，'+chapter.name)
+    width.max=String(limits())
+    width.value=String(Math.min(preferred,Number(width.max)))
+    el('widthValue').textContent=width.value+' px'
+    el('fontSize').textContent=fontSize+' px'
+    el('smaller').disabled=fontSize<=14
+    el('larger').disabled=fontSize>=26
+    el('prev').disabled=index<=0
+    el('next').disabled=index>=end
+    for(const b of document.querySelectorAll('[data-engine]')) {
+      b.setAttribute('aria-pressed',String(b.dataset.engine===engine))
+    }
+    updateTrack(width)
+    updateTrack(progress)
+  }
+  function lineRange() {
+    if(!active)return
+    const {lineHeight,lines}=active
+    const at=sheet.scrollTop-24
+    const first=Math.max(1,Math.floor(at/lineHeight)+1)
+    const last=Math.min(lines,Math.ceil((at+sheet.clientHeight)/lineHeight))
+    el('lineRange').textContent=lines?'可见第 '+first+'–'+last+' 行　·　行高 '+lineHeight+' px':'当前块为空'
+  }
+  function fail(message) {
+    body.replaceChildren()
+    el('message').hidden=false
+    el('message').textContent=message
+    el('layoutMs').textContent=el('path').textContent=el('lineCount').textContent='—'
+    el('lineRange').textContent=''
+    active=null
+  }
+  function display() {
+    const {index,engine,fontSize}=selected
+    const lineHeight=Math.ceil(fontSize*1.64)
+    const opts={text:blocks[index],width:Number(width.value),fontSize,lineHeight,maxLines:0}
+    const chapter=chapterAt(index)
+    el('work').textContent=chapter.name
+    el('work').title=chapter.name
+    el('place').textContent='第 '+format(index+1)+' / '+format(blocks.length)+' 块　·　'+format(Array.from(opts.text).length)+' 字符'
+    try {
+      const start=performance.now()
+      const result=window.paperAB.layout(engine,opts)
+      const ms=performance.now()-start
+      const lines=result.lines
+      const oldSpan=Math.max(1,sheet.scrollHeight-sheet.clientHeight)
+      const relative=active?.index===index ? sheet.scrollTop/oldSpan : 0
+      const fragment=document.createDocumentFragment()
+      // Each returned line gets its own line box, including empty verses.
+      // No DOM wrapping: layout receives the original block with its hard breaks.
+      lines.forEach((line,i)=>{
+        const span=node('span',line.text)
+        span.dataset.line=String(i)
+        span.dataset.number=String(i+1)
+        fragment.append(span)
+      })
+      body.style.width=opts.width+'px'
+      body.style.fontSize=fontSize+'px'
+      body.style.lineHeight=lineHeight+'px'
+      body.style.setProperty('--row-height',lineHeight+'px')
+      body.replaceChildren(fragment)
+      body.dataset.index=String(index)
+      body.dataset.engineId=engine
+      body.dataset.width=String(opts.width)
+      el('message').hidden=true
+      el('lineCount').textContent=String(lines.length)
+      el('layoutMs').textContent=ms===0?'<0.1':formatNumber(ms)
+      el('path').textContent=result.path
+      el('path').classList.toggle('fallback',/回退/i.test(result.path))
+      active={index,lines:lines.length,lineHeight}
+      sheet.scrollTop=relative*Math.max(0,sheet.scrollHeight-sheet.clientHeight)
+      sheet.scrollLeft=0
+      lineRange()
+      document.documentElement.dataset.ready='true'
+    } catch(error) {
+      sheet.scrollTop=0
+      fail('本块排版失败，请更换引擎或阅读块。'+(error.message||error))
+    } finally {
+      el('busy').textContent=''
+      sheet.setAttribute('aria-busy','false')
+    }
+  }
+  // Debounce thumb movement. The last input owns both the pending task
+  // and the next animation frame, with a paint opportunity before layout.
+  function schedule(sliding=false) {
+    const version=++generation
+    controls()
+    clearTimeout(waiting)
+    el('busy').textContent=sliding?'定位中…':'排版中…'
+    sheet.setAttribute('aria-busy','true')
+    waiting=setTimeout(()=>{
+      if(version!==generation)return
+      requestAnimationFrame(()=>{
+        if(version===generation) setTimeout(()=>{ if(version===generation)display() },0)
+      })
+    },sliding?120:0)
+  }
+  function go(index,sliding=false) {
+    selected.index=snap(index,0,end)
+    schedule(sliding)
+  }
+
+  renderReports()
+  const info=window.bookResults
+  if(info.single){
+    const single=info.single
+    const narrow=single.rows[1]
+    el('single').textContent='Edge 直接使用 Pretext JS，保留原始空格和换行。准备与 640 px 首排合计 '+(single.firstMs/1000).toFixed(2)
+      +' 秒，保留所有行时 JS 堆增加 '+single.heapMiB.toFixed(1)+' MiB。改到 320 px 耗时 '+narrow.ms.toFixed(1)
+      +' 毫秒，生成 '+format(narrow.lineCount)+' 行。上表的分块实验会合并行内空白，因此行数可能不同。'
+    el('parity').textContent='同一平台上，移植版与 Pretext JS 的逐块校验均一致。跨平台比较原行版，640 px 下三种引擎各自均无差异。320 px 下，'
+      +format(meta.blocks)+' 块中 PTX1 有 '+info.cross.book.ptx1[1].changed+' 块分行不同，两个 Pretext 版本各有 '
+      +info.cross.book.pretext[1].changed+' 块分行不同。'
+  }
+  el('words').textContent=format(meta.words)
+  el('characters').textContent=format(meta.characters)
+  el('blocks').textContent=format(blocks.length)
+  el('total').textContent=String(blocks.length)
+  if(!blocks.length || typeof window.paperAB?.layout!=='function') {
+    fail('当前文件未载入原文或排版引擎。')
+    return
+  }
+  for(const c of chapters) el('chapter').add(new Option(c.name,String(c.index)))
+  progress.max=String(end)
+  progress.disabled=end===0
+  number.max=String(blocks.length)
+  el('chapter').onchange=e=>go(Number(e.target.value))
+  number.onchange=()=>go(Number.isFinite(number.valueAsNumber)?number.valueAsNumber-1:selected.index)
+  number.onkeydown=e=>{if(e.key==='Enter')number.blur()}
+  for(const b of document.querySelectorAll('[data-engine]')) {
+    b.onclick=()=>{ selected.engine=b.dataset.engine; schedule() }
+  }
+  for(const b of document.querySelectorAll('[data-jump]')) {
+    b.onclick=()=>go(end*Number(b.dataset.jump)/100)
+  }
+  progress.oninput=()=>go(Number(progress.value),true)
+  progress.onchange=()=>go(Number(progress.value))
+  width.oninput=()=>{ selected.preferred=Number(width.value);schedule(true) }
+  width.onchange=()=>{ selected.preferred=Number(width.value);schedule() }
+  el('prev').onclick=()=>go(selected.index-1)
+  el('next').onclick=()=>go(selected.index+1)
+  el('smaller').onclick=()=>{ selected.fontSize--;schedule() }
+  el('larger').onclick=()=>{ selected.fontSize++;schedule() }
+  el('guides').onchange=e=>sheet.classList.toggle('guides',e.target.checked)
+  sheet.addEventListener('scroll',lineRange,{passive:true})
+  window.addEventListener('keydown',e=>{
+    if(e.altKey||e.shiftKey||e.ctrlKey||e.metaKey||e.isComposing||e.target.closest('input,select,textarea'))return
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
+      e.preventDefault()
+      go(selected.index+(e.key==='ArrowLeft'?-1:1),e.repeat)
+    }
+  })
+  const resize=()=>{
+    if(Number(width.max)!==limits())schedule(true)
+    else lineRange()
+  }
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(sheet)
+  else window.addEventListener('resize',resize)
+  controls()
+  display()
+})()
+</script>
+</body>
+</html>

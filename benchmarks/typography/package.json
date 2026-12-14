@@ -7,7 +7,9 @@
     "parity": "node port/parity.mjs && node windows/smoke.mjs",
     "bench": "node run.mjs",
     "report": "node report.mjs",
-    "check": "node check.mjs"
+    "check": "node check.mjs",
+    "books:run": "node books/run.mjs && node books/single.mjs",
+    "books:page": "node books/summarize.mjs && node books/page.mjs && node books/check.mjs"
   },
   "dependencies": {
     "@chenglou/pretext": "1.0.0"
