@@ -64,24 +64,44 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
   const views = createWidgets(root, drawing, send, asset, report)
   const viewport = () => ({ width: root.clientWidth, height: root.clientHeight })
   let font = getComputedStyle(root).fontFamily
-  let textEpoch = 0, sentEpoch = 0
+  const pageLanguage = () => root.closest('[lang]')?.getAttribute('lang') || ''
+  let language = pageLanguage()
+  let textEpoch = 0, sentEpoch = 0, textRatio = devicePixelRatio
   let segmenter: Intl.Segmenter | undefined
+  // A render may precede the platform's density-change notification.
+  function measurementEpoch() {
+    if (textRatio !== devicePixelRatio) { textRatio = devicePixelRatio; textEpoch++ }
+    return textEpoch
+  }
 
   let animation = 0, last = viewport(), ratio = devicePixelRatio
+  // A move between displays can change the raster scale without a resize.
+  // Watch the current density and replace the query on each change.
+  let resolution = matchMedia('(resolution: ' + ratio + 'dppx)')
+  resolution.addEventListener('change', resize, { signal })
   function resize() {
     if (animation || signal.aborted) return
     animation = requestAnimationFrame(() => {
       animation = 0
       const size = viewport()
       const family = getComputedStyle(root!).fontFamily
-      if (family !== font) { font = family; textEpoch++ }
+      const lang = pageLanguage()
+      if (family !== font || language !== lang) {
+        font = family
+        language = lang
+        textEpoch++
+      }
       if (ratio !== devicePixelRatio) {
         ratio = devicePixelRatio
+        resolution.removeEventListener('change', resize)
+        resolution = matchMedia('(resolution: ' + ratio + 'dppx)')
+        resolution.addEventListener('change', resize, { signal })
         views.refreshDensity()
       }
-      if (size.width !== last.width || size.height !== last.height || textEpoch !== sentEpoch) {
+      const epoch = measurementEpoch()
+      if (size.width !== last.width || size.height !== last.height || epoch !== sentEpoch) {
         last = size
-        sentEpoch = textEpoch
+        sentEpoch = epoch
         send({ kind: 'resize', ...size })
       }
     })
@@ -98,7 +118,7 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
   document.fonts.addEventListener('loadingerror', fontChanged, { signal })
   const families = new MutationObserver(resize)
   for (const owner of [document.documentElement, document.body, root]) {
-    families.observe(owner, { attributes: true, attributeFilter: ['class', 'style'] })
+    families.observe(owner, { attributes: true, attributeFilter: ['class', 'style', 'lang'] })
   }
   window.addEventListener('resize', resize, { signal })
   window.addEventListener('click', unlock, { capture: true, signal })
@@ -115,7 +135,10 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
     e.preventDefault()
     send({ kind: 'key', key })
   }, { signal })
-  const wake = () => send({ kind: 'wake' })
+  const wake = () => {
+    if (ratio !== devicePixelRatio) resize()
+    send({ kind: 'wake' })
+  }
   window.addEventListener('focus', wake, { signal })
   window.addEventListener('pageshow', event => {
     if (event.persisted) { send({ kind: 'retry' }); resize() }
@@ -125,6 +148,8 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
 
   return {
     core, viewport,
+    fontFamily: () => font,
+    textLocale: () => language || 'zh-CN',
     measure({ text = '', weight = 400, fontSize = 16 }) {
       context.font = weight + ' ' + fontSize + 'px ' + font
       return { width: Math.ceil(context.measureText(text).width), height: Math.ceil(fontSize * 1.3) }
@@ -137,7 +162,7 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
       segmenter ??= new Intl.Segmenter(undefined, { granularity: 'grapheme' })
       return Array.from(segmenter.segment(text), part => part.segment)
     },
-    textEpoch: () => textEpoch,
+    textEpoch: measurementEpoch,
     now: () => Date.now(),
     load: () => localStorage.getItem(storage) ?? '',
     save: value => localStorage.setItem(storage, value),

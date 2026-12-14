@@ -60,6 +60,7 @@ const host:Host={
     },
   },
   viewport:()=>({width:native.Width(),height:native.Height()}),
+  fontFamily:()=>'"Segoe UI","Microsoft YaHei UI"',
   measure:node=>JSON.parse(native.Measure(JSON.stringify(node))),
   measureRuns:(texts,fontSize,weight)=>JSON.parse(native.MeasureRuns(JSON.stringify(texts),fontSize,weight)),
   graphemes:text=>JSON.parse(native.Graphemes(text)),

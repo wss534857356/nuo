@@ -72,5 +72,5 @@ export function readParagraph(metrics:TextMetrics,options:LineOptions,bytes:Uint
     }
     lines.push(line)
   }
-  return {lineHeight,truncated:!!d.getUint32(8,true),lines}
+  return {engine:'ptx1',lineHeight,truncated:!!d.getUint32(8,true),lines}
 }

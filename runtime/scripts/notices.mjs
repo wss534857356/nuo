@@ -69,6 +69,7 @@ export async function writeNotices(target, project = {source:'',prefix:'',name:'
     groups.get(body).add(label)
   }
   const packages = ['react', 'react-reconciler', 'scheduler']
+  if(project.name==='PaperHost') packages.push('@chenglou/pretext')
   if (target === 'web') {
     if (!project.windowsDir) packages.push('react-dom')
     packages.push('canvaskit-wasm')

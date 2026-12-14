@@ -33,7 +33,12 @@ await mkdir(root,{recursive:true})
 async function host(platform,entry){
   const outfile=root+'/'+platform+'-host.js'
   if(reuse && existsSync(outfile))return
-  const result=await build({...es,entryPoints:[entry],outfile})
+  // ClearScript has no browser canvas. Inject lexical bindings only in the
+  // Windows host bundle, never into user code or the browser's global scope.
+  const inject=platform==='windows'?['packages/platform-windows/pretext-env.ts']:[]
+  const result=await build({...es,entryPoints:[entry],outfile,inject})
+  if(!Object.keys(result.metafile.inputs).some(f=>f.endsWith('@chenglou/pretext/dist/layout.js')))
+    throw Error('Missing Pretext in '+platform+' host')
   if(Object.keys(result.metafile.inputs).some(name=>name.startsWith('apps/'))) throw Error('Host imported app code')
   await writeFile(root+'/'+platform+'-host.meta.json',JSON.stringify(result.metafile,null,2))
 }

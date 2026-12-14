@@ -41,6 +41,7 @@ export const Stack = (props: Container & {dragLayer?:string}) => createElement('
 export const Spacer = (props: Layout) => createElement('stack', {flex:1,...props})
 export type TextProps = Omit<Attributes,'textAlign'> & {
   children:Caption
+  textEngine?:'pretext'|'ptx1'
   textAlign?:'left'|'center'|'right'|'justify'
   wrap?:boolean
   lineHeight?:number

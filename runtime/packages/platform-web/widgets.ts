@@ -53,6 +53,7 @@ function updateText(el: HTMLElement, w: Widget, old: Widget, fresh: boolean) {
     if (old.paragraph) {
       el.removeAttribute('data-line-count')
       el.removeAttribute('data-truncated')
+      el.removeAttribute('data-text-engine')
       el.removeAttribute('role')
       el.style.removeProperty('--paragraph-border')
     }
@@ -66,6 +67,7 @@ function updateText(el: HTMLElement, w: Widget, old: Widget, fresh: boolean) {
   // A single accessible name retains the original string including any
   // ellipsized tail. Do not announce the positioned fragments a second time.
   el.setAttribute('role', 'group')
+  attr(el, 'data-text-engine', paragraph.engine)
   el.dataset.lineCount = String(paragraph.lines.length)
   el.dataset.truncated = String(paragraph.truncated)
   const lines = document.createDocumentFragment()

@@ -3,6 +3,7 @@ import type { Host, Widget, HostFrame } from '@paper/protocol/host'
 import type { DragEvent, DragPreview, Layout, TextProps, WindowProps } from '@paper/components'
 import type { TreeNode } from './reconciler.ts'
 import { paragraphFor } from './paragraph.ts'
+import { pretextParagraph } from './pretext.ts'
 
 type Item = {node:TreeNode; widget:Widget}
 type Listener = {onPress?:()=>void; onChangeText?:(value:string)=>void; onDrag?:(e:DragEvent)=>void; preview?:DragPreview}
@@ -97,10 +98,13 @@ export function compute(host:Host, root:TreeNode, width:number, height:number): 
     }
     const padding=expand(p.padding)
     const text=node.props as Partial<TextProps>
-    const multiline=name==='text' && (text.wrap!==undefined || text.maxLines!==undefined ||
+    const multiline=name==='text' && (text.textEngine!==undefined || text.wrap!==undefined || text.maxLines!==undefined ||
       text.overflow!==undefined || text.lineHeight!==undefined || text.textAlign==='justify' ||
       /[\r\n\u2028\u2029]/.test(widget.text??''))
-    const paragraph=multiline?paragraphFor(host,widget,text,padding):undefined
+    if(multiline && text.textEngine!==undefined && text.textEngine!=='ptx1' && text.textEngine!=='pretext')
+      throw Error('Unknown text engine')
+    const prepare=text.textEngine==='ptx1'?paragraphFor:pretextParagraph
+    const paragraph=multiline?prepare(host,widget,text,padding):undefined
     if(paragraph) paragraphs.set(index,paragraph)
     const intrinsic=paragraph ? {width:paragraph.naturalWidth,height:paragraph.lineHeight} : measure(host,widget,p)
     records.push({

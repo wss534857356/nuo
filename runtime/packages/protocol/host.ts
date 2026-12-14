@@ -43,7 +43,7 @@ export type ParagraphLine = {
   text:string; x:number; y:number; width:number
   runs?:{text:string;x:number}[] // Relative to x, only for justified lines.
 }
-export type Paragraph = {lineHeight:number; truncated:boolean; lines:ParagraphLine[]}
+export type Paragraph = {engine:'pretext'|'ptx1';lineHeight:number; truncated:boolean; lines:ParagraphLine[]}
 export type Widget = Paint & {
   kind: 'box'|'text'|'button'|'input'|'image'|'scene'|'path'|'drag'
   d?: string
@@ -99,6 +99,8 @@ export interface Host {
   measureRuns?(texts:readonly string[],fontSize:number,weight:number):number[]
   graphemes?(text:string):string[]
   textEpoch?():number
+  fontFamily?():string
+  textLocale?():string
   render(frame:HostFrame):void
   patchDrag?(patch:DragPatch):void
   // Lazy presenters can acquire resources before the atomic host swap.

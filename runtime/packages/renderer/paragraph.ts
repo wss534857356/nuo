@@ -22,16 +22,15 @@ function breakFlags(units:string[],i:number) {
   return 0
 }
 
-type Prepared = {
-  metrics:TextMetrics
-  input:Uint8Array
+export type Prepared = {
   natural:number
-  layouts:Map<string,Paragraph>
+  fit(options:LineOptions):Paragraph
 }
-type Cache={epoch:number; size:number; paragraphs:Map<string,Prepared>}
-const caches=new WeakMap<Host,Cache>()
+type Cached=Prepared & {layouts:Map<string,Paragraph>}
+type Cache={epoch:number; size:number; paragraphs:Map<string,Cached>}
+type Analyze=(host:Host,source:string,fontSize:number,weight:number)=>Prepared
 
-function analyze(host:Host,source:string,fontSize:number,weight:number):Prepared {
+function analyzePTX(host:Host,source:string,fontSize:number,weight:number):Prepared {
   if(!host.graphemes || !host.measureRuns || !host.core.text) throw Error('Paragraphs require a PTX1 host')
   const units=host.graphemes(source)
   if(units.length>PTX_LIMIT) throw Error('A paragraph supports at most '+PTX_LIMIT+' graphemes')
@@ -71,17 +70,18 @@ function analyze(host:Host,source:string,fontSize:number,weight:number):Prepared
     width=flags[i]&Newline?0:width+widths[i]
     if(width>natural) natural=width
   }
-  const metrics={units,widths,flags,ellipsis:lookup.get('…')!}
-  return {metrics,input:textPacket(metrics),natural:Math.ceil(natural),layouts:new Map()}
+  const metrics:TextMetrics={units,widths,flags,ellipsis:lookup.get('…')!}
+  const input=textPacket(metrics)
+  return {natural:Math.ceil(natural),fit(options){
+    configureText(input,options)
+    const bytes=new Uint8Array(16+24*(units.length+1))
+    const code=host.core.text!(input,bytes)
+    if(code) throw Error('PTX1 paragraph rejected (status '+code+')')
+    return readParagraph(metrics,options,bytes)
+  }}
 }
 
-function prepared(host:Host,raw:string,fontSize:number,weight:number) {
-  const epoch=host.textEpoch?.()??0
-  let cache=caches.get(host)
-  if(!cache || epoch!==cache.epoch) {
-    cache={epoch,size:0,paragraphs:new Map()}
-    caches.set(host,cache)
-  }
+function prepared(cache:Cache,analyze:Analyze,host:Host,raw:string,fontSize:number,weight:number) {
   const source=raw.replace(/\r\n?|[\u2028\u2029]/g,'\n').replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/^ +| +$/g,'')
   const key=fontSize+'/'+weight+'/'+source
   const hit=cache.paragraphs.get(key)
@@ -90,7 +90,7 @@ function prepared(host:Host,raw:string,fontSize:number,weight:number) {
     cache.paragraphs.set(key,hit)
     return hit
   }
-  const entry=analyze(host,source,fontSize,weight)
+  const entry:Cached={...analyze(host,source,fontSize,weight),layouts:new Map()}
   // Bound both entry count and total key length. Retain only recent widths.
   if(key.length<=65536){
     while(cache.paragraphs.size>=128 || cache.size+key.length>65536){
@@ -104,7 +104,26 @@ function prepared(host:Host,raw:string,fontSize:number,weight:number) {
   return entry
 }
 
-export function paragraphFor(host:Host,widget:Widget,props:Partial<TextProps>,padding:readonly number[]) {
+// A factory per backend keeps the PTX1 and Pretext caches isolated while
+// retaining identical sizing, validation and eviction semantics.
+export function paragraphEngine(analyze:Analyze,invalidate?:(host:Host)=>void) {
+  const caches=new WeakMap<Host,Cache>()
+  return (host:Host,widget:Widget,props:Partial<TextProps>,padding:readonly number[])=>{
+    const epoch=host.textEpoch?.()??0
+    let cache=caches.get(host)
+    if(!cache || epoch!==cache.epoch) {
+      invalidate?.(host)
+      cache={epoch,size:0,paragraphs:new Map()}
+      caches.set(host,cache)
+    }
+    return prepareLayout(cache,analyze,host,widget,props,padding)
+  }
+}
+
+// Kept as the explicit PTX1 entry used by the A/B and corpus benchmarks.
+export const paragraphFor=paragraphEngine(analyzePTX)
+
+function prepareLayout(cache:Cache,analyze:Analyze,host:Host,widget:Widget,props:Partial<TextProps>,padding:readonly number[]) {
   const {wrap=true,overflow='clip',textAlign='left',fontSize=16,weight=400}=props
   const lineHeight=props.lineHeight??Math.ceil(fontSize*1.3)
   const maxLines=props.maxLines??0
@@ -113,7 +132,7 @@ export function paragraphFor(host:Host,widget:Widget,props:Partial<TextProps>,pa
      !['left','center','right','justify'].includes(textAlign) ||
      (props.maxLines!==undefined && (!Number.isInteger(maxLines) || maxLines<1 || maxLines>PTX_LIMIT+1)))
     throw Error('Invalid paragraph style')
-  const p=prepared(host,widget.text??'',fontSize,weight)
+  const p=prepared(cache,analyze,host,widget.text??'',fontSize,weight)
   const [top,right,bottom,left]=padding
   return {
     naturalWidth:p.natural,
@@ -128,11 +147,7 @@ export function paragraphFor(host:Host,widget:Widget,props:Partial<TextProps>,pa
       const key=JSON.stringify(opts)
       const prior=p.layouts.get(key)
       if(prior) return prior
-      configureText(p.input,opts)
-      const bytes=new Uint8Array(16+24*(p.metrics.units.length+1))
-      const code=host.core.text!(p.input,bytes)
-      if(code) throw Error('PTX1 paragraph rejected (status '+code+')')
-      const result=readParagraph(p.metrics,opts,bytes)
+      const result=p.fit(opts)
       if(p.layouts.size>=4) p.layouts.delete(p.layouts.keys().next().value!)
       p.layouts.set(key,result)
       return result

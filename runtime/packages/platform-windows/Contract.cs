@@ -65,7 +65,7 @@ internal sealed record Widget
     public bool Live { get; init; }
 }
 internal record TextRequest(string Text, double FontSize=16, int Weight=400);
-internal record Paragraph(double LineHeight,bool Truncated,ParagraphLine[] Lines);
+internal record Paragraph(double LineHeight,bool Truncated,ParagraphLine[] Lines,string? Engine=null);
 internal record ParagraphLine(string Text,double X,double Y,double Width,ParagraphRun[]? Runs);
 internal record ParagraphRun(string Text,double X);
 internal record HostFrame(string Title, Widget[] Nodes, double? Progress, bool Paused, bool Modal);
