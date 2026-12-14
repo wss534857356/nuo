@@ -210,7 +210,7 @@ export function createController(options: Options): Controller {
     try {
       const ready = options.prepare({
         ...stamp, bytes, semantics: data.semantics.map(entry => ({ ...entry }))
-      })
+      },()=>matches(stamp))
       if (typeof ready === 'function') present(stamp, ready)
       else ready.then(swap => present(stamp, swap), e => reject(stamp, 4, String(e)))
     } catch (e) {

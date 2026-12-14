@@ -4,9 +4,16 @@ import { assets, createDrawing, layoutCore } from './resources.ts'
 import { createWidgets } from './widgets.ts'
 
 export async function createWebHost(events: (event: HostEvent) => void, meta: AppMeta): Promise<Host> {
+  const core = await layoutCore()
+  return {core, ...createPresenter(events,meta)}
+}
+
+// Main-thread services shared by both scheduling modes. In Worker mode
+// neither the layout module nor CanvasKit is instantiated on this thread.
+export function createPresenter(events:(event:HostEvent)=>void,meta:AppMeta,remote=false) {
   const root = document.getElementById('app')
   if (!root) throw Error('Missing #app')
-  const core = await layoutCore()
+  root.dataset.render=remote?'worker':'main'
   const drawing = createDrawing()
   const context = document.createElement('canvas').getContext('2d')
   if (!context) throw Error('浏览器不支持文本测量')
@@ -62,7 +69,7 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
       notice.append(button)
     } else noticeTimer = window.setTimeout(() => { notice.hidden = true }, 4500)
   }
-  const views = createWidgets(root, drawing, send, asset, report)
+  const views = createWidgets(root, drawing, send, asset, report, remote)
   const viewport = () => ({ width: root.clientWidth, height: root.clientHeight })
   let font = getComputedStyle(root).fontFamily
   const pageLanguage = () => root.closest('[lang]')?.getAttribute('lang') || ''
@@ -148,7 +155,7 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
   document.addEventListener('visibilitychange', wake, { signal })
 
   return {
-    core, viewport,
+    viewport, scene:views.scene,
     fontFamily: () => font,
     textLocale: () => language || 'zh-CN',
     measure({ text = '', weight = 400, fontSize = 16 }) {
@@ -211,5 +218,5 @@ export async function createWebHost(events: (event: HostEvent) => void, meta: Ap
       sound.remove()
       delete root.dataset.ready
     }
-  }
+  } satisfies Omit<Host,'core'> & {scene:typeof views.scene}
 }

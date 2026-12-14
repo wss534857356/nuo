@@ -80,8 +80,19 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
   let density = devicePixelRatio
   let failure: HTMLElement | undefined
   const { token } = node
+  function loading() {
+    element.setAttribute('aria-busy','true')
+    if (failure) return
+    const progress = document.createElement('progress')
+    progress.setAttribute('aria-label', '载入画布')
+    progress.style.cssText = 'position:absolute;left:25%;top:45%;width:50%;height:8px'
+    element.replaceChildren(progress)
+  }
+  if(remote)loading()
   function error(e: unknown) {
     if (disposed) return
+    element.removeAttribute('aria-busy')
+    element.querySelector('progress')?.remove()
     if (!failure) {
       failure = document.createElement('div')
       failure.className = 'ui-retry'
@@ -184,6 +195,7 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
     element.dataset.session = String(frame.session)
     element.dataset.view = String(frame.view)
     element.dataset.revision = String(frame.revision)
+    element.removeAttribute('aria-busy')
     element.dataset.interactive = String(!!semantics.length && !node.disabled)
     element.dataset.packetKind = String(next.kind)
     element.dataset.packetBytes = String(next.bytes)
@@ -237,18 +249,9 @@ export function createScene(element: HTMLElement, drawing: Drawing, send: Send, 
       if (remote) throw Error('Worker scenes require a bitmap')
       const swap = () => present(data)
       if (drawing.current) return swap
-      element.setAttribute('aria-busy', 'true')
-      if (!failure) {
-        const progress = document.createElement('progress')
-        progress.setAttribute('aria-label', '载入画布')
-        progress.style.cssText = 'position:absolute;left:25%;top:45%;width:50%;height:8px'
-        element.replaceChildren(progress)
-      }
+      loading()
       return drawing.load().then(() => swap, e => {
-        if (!disposed) {
-          element.querySelector('progress')?.remove()
-          error(e)
-        }
+        if (!disposed) error(e)
         throw e
       }).finally(() => { if (!disposed) element.removeAttribute('aria-busy') })
     },

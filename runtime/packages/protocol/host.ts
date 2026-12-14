@@ -106,7 +106,7 @@ export interface Host {
   // Lazy presenters can acquire resources before the atomic host swap.
   sceneTimeoutMs?:number
   sceneMutations?:boolean
-  preparePresent?(token:number,data:Presentation):(() => void)|Promise<() => void>
+  preparePresent?(token:number,data:Presentation,current?:()=>boolean):(() => void)|Promise<() => void>
   present(token:number,data:Presentation):void
   now():number
   load():string

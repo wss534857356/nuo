@@ -29,7 +29,7 @@ export function mountRenderer(host: Host) {
       sceneMutations:host.sceneMutations,
       timeoutMs:host.sceneTimeoutMs,
       error:err=>{last=undefined;report(err)},
-      prepare:data=>host.preparePresent?.(token,data) ?? (()=>host.present(token,data)),
+      prepare:(data,current)=>host.preparePresent?.(token,data,current) ?? (()=>host.present(token,data)),
     })
     let controller=connect()
     const owners=new Map<number,number>()

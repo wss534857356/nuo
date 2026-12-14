@@ -32,7 +32,7 @@ export interface Options {
   sceneMutations?: boolean // opt in only if the presenter accepts RSC2 kind 6
   view: number
   nextSession: () => number
-  prepare: (data: Presentation) => Promise<() => void> | (() => void)
+  prepare: (data: Presentation, current:()=>boolean) => Promise<() => void> | (() => void)
   error: (error: Error) => void
   timeoutMs?: number
 }

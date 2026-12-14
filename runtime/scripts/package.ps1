@@ -56,9 +56,9 @@ foreach ($name in $names) {
             'NuoHost.exe','NuoHost.dll','host.js','app.js','app.json','scene.dll','libSkiaSharp.dll','THIRD-PARTY-NOTICES.txt')
     }
     Write-NuoArchive 'web' 'web.zip' @(
-        'index.html','app.js','app.json','host.js','style.css','scene.wasm','canvaskit.js','canvaskit.wasm','THIRD-PARTY-NOTICES.txt')
+        'index.html','worker.html','app.js','app.json','host.js','style.css','scene.wasm','canvaskit.js','canvaskit.wasm','THIRD-PARTY-NOTICES.txt')
     Write-NuoArchive 'web' 'application.zip' @('app.js','app.json')
-    $hashes = foreach ($file in @('windows-x64.zip','web.zip','application.zip','index.html')) {
+    $hashes = foreach ($file in @('windows-x64.zip','web.zip','application.zip','index.html','worker.html')) {
         if ($WebOnly -and $file -eq 'windows-x64.zip' -and !(Test-Path -LiteralPath (Join-Path $release $file))) { continue }
         $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $release $file)).Hash.ToLowerInvariant()
         "$hash  $file"
