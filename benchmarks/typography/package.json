@@ -1,0 +1,17 @@
+{
+  "name": "paper-typography-comparison",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node port/build.mjs && node windows/build.mjs && node build.mjs",
+    "bench": "node run.mjs",
+    "report": "node report.mjs",
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "@chenglou/pretext": "1.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
