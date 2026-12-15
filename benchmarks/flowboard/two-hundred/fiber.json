@@ -1,0 +1,1002 @@
+{
+  "environment": {
+    "utc": "2026-12-15T02:18:54.355Z",
+    "browser": "159.0.4402.55",
+    "node": "v24.9.0",
+    "os": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+    "viewport": {
+      "width": 840,
+      "height": 540
+    },
+    "dpr": 1,
+    "waitMs": 60,
+    "order": [
+      [
+        "main-loop",
+        "worker-loop",
+        "worker-split",
+        "main-split"
+      ],
+      [
+        "worker-loop",
+        "main-split",
+        "main-loop",
+        "worker-split"
+      ],
+      [
+        "main-split",
+        "worker-split",
+        "worker-loop",
+        "main-loop"
+      ],
+      [
+        "worker-split",
+        "main-loop",
+        "main-split",
+        "worker-loop"
+      ]
+    ],
+    "end": "2026-12-15T02:19:07.713Z"
+  },
+  "sha256": {
+    "host": "8b9b250e6b4bd633fb8dcdf6a70941ef1839610074772b6206333e55cf7e7ddc",
+    "wasm": "a7144e47cd61723fa9d81ade1fdd07b587f48e5daacdbf7fe567a03d7a239a6c",
+    "style": "188383fd49465896cc7041628a41864909cd0857178e8a961966f078a40d5048",
+    "code": "04ff3417b409f635a640bd25a75b7e4c2a8dd0301883a2b258f40de0c7ee3cd9",
+    "loop": "73702bb1f3a9ccd3aed22fac73bdae5f0f8ec8c5072e5cee9915126b30700551",
+    "split": "16b69bf2b4326320f0958d87568cf4ee73a1d382efa7a565e78f1692f93542cb"
+  },
+  "runs": [
+    {
+      "round": 1,
+      "cell": "main-loop",
+      "started": 1797301135152.9,
+      "intended": 1797301135212.9,
+      "sent": 1797301135222,
+      "captured": 1797301135362.0999,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301135107.7998,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301135367.4,
+          "first": 1797301135159.5999,
+          "last": 1797301135359.7998,
+          "count": 200,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301135577.5999,
+          "first": 1797301135159.5999,
+          "last": 1797301135570.5,
+          "count": 400,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 9.10009765625,
+      "dispatchDelay": 149.199951171875,
+      "captureToSelection": 5.300048828125,
+      "selectionMs": 154.5,
+      "batchMs": 424.699951171875,
+      "bothMs": 424.699951171875,
+      "firstToLastComputeMs": 410.900146484375,
+      "workAtSelection": 200,
+      "evaluations": 400,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 1,
+      "cell": "worker-loop",
+      "started": 1797301136232.1,
+      "intended": 1797301136292.1,
+      "sent": 1797301136303,
+      "captured": 1797301136305.5,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301136191.2,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301136442.3,
+          "first": 1797301136234.2,
+          "last": 1797301136436.9,
+          "count": 200,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301136665.1,
+          "first": 1797301136234.2,
+          "last": 1797301136657.4,
+          "count": 400,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 10.89990234375,
+      "dispatchDelay": 13.39990234375,
+      "captureToSelection": 136.800048828125,
+      "selectionMs": 150.199951171875,
+      "batchMs": 433,
+      "bothMs": 433,
+      "firstToLastComputeMs": 423.199951171875,
+      "workAtSelection": 200,
+      "evaluations": 400,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 1,
+      "cell": "worker-split",
+      "started": 1797301137148.9001,
+      "intended": 1797301137208.9001,
+      "sent": 1797301137225,
+      "captured": 1797301137262.2,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301137107.9001,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301137278,
+          "first": 1797301137151.5999,
+          "last": 1797301137264,
+          "count": 109,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301137476.6,
+          "first": 1797301137151.5999,
+          "last": 1797301137471.7,
+          "count": 309,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 16.099853515625,
+      "dispatchDelay": 53.2998046875,
+      "captureToSelection": 15.800048828125,
+      "selectionMs": 69.099853515625,
+      "batchMs": 327.699951171875,
+      "bothMs": 327.699951171875,
+      "firstToLastComputeMs": 320.10009765625,
+      "workAtSelection": 109,
+      "evaluations": 309,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 1,
+      "cell": "main-split",
+      "started": 1797301137881.5,
+      "intended": 1797301137941.5,
+      "sent": 1797301137948,
+      "captured": 1797301137955.6,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301137841.4,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301137960.3,
+          "first": 1797301137893.1,
+          "last": 1797301137954.4,
+          "count": 59,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301138172.7,
+          "first": 1797301137893.1,
+          "last": 1797301138167.5,
+          "count": 259,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 6.5,
+      "dispatchDelay": 14.10009765625,
+      "captureToSelection": 4.699951171875,
+      "selectionMs": 18.800048828125,
+      "batchMs": 291.199951171875,
+      "bothMs": 291.199951171875,
+      "firstToLastComputeMs": 274.39990234375,
+      "workAtSelection": 59,
+      "evaluations": 259,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 2,
+      "cell": "worker-loop",
+      "started": 1797301138630.8,
+      "intended": 1797301138690.8,
+      "sent": 1797301138702,
+      "captured": 1797301138704.7002,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301138591.2002,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301138837.8,
+          "first": 1797301138632.7002,
+          "last": 1797301138833.3,
+          "count": 200,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301139042,
+          "first": 1797301138632.7002,
+          "last": 1797301139035.8,
+          "count": 400,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 11.199951171875,
+      "dispatchDelay": 13.900146484375,
+      "captureToSelection": 133.099853515625,
+      "selectionMs": 147,
+      "batchMs": 411.199951171875,
+      "bothMs": 411.199951171875,
+      "firstToLastComputeMs": 403.099853515625,
+      "workAtSelection": 200,
+      "evaluations": 400,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 2,
+      "cell": "main-split",
+      "started": 1797301139464.5,
+      "intended": 1797301139524.5,
+      "sent": 1797301139538,
+      "captured": 1797301139543.4,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301139424.7,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301139547.7,
+          "first": 1797301139476.5,
+          "last": 1797301139542.2998,
+          "count": 64,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301139758.0999,
+          "first": 1797301139476.5,
+          "last": 1797301139752.7,
+          "count": 264,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 13.5,
+      "dispatchDelay": 18.89990234375,
+      "captureToSelection": 4.300048828125,
+      "selectionMs": 23.199951171875,
+      "batchMs": 293.599853515625,
+      "bothMs": 293.599853515625,
+      "firstToLastComputeMs": 276.199951171875,
+      "workAtSelection": 64,
+      "evaluations": 264,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 2,
+      "cell": "main-loop",
+      "started": 1797301140181.4,
+      "intended": 1797301140241.4,
+      "sent": 1797301140251,
+      "captured": 1797301140394.8,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301140141.3,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301140399.2,
+          "first": 1797301140193.1,
+          "last": 1797301140393.5,
+          "count": 200,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301140608.2,
+          "first": 1797301140193.1,
+          "last": 1797301140601.4,
+          "count": 400,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 9.60009765625,
+      "dispatchDelay": 153.400146484375,
+      "captureToSelection": 4.39990234375,
+      "selectionMs": 157.800048828125,
+      "batchMs": 426.800048828125,
+      "bothMs": 426.800048828125,
+      "firstToLastComputeMs": 408.2998046875,
+      "workAtSelection": 200,
+      "evaluations": 400,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 2,
+      "cell": "worker-split",
+      "started": 1797301141065.2002,
+      "intended": 1797301141125.2002,
+      "sent": 1797301141138,
+      "captured": 1797301141140.8,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301141024.7002,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301141146.8,
+          "first": 1797301141067.3,
+          "last": 1797301141142.4,
+          "count": 74,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301141352.3,
+          "first": 1797301141067.3,
+          "last": 1797301141347.2,
+          "count": 274,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 12.7998046875,
+      "dispatchDelay": 15.599853515625,
+      "captureToSelection": 6,
+      "selectionMs": 21.599853515625,
+      "batchMs": 287.099853515625,
+      "bothMs": 287.099853515625,
+      "firstToLastComputeMs": 279.89990234375,
+      "workAtSelection": 74,
+      "evaluations": 274,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 3,
+      "cell": "main-split",
+      "started": 1797301141781.2998,
+      "intended": 1797301141841.2998,
+      "sent": 1797301141844,
+      "captured": 1797301141851,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301141741.2998,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301141855.5,
+          "first": 1797301141793.4,
+          "last": 1797301141849.9,
+          "count": 54,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301142069.4,
+          "first": 1797301141793.4,
+          "last": 1797301142063.5999,
+          "count": 254,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 2.7001953125,
+      "dispatchDelay": 9.7001953125,
+      "captureToSelection": 4.5,
+      "selectionMs": 14.2001953125,
+      "batchMs": 288.10009765625,
+      "bothMs": 288.10009765625,
+      "firstToLastComputeMs": 270.199951171875,
+      "workAtSelection": 54,
+      "evaluations": 254,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 3,
+      "cell": "worker-split",
+      "started": 1797301142530.7,
+      "intended": 1797301142590.7,
+      "sent": 1797301142593,
+      "captured": 1797301142595.7,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301142491.2,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301142611.4,
+          "first": 1797301142532.9001,
+          "last": 1797301142599.2,
+          "count": 64,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301142808.5,
+          "first": 1797301142532.9001,
+          "last": 1797301142803.9001,
+          "count": 264,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 2.300048828125,
+      "dispatchDelay": 5,
+      "captureToSelection": 15.699951171875,
+      "selectionMs": 20.699951171875,
+      "batchMs": 277.800048828125,
+      "bothMs": 277.800048828125,
+      "firstToLastComputeMs": 271,
+      "workAtSelection": 64,
+      "evaluations": 264,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 3,
+      "cell": "worker-loop",
+      "started": 1797301143248.6,
+      "intended": 1797301143308.6,
+      "sent": 1797301143318,
+      "captured": 1797301143321.4,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301143207.9,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301143456,
+          "first": 1797301143250.6,
+          "last": 1797301143451.5,
+          "count": 200,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301143661.8,
+          "first": 1797301143250.6,
+          "last": 1797301143654.6,
+          "count": 400,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 9.39990234375,
+      "dispatchDelay": 12.7998046875,
+      "captureToSelection": 134.60009765625,
+      "selectionMs": 147.39990234375,
+      "batchMs": 413.199951171875,
+      "bothMs": 413.199951171875,
+      "firstToLastComputeMs": 404,
+      "workAtSelection": 200,
+      "evaluations": 400,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 3,
+      "cell": "main-loop",
+      "started": 1797301144081.5,
+      "intended": 1797301144141.5,
+      "sent": 1797301144154,
+      "captured": 1797301144295.1,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301144041.4001,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301144299.7002,
+          "first": 1797301144093.3,
+          "last": 1797301144293.7002,
+          "count": 200,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301144508.4001,
+          "first": 1797301144093.3,
+          "last": 1797301144501.8,
+          "count": 400,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 12.5,
+      "dispatchDelay": 153.60009765625,
+      "captureToSelection": 4.60009765625,
+      "selectionMs": 158.2001953125,
+      "batchMs": 426.900146484375,
+      "bothMs": 426.900146484375,
+      "firstToLastComputeMs": 408.5,
+      "workAtSelection": 200,
+      "evaluations": 400,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 4,
+      "cell": "worker-split",
+      "started": 1797301144981.2,
+      "intended": 1797301145041.2,
+      "sent": 1797301145049,
+      "captured": 1797301145052.3,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301144941.3,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301145061.2,
+          "first": 1797301144983.3,
+          "last": 1797301145053.8,
+          "count": 69,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301145263.5,
+          "first": 1797301144983.3,
+          "last": 1797301145258.7,
+          "count": 269,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 7.800048828125,
+      "dispatchDelay": 11.10009765625,
+      "captureToSelection": 8.89990234375,
+      "selectionMs": 20,
+      "batchMs": 282.300048828125,
+      "bothMs": 282.300048828125,
+      "firstToLastComputeMs": 275.39990234375,
+      "workAtSelection": 69,
+      "evaluations": 269,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 4,
+      "cell": "main-loop",
+      "started": 1797301145680.7,
+      "intended": 1797301145740.7,
+      "sent": 1797301145741,
+      "captured": 1797301145895,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301145641.2998,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301145899.5999,
+          "first": 1797301145692.7998,
+          "last": 1797301145893.2,
+          "count": 200,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301146109.2,
+          "first": 1797301145692.7998,
+          "last": 1797301146102.2,
+          "count": 400,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 0.300048828125,
+      "dispatchDelay": 154.300048828125,
+      "captureToSelection": 4.599853515625,
+      "selectionMs": 158.89990234375,
+      "batchMs": 428.5,
+      "bothMs": 428.5,
+      "firstToLastComputeMs": 409.400146484375,
+      "workAtSelection": 200,
+      "evaluations": 400,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 4,
+      "cell": "main-split",
+      "started": 1797301146513.9,
+      "intended": 1797301146573.9,
+      "sent": 1797301146582,
+      "captured": 1797301146587.9,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301146474.6,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301146592.4,
+          "first": 1797301146526.5,
+          "last": 1797301146586.8,
+          "count": 59,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301146803.7,
+          "first": 1797301146526.5,
+          "last": 1797301146799.2,
+          "count": 259,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 8.10009765625,
+      "dispatchDelay": 14,
+      "captureToSelection": 4.5,
+      "selectionMs": 18.5,
+      "batchMs": 289.800048828125,
+      "bothMs": 289.800048828125,
+      "firstToLastComputeMs": 272.699951171875,
+      "workAtSelection": 59,
+      "evaluations": 259,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    },
+    {
+      "round": 4,
+      "cell": "worker-loop",
+      "started": 1797301147264.8,
+      "intended": 1797301147324.8,
+      "sent": 1797301147339,
+      "captured": 1797301147343,
+      "events": [
+        {
+          "status": "0/0",
+          "time": 1797301147224.6,
+          "first": 0,
+          "last": 0,
+          "count": 0,
+          "attempts": 0
+        },
+        {
+          "status": "0/1",
+          "time": 1797301147474.4,
+          "first": 1797301147266.9,
+          "last": 1797301147469.2998,
+          "count": 200,
+          "attempts": 1
+        },
+        {
+          "status": "1/1",
+          "time": 1797301147678.6,
+          "first": 1797301147266.9,
+          "last": 1797301147672.0999,
+          "count": 400,
+          "attempts": 2
+        }
+      ],
+      "launchSlip": 14.199951171875,
+      "dispatchDelay": 18.199951171875,
+      "captureToSelection": 131.39990234375,
+      "selectionMs": 149.599853515625,
+      "batchMs": 413.800048828125,
+      "bothMs": 413.800048828125,
+      "firstToLastComputeMs": 405.199951171875,
+      "workAtSelection": 200,
+      "evaluations": 400,
+      "attempts": 2,
+      "selectedFirst": true,
+      "verifiedTiles": 200
+    }
+  ],
+  "summary": {
+    "main-loop": {
+      "selectionFirst": 4,
+      "launchSlip": {
+        "median": 9.35009765625,
+        "min": 0.300048828125,
+        "max": 12.5
+      },
+      "dispatchDelay": {
+        "median": 153.5001220703125,
+        "min": 149.199951171875,
+        "max": 154.300048828125
+      },
+      "captureToSelection": {
+        "median": 4.5999755859375,
+        "min": 4.39990234375,
+        "max": 5.300048828125
+      },
+      "selectionMs": {
+        "median": 158.0001220703125,
+        "min": 154.5,
+        "max": 158.89990234375
+      },
+      "batchMs": {
+        "median": 426.85009765625,
+        "min": 424.699951171875,
+        "max": 428.5
+      },
+      "bothMs": {
+        "median": 426.85009765625,
+        "min": 424.699951171875,
+        "max": 428.5
+      },
+      "firstToLastComputeMs": {
+        "median": 408.9500732421875,
+        "min": 408.2998046875,
+        "max": 410.900146484375
+      },
+      "workAtSelection": {
+        "median": 200,
+        "min": 200,
+        "max": 200
+      },
+      "evaluations": {
+        "median": 400,
+        "min": 400,
+        "max": 400
+      },
+      "attempts": {
+        "median": 2,
+        "min": 2,
+        "max": 2
+      }
+    },
+    "worker-loop": {
+      "selectionFirst": 4,
+      "launchSlip": {
+        "median": 11.0499267578125,
+        "min": 9.39990234375,
+        "max": 14.199951171875
+      },
+      "dispatchDelay": {
+        "median": 13.6500244140625,
+        "min": 12.7998046875,
+        "max": 18.199951171875
+      },
+      "captureToSelection": {
+        "median": 133.8499755859375,
+        "min": 131.39990234375,
+        "max": 136.800048828125
+      },
+      "selectionMs": {
+        "median": 148.4998779296875,
+        "min": 147,
+        "max": 150.199951171875
+      },
+      "batchMs": {
+        "median": 413.5,
+        "min": 411.199951171875,
+        "max": 433
+      },
+      "bothMs": {
+        "median": 413.5,
+        "min": 411.199951171875,
+        "max": 433
+      },
+      "firstToLastComputeMs": {
+        "median": 404.5999755859375,
+        "min": 403.099853515625,
+        "max": 423.199951171875
+      },
+      "workAtSelection": {
+        "median": 200,
+        "min": 200,
+        "max": 200
+      },
+      "evaluations": {
+        "median": 400,
+        "min": 400,
+        "max": 400
+      },
+      "attempts": {
+        "median": 2,
+        "min": 2,
+        "max": 2
+      }
+    },
+    "main-split": {
+      "selectionFirst": 4,
+      "launchSlip": {
+        "median": 7.300048828125,
+        "min": 2.7001953125,
+        "max": 13.5
+      },
+      "dispatchDelay": {
+        "median": 14.050048828125,
+        "min": 9.7001953125,
+        "max": 18.89990234375
+      },
+      "captureToSelection": {
+        "median": 4.5,
+        "min": 4.300048828125,
+        "max": 4.699951171875
+      },
+      "selectionMs": {
+        "median": 18.6500244140625,
+        "min": 14.2001953125,
+        "max": 23.199951171875
+      },
+      "batchMs": {
+        "median": 290.5,
+        "min": 288.10009765625,
+        "max": 293.599853515625
+      },
+      "bothMs": {
+        "median": 290.5,
+        "min": 288.10009765625,
+        "max": 293.599853515625
+      },
+      "firstToLastComputeMs": {
+        "median": 273.5499267578125,
+        "min": 270.199951171875,
+        "max": 276.199951171875
+      },
+      "workAtSelection": {
+        "median": 59,
+        "min": 54,
+        "max": 64
+      },
+      "evaluations": {
+        "median": 259,
+        "min": 254,
+        "max": 264
+      },
+      "attempts": {
+        "median": 2,
+        "min": 2,
+        "max": 2
+      }
+    },
+    "worker-split": {
+      "selectionFirst": 4,
+      "launchSlip": {
+        "median": 10.2999267578125,
+        "min": 2.300048828125,
+        "max": 16.099853515625
+      },
+      "dispatchDelay": {
+        "median": 13.3499755859375,
+        "min": 5,
+        "max": 53.2998046875
+      },
+      "captureToSelection": {
+        "median": 12.2999267578125,
+        "min": 6,
+        "max": 15.800048828125
+      },
+      "selectionMs": {
+        "median": 21.14990234375,
+        "min": 20,
+        "max": 69.099853515625
+      },
+      "batchMs": {
+        "median": 284.699951171875,
+        "min": 277.800048828125,
+        "max": 327.699951171875
+      },
+      "bothMs": {
+        "median": 284.699951171875,
+        "min": 277.800048828125,
+        "max": 327.699951171875
+      },
+      "firstToLastComputeMs": {
+        "median": 277.64990234375,
+        "min": 271,
+        "max": 320.10009765625
+      },
+      "workAtSelection": {
+        "median": 71.5,
+        "min": 64,
+        "max": 109
+      },
+      "evaluations": {
+        "median": 271.5,
+        "min": 264,
+        "max": 309
+      },
+      "attempts": {
+        "median": 2,
+        "min": 2,
+        "max": 2
+      }
+    }
+  }
+}
