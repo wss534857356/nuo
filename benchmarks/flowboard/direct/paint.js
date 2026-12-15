@@ -1,0 +1,123 @@
+// One CanvasKit renderer for all four routes. It only implements the widget
+// subset used in Flowboard. All coordinates come from the PUI1 layout result.
+export const family='"Microsoft YaHei UI","Microsoft YaHei",sans-serif'
+export const font=w=>(w.weight||400)+' '+(w.fontSize||16)+'px '+family
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+
+export async function painter(target,{kit,logo,width,height,software}){
+  const url=URL.createObjectURL(new Blob([bytes(kit)],{type:'application/wasm'}))
+  let ck
+  try{ck=await CanvasKitInit({locateFile:()=>url})}
+  finally{URL.revokeObjectURL(url)}
+  const gl=!software && target.getContext('webgl2',{stencil:true,antialias:false})
+  const surface=gl?ck.MakeWebGLCanvasSurface(target,null,{majorVersion:2}):ck.MakeSWCanvasSurface(target)
+  if(!surface)throw Error('CanvasKit surface unavailable')
+  const backend=gl?'WebGL2':'CPU'
+  const canvas=surface.getCanvas(), pen=new ck.Paint()
+  const mark=ck.MakeImageFromEncoded(bytes(logo))
+  const labels=new Map(), paths=new Map(),colors=new Map()
+  const scale=Math.min(target.width/width,target.height/height)
+  const ox=(target.width-width*scale)/2,oy=(target.height-height*scale)/2
+  const rect=ck.XYWHRect
+  pen.setAntiAlias(true)
+  pen.setStrokeCap(ck.StrokeCap.Round)
+  pen.setStrokeJoin(ck.StrokeJoin.Round)
+  function style(color,stroke=0,opacity=1){
+    if(!colors.has(color))colors.set(color,ck.parseColorString(color))
+    const c=colors.get(color)
+    pen.setColor(c)
+    pen.setAlphaf(c[3]*opacity)
+    pen.setStyle(stroke?ck.PaintStyle.Stroke:ck.PaintStyle.Fill)
+    if(stroke)pen.setStrokeWidth(stroke)
+  }
+  function box(w,x,y,color,stroke=0){
+    style(color,stroke,w.opacity)
+    const r=rect(x+stroke/2,y+stroke/2,w.width-stroke,w.height-stroke)
+    const radius=Math.max(0,(w.radius||0)-stroke/2)
+    if(radius)canvas.drawRRect(ck.RRectXY(r,radius,radius),pen)
+    else canvas.drawRect(r,pen)
+  }
+  function path(d,x,y,color,line,fill,zoom=1){
+    // Never accumulate an unbounded cache of connector positions.
+    let p=paths.get(d)
+    if(!p){
+      p=ck.Path.MakeFromSVGString(d)
+      if(!p)throw Error('Invalid path '+d)
+      paths.set(d,p)
+      if(paths.size>64){
+        const oldest=paths.keys().next().value
+        paths.get(oldest).delete()
+        paths.delete(oldest)
+      }
+    }
+    canvas.save()
+    canvas.translate(x,y)
+    if(zoom!==1)canvas.scale(zoom,zoom)
+    if(fill){style(fill);canvas.drawPath(p,pen)}
+    style(color,line)
+    canvas.drawPath(p,pen)
+    canvas.restore()
+  }
+  // Use the same system fonts on the two threads. Upload each unique glyph
+  // run once. No text, pixels or positions are requested from the document.
+  function label(w,x,y){
+    const key=[font(w),w.color,w.text].join('|')
+    let img=labels.get(key)
+    if(!img){
+      const tmp=new OffscreenCanvas(1,1)
+      const ctx=tmp.getContext('2d',{willReadFrequently:true})
+      ctx.font=font(w)
+      tmp.width=Math.ceil(ctx.measureText(w.text).width)+4
+      tmp.height=Math.ceil((w.fontSize||16)*1.6)+4
+      ctx.font=font(w)
+      ctx.fillStyle=w.color||'#163c35'
+      ctx.textBaseline='middle'
+      ctx.fillText(w.text,2,tmp.height/2)
+      img=ck.MakeImage({width:tmp.width,height:tmp.height,colorType:ck.ColorType.RGBA_8888,
+        alphaType:ck.AlphaType.Unpremul,colorSpace:ck.ColorSpace.SRGB},
+        ctx.getImageData(0,0,tmp.width,tmp.height).data,tmp.width*4)
+      labels.set(key,img)
+    }
+    const icon=w.icon?(w.iconSize||18)+6:0
+    const centered=w.kind==='button'||w.textAlign==='center'
+    const left=centered?x+(w.width-img.width()+icon)/2:x-2
+    if(w.icon)path(w.icon,left-icon,y+(w.height-icon+6)/2,w.color||'#163c35',2,null,(icon-6)/24)
+    style('#FFFFFF',0,w.opacity)
+    canvas.drawImage(img,Math.round(left),Math.round(y+(w.height-img.height())/2),pen)
+  }
+  let visible=[]
+  return {
+    backend,
+    draw(frame,patch){
+      if(frame)visible=frame.nodes.filter(w=>w.kind!=='drag' && w.x+w.width>=0 && w.x<width &&
+        w.y+w.height>=0 && w.y<height)
+      const moved=new Set(patch?.tokens)
+      const lines=new Map(patch?.paths.map(p=>[p.token,p.d]))
+      canvas.clear(ck.parseColorString('#e3ebe7'))
+      canvas.save()
+      canvas.translate(ox,oy)
+      canvas.scale(scale,scale)
+      canvas.clipRect(rect(0,0,width,height),ck.ClipOp.Intersect,false)
+      for(const w of visible){
+        const shift=moved.has(w.token)
+        const x=w.x+(shift?patch.dx:0), y=w.y+(shift?patch.dy:0)
+        if(w.shadow)box(w,x,y+(w.shadowY||0),w.shadow)
+        if(w.background)box(w,x,y,w.background)
+        if(w.borderColor&&w.borderWidth)box(w,x,y,w.borderColor,w.borderWidth)
+        if(w.kind==='path')path(lines.get(w.token)||w.d,x,y,w.color||'#163c35',w.strokeWidth||1,w.fill)
+        if(w.text)label(w,x,y)
+        if(w.kind==='image'){
+          style('#FFFFFF')
+          canvas.drawImageRect(mark,rect(0,0,mark.width(),mark.height()),rect(x,y,w.width,w.height),pen)
+        }
+      }
+      canvas.restore()
+      surface.flush()
+    },
+    dispose(){
+      for(const p of [...paths.values(),...labels.values(),mark,pen])p.delete()
+      surface.dispose()
+      if(gl)gl.getExtension('WEBGL_lose_context')?.loseContext()
+    }
+  }
+}

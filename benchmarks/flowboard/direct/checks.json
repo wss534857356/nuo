@@ -1,0 +1,77 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "proof": [
+    {
+      "mode": "main",
+      "all": false,
+      "shots": {
+        "first": "0a067c3fd90bc61bac22f5d27fc77e708e5fd863312db2fe87035860f2e607f4",
+        "dragged": "bdc404c957176c1f7f41e75d2b167fdce4b130289aa62624fee1836597086742",
+        "released": "62fc813bfb27839fe71da93a53fa03d59424d448ebd7ecb79854c7cf6785aec2"
+      }
+    },
+    {
+      "mode": "commands",
+      "all": false,
+      "shots": {
+        "first": "0a067c3fd90bc61bac22f5d27fc77e708e5fd863312db2fe87035860f2e607f4",
+        "dragged": "bdc404c957176c1f7f41e75d2b167fdce4b130289aa62624fee1836597086742",
+        "released": "62fc813bfb27839fe71da93a53fa03d59424d448ebd7ecb79854c7cf6785aec2"
+      }
+    },
+    {
+      "mode": "bitmap",
+      "all": false,
+      "shots": {
+        "first": "0a067c3fd90bc61bac22f5d27fc77e708e5fd863312db2fe87035860f2e607f4",
+        "dragged": "bdc404c957176c1f7f41e75d2b167fdce4b130289aa62624fee1836597086742",
+        "released": "62fc813bfb27839fe71da93a53fa03d59424d448ebd7ecb79854c7cf6785aec2"
+      }
+    },
+    {
+      "mode": "direct",
+      "all": false,
+      "shots": {
+        "first": "0a067c3fd90bc61bac22f5d27fc77e708e5fd863312db2fe87035860f2e607f4",
+        "dragged": "bdc404c957176c1f7f41e75d2b167fdce4b130289aa62624fee1836597086742",
+        "released": "62fc813bfb27839fe71da93a53fa03d59424d448ebd7ecb79854c7cf6785aec2"
+      }
+    },
+    {
+      "mode": "main",
+      "all": true,
+      "shots": {
+        "first": "4322ec7bbb3e8d4632cc0e023fa42938e6057bbe0e40051e343aae0b5c71af29",
+        "dragged": "315b6d3d7a09573e59ecbaa9f0b41be7a51590827f801b23158338d7083619db",
+        "released": "d98efd55674cf30decf576013b195851a447236b2298315665c31f850aa85dad"
+      }
+    },
+    {
+      "mode": "commands",
+      "all": true,
+      "shots": {
+        "first": "4322ec7bbb3e8d4632cc0e023fa42938e6057bbe0e40051e343aae0b5c71af29",
+        "dragged": "315b6d3d7a09573e59ecbaa9f0b41be7a51590827f801b23158338d7083619db",
+        "released": "d98efd55674cf30decf576013b195851a447236b2298315665c31f850aa85dad"
+      }
+    },
+    {
+      "mode": "bitmap",
+      "all": true,
+      "shots": {
+        "first": "4322ec7bbb3e8d4632cc0e023fa42938e6057bbe0e40051e343aae0b5c71af29",
+        "dragged": "315b6d3d7a09573e59ecbaa9f0b41be7a51590827f801b23158338d7083619db",
+        "released": "d98efd55674cf30decf576013b195851a447236b2298315665c31f850aa85dad"
+      }
+    },
+    {
+      "mode": "direct",
+      "all": true,
+      "shots": {
+        "first": "4322ec7bbb3e8d4632cc0e023fa42938e6057bbe0e40051e343aae0b5c71af29",
+        "dragged": "315b6d3d7a09573e59ecbaa9f0b41be7a51590827f801b23158338d7083619db",
+        "released": "d98efd55674cf30decf576013b195851a447236b2298315665c31f850aa85dad"
+      }
+    }
+  ]
+}

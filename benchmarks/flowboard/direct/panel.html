@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f6f2">
+<link rel="icon" href="data:,">
+<title>Nuo · 200 张卡片的 CanvasKit 绘制对照</title>
+<style>
+:root {
+  color-scheme:light; --ink:#173e36; --green:#144f45; --muted:#506b63; --line:#d5e1d9;
+  font:15px/1.6 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  background:#f2f6f2; color:var(--ink); font-variant-numeric:tabular-nums
+}
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+body { width:min(1550px,96%); margin:auto; padding-bottom:16px }
+header,.brand,.tools,.topline,.info,.metrics,.feedback,.legend,label {
+  display:flex; align-items:center; gap:10px
+}
+header,.topline,.info,.metrics { justify-content:space-between }
+header { min-height:72px; padding:10px 0; border-bottom:1px solid var(--line) }
+.brand b { font-size:25px; letter-spacing:-.05em }
+h1 { padding-left:12px; border-left:1px solid #bdcfc4; font-size:17px; line-height:1.3; white-space:nowrap }
+a { color:#116652; font-weight:600; text-decoration:none; white-space:nowrap; font-size:14px }
+a:hover { text-decoration:underline }
+#compare { color:#116652;white-space:nowrap;padding-inline:0 }
+dialog { width:min(560px,94%);border:1px solid var(--line);border-radius:16px;color:var(--ink);padding:22px }
+dialog::backdrop { background:#09262270 }
+dialog p { margin-top:10px;font-size:14px;color:var(--muted) }
+dialog table { margin-block:10px }
+dialog th:first-child { width:36% }
+dialog td,dialog th { padding:8px 3px;border-bottom:1px solid var(--line) }
+dialog button { padding:6px 12px;background:#e7f1eb }
+#impact { color:var(--ink);font-weight:600 }
+button { font-family:inherit; font-size:14px; line-height:1.3; font-weight:600; border:0;
+  background:transparent; color:#365c52; padding:10px 17px; border-radius:8px; cursor:pointer; touch-action:manipulation }
+button:hover { background:#ebf5ee }
+:focus-visible { outline:3px solid #289d83; outline-offset:3px }
+.tools { gap:3px; background:#fff; border:1px solid #c8d8ce; padding:4px; border-radius:12px }
+.tools button[aria-pressed="true"] { background:var(--green); color:#fff }
+main { display:grid; grid-template-columns:minmax(0,1140px) clamp(339px,28vw,390px);
+  gap:clamp(14px,1.5vw,24px); align-items:center; min-height:min(850px,calc(100dvh - 88px)); padding-top:12px }
+.board { min-width:0; width:100%; max-width:clamp(440px,calc(154.05dvh - 273px),1140px); margin:auto }
+.topline { margin:0 0 12px; flex-wrap:wrap }
+.prompt { display:flex; align-items:center; gap:6px; font-size:16px; font-weight:600 }
+.prompt svg { color:#13816b; flex-shrink:0 }
+label { gap:6px; color:#34554c; font-size:14px; cursor:pointer; user-select:none }
+input { width:17px; height:17px; margin:0; accent-color:#146251; cursor:pointer }
+#stage { width:100%; aspect-ratio:1140/740; background:#fff; border-radius:14px; overflow:hidden;
+  touch-action:none; box-shadow:0 0 0 1px #ccdcd2,0 5px 15px #213c3006 }
+#stage canvas { display:block; width:100%; height:100%; margin:0; padding:0; border:0;
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+.info { flex-wrap:wrap; margin-top:11px; color:var(--muted); font-size:13px; gap:5px 12px }
+.feedback { gap:7px; min-width:0; overflow-wrap:anywhere }
+#retry { color:var(--green); background:#fff; border:1px solid var(--line); padding:5px 10px; flex:none }
+#backend { font:600 13px/1.4 Consolas,monospace; color:#116652 }
+aside { min-width:0; border:1px solid var(--line); background:#fff; border-radius:15px; overflow:hidden }
+.guide { padding:18px 17px; background:#fbfdfa; border-bottom:1px solid var(--line) }
+.legend { font-size:13px; font-weight:600; color:#41655b; margin-bottom:9px; flex-wrap:wrap; gap:4px 9px }
+.legend span+span::before { content:'·'; margin-right:9px; color:#79948a }
+.guide p { color:var(--muted); font-size:14px; margin-top:8px }
+.guide strong { color:var(--green); font-weight:600 }
+.metrics { padding:16px 16px 10px }
+h2 { font-size:18px; line-height:1.35 }
+.metrics small { font-size:13px; color:var(--muted) }
+table { width:calc(100% - 16px); margin:0 8px; border-spacing:0; table-layout:fixed; font-size:13px }
+th,td { padding:11px 3px; text-align:right; font-weight:400; overflow-wrap:anywhere }
+th:first-child { width:29%; text-align:left; padding-left:7px }
+td:last-child,th:last-child { padding-right:7px }
+thead th { padding-block:7px; font-size:12px; color:var(--muted); line-height:1.4 }
+tbody th { font-weight:600 }
+tbody td { font:14px/1.4 Consolas,monospace }
+td[data-field=move] { font-weight:700 }
+tbody tr[aria-current=true] { background:#def2e7; color:#085d46 }
+tr[aria-current=true] th { box-shadow:inset 3px 0 #12816b; border-radius:7px 0 0 7px }
+tr[aria-current=true] td:last-child { border-radius:0 7px 7px 0 }
+.notes { color:var(--muted); padding:13px 16px 17px; font-size:13px }
+.notes p+p { padding-top:9px; border-top:1px solid var(--line); margin-top:10px }
+@media(max-width:1120px) {
+  .tools button { padding:10px 12px }
+  h1 { font-size:16px }
+  .brand svg { width:22px }
+  .brand b { font-size:22px }
+}
+@media(max-width:960px) {
+  body { width:min(94%,800px) }
+  header { flex-wrap:wrap; padding:10px 0 12px }
+  .tools { width:100%; order:1 }
+  .tools button { flex:1; padding:10px 2px }
+  main { grid-template-columns:minmax(0,1fr); min-height:0; gap:14px; padding-top:14px }
+  .board { max-width:100% }
+  .guide { padding:12px 15px }
+  .guide p { margin-top:4px }
+  .legend { margin-bottom:4px }
+  .metrics { padding:13px 15px 5px }
+  th,td { padding-block:8px }
+}
+@media(max-width:580px) {
+  .brand { gap:6px }
+  .brand b { font-size:20px }
+  .brand svg { width:19px }
+  h1 { font-size:14px; padding-left:7px }
+  header a,.info { font-size:12px }
+  .tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .tools button { min-height:38px; font-size:14px }
+  .topline { gap:5px; margin-bottom:9px }
+  .prompt { font-size:14px; gap:4px }
+  .prompt svg { width:17px }
+  label { font-size:12px; gap:4px }
+  .guide p,.legend { font-size:13px }
+  #stage { border-radius:9px }
+  .notes { padding:10px 13px 13px; font-size:12px }
+}
+@media(max-width:375px) {
+  .brand svg,.prompt svg { display:none }
+  tbody td { font-size:12px }
+  tbody th { font-size:12px }
+  .prompt { font-size:13px }
+  .tools button { padding:8px 1px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true">
+      <path fill="#91d2b4" d="M0 6 19 0v20L0 26Z"/>
+      <path fill="#164e45" d="m6 2 20 6v20L6 22Z"/>
+      <path fill="#ffb564" d="m15 5 11 3v10Z"/>
+    </svg>
+    <b>Nuo</b><h1>CanvasKit 绘制对照</h1>
+  </div>
+  <div class="tools" role="group" aria-label="选择绘制方式">
+    <button type="button" data-mode="main" aria-pressed="false">主线程</button>
+    <button type="button" data-mode="commands" aria-pressed="false">回传指令</button>
+    <button type="button" data-mode="bitmap" aria-pressed="false">回传位图</button>
+    <button type="button" data-mode="direct" aria-pressed="true">Worker 直绘</button>
+  </div>
+  <button type="button" id="compare">比较 Fiber 计算 ↗</button>
+</header>
+<dialog id="fiber" aria-labelledby="fiber-title">
+  <form method="dialog" class="topline"><h2 id="fiber-title">重算中点选，需要等多久？</h2><button>关闭</button></form>
+  <p>每张卡模拟 1 毫秒计算，200 张一起更新。请求重算 60 毫秒后，另一进程向页面发出点击。四组都用 React 的 startTransition。</p>
+  <table aria-label="预定点击到选中状态更新的毫秒数">
+    <thead><tr><th>计算位置</th><th>主线程</th><th>Worker</th></tr></thead>
+    <tbody>
+      <tr><th>父组件循环</th><td id="main-loop"></td><td id="worker-loop"></td></tr>
+      <tr><th>每张卡片</th><td id="main-split"></td><td id="worker-split"></td></tr>
+    </tbody>
+  </table>
+  <p>每格是 4 次测试的中位数，单位为毫秒。从预定点击时刻计到选中状态写入 DOM，包含输入排队。拆成独立组件后，React 可以在卡片之间先处理选中。</p>
+  <p>这里测的是点选响应。白板表格单独测绘制提交，两项的计时起点和终点不同。</p>
+</dialog>
+<main>
+  <section class="board" aria-label="可拖动的流程白板">
+    <div class="topline">
+      <div class="prompt">
+        <svg width="23" height="18" viewBox="0 0 22 18" fill="none" aria-hidden="true">
+          <path d="M6 4 1 9l5 5M16 4l5 5-5 5M1 9h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        拖动中间的「产品方案」比较
+      </div>
+      <label><input id="overview" type="checkbox">显示全部 200 张</label>
+    </div>
+    <div id="stage"></div>
+    <div class="info">
+      <div class="feedback"><span id="status" role="status">正在准备画布…</span><button id="retry" type="button" hidden>重试</button></div>
+      <span>绘图后端　<b id="backend">—</b></span>
+    </div>
+  </section>
+  <aside aria-labelledby="report">
+    <div class="guide">
+      <div class="legend"><span>挂载 200 张</span><span>初始可见 15 张</span><span>3 条连线</span></div>
+      <p>按住深绿卡片的文字快速左右拖动，换一种方式再试。留意卡片能否跟上指针。</p>
+      <p><strong>主线程</strong>负责计算和绘制。选<strong>回传指令</strong>时，Worker 负责计算，主线程根据指令绘制。</p>
+      <p>选<strong>回传位图</strong>时，Worker 把画好的图像交给主线程显示。选<strong>直绘</strong>时，Worker 直接绘制画布。</p>
+    </div>
+    <div class="metrics"><h2 id="report">参考实测</h2><small>用时（毫秒）</small></div>
+    <table aria-label="四种绘制路径的实测用时，单位为毫秒">
+      <thead><tr><th scope="col">绘制方式</th><th scope="col">移动</th><th scope="col">移动<br>P95</th><th scope="col">按下</th><th scope="col">松开</th></tr></thead>
+      <tbody>
+        <tr data-row="main" aria-current="false"><th scope="row">主线程</th><td data-field="move">—</td><td data-field="p95">—</td><td data-field="down">—</td><td data-field="up">—</td></tr>
+        <tr data-row="commands" aria-current="false"><th scope="row">回传指令</th><td data-field="move">—</td><td data-field="p95">—</td><td data-field="down">—</td><td data-field="up">—</td></tr>
+        <tr data-row="bitmap" aria-current="false"><th scope="row">回传位图</th><td data-field="move">—</td><td data-field="p95">—</td><td data-field="down">—</td><td data-field="up">—</td></tr>
+        <tr data-row="direct" aria-current="true"><th scope="row">Worker 直绘</th><td data-field="move">—</td><td data-field="p95">—</td><td data-field="down">—</td><td data-field="up">—</td></tr>
+      </tbody>
+    </table>
+    <div class="notes">
+      <p id="impact"></p>
+      <p>浅绿色标出当前方式。P95 反映较慢的移动。主线程用时包含测试开销，未计 Worker 和 GPU。</p>
+      <p>表中数据来自预先测试。计时从派发指针事件开始，到页面收到提交确认为止，不含屏幕刷新。</p>
+    </div>
+  </aside>
+</main>
+<!-- BUNDLE -->
+</body>
+</html>
