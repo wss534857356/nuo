@@ -4,7 +4,7 @@ export const family='"Microsoft YaHei UI","Microsoft YaHei",sans-serif'
 export const font=w=>(w.weight||400)+' '+(w.fontSize||16)+'px '+family
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 
-export async function painter(target,{kit,logo,width,height,software}){
+export async function painter(target,{kit,logo,width,height,software,incremental}){
   const url=URL.createObjectURL(new Blob([bytes(kit)],{type:'application/wasm'}))
   let ck
   try{ck=await CanvasKitInit({locateFile:()=>url})}
@@ -37,7 +37,7 @@ export async function painter(target,{kit,logo,width,height,software}){
     if(radius)canvas.drawRRect(ck.RRectXY(r,radius,radius),pen)
     else canvas.drawRect(r,pen)
   }
-  function path(d,x,y,color,line,fill,zoom=1){
+  function geometry(d){
     // Never accumulate an unbounded cache of connector positions.
     let p=paths.get(d)
     if(!p){
@@ -50,6 +50,10 @@ export async function painter(target,{kit,logo,width,height,software}){
         paths.delete(oldest)
       }
     }
+    return p
+  }
+  function path(d,x,y,color,line,fill,zoom=1){
+    const p=geometry(d)
     canvas.save()
     canvas.translate(x,y)
     if(zoom!==1)canvas.scale(zoom,zoom)
@@ -85,21 +89,74 @@ export async function painter(target,{kit,logo,width,height,software}){
     style('#FFFFFF',0,w.opacity)
     canvas.drawImage(img,Math.round(left),Math.round(y+(w.height-img.height())/2),pen)
   }
-  let visible=[]
+  // PUI1 gives each connector the size of the entire board. Bound the
+  // actual curve, including its control points, arrow and round stroke.
+  function bounds(w,d=w.d,dx=0,dy=0){
+    const x=w.x+dx,y=w.y+dy
+    let l=x,t=y,r=x+w.width,b=y+w.height
+    if(w.kind==='path'){
+      const [x0,y0,x1,y1]=geometry(d).getBounds()
+      l=x+x0;t=y+y0;r=x+x1;b=y+y1
+    }
+    // The fixture's text images have two extra pixels on each side and
+    // a taller line box than the layout text. Allow for pixel snapping.
+    const pad=w.text?Math.ceil((w.fontSize||16)*.2)+4:(w.strokeWidth||0)/2
+    const shadow=w.shadowY||0
+    return [Math.floor(ox+(l-pad)*scale)-2,Math.floor(oy+(t-pad+Math.min(0,shadow))*scale)-2,
+      Math.ceil(ox+(r+pad)*scale)+2,Math.ceil(oy+(b+pad+Math.max(0,shadow))*scale)+2]
+  }
+  const intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]
+  const screen=[0,0,target.width,target.height]
+  let visible=[],base,extents
+  // PDG1 patches are relative to the down commit, even after coalescing.
+  // Restore that immutable snapshot on every move. Neither WebGL's default
+  // framebuffer nor transferToImageBitmap preserves the previous output.
+  function damage(patch,moved,lines){
+    const area=[screen[2],screen[3],0,0]
+    function include([l,t,r,b]){
+      area[0]=Math.min(area[0],l);area[1]=Math.min(area[1],t)
+      area[2]=Math.max(area[2],r);area[3]=Math.max(area[3],b)
+    }
+    for(const token of [...moved,...lines.keys()]){
+      const entry=extents.get(token)
+      if(!entry)continue // Drag handles and unpainted containers.
+      const shift=moved.has(token)
+      include(entry.box)
+      include(bounds(entry.w,lines.get(token),shift?patch.dx:0,shift?patch.dy:0))
+    }
+    if(area[0]>=area[2]||area[1]>=area[3]||!intersects(screen,area))return null
+    return [Math.max(0,area[0]),Math.max(0,area[1]),Math.min(screen[2],area[2]),Math.min(screen[3],area[3])]
+  }
+  function invalidate(){
+    base?.delete()
+    base=extents=null
+  }
   return {
     backend,
-    draw(frame,patch){
-      if(frame)visible=frame.nodes.filter(w=>w.kind!=='drag' && w.x+w.width>=0 && w.x<width &&
-        w.y+w.height>=0 && w.y<height)
+    draw(frame,patch,capture){
+      if(frame){
+        invalidate()
+        visible=frame.nodes.filter(w=>(w.shadow||w.background||w.borderColor||w.text||w.kind==='path'||w.kind==='image') &&
+          w.x+w.width>=0 && w.x<width &&
+          w.y+w.height>=0 && w.y<height)
+      }
       const moved=new Set(patch?.tokens)
       const lines=new Map(patch?.paths.map(p=>[p.token,p.d]))
-      canvas.clear(ck.parseColorString('#e3ebe7'))
+      const dirty=patch&&base?damage(patch,moved,lines):null
+      let painted=0
       canvas.save()
+      if(dirty&&gl){
+        canvas.drawImage(base,0,0)
+        canvas.clipRect(dirty,ck.ClipOp.Intersect,false)
+      }
+      canvas.clear(ck.parseColorString('#e3ebe7'))
       canvas.translate(ox,oy)
       canvas.scale(scale,scale)
       canvas.clipRect(rect(0,0,width,height),ck.ClipOp.Intersect,false)
       for(const w of visible){
         const shift=moved.has(w.token)
+        if(dirty&&!shift&&!lines.has(w.token)&&!intersects(dirty,extents.get(w.token).box))continue
+        painted++
         const x=w.x+(shift?patch.dx:0), y=w.y+(shift?patch.dy:0)
         if(w.shadow)box(w,x,y+(w.shadowY||0),w.shadow)
         if(w.background)box(w,x,y,w.background)
@@ -112,9 +169,24 @@ export async function painter(target,{kit,logo,width,height,software}){
         }
       }
       canvas.restore()
+      if(dirty&&!gl){
+        // Clipping a CPU path before rasterization changes its edge coverage.
+        // Paint intersecting widgets with their original clip, then copy
+        // back the untouched exterior with a hard, integer-aligned mask.
+        canvas.save()
+        canvas.clipRect(dirty,ck.ClipOp.Difference,false)
+        canvas.drawImage(base,0,0)
+        canvas.restore()
+      }
+      if(incremental&&capture&&frame){
+        base=surface.makeImageSnapshot()
+        if(base)extents=new Map(visible.map(w=>[w.token,{w,box:bounds(w)}]))
+      }
       surface.flush()
+      return {dirty,painted,total:visible.length}
     },
     dispose(){
+      invalidate()
       for(const p of [...paths.values(),...labels.values(),mark,pen])p.delete()
       surface.dispose()
       if(gl)gl.getExtension('WEBGL_lose_context')?.loseContext()

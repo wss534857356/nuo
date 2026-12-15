@@ -11,7 +11,7 @@ const web=resolve(runtime,'dist/flowboard/web')
 const read=(name,enc='utf8')=>readFile(resolve(web,name),enc)
 const {apps,hashes}=await fixture()
 const bundle=await build({
-  entryPoints:['host.js'],nodePaths:[resolve(runtime,'node_modules')],
+  absWorkingDir:dir,entryPoints:['host.js'],nodePaths:[resolve(runtime,'node_modules')],
   write:false,bundle:true,platform:'browser',target:'es2022',jsx:'automatic',
   define:{'process.env.NODE_ENV':'"production"'},minify:true,globalName:'Lab',format:'iife',
   plugins:[{name:'flowboard',setup(b){
@@ -24,7 +24,7 @@ const kit=await read('canvaskit.wasm','base64')
 const core=await read('scene.wasm','base64')
 const logo=await read('assets/mark.png','base64')
 const inputs={app:hashes.local,core:hashes.wasm,kit:sha(Buffer.from(kit,'base64')),library:sha(library)}
-const records=await readFile('results.json','utf8').then(JSON.parse,e=>{if(e.code!=='ENOENT')throw e})
+const records=await readFile('incremental.json','utf8').then(JSON.parse,e=>{if(e.code!=='ENOENT')throw e})
 const fiber=JSON.parse(await readFile('../two-hundred/fiber.json','utf8')).summary
 const data={kit,core,logo,inputs,results:records?.summary,reference:records?.backend,
   fiber:Object.fromEntries(Object.entries(fiber).map(([key,row])=>[key,row.selectionMs.median]))}

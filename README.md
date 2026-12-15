@@ -41,6 +41,7 @@ Nuo 的名字取自「傩舞」的「傩」，与「挪动」的「挪」同音�
 
 [最初的五端设计](./SPEC.md)记录了立项时的目标。当前可运行的宿主是 Web 和 Windows x64。历史报告沿用测试时的 Paper 名称和版本。
 
+- [200 张卡片的 CanvasKit 局部重绘](./benchmarks/flowboard/direct/README.md) · [离线交互对照](./benchmarks/flowboard/direct/build/index.html) · [Fiber 重算时的点选反馈](./benchmarks/flowboard/two-hundred/FIBER.md)
 - [React DOM、React Native Web、Flutter 与 Paper 性能对照](./benchmarks/flowboard/results/2026-12-14-scale/report.html) · [测试方法与复跑](./benchmarks/flowboard/SCALE.md)
 - [拖动时的局部更新](./TECH.md#卡片移动为什么可以跳过-react-和布局) · [移动阶段实测](./benchmarks/flowboard/retained/README.md) · [1,000 图元局部重绘实验](./benchmarks/flowboard/scene/README.md)
 - [三种文字引擎实时对照](./benchmarks/typography/index.html) · [Web 与 Windows 六轮结果](./benchmarks/typography/README.md) · [Pretext 数值断行移植](./benchmarks/typography/port/README.md) · [莎士比亚全集阅读器与 535 万字符压力测试](./benchmarks/typography/books/README.md)

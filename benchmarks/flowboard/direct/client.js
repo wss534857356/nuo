@@ -8,9 +8,33 @@
   get('lab').remove()
   const params=new URLSearchParams(location.search)
   const tools=[...document.querySelectorAll('button[data-mode]')]
+  const measure=params.has('measure')
+  const ms=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+  const routes={
+    main:'主线程执行 React、Wasm 布局和 CanvasKit 绘制。',
+    commands:'Worker 把布局和移动指令交给主线程绘制。',
+    bitmap:'Worker 绘制后，主线程接收并显示完整位图。',
+    direct:'Worker 直接绘制可见画布，主线程接收提交回执。'
+  }
+  for(const b of tools){
+    const row=get('rows').insertRow()
+    row.dataset.row=b.dataset.mode
+    const name=document.createElement('th')
+    name.scope='row'
+    name.textContent=b.textContent
+    row.append(name)
+    for(const field of ['move','p95'])for(const type of ['full','local']){
+      const cell=row.insertCell()
+      Object.assign(cell.dataset,{field,type})
+    }
+  }
   const workerSource=URL.createObjectURL(new Blob([library,'\nLab.worker()'],{type:'text/javascript'}))
   const stage=get('stage'),status=get('status')
   const overview=get('overview')
+  const incremental=get('incremental')
+  incremental.checked=!params.has('full')
+  const outline=get('outline')
+  outline.checked=!measure&&!params.has('plain')
   overview.checked=params.has('all')
   let mode=tools.some(b=>b.dataset.mode===params.get('mode'))?params.get('mode'):'direct'
   let close
@@ -21,12 +45,18 @@
     for(const tr of document.querySelectorAll('[data-row]')){
       const route=tr.dataset.row
       tr.setAttribute('aria-current',route===mode)
-      const row=results?.[all?'all':'viewport']?.[route]
-      for(const td of tr.querySelectorAll('td'))td.textContent=row?row[td.dataset.field].toFixed(1):'—'
+      for(const td of tr.querySelectorAll('td')){
+        const row=results?.[all?'all':'viewport']?.[route]?.[td.dataset.type]
+        td.textContent=row?ms.format(row[td.dataset.field]):'—'
+      }
     }
     get('report').textContent=reference?'参考实测 · '+reference:'参考实测'
-    const sample=results?.[all?'all':'viewport']?.[mode]
-    get('impact').textContent=sample?'连续测量 16 步，网页主线程共忙了 '+sample.mainTaskMoves.toFixed(1)+' 毫秒。':''
+    const sample=results?.[all?'all':'viewport']?.[mode]?.[incremental.checked?'local':'full']
+    get('route').textContent=routes[mode]
+    get('impact').textContent=sample?'按下 '+ms.format(sample.down)+' ms，松开 '+ms.format(sample.up)+
+      ' ms。移动 16 步，网页主线程共用 '+ms.format(sample.mainTaskMoves)+' ms。':''
+    for(const id of ['area','nodes','latency'])get(id).textContent='—'
+    get('meter').firstChild.style.width='0'
   }
   function start(){
     close?.()
@@ -39,15 +69,18 @@
     el.height=740
     el.setAttribute('aria-label','纸间白板，可拖动卡片并从连接点拉线')
     stage.dataset.ready='false'
-    stage.replaceChildren(el)
+    const region=document.createElement('div')
+    region.id='damage'
+    region.hidden=true
+    stage.replaceChildren(el,region)
     const width=overview.checked?4160:1140,height=overview.checked?1760:740
     const scale=Math.min(el.width/width,el.height/height)
     const ox=(el.width-width*scale)/2,oy=(el.height-height*scale)/2
-    const trace=window.experiment={mode,width,height,scale,ox,oy,inputs,events:[],sent:0,
+    const trace=window.experiment={mode,incremental:incremental.checked,width,height,scale,ox,oy,inputs,events:[],sent:0,
       frames:0,patches:0,bitmaps:0,direct:0,coalesced:0}
     const listeners=new AbortController()
     const {signal}=listeners
-    let host,worker,view,sink,closed=false,pointer,seq=0,busy=0,latest,last
+    let host,worker,view,sink,closed=false,pointer,seq=0,busy=0,latest,last,started
     const timer=setTimeout(()=>fail('启动超时'),30000)
     close=()=>{
       if(closed)return
@@ -67,9 +100,9 @@
       get('retry').hidden=false
       console.error(e)
     }
-    function dispatch(event){
+    function dispatch(event,at){
       if(closed)return
-      if(event.phase==='move')busy=event.seq
+      if(event.phase==='move'){busy=event.seq;started=at}
       if(worker)worker.postMessage(event)
       else host.dispatch(event)
     }
@@ -77,13 +110,13 @@
       const event={seq:++seq,phase,x,y}
       trace.sent++
       last=event
-      if(params.has('measure'))trace.events.push({...event,at})
+      if(measure)trace.events.push({...event,at})
       if(phase==='move'&&busy){
         if(latest)trace.coalesced++
-        latest=event
+        latest={event,at}
       }else{
         if(latest){trace.coalesced++;latest=null}
-        dispatch(event)
+        dispatch(event,at)
       }
     }
     function receive(m){
@@ -92,13 +125,13 @@
         if(m.type==='error')return fail(m.message)
         if(m.type==='handled'){
           if(busy===m.seq)busy=0
-          if(latest){const e=latest;latest=null;dispatch(e)}
+          if(latest){const e=latest;latest=null;dispatch(e.event,e.at)}
           return
         }
         const s=m.stats
         if(m.type==='commands'){
           const t=performance.now()
-          view.draw(m.frame,m.patch)
+          s.paint=view.draw(m.frame,m.patch,m.capture)
           s.draw=performance.now()-t
           s.backend=view.backend
           if(m.frame)trace.frames++
@@ -112,6 +145,17 @@
         trace.last=s
         const e=trace.events[s.seq-1]
         if(e)Object.assign(e,{stats:s,elapsed:now-e.at})
+        if(!measure&&s.patch){
+          const [l,t,r,b]=s.paint.dirty||[0,0,el.width,el.height]
+          const pct=100*(r-l)*(b-t)/(el.width*el.height)
+          get('area').textContent=pct.toFixed(1)+'%'
+          get('meter').firstChild.style.width=pct+'%'
+          get('nodes').textContent=s.paint.painted+' / '+s.paint.total
+          get('latency').textContent=(now-started).toFixed(1)+' ms'
+          region.hidden=!outline.checked
+          Object.assign(region.style,{left:100*l/el.width+'%',top:100*t/el.height+'%',
+            width:100*(r-l)/el.width+'%',height:100*(b-t)/el.height+'%'})
+        }else region.hidden=true
         if(stage.dataset.ready!=='true'){
           clearTimeout(timer)
           get('backend').textContent=s.backend
@@ -147,7 +191,7 @@
     window.addEventListener('blur',cancel,{signal})
     window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()},{signal})
     async function init(){
-      const settings={width,height,software:params.has('cpu'),core,mode}
+      const settings={width,height,software:params.has('cpu'),core,mode,incremental:trace.incremental}
       if(mode==='main'||mode==='commands'){
         if(!window.Lab){
           const script=document.createElement('script')
@@ -180,6 +224,6 @@
     init().catch(fail)
   }
   for(const b of tools)b.onclick=()=>{mode=b.dataset.mode;start()}
-  get('retry').onclick=overview.onchange=start
+  get('retry').onclick=overview.onchange=incremental.onchange=start
   start()
 })()

@@ -24,10 +24,11 @@ function verifyRoute(t){
   assert.equal(t.last.cards,200)
   assert.equal(t.last.edges,3)
 }
-async function sample(page,mode,all,index,task){
+async function sample(page,mode,all,index,task,incremental){
   const start=await page.evaluate(()=>window.experiment)
   verifyRoute(start)
   assert.equal(start.mode,mode)
+  assert.equal(start.incremental,incremental)
   assert.equal(start.width,all?4160:1140)
   report.inputs??=start.inputs
   assert.deepEqual(start.inputs,report.inputs)
@@ -69,6 +70,10 @@ async function sample(page,mode,all,index,task){
     assert.ok(points.length)
     for(const e of points){
       assert.ok(e.stats.patch)
+      const {dirty,painted,total}=e.stats.paint
+      assert.equal(!!dirty,incremental)
+      assert.ok(painted>0)
+      assert.equal(painted<total,incremental)
       assert.equal(e.stats.changed,3)
       assert.equal(e.stats.layouts,down.stats.layouts)
       assert.ok(Math.abs(e.stats.x-start.last.x-(e.x-down.x))<.1&&Math.abs(e.stats.y-start.last.y-(e.y-down.y))<.1)
@@ -81,7 +86,10 @@ async function sample(page,mode,all,index,task){
     const reset=await wait()
     assert.ok(Math.abs(reset.stats.x-start.last.x)<.1&&Math.abs(reset.stats.y-start.last.y)<.1)
     const timings=points.map(e=>round(e.elapsed))
+    const area=points.map(({stats:{paint:{dirty}}})=>dirty?
+      round(100*(dirty[2]-dirty[0])*(dirty[3]-dirty[1])/(1140*740)):100)
     return {down:round(down.elapsed),move:round(median(timings)),up:round(up.elapsed),n,submitted:points.length,
+      area,painted:points.map(e=>e.stats.paint.painted),total:points[0].stats.paint.total,
       elapsed:timings,draw:points.map(e=>round(e.stats.draw)),
       mainTask:{down:round(afterDown-taskStart),moves:round(afterMoves-afterDown),up:round(taskEnd-afterMoves)}}
   }
@@ -92,8 +100,8 @@ async function sample(page,mode,all,index,task){
   verifyRoute(trace)
   const {frames,patches,bitmaps,direct,coalesced,last}=trace
   assert.equal(stream.n-stream.submitted,coalesced)
-  runs.push({index,mode,all,measured,stream,frames,patches,bitmaps,direct,coalesced,layouts:last.layouts,moves:last.moves})
-  console.log(index,mode,all?'all':'viewport',report.backend,measured.down,measured.move,measured.up,stream.submitted+'/'+stream.n)
+  runs.push({index,mode,all,incremental,measured,stream,frames,patches,bitmaps,direct,coalesced,layouts:last.layouts,moves:last.moves})
+  console.log(index,mode,all?'all':'viewport',incremental?'local':'full',report.backend,measured.down,measured.move,measured.up,stream.submitted+'/'+stream.n)
   await writeFile('build/progress.json',JSON.stringify(report))
 }
 async function block(index,all){
@@ -108,14 +116,20 @@ async function block(index,all){
     const cdp=await page.context().newCDPSession(page)
     await cdp.send('Performance.enable')
     const task=async()=>1000*(await cdp.send('Performance.getMetrics')).metrics.find(m=>m.name==='TaskDuration').value
+    // Alternate which variant goes first within each pair. The next route
+    // starts with the checkbox left by its predecessor.
     for(const [pos,i] of order[index].entries()){
       const mode=modes[i]
-      if(!pos)await page.goto(entry.href+'?measure&mode='+mode+(all?'&all':'')+(software?'&cpu':''))
+      if(!pos)await page.goto(entry.href+'?measure&mode='+mode+(all?'&all':'')+(software?'&cpu':'')+(index%2?'':'&full'))
       else await page.click('[data-mode='+mode+']')
-      await page.waitForFunction(()=>window.experiment?.error||window.experiment?.last)
-      await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))))
-      await sample(page,mode,all,index,task)
-      assert.deepEqual(errors,[])
+      for(const pass of [0,1]){
+        const local=!!((index+pos+pass)%2)
+        if(pass)await page.setChecked('#incremental',local)
+        await page.waitForFunction(()=>window.experiment?.error||window.experiment?.last)
+        await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))))
+        await sample(page,mode,all,index,task,local)
+        assert.deepEqual(errors,[])
+      }
     }
   }finally{await b.close()}
 }
@@ -125,14 +139,19 @@ for(let i=0;i<(smoke?1:4);i++){
 const summary=report.summary={}
 for(const all of [false,true]){
   const group=summary[all?'all':'viewport']={}
-  for(const mode of modes){
-    const samples=runs.filter(r=>r.mode===mode&&r.all===all)
+  for(const mode of modes)for(const incremental of [false,true]){
+    const pairs=runs.filter(r=>r.mode===mode&&r.all===all)
+    if(!smoke)assert.equal(pairs.filter((r,i)=>i%2===0&&r.incremental===incremental).length,2)
+    const samples=pairs.filter(r=>r.incremental===incremental)
     const mid=f=>round(median(samples.map(f)))
-    group[mode]={down:mid(r=>r.measured.down),move:mid(r=>r.measured.move),
+    group[mode]??={}
+    group[mode][incremental?'local':'full']={down:mid(r=>r.measured.down),move:mid(r=>r.measured.move),
+      area:mid(r=>median(r.measured.area)),painted:mid(r=>median(r.measured.painted)),total:samples[0].measured.total,
+      first:mid(r=>r.measured.elapsed[0]),
       p95:round(p95(samples.flatMap(r=>r.measured.elapsed))),up:mid(r=>r.measured.up),
       mainTaskDown:mid(r=>r.measured.mainTask.down),mainTaskMoves:mid(r=>r.measured.mainTask.moves),
       mainTaskUp:mid(r=>r.measured.mainTask.up),submitted:samples.reduce((a,r)=>a+r.stream.submitted,0)}
   }
 }
 console.log(JSON.stringify(summary))
-if(!smoke)await writeFile(software?'build/cpu.json':'results.json',JSON.stringify(report,null,2)+'\n')
+if(!smoke)await writeFile(software?'build/cpu.json':'incremental.json',JSON.stringify(report,null,2)+'\n')

@@ -34,12 +34,13 @@ export async function boot(options,send){
     const stats={seq,revision:++revision,cards,edges,...counts,
       x:card.x+card.width/2+(tracking?patch.dx:0),y:card.y+card.height/2+(tracking?patch.dy:0),
       patch:!!patch,changed:patch?.paths.length||0}
+    const capture=!!frame&&!!active?.testId?.startsWith('card-')
     if(mode==='commands'){
-      send({type:'commands',stats,frame,patch})
+      send({type:'commands',stats,frame,patch,capture})
       return
     }
     const t=performance.now()
-    view.draw(frame,patch)
+    stats.paint=view.draw(frame,patch,capture)
     stats.draw=performance.now()-t
     stats.backend=view.backend
     if(mode==='bitmap'){

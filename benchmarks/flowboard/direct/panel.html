@@ -47,10 +47,18 @@ main { display:grid; grid-template-columns:minmax(0,1140px) clamp(339px,28vw,390
 .prompt svg { color:#13816b; flex-shrink:0 }
 label { gap:6px; color:#34554c; font-size:14px; cursor:pointer; user-select:none }
 input { width:17px; height:17px; margin:0; accent-color:#146251; cursor:pointer }
-#stage { width:100%; aspect-ratio:1140/740; background:#fff; border-radius:14px; overflow:hidden;
+#stage { position:relative; width:100%; aspect-ratio:1140/740; background:#fff; border-radius:14px; overflow:hidden;
   touch-action:none; box-shadow:0 0 0 1px #ccdcd2,0 5px 15px #213c3006 }
 #stage canvas { display:block; width:100%; height:100%; margin:0; padding:0; border:0;
   touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+#damage { position:absolute; pointer-events:none; box-shadow:inset 0 0 0 2px #d87918; background:#ffa1230d }
+.options,.live { display:flex; flex-wrap:wrap; gap:6px 18px }
+.live { justify-content:space-between; margin:15px 0 9px; gap:6px; font-size:12px; color:var(--muted) }
+.live b { display:block; font:600 19px/1.5 Consolas,monospace; color:var(--green) }
+#area { color:#a7550d }
+#meter { height:5px; border-radius:3px; background:#e4ede8; overflow:hidden }
+#meter i { display:block; height:100%; width:0; background:#dc862e }
+.guide label { font-size:13px; margin-top:10px }
 .info { flex-wrap:wrap; margin-top:11px; color:var(--muted); font-size:13px; gap:5px 12px }
 .feedback { gap:7px; min-width:0; overflow-wrap:anywhere }
 #retry { color:var(--green); background:#fff; border:1px solid var(--line); padding:5px 10px; flex:none }
@@ -72,6 +80,7 @@ thead th { padding-block:7px; font-size:12px; color:var(--muted); line-height:1.
 tbody th { font-weight:600 }
 tbody td { font:14px/1.4 Consolas,monospace }
 td[data-field=move] { font-weight:700 }
+td[data-type=local] { color:#087456 }
 tbody tr[aria-current=true] { background:#def2e7; color:#085d46 }
 tr[aria-current=true] th { box-shadow:inset 3px 0 #12816b; border-radius:7px 0 0 7px }
 tr[aria-current=true] td:last-child { border-radius:0 7px 7px 0 }
@@ -105,6 +114,8 @@ tr[aria-current=true] td:last-child { border-radius:0 7px 7px 0 }
   .tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
   .tools button { min-height:38px; font-size:14px }
   .topline { gap:5px; margin-bottom:9px }
+  .options { justify-content:space-between; width:100% }
+  .live b { font-size:16px }
   .prompt { font-size:14px; gap:4px }
   .prompt svg { width:17px }
   label { font-size:12px; gap:4px }
@@ -161,7 +172,10 @@ tr[aria-current=true] td:last-child { border-radius:0 7px 7px 0 }
         </svg>
         拖动中间的「产品方案」比较
       </div>
-      <label><input id="overview" type="checkbox">显示全部 200 张</label>
+      <div class="options">
+        <label><input id="incremental" type="checkbox" checked>局部重绘</label>
+        <label><input id="overview" type="checkbox">显示全部 200 张</label>
+      </div>
     </div>
     <div id="stage"></div>
     <div class="info">
@@ -172,24 +186,25 @@ tr[aria-current=true] td:last-child { border-radius:0 7px 7px 0 }
   <aside aria-labelledby="report">
     <div class="guide">
       <div class="legend"><span>挂载 200 张</span><span>初始可见 15 张</span><span>3 条连线</span></div>
-      <p>按住深绿卡片的文字快速左右拖动，换一种方式再试。留意卡片能否跟上指针。</p>
-      <p><strong>主线程</strong>负责计算和绘制。选<strong>回传指令</strong>时，Worker 负责计算，主线程根据指令绘制。</p>
-      <p>选<strong>回传位图</strong>时，Worker 把画好的图像交给主线程显示。选<strong>直绘</strong>时，Worker 直接绘制画布。</p>
+      <h2>最近一次移动</h2>
+      <div class="live">
+        <div>重绘面积<b id="area">—</b></div>
+        <div>绘制节点 / 可见<b id="nodes">—</b></div>
+        <div>提交用时<b id="latency">—</b></div>
+      </div>
+      <div id="meter"><i></i></div>
+      <label><input id="outline" type="checkbox" checked>拖动时标出重绘范围</label>
+      <p>试试拖动深绿卡片，再拖一张没有连线的卡片。局部模式复用按下时的底图，橙框还要容纳原位置、阴影和连线。</p>
+      <p id="route"></p>
     </div>
     <div class="metrics"><h2 id="report">参考实测</h2><small>用时（毫秒）</small></div>
-    <table aria-label="四种绘制路径的实测用时，单位为毫秒">
-      <thead><tr><th scope="col">绘制方式</th><th scope="col">移动</th><th scope="col">移动<br>P95</th><th scope="col">按下</th><th scope="col">松开</th></tr></thead>
-      <tbody>
-        <tr data-row="main" aria-current="false"><th scope="row">主线程</th><td data-field="move">—</td><td data-field="p95">—</td><td data-field="down">—</td><td data-field="up">—</td></tr>
-        <tr data-row="commands" aria-current="false"><th scope="row">回传指令</th><td data-field="move">—</td><td data-field="p95">—</td><td data-field="down">—</td><td data-field="up">—</td></tr>
-        <tr data-row="bitmap" aria-current="false"><th scope="row">回传位图</th><td data-field="move">—</td><td data-field="p95">—</td><td data-field="down">—</td><td data-field="up">—</td></tr>
-        <tr data-row="direct" aria-current="true"><th scope="row">Worker 直绘</th><td data-field="move">—</td><td data-field="p95">—</td><td data-field="down">—</td><td data-field="up">—</td></tr>
-      </tbody>
+    <table aria-label="移动一步的提交用时，单位为毫秒">
+      <thead><tr><th scope="col">绘制方式</th><th scope="col">全量<br>中位数</th><th scope="col">局部<br>中位数</th><th scope="col">全量<br>P95</th><th scope="col">局部<br>P95</th></tr></thead>
+      <tbody id="rows"></tbody>
     </table>
     <div class="notes">
       <p id="impact"></p>
-      <p>浅绿色标出当前方式。P95 反映较慢的移动。主线程用时包含测试开销，未计 Worker 和 GPU。</p>
-      <p>表中数据来自预先测试。计时从派发指针事件开始，到页面收到提交确认为止，不含屏幕刷新。</p>
+      <p>表格为预先测试的移动耗时。P95 反映较慢的移动。计时从收到指针事件到确认提交，不含屏幕刷新。</p>
     </div>
   </aside>
 </main>
