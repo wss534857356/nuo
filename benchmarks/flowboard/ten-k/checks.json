@@ -1,0 +1,184 @@
+{
+  "browser": "159.0.4402.55",
+  "views": [
+    {
+      "mode": "rustgpu",
+      "view": "near",
+      "visible": 35,
+      "hash": "34eb776f",
+      "paper": 3283,
+      "text": 275,
+      "mean": 0,
+      "staticMean": 0.196,
+      "batchDelta": 151.142
+    },
+    {
+      "mode": "rustgpu",
+      "view": "fit",
+      "visible": 10000,
+      "hash": "34eb776f",
+      "colored": 374995,
+      "mean": 0,
+      "staticMean": 0,
+      "zoomMean": 0
+    },
+    {
+      "mode": "pixigl",
+      "view": "near",
+      "visible": 35,
+      "hash": "34eb776f",
+      "paper": 3283,
+      "text": 275,
+      "mean": 0.016,
+      "staticMean": 0.194,
+      "batchDelta": 151.142
+    },
+    {
+      "mode": "pixigl",
+      "view": "fit",
+      "visible": 10000,
+      "hash": "34eb776f",
+      "colored": 374137,
+      "mean": 1.657,
+      "staticMean": 0.056,
+      "zoomMean": 1.503
+    },
+    {
+      "mode": "wgpu",
+      "view": "near",
+      "visible": 35,
+      "hash": "34eb776f",
+      "paper": 3283,
+      "text": 275,
+      "mean": 0,
+      "staticMean": 0.196,
+      "batchDelta": 151.142
+    },
+    {
+      "mode": "wgpu",
+      "view": "fit",
+      "visible": 10000,
+      "hash": "34eb776f",
+      "colored": 374995,
+      "mean": 0,
+      "staticMean": 0,
+      "zoomMean": 0
+    },
+    {
+      "mode": "pixigpu",
+      "view": "near",
+      "visible": 35,
+      "hash": "34eb776f",
+      "paper": 3283,
+      "text": 275,
+      "mean": 0.016,
+      "staticMean": 0.194,
+      "batchDelta": 151.142
+    },
+    {
+      "mode": "pixigpu",
+      "view": "fit",
+      "visible": 10000,
+      "hash": "34eb776f",
+      "colored": 375330,
+      "mean": 1.677,
+      "staticMean": 0.046,
+      "zoomMean": 1.498
+    }
+  ],
+  "batches": [
+    {
+      "count": 1000,
+      "changed": 100
+    },
+    {
+      "count": 5000,
+      "changed": 500
+    },
+    {
+      "count": 10000,
+      "changed": 1000
+    }
+  ],
+  "links": [
+    -1,
+    1
+  ],
+  "widths": [
+    768,
+    390,
+    320
+  ],
+  "inputs": {
+    "pixiVersion": "8.23.0",
+    "core": "e53256008eea7b2205265ac3ef3cfff570fe949a416c6a21f758230ff9e38204",
+    "font": "bffbbc3cdc4418205fe9bf69b1ee6813cdd33c17d3f3066231a0264a88205848",
+    "glyphs": "288c64f3e2d939ea1c37decc119e9c2ff88a70b9f34947eb2eecdfc4af4d8799",
+    "rustgpu": "72cdfe746f77eedba2016fcf9548783e471095e568b222ae93fa0a4c316ba90f",
+    "wgpu": "2e6de74dbb83c70326404f856504ec602400fa8af7bb38cae18a8f921420d81e",
+    "client": "edfd7e1a2cb00eb86505495994fc43111942e595d3aac88048d7e50a9f7125c0",
+    "pixi": "a2d716074002234b4032e2b638c4f961ff4796e38fe827fb9448ea99997d17a9"
+  },
+  "titleDelta": 23.471,
+  "zoom": 1.2214027581601699,
+  "cache": {
+    "glyphs": 38,
+    "labels": 124,
+    "assets": 131
+  },
+  "renderer": {
+    "rustgpu": {
+      "partial": {
+        "dirty": [
+          2,
+          30,
+          28,
+          56
+        ],
+        "painted": 1,
+        "total": 2,
+        "draws": 1,
+        "instances": 1,
+        "uploadedBytes": 64
+      },
+      "restored": {
+        "dirty": null,
+        "painted": 2,
+        "total": 2,
+        "draws": 1,
+        "instances": 2,
+        "uploadedBytes": 128
+      },
+      "rejected": true,
+      "adapter": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "wgpu": {
+      "partial": {
+        "dirty": [
+          2,
+          30,
+          28,
+          56
+        ],
+        "painted": 1,
+        "total": 2,
+        "draws": 1,
+        "instances": 2,
+        "uploadedBytes": 128
+      },
+      "restored": {
+        "dirty": null,
+        "painted": 2,
+        "total": 2,
+        "draws": 1,
+        "instances": 2,
+        "uploadedBytes": 128
+      },
+      "rejected": true,
+      "adapter": [
+        "nvidia",
+        "turing"
+      ]
+    }
+  }
+}

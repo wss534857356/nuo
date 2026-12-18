@@ -139,6 +139,17 @@ try{
         assert.ok(row.batchDelta>50,'center card color was not updated')
         await undo(s.hash)
         assert.ok(delta(base,await pixels(),titleBox)<1,'batch undo left stale pixels')
+        // Cross a whole column so the renderer has to bring new cards in.
+        await mouse.move(...await at(700,432))
+        await mouse.down()
+        await mouse.move(...await at(442,432),{steps:9})
+        await mouse.up()
+        const panned=await state(),fresh=await pixels()
+        assert.equal(panned.hash,s.hash)
+        assert.ok(Math.abs(panned.x-s.x+258)<1)
+        assert.ok(count(fresh,[252,340,382,405],paper)>4700,'camera did not translate card')
+        assert.ok(count(fresh,[1040,196,1139,467],colored)>6500,'new column was not painted')
+        await page.click('#near')
       }else{
         // Edit the very last card at overview scale, including when the
         // last row is incomplete. The input must stay inside the panel.
@@ -243,6 +254,48 @@ try{
     await page.click('#near')
   }
   report.cache=await page.evaluate(()=>lab.stats())
+  // Both entry points share one retained framebuffer. A rejected packet must
+  // leave it usable. Switching back to a small widget patch must repaint the
+  // untouched widget as well, even outside the damaged area.
+  report.renderer={}
+  for(const mode of ['rustgpu','wgpu']){
+    await page.selectOption('#engine',mode)
+    await ready(mode)
+    const info=await page.evaluate(async mode=>{
+      const canvas=document.createElement('canvas')
+      canvas.width=canvas.height=96
+      canvas.style.cssText='position:fixed;left:0;top:0;z-index:99;width:96px;height:96px'
+      document.body.append(canvas)
+      const target=canvas.transferControlToOffscreen()
+      const gpu=mode==='wgpu'
+      const gl=gpu?null:target.getContext('webgl2',{alpha:false,antialias:false})
+      const raster=gpu?await wgpu_bindings.Raster.forCanvas(target,96,96,true)
+        :new rustgpu_bindings.Raster(96,96,96,96,true,gl)
+      const box=(token,x)=>({token,kind:'box',x,y:32,width:20,height:20,background:'#145C50'})
+      raster.draw(JSON.stringify({nodes:[box(1,4),box(2,70)]}),'')
+      const patch=JSON.stringify({tokens:[1],dx:2,dy:2,paths:[]})
+      const partial=JSON.parse(raster.draw('',patch))
+      raster.drawSprites(new Float32Array([-1,0,0,96,96,1]),0,0,0,0)
+      let rejected=false
+      try{raster.drawSprites(new Float32Array([400,0,0,96,96,1]),0,0,0,0)}catch{rejected=true}
+      const restored=JSON.parse(raster.draw('',patch))
+      window.disposeProbe=()=>{raster.free();canvas.remove()}
+      if(gpu){
+        const adapter=await navigator.gpu.requestAdapter()
+        return {partial,restored,rejected,adapter:[adapter.info.vendor,adapter.info.architecture]}
+      }
+      const ext=gl.getExtension('WEBGL_debug_renderer_info')
+      return {partial,restored,rejected,adapter:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null}
+    },mode)
+    assert.ok(info.rejected&&info.partial.dirty&&info.partial.painted===1)
+    assert.ok(info.restored.dirty===null&&info.restored.painted===2)
+    await settle()
+    const rgb=PNG.sync.read(await page.screenshot({clip:{x:0,y:0,width:96,height:96}})).data
+    const index=(40*96+80)*4
+    assert.ok(paper(...rgb.subarray(index,index+3)),'lost untouched widget')
+    report.renderer[mode]=info
+    await page.evaluate(()=>disposeProbe())
+  }
   for(const width of [768,390,320]){
     await page.setViewportSize({width,height:850})
     await settle()
