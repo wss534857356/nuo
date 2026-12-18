@@ -1,6 +1,6 @@
 {
   "browser": "159.0.4402.55",
-  "html": "5d50f5622916a862f0d2eaac0cac4a7d5a175511a0c2763fe59446647168f9e1",
+  "html": "72c1b5bacea9034854d1e582859ba02626bff301e9cd1b5d04e41fa1b41a8c54",
   "checks": [
     {
       "backend": "BrowserWebGpu",
@@ -22,6 +22,7 @@
         "all": 3.401,
         "clipped": 18.047
       },
+      "cacheRelease": true,
       "bridge": 8.2329,
       "neutral": 0.0002,
       "refraction": 9.2994,
@@ -49,6 +50,7 @@
         "all": 3.401,
         "clipped": 18.047
       },
+      "cacheRelease": true,
       "bridge": 8.2329,
       "neutral": 0.0002,
       "refraction": 9.2984,

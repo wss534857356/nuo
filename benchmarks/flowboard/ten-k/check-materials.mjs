@@ -71,16 +71,37 @@ try{
     const shots={}
     shots.liquid=await pixels()
     await page.screenshot({path:'build/'+key+'-liquid.png'})
+    const r=await page.evaluate(()=>materialLab.resources())
+    assert.equal(r.materialBytes,2*W*H*4)
+    assert.equal(r.backingBytes,W*H*4)
+    assert.equal(r.atlasBytes,2048*1024*4)
+    assert.ok(r.wasmBytes>0&&r.bufferBytes>0)
+    assert.equal(await page.locator('[data-live]:visible').count(),0)
+    assert.ok(await page.evaluate(()=>{
+      const surface=materialLab.surface
+      function refused(){try{surface.releaseMaterialCache();return false}catch{return true}}
+      const active=refused()
+      surface.setMaterials('[]')
+      const pending=refused()
+      surface.setMaterials(JSON.stringify(materialLab.inspect().layers))
+      return active&&pending
+    }),'a displayed effect must keep its backing resources')
     await page.click('#merge')
     const separate=await pixels()
     await page.click('#bypass')
     shots.original=await pixels()
+    assert.equal(await page.evaluate(()=>materialLab.resources().materialBytes),r.materialBytes)
+    await page.click('#release')
+    assert.equal(await page.evaluate(()=>materialLab.resources().materialBytes),0)
+    assert.equal(delta(shots.original,await pixels()),0)
+    row.cacheRelease=true
     assert.equal(delta(shots.original,separate,bridge),0)
     row.bridge=delta(shots.original,shots.liquid,bridge)
     assert.ok(row.bridge>2,'missing liquid bridge')
     for(const kind of ['filter','frosted']){
       await mode(kind)
       shots[kind]=await pixels()
+      assert.equal(await page.evaluate(()=>materialLab.resources().materialBytes),r.materialBytes)
       await page.screenshot({path:'build/'+key+'-'+kind+'.png'})
       assert.ok(delta(shots[kind],shots.original,inside)>8)
       assert.ok(detail(shots[kind])<.65*detail(shots.original))
@@ -138,6 +159,9 @@ try{
     await page.click('#fit')
     row.visible=await page.evaluate(()=>materialLab.visible)
     assert.equal(row.visible,10000)
+    const full=await page.evaluate(()=>materialLab.resources())
+    assert.equal(full.materialBytes,r.materialBytes)
+    assert.ok(full.bufferBytes>r.bufferBytes&&full.atlasEntries>r.atlasEntries)
     const n=await submitCount()
     shots.all=await pixels()
     await page.click('#bypass')
@@ -195,6 +219,16 @@ try{
   }
   await page.selectOption('#engine','wgpu')
   await wait('BrowserWebGpu')
+  await page.click('#memoryDetails')
+  if(await page.locator('#history').isVisible()){
+    for(const [backend,count] of [['wgpu',9],['rustgpu',9],['native',7]]){
+      await page.selectOption('#sampleBackend',backend)
+      assert.equal(await page.locator('#samples tr').count(),count)
+      assert.equal(await page.locator('#samples tr').first().locator('td').last().textContent(),'0.00')
+    }
+    await page.screenshot({path:'build/memory-report.png'})
+  }
+  await page.click('#dismiss')
   for(const width of [768,390,320]){
     await page.setViewportSize({width,height:840})
     await settle()

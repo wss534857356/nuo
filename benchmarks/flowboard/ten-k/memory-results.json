@@ -1,0 +1,3404 @@
+{
+  "date": "2026-12-18",
+  "started": "2026-12-18T14:25:01.357Z",
+  "rounds": 3,
+  "timings": {
+    "startupDelayMs": 10000,
+    "settleMs": 850,
+    "samples": 3,
+    "intervalMs": 500
+  },
+  "os": "10.0.26300",
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "web": "ad2268eb4710e2b4247aaf9bd152c7de2dcd7044f6ee6564eb5e958f485575dc",
+  "native": "31ef49c8a616310459558d6fd33813eafe370f15e26765deb79831ff33d2288a",
+  "runs": [
+    {
+      "key": "wgpu",
+      "backend": "BrowserWebGpu",
+      "browser": "159.0.4402.55",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 65552,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.171875,
+              "workingSetMiB": 114.421875,
+              "dedicatedMiB": 159.1875,
+              "sharedMiB": 39.55859375
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.171875,
+              "workingSetMiB": 114.421875,
+              "dedicatedMiB": 159.1875,
+              "sharedMiB": 39.55859375
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.171875,
+              "workingSetMiB": 114.421875,
+              "dedicatedMiB": 159.1875,
+              "sharedMiB": 39.55859375
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.3984375,
+              "workingSetMiB": 114.89453125,
+              "dedicatedMiB": 177.25390625,
+              "sharedMiB": 39.8203125
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.37109375,
+              "workingSetMiB": 114.8125,
+              "dedicatedMiB": 161.10546875,
+              "sharedMiB": 39.8203125
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.37109375,
+              "workingSetMiB": 114.8125,
+              "dedicatedMiB": 161.10546875,
+              "sharedMiB": 39.8203125
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.57421875,
+              "workingSetMiB": 114.9609375,
+              "dedicatedMiB": 146.52734375,
+              "sharedMiB": 39.6953125
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.52734375,
+              "workingSetMiB": 114.9140625,
+              "dedicatedMiB": 145.7734375,
+              "sharedMiB": 39.6953125
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.52734375,
+              "workingSetMiB": 114.9140625,
+              "dedicatedMiB": 145.7734375,
+              "sharedMiB": 39.6953125
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.5703125,
+              "workingSetMiB": 115.02734375,
+              "dedicatedMiB": 145.0859375,
+              "sharedMiB": 39.75
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.5859375,
+              "workingSetMiB": 115.0078125,
+              "dedicatedMiB": 145.0859375,
+              "sharedMiB": 39.75
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.5859375,
+              "workingSetMiB": 115.0078125,
+              "dedicatedMiB": 145.0859375,
+              "sharedMiB": 39.75
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 1,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.625,
+              "workingSetMiB": 115.09375,
+              "dedicatedMiB": 141.83203125,
+              "sharedMiB": 39.78515625
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.625,
+              "workingSetMiB": 115.09375,
+              "dedicatedMiB": 141.83203125,
+              "sharedMiB": 39.78515625
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.625,
+              "workingSetMiB": 115.09375,
+              "dedicatedMiB": 141.83203125,
+              "sharedMiB": 39.78515625
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.6953125,
+              "workingSetMiB": 115.28125,
+              "dedicatedMiB": 142.8359375,
+              "sharedMiB": 39.78515625
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.66015625,
+              "workingSetMiB": 115.21484375,
+              "dedicatedMiB": 142.8359375,
+              "sharedMiB": 39.78515625
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.66015625,
+              "workingSetMiB": 115.21484375,
+              "dedicatedMiB": 142.8359375,
+              "sharedMiB": 39.78515625
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 65552,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.80078125,
+              "workingSetMiB": 115.30078125,
+              "dedicatedMiB": 142.8359375,
+              "sharedMiB": 39.78515625
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.80078125,
+              "workingSetMiB": 115.30078125,
+              "dedicatedMiB": 141.7109375,
+              "sharedMiB": 39.73046875
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 64.80078125,
+              "workingSetMiB": 115.30078125,
+              "dedicatedMiB": 141.7109375,
+              "sharedMiB": 39.73046875
+            }
+          ]
+        },
+        {
+          "phase": "near",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 8060928
+          },
+          "visible": 35,
+          "readings": [
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 115.00390625,
+              "workingSetMiB": 148.1328125,
+              "dedicatedMiB": 151.40234375,
+              "sharedMiB": 40.0703125
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 114.94921875,
+              "workingSetMiB": 148.0234375,
+              "dedicatedMiB": 151.26953125,
+              "sharedMiB": 40
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 114.94921875,
+              "workingSetMiB": 148.0234375,
+              "dedicatedMiB": 151.26953125,
+              "sharedMiB": 40
+            }
+          ]
+        },
+        {
+          "phase": "all",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 4195856,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 8060928
+          },
+          "visible": 10000,
+          "readings": [
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 85.76171875,
+              "workingSetMiB": 142.09765625,
+              "dedicatedMiB": 151.26953125,
+              "sharedMiB": 40
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 85.73046875,
+              "workingSetMiB": 142.06640625,
+              "dedicatedMiB": 151.26953125,
+              "sharedMiB": 40
+            },
+            {
+              "rendererPid": 65148,
+              "gpuPid": 67508,
+              "privateMiB": 85.73046875,
+              "workingSetMiB": 142.06640625,
+              "dedicatedMiB": 151.26953125,
+              "sharedMiB": 40
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 65148,
+        "gpuPid": 67508,
+        "privateMiB": 64.1796875,
+        "workingSetMiB": 113.87890625,
+        "dedicatedMiB": 219.0859375,
+        "sharedMiB": 41.625
+      },
+      "round": 1
+    },
+    {
+      "key": "rustgpu",
+      "backend": "WebGL2",
+      "browser": "159.0.4402.55",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 64,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 64.6171875,
+              "workingSetMiB": 114.609375,
+              "dedicatedMiB": 147.3828125,
+              "sharedMiB": 18.2265625
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 64.6171875,
+              "workingSetMiB": 114.609375,
+              "dedicatedMiB": 147.3828125,
+              "sharedMiB": 18.2265625
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 64.6171875,
+              "workingSetMiB": 114.609375,
+              "dedicatedMiB": 147.3828125,
+              "sharedMiB": 18.2265625
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 64.9296875,
+              "workingSetMiB": 115.2265625,
+              "dedicatedMiB": 167.7734375,
+              "sharedMiB": 21.57421875
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 64.875,
+              "workingSetMiB": 115.125,
+              "dedicatedMiB": 167.7734375,
+              "sharedMiB": 21.57421875
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 64.875,
+              "workingSetMiB": 115.125,
+              "dedicatedMiB": 167.7734375,
+              "sharedMiB": 21.57421875
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.453125,
+              "workingSetMiB": 113.82421875,
+              "dedicatedMiB": 171.8125,
+              "sharedMiB": 21.4921875
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.4140625,
+              "workingSetMiB": 113.78515625,
+              "dedicatedMiB": 155.6875,
+              "sharedMiB": 21.4609375
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.4140625,
+              "workingSetMiB": 113.78515625,
+              "dedicatedMiB": 155.6875,
+              "sharedMiB": 21.4609375
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.43359375,
+              "workingSetMiB": 113.93359375,
+              "dedicatedMiB": 137.8125,
+              "sharedMiB": 21.3828125
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.44140625,
+              "workingSetMiB": 113.90625,
+              "dedicatedMiB": 137.0625,
+              "sharedMiB": 21.3828125
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.44140625,
+              "workingSetMiB": 113.90625,
+              "dedicatedMiB": 137.0625,
+              "sharedMiB": 21.3828125
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 1,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.6015625,
+              "workingSetMiB": 114.05859375,
+              "dedicatedMiB": 127.55078125,
+              "sharedMiB": 18.08203125
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.6015625,
+              "workingSetMiB": 114.05859375,
+              "dedicatedMiB": 127.55078125,
+              "sharedMiB": 18.08203125
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.6015625,
+              "workingSetMiB": 114.05859375,
+              "dedicatedMiB": 127.55078125,
+              "sharedMiB": 18.08203125
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.65625,
+              "workingSetMiB": 114.16796875,
+              "dedicatedMiB": 128.55078125,
+              "sharedMiB": 18.17578125
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.625,
+              "workingSetMiB": 114.10546875,
+              "dedicatedMiB": 126.921875,
+              "sharedMiB": 18.05078125
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.625,
+              "workingSetMiB": 114.10546875,
+              "dedicatedMiB": 126.921875,
+              "sharedMiB": 18.05078125
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 64,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.63671875,
+              "workingSetMiB": 114.171875,
+              "dedicatedMiB": 126.921875,
+              "sharedMiB": 18.05078125
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.63671875,
+              "workingSetMiB": 114.171875,
+              "dedicatedMiB": 125.79296875,
+              "sharedMiB": 17.99609375
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 63.63671875,
+              "workingSetMiB": 114.171875,
+              "dedicatedMiB": 125.79296875,
+              "sharedMiB": 17.99609375
+            }
+          ]
+        },
+        {
+          "phase": "near",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 12544,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 7995392
+          },
+          "visible": 35,
+          "readings": [
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 115.33984375,
+              "workingSetMiB": 147.0234375,
+              "dedicatedMiB": 130.73046875,
+              "sharedMiB": 19.671875
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 115.27734375,
+              "workingSetMiB": 146.90234375,
+              "dedicatedMiB": 130.66796875,
+              "sharedMiB": 19.671875
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 115.27734375,
+              "workingSetMiB": 146.90234375,
+              "dedicatedMiB": 130.66796875,
+              "sharedMiB": 19.671875
+            }
+          ]
+        },
+        {
+          "phase": "all",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 2563584,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 7995392
+          },
+          "visible": 10000,
+          "readings": [
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 127.51171875,
+              "workingSetMiB": 158.6953125,
+              "dedicatedMiB": 130.67578125,
+              "sharedMiB": 23.234375
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 127.484375,
+              "workingSetMiB": 158.66796875,
+              "dedicatedMiB": 130.61328125,
+              "sharedMiB": 23.234375
+            },
+            {
+              "rendererPid": 38592,
+              "gpuPid": 66700,
+              "privateMiB": 127.484375,
+              "workingSetMiB": 158.66796875,
+              "dedicatedMiB": 130.61328125,
+              "sharedMiB": 23.234375
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 38592,
+        "gpuPid": 66700,
+        "privateMiB": 74.296875,
+        "workingSetMiB": 122.7578125,
+        "dedicatedMiB": 204.03125,
+        "sharedMiB": 21.109375
+      },
+      "round": 1
+    },
+    {
+      "key": "native",
+      "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+      "backend": "Dx12",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 455.4296875,
+              "workingSetMiB": 151.484375,
+              "dedicatedMiB": 313.65625,
+              "sharedMiB": 91.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 455.4296875,
+              "workingSetMiB": 151.484375,
+              "dedicatedMiB": 313.65625,
+              "sharedMiB": 91.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 455.4296875,
+              "workingSetMiB": 151.484375,
+              "dedicatedMiB": 313.65625,
+              "sharedMiB": 91.0234375
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 463.74609375,
+              "workingSetMiB": 155.5546875,
+              "dedicatedMiB": 313.66015625,
+              "sharedMiB": 93.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 463.74609375,
+              "workingSetMiB": 155.5546875,
+              "dedicatedMiB": 313.66015625,
+              "sharedMiB": 93.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 463.74609375,
+              "workingSetMiB": 155.5546875,
+              "dedicatedMiB": 313.66015625,
+              "sharedMiB": 93.0234375
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.125,
+              "workingSetMiB": 157.09765625,
+              "dedicatedMiB": 313.6640625,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.125,
+              "workingSetMiB": 157.09765625,
+              "dedicatedMiB": 313.6640625,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.125,
+              "workingSetMiB": 157.09765625,
+              "dedicatedMiB": 313.6640625,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5234375,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5234375,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5234375,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5234375,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5234375,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5234375,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5234375,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5234375,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5234375,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5546875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5546875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68604,
+              "gpuPid": 68604,
+              "privateMiB": 465.4453125,
+              "workingSetMiB": 157.5546875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 68604,
+        "gpuPid": 68604,
+        "privateMiB": 454.15625,
+        "workingSetMiB": 150.78125,
+        "dedicatedMiB": 313.65625,
+        "sharedMiB": 90.62109375
+      },
+      "round": 1
+    },
+    {
+      "key": "rustgpu",
+      "backend": "WebGL2",
+      "browser": "159.0.4402.55",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 64,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 61.41796875,
+              "workingSetMiB": 111.328125,
+              "dedicatedMiB": 145.21484375,
+              "sharedMiB": 18.26171875
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 61.41796875,
+              "workingSetMiB": 111.328125,
+              "dedicatedMiB": 145.21484375,
+              "sharedMiB": 18.26171875
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 61.41796875,
+              "workingSetMiB": 111.328125,
+              "dedicatedMiB": 145.21484375,
+              "sharedMiB": 18.26171875
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 61.73828125,
+              "workingSetMiB": 111.93359375,
+              "dedicatedMiB": 143.29296875,
+              "sharedMiB": 21.3203125
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 61.6796875,
+              "workingSetMiB": 111.8359375,
+              "dedicatedMiB": 126.84765625,
+              "sharedMiB": 18.0546875
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 61.6796875,
+              "workingSetMiB": 111.8359375,
+              "dedicatedMiB": 126.84765625,
+              "sharedMiB": 18.0546875
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.26171875,
+              "workingSetMiB": 110.53125,
+              "dedicatedMiB": 128.53125,
+              "sharedMiB": 18.0546875
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.21875,
+              "workingSetMiB": 110.48828125,
+              "dedicatedMiB": 126.40234375,
+              "sharedMiB": 18.0546875
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.21875,
+              "workingSetMiB": 110.48828125,
+              "dedicatedMiB": 126.40234375,
+              "sharedMiB": 18.0546875
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.24609375,
+              "workingSetMiB": 110.63671875,
+              "dedicatedMiB": 127.21484375,
+              "sharedMiB": 18.1015625
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.2578125,
+              "workingSetMiB": 110.61328125,
+              "dedicatedMiB": 125.4609375,
+              "sharedMiB": 18.1015625
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.2578125,
+              "workingSetMiB": 110.61328125,
+              "dedicatedMiB": 125.4609375,
+              "sharedMiB": 18.1015625
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 1,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.4140625,
+              "workingSetMiB": 110.75,
+              "dedicatedMiB": 125.4609375,
+              "sharedMiB": 18.1015625
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.4140625,
+              "workingSetMiB": 110.75,
+              "dedicatedMiB": 124.3359375,
+              "sharedMiB": 18.046875
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.4140625,
+              "workingSetMiB": 110.75,
+              "dedicatedMiB": 124.3359375,
+              "sharedMiB": 18.046875
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.4765625,
+              "workingSetMiB": 110.8515625,
+              "dedicatedMiB": 125.4609375,
+              "sharedMiB": 18.140625
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.4453125,
+              "workingSetMiB": 110.7890625,
+              "dedicatedMiB": 113.95703125,
+              "sharedMiB": 18.015625
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.4453125,
+              "workingSetMiB": 110.7890625,
+              "dedicatedMiB": 113.95703125,
+              "sharedMiB": 18.015625
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 64,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.45703125,
+              "workingSetMiB": 110.84765625,
+              "dedicatedMiB": 102.578125,
+              "sharedMiB": 17.93359375
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.45703125,
+              "workingSetMiB": 110.84765625,
+              "dedicatedMiB": 96.49609375,
+              "sharedMiB": 11.40234375
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 60.45703125,
+              "workingSetMiB": 110.84765625,
+              "dedicatedMiB": 96.49609375,
+              "sharedMiB": 11.40234375
+            }
+          ]
+        },
+        {
+          "phase": "near",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 12544,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 7995392
+          },
+          "visible": 35,
+          "readings": [
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 112.94921875,
+              "workingSetMiB": 145.625,
+              "dedicatedMiB": 130.41015625,
+              "sharedMiB": 19.81640625
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 112.87890625,
+              "workingSetMiB": 145.49609375,
+              "dedicatedMiB": 130.41015625,
+              "sharedMiB": 19.81640625
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 112.87890625,
+              "workingSetMiB": 145.49609375,
+              "dedicatedMiB": 130.41015625,
+              "sharedMiB": 19.81640625
+            }
+          ]
+        },
+        {
+          "phase": "all",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 2563584,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 7995392
+          },
+          "visible": 10000,
+          "readings": [
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 124.44921875,
+              "workingSetMiB": 155.97265625,
+              "dedicatedMiB": 130.41796875,
+              "sharedMiB": 23.21875
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 124.41796875,
+              "workingSetMiB": 155.94140625,
+              "dedicatedMiB": 130.41796875,
+              "sharedMiB": 23.21875
+            },
+            {
+              "rendererPid": 62356,
+              "gpuPid": 64356,
+              "privateMiB": 124.41796875,
+              "workingSetMiB": 155.94140625,
+              "dedicatedMiB": 130.41796875,
+              "sharedMiB": 23.21875
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 62356,
+        "gpuPid": 64356,
+        "privateMiB": 71.0703125,
+        "workingSetMiB": 119.41796875,
+        "dedicatedMiB": 204.18359375,
+        "sharedMiB": 21.15234375
+      },
+      "round": 2
+    },
+    {
+      "key": "native",
+      "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+      "backend": "Dx12",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 454.57421875,
+              "workingSetMiB": 151.1875,
+              "dedicatedMiB": 313.65625,
+              "sharedMiB": 90.625
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 454.57421875,
+              "workingSetMiB": 151.1875,
+              "dedicatedMiB": 313.65625,
+              "sharedMiB": 90.625
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 454.57421875,
+              "workingSetMiB": 151.1875,
+              "dedicatedMiB": 313.65625,
+              "sharedMiB": 90.625
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 462.75390625,
+              "workingSetMiB": 155.55859375,
+              "dedicatedMiB": 313.66015625,
+              "sharedMiB": 93.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 462.75390625,
+              "workingSetMiB": 155.55859375,
+              "dedicatedMiB": 313.66015625,
+              "sharedMiB": 93.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 462.75390625,
+              "workingSetMiB": 155.55859375,
+              "dedicatedMiB": 313.66015625,
+              "sharedMiB": 93.0234375
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.1328125,
+              "workingSetMiB": 157.078125,
+              "dedicatedMiB": 313.6640625,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.1328125,
+              "workingSetMiB": 157.078125,
+              "dedicatedMiB": 313.6640625,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.1328125,
+              "workingSetMiB": 157.078125,
+              "dedicatedMiB": 313.6640625,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5078125,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5078125,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5078125,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5078125,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5078125,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5078125,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5078125,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5078125,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5078125,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5390625,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5390625,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 68176,
+              "gpuPid": 68176,
+              "privateMiB": 464.45703125,
+              "workingSetMiB": 157.5390625,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 68176,
+        "gpuPid": 68176,
+        "privateMiB": 453.69921875,
+        "workingSetMiB": 150.8828125,
+        "dedicatedMiB": 313.65625,
+        "sharedMiB": 90.62109375
+      },
+      "round": 2
+    },
+    {
+      "key": "wgpu",
+      "backend": "BrowserWebGpu",
+      "browser": "159.0.4402.55",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 65552,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 66.109375,
+              "workingSetMiB": 116.15234375,
+              "dedicatedMiB": 172.6640625,
+              "sharedMiB": 39.54296875
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 66.109375,
+              "workingSetMiB": 116.15234375,
+              "dedicatedMiB": 167.59765625,
+              "sharedMiB": 39.54296875
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 66.109375,
+              "workingSetMiB": 116.15234375,
+              "dedicatedMiB": 167.59765625,
+              "sharedMiB": 39.54296875
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.77734375,
+              "workingSetMiB": 115.06640625,
+              "dedicatedMiB": 170.59765625,
+              "sharedMiB": 39.71875
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.71484375,
+              "workingSetMiB": 114.9609375,
+              "dedicatedMiB": 170.53515625,
+              "sharedMiB": 39.71875
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.71484375,
+              "workingSetMiB": 114.9609375,
+              "dedicatedMiB": 170.53515625,
+              "sharedMiB": 39.71875
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.80078125,
+              "workingSetMiB": 115.265625,
+              "dedicatedMiB": 142.34375,
+              "sharedMiB": 39.61328125
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.7421875,
+              "workingSetMiB": 115.20703125,
+              "dedicatedMiB": 142.34375,
+              "sharedMiB": 39.61328125
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.7421875,
+              "workingSetMiB": 115.20703125,
+              "dedicatedMiB": 142.34375,
+              "sharedMiB": 39.61328125
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.76171875,
+              "workingSetMiB": 115.26171875,
+              "dedicatedMiB": 141.46875,
+              "sharedMiB": 39.78515625
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.7890625,
+              "workingSetMiB": 115.25,
+              "dedicatedMiB": 141.46875,
+              "sharedMiB": 39.78515625
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.7890625,
+              "workingSetMiB": 115.25,
+              "dedicatedMiB": 141.46875,
+              "sharedMiB": 39.78515625
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 1,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.83984375,
+              "workingSetMiB": 115.328125,
+              "dedicatedMiB": 140.40234375,
+              "sharedMiB": 39.796875
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.83984375,
+              "workingSetMiB": 115.328125,
+              "dedicatedMiB": 140.40234375,
+              "sharedMiB": 39.796875
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.83984375,
+              "workingSetMiB": 115.328125,
+              "dedicatedMiB": 140.40234375,
+              "sharedMiB": 39.796875
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.91015625,
+              "workingSetMiB": 115.4296875,
+              "dedicatedMiB": 141.578125,
+              "sharedMiB": 39.890625
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.87890625,
+              "workingSetMiB": 115.3671875,
+              "dedicatedMiB": 141.578125,
+              "sharedMiB": 39.8359375
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.87890625,
+              "workingSetMiB": 115.3671875,
+              "dedicatedMiB": 141.578125,
+              "sharedMiB": 39.8359375
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 65552,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.890625,
+              "workingSetMiB": 115.40625,
+              "dedicatedMiB": 141.578125,
+              "sharedMiB": 39.8359375
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.890625,
+              "workingSetMiB": 115.40625,
+              "dedicatedMiB": 133.44921875,
+              "sharedMiB": 39.6015625
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 64.890625,
+              "workingSetMiB": 115.40625,
+              "dedicatedMiB": 133.44921875,
+              "sharedMiB": 39.6015625
+            }
+          ]
+        },
+        {
+          "phase": "near",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 8060928
+          },
+          "visible": 35,
+          "readings": [
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 117.39453125,
+              "workingSetMiB": 150.31640625,
+              "dedicatedMiB": 151.203125,
+              "sharedMiB": 39.7734375
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 117.33203125,
+              "workingSetMiB": 150.19921875,
+              "dedicatedMiB": 151.203125,
+              "sharedMiB": 39.7734375
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 117.33203125,
+              "workingSetMiB": 150.19921875,
+              "dedicatedMiB": 151.203125,
+              "sharedMiB": 39.7734375
+            }
+          ]
+        },
+        {
+          "phase": "all",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 4195856,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 8060928
+          },
+          "visible": 10000,
+          "readings": [
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 129.86328125,
+              "workingSetMiB": 163.20703125,
+              "dedicatedMiB": 151.203125,
+              "sharedMiB": 39.7734375
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 129.83203125,
+              "workingSetMiB": 163.17578125,
+              "dedicatedMiB": 151.203125,
+              "sharedMiB": 39.7734375
+            },
+            {
+              "rendererPid": 65212,
+              "gpuPid": 50860,
+              "privateMiB": 129.83203125,
+              "workingSetMiB": 163.17578125,
+              "dedicatedMiB": 151.203125,
+              "sharedMiB": 39.7734375
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 65212,
+        "gpuPid": 50860,
+        "privateMiB": 78.859375,
+        "workingSetMiB": 127.9609375,
+        "dedicatedMiB": 229.3046875,
+        "sharedMiB": 43.4921875
+      },
+      "round": 2
+    },
+    {
+      "key": "native",
+      "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+      "backend": "Dx12",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 455.1015625,
+              "workingSetMiB": 151.56640625,
+              "dedicatedMiB": 313.65625,
+              "sharedMiB": 91.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 455.1015625,
+              "workingSetMiB": 151.56640625,
+              "dedicatedMiB": 313.65625,
+              "sharedMiB": 91.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 455.1015625,
+              "workingSetMiB": 151.56640625,
+              "dedicatedMiB": 313.65625,
+              "sharedMiB": 91.0234375
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 462.6484375,
+              "workingSetMiB": 155.57421875,
+              "dedicatedMiB": 313.66015625,
+              "sharedMiB": 93.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 462.6484375,
+              "workingSetMiB": 155.57421875,
+              "dedicatedMiB": 313.66015625,
+              "sharedMiB": 93.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 462.6484375,
+              "workingSetMiB": 155.57421875,
+              "dedicatedMiB": 313.66015625,
+              "sharedMiB": 93.0234375
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.02734375,
+              "workingSetMiB": 157.0859375,
+              "dedicatedMiB": 313.6640625,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.02734375,
+              "workingSetMiB": 157.0859375,
+              "dedicatedMiB": 313.6640625,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.02734375,
+              "workingSetMiB": 157.0859375,
+              "dedicatedMiB": 313.6640625,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.51171875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.51171875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.51171875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.51171875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.51171875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.51171875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.51171875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.51171875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.51171875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "atlasBytes": 8388608,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "readings": [
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.54296875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.54296875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            },
+            {
+              "rendererPid": 61952,
+              "gpuPid": 61952,
+              "privateMiB": 464.3515625,
+              "workingSetMiB": 157.54296875,
+              "dedicatedMiB": 313.671875,
+              "sharedMiB": 94.0234375
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 61952,
+        "gpuPid": 61952,
+        "privateMiB": 453.828125,
+        "workingSetMiB": 150.86328125,
+        "dedicatedMiB": 313.65625,
+        "sharedMiB": 90.62109375
+      },
+      "round": 3
+    },
+    {
+      "key": "wgpu",
+      "backend": "BrowserWebGpu",
+      "browser": "159.0.4402.55",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 65552,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 66.34765625,
+              "workingSetMiB": 116.02734375,
+              "dedicatedMiB": 161.96875,
+              "sharedMiB": 39.1953125
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 66.34765625,
+              "workingSetMiB": 116.03125,
+              "dedicatedMiB": 145.90625,
+              "sharedMiB": 39.09765625
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 66.34765625,
+              "workingSetMiB": 116.03125,
+              "dedicatedMiB": 145.90625,
+              "sharedMiB": 39.09765625
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.09375,
+              "workingSetMiB": 115.078125,
+              "dedicatedMiB": 147.83203125,
+              "sharedMiB": 39.4609375
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.0234375,
+              "workingSetMiB": 114.9609375,
+              "dedicatedMiB": 147.76953125,
+              "sharedMiB": 39.4609375
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.0234375,
+              "workingSetMiB": 114.9609375,
+              "dedicatedMiB": 147.76953125,
+              "sharedMiB": 39.4609375
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.21875,
+              "workingSetMiB": 115.09765625,
+              "dedicatedMiB": 150.20703125,
+              "sharedMiB": 39.4609375
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.1796875,
+              "workingSetMiB": 115.05859375,
+              "dedicatedMiB": 150.08203125,
+              "sharedMiB": 39.4609375
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.1796875,
+              "workingSetMiB": 115.05859375,
+              "dedicatedMiB": 150.08203125,
+              "sharedMiB": 39.4609375
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.21875,
+              "workingSetMiB": 115.17578125,
+              "dedicatedMiB": 150.89453125,
+              "sharedMiB": 39.49609375
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.21875,
+              "workingSetMiB": 115.140625,
+              "dedicatedMiB": 147.14453125,
+              "sharedMiB": 39.49609375
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.21875,
+              "workingSetMiB": 115.140625,
+              "dedicatedMiB": 147.14453125,
+              "sharedMiB": 39.49609375
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 1,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.26953125,
+              "workingSetMiB": 115.234375,
+              "dedicatedMiB": 145.6484375,
+              "sharedMiB": 39.89453125
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.26953125,
+              "workingSetMiB": 115.234375,
+              "dedicatedMiB": 143.64453125,
+              "sharedMiB": 39.89453125
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.26953125,
+              "workingSetMiB": 115.234375,
+              "dedicatedMiB": 143.64453125,
+              "sharedMiB": 39.89453125
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.34375,
+              "workingSetMiB": 115.359375,
+              "dedicatedMiB": 142.64453125,
+              "sharedMiB": 39.89453125
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.30078125,
+              "workingSetMiB": 115.28515625,
+              "dedicatedMiB": 141.58203125,
+              "sharedMiB": 39.89453125
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.30078125,
+              "workingSetMiB": 115.28515625,
+              "dedicatedMiB": 141.58203125,
+              "sharedMiB": 39.89453125
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 65552,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 8060928
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.44921875,
+              "workingSetMiB": 115.43359375,
+              "dedicatedMiB": 141.58203125,
+              "sharedMiB": 39.89453125
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.44921875,
+              "workingSetMiB": 115.43359375,
+              "dedicatedMiB": 141.58203125,
+              "sharedMiB": 39.83984375
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 65.44921875,
+              "workingSetMiB": 115.43359375,
+              "dedicatedMiB": 141.58203125,
+              "sharedMiB": 39.83984375
+            }
+          ]
+        },
+        {
+          "phase": "near",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 67088,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 8060928
+          },
+          "visible": 35,
+          "readings": [
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 114.3203125,
+              "workingSetMiB": 147.6640625,
+              "dedicatedMiB": 151.20703125,
+              "sharedMiB": 39.9453125
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 114.23828125,
+              "workingSetMiB": 147.52734375,
+              "dedicatedMiB": 151.13671875,
+              "sharedMiB": 39.90234375
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 114.23828125,
+              "workingSetMiB": 147.52734375,
+              "dedicatedMiB": 151.13671875,
+              "sharedMiB": 39.90234375
+            }
+          ]
+        },
+        {
+          "phase": "all",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 4195856,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 8060928
+          },
+          "visible": 10000,
+          "readings": [
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 127.1015625,
+              "workingSetMiB": 160.8515625,
+              "dedicatedMiB": 151.19921875,
+              "sharedMiB": 39.77734375
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 127.05859375,
+              "workingSetMiB": 160.80859375,
+              "dedicatedMiB": 151.13671875,
+              "sharedMiB": 39.77734375
+            },
+            {
+              "rendererPid": 69556,
+              "gpuPid": 64740,
+              "privateMiB": 127.05859375,
+              "workingSetMiB": 160.80859375,
+              "dedicatedMiB": 151.13671875,
+              "sharedMiB": 39.77734375
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 69556,
+        "gpuPid": 64740,
+        "privateMiB": 66.375,
+        "workingSetMiB": 115.484375,
+        "dedicatedMiB": 213.2578125,
+        "sharedMiB": 42.1484375
+      },
+      "round": 3
+    },
+    {
+      "key": "rustgpu",
+      "backend": "WebGL2",
+      "browser": "159.0.4402.55",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 64,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 62.43359375,
+              "workingSetMiB": 111.3671875,
+              "dedicatedMiB": 145.28515625,
+              "sharedMiB": 17.88671875
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 62.43359375,
+              "workingSetMiB": 111.3671875,
+              "dedicatedMiB": 145.09765625,
+              "sharedMiB": 17.88671875
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 62.43359375,
+              "workingSetMiB": 111.3671875,
+              "dedicatedMiB": 145.09765625,
+              "sharedMiB": 17.88671875
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 62.734375,
+              "workingSetMiB": 111.94921875,
+              "dedicatedMiB": 167.61328125,
+              "sharedMiB": 21.2265625
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 62.6796875,
+              "workingSetMiB": 111.84765625,
+              "dedicatedMiB": 167.61328125,
+              "sharedMiB": 21.2265625
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 62.6796875,
+              "workingSetMiB": 111.84765625,
+              "dedicatedMiB": 167.61328125,
+              "sharedMiB": 21.2265625
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.265625,
+              "workingSetMiB": 110.546875,
+              "dedicatedMiB": 155.55078125,
+              "sharedMiB": 21.171875
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.21875,
+              "workingSetMiB": 110.5,
+              "dedicatedMiB": 138.73828125,
+              "sharedMiB": 21.171875
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.21875,
+              "workingSetMiB": 110.5,
+              "dedicatedMiB": 138.73828125,
+              "sharedMiB": 21.171875
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 2,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.23828125,
+              "workingSetMiB": 110.64453125,
+              "dedicatedMiB": 137.55078125,
+              "sharedMiB": 21.34375
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.25,
+              "workingSetMiB": 110.62109375,
+              "dedicatedMiB": 135.421875,
+              "sharedMiB": 21.34375
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.25,
+              "workingSetMiB": 110.62109375,
+              "dedicatedMiB": 135.421875,
+              "sharedMiB": 21.34375
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 1,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.41015625,
+              "workingSetMiB": 110.76171875,
+              "dedicatedMiB": 127.4140625,
+              "sharedMiB": 18.078125
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.41015625,
+              "workingSetMiB": 110.76171875,
+              "dedicatedMiB": 125.78515625,
+              "sharedMiB": 18.078125
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.41015625,
+              "workingSetMiB": 110.76171875,
+              "dedicatedMiB": 125.78515625,
+              "sharedMiB": 18.078125
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 64,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.4765625,
+              "workingSetMiB": 110.8671875,
+              "dedicatedMiB": 126.78515625,
+              "sharedMiB": 18.171875
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.44140625,
+              "workingSetMiB": 110.80078125,
+              "dedicatedMiB": 126.78125,
+              "sharedMiB": 18.046875
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.44140625,
+              "workingSetMiB": 110.80078125,
+              "dedicatedMiB": 126.78125,
+              "sharedMiB": 18.046875
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 0,
+            "bufferBytes": 64,
+            "materialCount": 0,
+            "atlasEntries": 1,
+            "wasmBytes": 7995392
+          },
+          "visible": 0,
+          "readings": [
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.45703125,
+              "workingSetMiB": 110.86328125,
+              "dedicatedMiB": 126.78125,
+              "sharedMiB": 18.046875
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.45703125,
+              "workingSetMiB": 110.86328125,
+              "dedicatedMiB": 125.58203125,
+              "sharedMiB": 14.78125
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 61.45703125,
+              "workingSetMiB": 110.86328125,
+              "dedicatedMiB": 125.58203125,
+              "sharedMiB": 14.78125
+            }
+          ]
+        },
+        {
+          "phase": "near",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 12544,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 7995392
+          },
+          "visible": 35,
+          "readings": [
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 113.8203125,
+              "workingSetMiB": 145.60546875,
+              "dedicatedMiB": 130.53515625,
+              "sharedMiB": 19.79296875
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 113.75390625,
+              "workingSetMiB": 145.48046875,
+              "dedicatedMiB": 130.47265625,
+              "sharedMiB": 19.79296875
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 113.75390625,
+              "workingSetMiB": 145.48046875,
+              "dedicatedMiB": 130.47265625,
+              "sharedMiB": 19.79296875
+            }
+          ]
+        },
+        {
+          "phase": "all",
+          "resources": {
+            "width": 1140,
+            "height": 740,
+            "atlasBytes": 8388608,
+            "backingBytes": 3374400,
+            "materialBytes": 6748800,
+            "bufferBytes": 2563584,
+            "materialCount": 1,
+            "atlasEntries": 119,
+            "wasmBytes": 7995392
+          },
+          "visible": 10000,
+          "readings": [
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 122.57421875,
+              "workingSetMiB": 155.39453125,
+              "dedicatedMiB": 130.484375,
+              "sharedMiB": 23.3203125
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 122.54296875,
+              "workingSetMiB": 155.36328125,
+              "dedicatedMiB": 130.484375,
+              "sharedMiB": 23.3203125
+            },
+            {
+              "rendererPid": 1940,
+              "gpuPid": 65832,
+              "privateMiB": 122.54296875,
+              "workingSetMiB": 155.36328125,
+              "dedicatedMiB": 130.484375,
+              "sharedMiB": 23.3203125
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 1940,
+        "gpuPid": 65832,
+        "privateMiB": 72.19140625,
+        "workingSetMiB": 119.5078125,
+        "dedicatedMiB": 204.0234375,
+        "sharedMiB": 20.76953125
+      },
+      "round": 3
+    }
+  ],
+  "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+  "summary": {
+    "wgpu": {
+      "plain": {
+        "privateMiB": 66.109375,
+        "workingSetMiB": 116.03125,
+        "dedicatedMiB": 159.1875,
+        "sharedMiB": 39.54296875,
+        "ownedMiB": 11.280593872070312,
+        "materialMiB": 0
+      },
+      "filter": {
+        "privateMiB": 64.71484375,
+        "workingSetMiB": 114.9609375,
+        "dedicatedMiB": 161.10546875,
+        "sharedMiB": 39.71875,
+        "ownedMiB": 17.718215942382812,
+        "materialMiB": 6.4361572265625
+      },
+      "frosted": {
+        "privateMiB": 64.7421875,
+        "workingSetMiB": 115.05859375,
+        "dedicatedMiB": 145.7734375,
+        "sharedMiB": 39.61328125,
+        "ownedMiB": 17.718215942382812,
+        "materialMiB": 6.4361572265625
+      },
+      "liquid": {
+        "privateMiB": 64.7890625,
+        "workingSetMiB": 115.140625,
+        "dedicatedMiB": 145.0859375,
+        "sharedMiB": 39.75,
+        "ownedMiB": 17.718215942382812,
+        "materialMiB": 6.4361572265625
+      },
+      "merged": {
+        "privateMiB": 64.83984375,
+        "workingSetMiB": 115.234375,
+        "dedicatedMiB": 141.83203125,
+        "sharedMiB": 39.796875,
+        "ownedMiB": 17.718215942382812,
+        "materialMiB": 6.4361572265625
+      },
+      "bypass": {
+        "privateMiB": 64.87890625,
+        "workingSetMiB": 115.28515625,
+        "dedicatedMiB": 141.58203125,
+        "sharedMiB": 39.8359375,
+        "ownedMiB": 17.718215942382812,
+        "materialMiB": 6.4361572265625
+      },
+      "release": {
+        "privateMiB": 64.890625,
+        "workingSetMiB": 115.40625,
+        "dedicatedMiB": 141.58203125,
+        "sharedMiB": 39.73046875,
+        "ownedMiB": 11.280593872070312,
+        "materialMiB": 0
+      },
+      "near": {
+        "privateMiB": 114.94921875,
+        "workingSetMiB": 148.0234375,
+        "dedicatedMiB": 151.203125,
+        "sharedMiB": 39.90234375,
+        "ownedMiB": 17.718215942382812,
+        "materialMiB": 6.4361572265625
+      },
+      "all": {
+        "privateMiB": 127.05859375,
+        "workingSetMiB": 160.80859375,
+        "dedicatedMiB": 151.203125,
+        "sharedMiB": 39.77734375,
+        "ownedMiB": 21.655715942382812,
+        "materialMiB": 6.4361572265625
+      }
+    },
+    "rustgpu": {
+      "plain": {
+        "privateMiB": 62.43359375,
+        "workingSetMiB": 111.3671875,
+        "dedicatedMiB": 145.21484375,
+        "sharedMiB": 18.2265625,
+        "ownedMiB": 11.2181396484375,
+        "materialMiB": 0
+      },
+      "filter": {
+        "privateMiB": 62.6796875,
+        "workingSetMiB": 111.84765625,
+        "dedicatedMiB": 167.61328125,
+        "sharedMiB": 21.2265625,
+        "ownedMiB": 17.654296875,
+        "materialMiB": 6.4361572265625
+      },
+      "frosted": {
+        "privateMiB": 61.21875,
+        "workingSetMiB": 110.5,
+        "dedicatedMiB": 138.73828125,
+        "sharedMiB": 21.171875,
+        "ownedMiB": 17.654296875,
+        "materialMiB": 6.4361572265625
+      },
+      "liquid": {
+        "privateMiB": 61.25,
+        "workingSetMiB": 110.62109375,
+        "dedicatedMiB": 135.421875,
+        "sharedMiB": 21.34375,
+        "ownedMiB": 17.654296875,
+        "materialMiB": 6.4361572265625
+      },
+      "merged": {
+        "privateMiB": 61.41015625,
+        "workingSetMiB": 110.76171875,
+        "dedicatedMiB": 125.78515625,
+        "sharedMiB": 18.078125,
+        "ownedMiB": 17.654296875,
+        "materialMiB": 6.4361572265625
+      },
+      "bypass": {
+        "privateMiB": 61.44140625,
+        "workingSetMiB": 110.80078125,
+        "dedicatedMiB": 126.78125,
+        "sharedMiB": 18.046875,
+        "ownedMiB": 17.654296875,
+        "materialMiB": 6.4361572265625
+      },
+      "release": {
+        "privateMiB": 61.45703125,
+        "workingSetMiB": 110.86328125,
+        "dedicatedMiB": 125.58203125,
+        "sharedMiB": 14.78125,
+        "ownedMiB": 11.2181396484375,
+        "materialMiB": 0
+      },
+      "near": {
+        "privateMiB": 113.75390625,
+        "workingSetMiB": 145.49609375,
+        "dedicatedMiB": 130.47265625,
+        "sharedMiB": 19.79296875,
+        "ownedMiB": 17.66619873046875,
+        "materialMiB": 6.4361572265625
+      },
+      "all": {
+        "privateMiB": 124.41796875,
+        "workingSetMiB": 155.94140625,
+        "dedicatedMiB": 130.484375,
+        "sharedMiB": 23.234375,
+        "ownedMiB": 20.09906005859375,
+        "materialMiB": 6.4361572265625
+      }
+    },
+    "native": {
+      "plain": {
+        "privateMiB": 455.1015625,
+        "workingSetMiB": 151.484375,
+        "dedicatedMiB": 313.65625,
+        "sharedMiB": 91.0234375,
+        "ownedMiB": 10.969131469726562,
+        "materialMiB": 0
+      },
+      "filter": {
+        "privateMiB": 462.75390625,
+        "workingSetMiB": 155.55859375,
+        "dedicatedMiB": 313.66015625,
+        "sharedMiB": 93.0234375,
+        "ownedMiB": 16.408828735351562,
+        "materialMiB": 5.438232421875
+      },
+      "frosted": {
+        "privateMiB": 464.1328125,
+        "workingSetMiB": 157.0859375,
+        "dedicatedMiB": 313.6640625,
+        "sharedMiB": 94.0234375,
+        "ownedMiB": 16.408828735351562,
+        "materialMiB": 5.438232421875
+      },
+      "liquid": {
+        "privateMiB": 464.45703125,
+        "workingSetMiB": 157.51171875,
+        "dedicatedMiB": 313.671875,
+        "sharedMiB": 94.0234375,
+        "ownedMiB": 16.408828735351562,
+        "materialMiB": 5.438232421875
+      },
+      "merged": {
+        "privateMiB": 464.45703125,
+        "workingSetMiB": 157.51171875,
+        "dedicatedMiB": 313.671875,
+        "sharedMiB": 94.0234375,
+        "ownedMiB": 16.408828735351562,
+        "materialMiB": 5.438232421875
+      },
+      "bypass": {
+        "privateMiB": 464.45703125,
+        "workingSetMiB": 157.51171875,
+        "dedicatedMiB": 313.671875,
+        "sharedMiB": 94.0234375,
+        "ownedMiB": 16.408828735351562,
+        "materialMiB": 5.438232421875
+      },
+      "release": {
+        "privateMiB": 464.45703125,
+        "workingSetMiB": 157.54296875,
+        "dedicatedMiB": 313.671875,
+        "sharedMiB": 94.0234375,
+        "ownedMiB": 10.969131469726562,
+        "materialMiB": 0
+      }
+    }
+  },
+  "finished": "2026-12-18T14:29:15.950Z"
+}

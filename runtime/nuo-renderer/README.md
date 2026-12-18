@@ -86,6 +86,28 @@ Rust 对应 `set_materials(&str)` 和 `present_materials()`。更换材质后，
 - 最多 16 层，输入 JSON 上限 32 KiB。各层取样同一张未加效果的保留底图，后面的材质覆盖前面的材质。首次启用时按需分配两张与目标同尺寸的 RGBA8 纹理，后续复用。合成先复制底图，再按区域做横向和纵向滤波。没有全屏 CPU 回读。既有场景统计中的 draws 和 uploadedBytes 只计算底图的批次与资源。
 - 当前实现为最上层的 GPU 材质合成。它只读取当前渲染面的底图，不会采样外部 DOM 或原生窗口。应用控制镜片位置、命中和光向。原有 CanvasKit / SkiaSharp 的 `BackdropFilter` 仍走原有路径。液态效果为 Nuo 自绘，尚未接入 Apple 系统材质。
 
+### 查看 GPU 资源与释放缓存
+
+Web 使用 `JSON.parse(raster.resourceStats())`，Rust 使用 `raster.resource_stats()?` 读取同一个 JSON。查询只读取该渲染器实际保留的资源尺寸，无需把像素传回 CPU。
+
+| 字段 | 口径 |
+| --- | --- |
+| `width`、`height` | 当前目标的物理像素宽高 |
+| `atlasBytes`、`atlasEntries` | 整张 2048 × 1024 RGBA8 图集的字节数及已注册资源数 |
+| `backingBytes` | 未加材质的保留底图，宽 × 高 × 4 |
+| `materialBytes`、`materialCount` | 两张中间纹理的已分配字节总数，以及配置的材质层数。一个融合对算一层 |
+| `bufferBytes` | 显式 GPU 缓冲区总容量。wgpu 读取实例、分辨率及材质参数缓冲区大小，WebGL2 记录最后一次指定的实例缓冲区大小 |
+
+前述四个字节字段相加得到 Nuo 直接管理的 GPU 资源大小。它不包括驱动分配对齐、暂存、交换链、管线、浏览器及其他进程。GPU 进程专用显存等系统读数可从[资源面板](../../benchmarks/flowboard/ten-k/MATERIALS.md#内存和显存)另行查看。
+
+~~~js
+raster.setMaterials('[]')
+raster.presentMaterials()       // 恢复未过滤画面，纹理继续保留
+raster.releaseMaterialCache()   // 需要回收时释放额外材质资源
+~~~
+
+Rust 对应 `release_material_cache()?`。当仍配置有材质或当前展示的画面仍需要它时，调用会报错。释放后允许重复调用，下次使用材质时重新创建资源。底图、图集和普通实例缓冲区不受影响。驱动何时归还物理内存由系统决定。
+
 ## 两端共享什么
 
 [批次生成](./src/batch.rs)把圆角矩形、阴影、描边、路径线段和文字贴图变成 64 字节实例。[批次着色器](./src/batch.wgsl)绘制到保留的 RGBA8 纹理。移动时只更新合并后的变化区域，先覆盖原内容，再按层级重画相交节点。[呈现着色器](./src/present.wgsl)用一个全屏三角形输出到当前交换链纹理。白板因此有一次图元绘制和一次呈现绘制。
