@@ -16,10 +16,20 @@ if(!process.argv.includes('--bundle-only')){
 const runtime=resolve('../../../runtime/node_modules')
 const read=f=>readFile(f,'utf8')
 async function bundle(name,globalName){
+  // Isolate the 16:9 demo from the byte-verified benchmark bundles.
+  const presentation={name:'presentation',setup(b){
+    b.onLoad({filter:/[\\/]model\.js$/},async({path})=>{
+      if(path!==resolve('model.js'))return
+      const source=await read(path)
+      const old='W=1140,H=740,CW=216,CH=90,DX=258,DY=124'
+      if(!source.includes(old))throw Error('Check board dimensions before recording')
+      return {contents:source.replace(old,'W=1920,H=1080,CW=216,CH=90,DX=256,DY=144')}
+    })
+  }}
   const result=await build({
     entryPoints:[name+'.js'],nodePaths:[runtime],alias:{react:resolve(runtime,'react')},
     format:'iife',globalName,bundle:true,write:false,minify:true,target:'es2022',
-    define:{'process.env.NODE_ENV':'"production"'}
+    define:{'process.env.NODE_ENV':'"production"'},plugins:name==='cards'?[presentation]:[]
   })
   return result.outputFiles[0].text
 }
@@ -52,3 +62,8 @@ for(const name of ['rustgpu','wgpu','pixi','index']){
   await writeFile('build/'+name+'.html',page)
   console.log(name,page.length,'bytes',data.summary?'including results':'')
 }
+const cards=await bundle('cards')
+const payload=Object.fromEntries(['core','font','glyphs','rustgpu'].map(k=>[k,assets[k].toString('base64')]))
+const scripts=tags(glue.glyphs)+tags(glue.rustgpu)+tags('window.payload='+JSON.stringify(payload))+tags(cards)
+await writeFile('build/cards.html',(await read('cards.html')).replace('<!-- BUNDLE -->',
+  ()=>'<script type="text/plain" id="licenses">'+notices+'</script>'+scripts))
