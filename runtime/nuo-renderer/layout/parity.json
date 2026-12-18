@@ -1,0 +1,34 @@
+{
+  "seed": 1347766577,
+  "targets": {
+    "before.wasm": {
+      "path": "layout-before/scene.wasm",
+      "sha256": "a7144e47cd61723fa9d81ade1fdd07b587f48e5daacdbf7fe567a03d7a239a6c"
+    },
+    "before.dll": {
+      "path": "layout-before/scene.dll",
+      "sha256": "f4b41694bee5cef12b2c2478a7c0c5f935c9a3ad761e815fc3d1a9af145e68f5"
+    },
+    "after.wasm": {
+      "path": "unified/scene.wasm",
+      "sha256": "f7cc7ff05a0e646b458da76f3f481bb1e9dbcaa73bdd80deea9c2ef58e69b2d3"
+    },
+    "after.dll": {
+      "path": "unified/scene.dll",
+      "sha256": "92ff243d8afc04995c180b211e67fbf9526c964ef70e69f012ecfce31dd817b2"
+    }
+  },
+  "cases": 1694,
+  "byStatus": [
+    1036,
+    12,
+    378,
+    265,
+    3
+  ],
+  "nodes": 91016,
+  "unchangedChecks": 2632,
+  "inputSha256": "bd473ad0606327cc705f05a1289e1865838ac34cc65c67ee6536582239078d6a",
+  "resultSha256": "0260770e014cf82f99fb90b2fbde5e99c633c09c21b5c3e89eebc99e7057cb15",
+  "passed": true
+}

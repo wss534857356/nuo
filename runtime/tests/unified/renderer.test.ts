@@ -229,7 +229,7 @@ test('drag | ordinary moves survive missing capability, failed patch, resize and
   assert.deepEqual(events,['down','move','cancel'])
 })
 
-test('unified | nested JSX, intrinsic text and runtime resize through C++ PUI1', options, async t => {
+test('unified | nested JSX, intrinsic text and runtime resize through Rust PUI1', options, async t => {
   const env = memoryHost(t)
   const boot = application(t, env)
   await env.next('frame', () => boot.start(MeasuredWindow))

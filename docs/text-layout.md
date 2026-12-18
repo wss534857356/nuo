@@ -36,7 +36,7 @@ import { Text } from '@nuo/components'
 
 1. [共享段落缓存](../runtime/packages/renderer/paragraph.ts)将连续空格与制表符折叠，归一化换行符，保留显式空行与结尾换行。每个宿主的每种引擎最多缓存 128 段，缓存键累计不超过 65,536 个 UTF-16 码元，每段保留 4 个布局结果。
 2. [Pretext](https://github.com/chenglou/pretext) 用 `prepareWithSegments` 分析文本并取得度量。Web 使用浏览器的 Canvas 2D，Windows 用 [esbuild 注入的测量适配器](../runtime/packages/platform-windows/pretext-env.ts)调用 WPF。适配器只提供 Pretext 所需的测量与解码能力，不向应用注册全局 Canvas。依赖随两个宿主的 `host.js` 一起分发，许可随包保存。
-3. `measureNaturalWidth` 提供自然宽度。[PUI1](../runtime/packages/core/layout.cpp) 按父容器、内边距、最小和最大尺寸分配实际宽度。共享渲染器用 `layoutNextLineRange` 依次取行，传递完整的段号和字素游标，再由 `materializeLineRange` 生成可见文字。行数受限时只多读取一个行范围来判断是否截断。
+3. `measureNaturalWidth` 提供自然宽度。[PUI1](../runtime/nuo-renderer/layout/src/lib.rs) 按父容器、内边距、最小和最大尺寸分配实际宽度。共享渲染器用 `layoutNextLineRange` 依次取行，传递完整的段号和字素游标，再由 `materializeLineRange` 生成可见文字。行数受限时只多读取一个行范围来判断是否截断。
 4. Nuo 去掉断行处悬挂的普通空格，保留不换行空格。省略时在字素边界裁剪并测量带省略号的前缀。两端对齐沿用 Pretext 的分段边界，避免把连字和标点强行拆开。对于段内截断或复杂方向文字，保留整行绘制。
 5. 自动高度改变时 PUI1 额外执行一次，更新父容器及其后控件。[Web](../runtime/packages/platform-web/widgets.ts) 定位各行 span，[Windows](../runtime/packages/platform-windows/ParagraphView.cs) 按行使用 FormattedText。浏览器字体加载、字体族、语言、屏幕倍率及 Windows DPI 变化都会使缓存失效。
 

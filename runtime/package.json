@@ -42,6 +42,7 @@
     "timer:package": "powershell.exe -NoProfile -NonInteractive -File scripts/package.ps1 pomodoro",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test packages/core/*.test.mjs tests/unified/*.test.ts",
+    "test:layout": "node packages/core/layout-parity.mjs",
     "test:windows": "node tests/native-host/check.mjs",
     "test:web": "node tests/browser-host/check.mjs",
     "test:worker": "node tests/browser-host/worker.mjs && node tests/browser-host/worker-lifecycle.mjs",

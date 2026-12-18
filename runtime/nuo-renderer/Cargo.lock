@@ -846,11 +846,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "nuo-layout"
+version = "0.1.0"
+
+[[package]]
 name = "nuo-renderer"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
  "cpui-render",
+ "nuo-layout",
  "pollster",
  "serde",
  "serde_json",

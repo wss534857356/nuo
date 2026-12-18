@@ -2,7 +2,7 @@
 
 [七个框架包](./runtime/packages/)　·　[应用源码](./runtime/apps/)　·　[最小示例](./runtime/apps/counter/App.tsx)　·　[构建命令](./runtime/README.md)　·　[原始设计](./SPEC.md)
 
-**应用开发者只需在 `runtime/apps/<名称>/App.tsx` 默认导出一个 React 组件。** 一份 JSX 定义页面结构、样式、交互和响应式规则。每个应用只生成一个 `app.js`，Windows 与 Web 加载相同的字节。React、渲染器和平台绑定由各自的宿主提供。改变业务代码时可以跳过 .NET 和 C++ 编译。
+**应用开发者只需在 `runtime/apps/<名称>/App.tsx` 默认导出一个 React 组件。** 一份 JSX 定义页面结构、样式、交互和响应式规则。每个应用只生成一个 `app.js`，Windows 与 Web 加载相同的字节。React、渲染器和平台绑定由各自的宿主提供。改变业务代码时可以跳过 .NET、Rust 和 C++ 编译。
 
 ## 1. 从同一份源码运行
 
@@ -46,7 +46,7 @@
      │ PUI1 布局树                    │ RSC2 快照或增量
      │ 行、列、叠放、叶子             │ SceneView 中的 Rect
      ▼                               ▼
-     C++ 排版 → 全局矩形              C++ 校验、切换、命中
+     Rust 布局 → 全局矩形              C++ 校验、切换、命中
      └───────────┬───────────────────┘
                  │ 平台控件与绘图表面
          ┌───────┴────────┐
@@ -54,7 +54,7 @@
     Wasm + CanvasKit   DLL + SkiaSharp
 ~~~
 
-- **真正共享的内容**包括 React 业务代码、页面结构、布局约束、事件处理、场景协议和 C++ 算法。弹窗、按钮排序、窄屏切换、倒计时状态也在应用 JSX 中。浏览器由统一的自定义渲染器驱动 DOM。
+- **真正共享的内容**包括 React 业务代码、页面结构、布局约束、事件处理、场景协议、Rust 布局和 C++ 场景算法。弹窗、按钮排序、窄屏切换、倒计时状态也在应用 JSX 中。浏览器由统一的自定义渲染器驱动 DOM。
 - **需要分端的内容**包括窗口、输入法、焦点、无障碍、字体测量、存档和铃声。浏览器使用本地 JS 引擎，Windows 使用 ClearScript V8。宿主适配器读取最终位置，不含应用名称判断、控件排列模板或专用页面。
 - **跨边界数据**包括 PUI1 布局树、RSC2 场景快照与增量、PDG1 拖动数据和可选的 PTX1 段落度量。Pretext 在宿主 JS 中计算分行。普通控件的颜色、文字行及无障碍名称交给展示层，Windows 的控件列表通过 JSON 传给 WPF。事件按 token 回到 JS，函数和 Fiber 留在 JS。
 
@@ -101,7 +101,7 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 | `@nuo/runtime` | [启动与注入](./runtime/packages/runtime/boot.ts) · [Hooks](./runtime/packages/runtime/index.tsx) | 单例 React、尺寸订阅、唤醒、时钟、存储、声音和生命周期 |
 | `@nuo/renderer` | [协调器](./runtime/packages/renderer/reconciler.ts) · [树与布局](./runtime/packages/renderer/layout.ts) · [提交](./runtime/packages/renderer/index.ts) | 挂载、插入、排序、隐藏和删除嵌套子节点，校验场景、分派事件 |
 | `@nuo/protocol` | [PUI1 编码](./runtime/packages/protocol/layout.ts) · [RSC2 控制器](./runtime/packages/protocol/controller.ts) · [宿主契约](./runtime/packages/protocol/host.ts) | 帧格式、版本、限流、激活、失败及恢复 |
-| `@nuo/core` | [布局](./runtime/packages/core/layout.cpp) · [场景](./runtime/packages/core/scene.cpp) · [Wasm 绑定](./runtime/packages/core/wasm.ts) | 同源 C++17 编译出 `scene.wasm` 和 `scene.dll` |
+| `@nuo/core` | [Rust 布局](./runtime/nuo-renderer/layout/src/lib.rs) · [场景](./runtime/packages/core/scene.cpp) · [Wasm 绑定](./runtime/packages/core/wasm.ts) | 链接 Rust 与 C++17 生成 `scene.wasm` 和 `scene.dll` |
 | `@nuo/platform-web` | [浏览器宿主](./runtime/packages/platform-web/index.ts) · [控件映射](./runtime/packages/platform-web/widgets.ts) | DOM 原生输入、CanvasKit、页面恢复、音频、浏览器存储 |
 | `@nuo/platform-windows` | [宿主桥接](./runtime/packages/platform-windows/main.ts) · [运行时](./runtime/packages/platform-windows/RuntimeHost.cs) · [控件映射](./runtime/packages/platform-windows/WidgetHost.cs) | WPF、Dispatcher、V8、SkiaSharp、DPI 与 UI Automation |
 
@@ -109,7 +109,7 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 
 ## 4. 布局、提交与事件
 
-**PUI1。** [C++ 接口](./runtime/packages/core/layout.h)接收一个 16 字节头及每节点 88 字节的父索引、容器种类、尺寸约束、排列选项和本征尺寸。父节点排在子节点之前。先自底向上求自然尺寸，再自顶向下分配剩余空间，返回每节点 4 个 f32 的全局 `x, y, width, height`。所有位置使用逻辑单位。宿主负责转换为屏幕像素。[完整字段](./runtime/packages/core/README.md)
+**PUI1。** [C ABI](./runtime/packages/core/layout.h)接收一个 16 字节头及每节点 88 字节的父索引、容器种类、尺寸约束、排列选项和本征尺寸。父节点排在子节点之前。先自底向上求自然尺寸，再自顶向下分配剩余空间，返回每节点 4 个 f32 的全局 `x, y, width, height`。所有位置使用逻辑单位。宿主负责转换为屏幕像素。[完整字段](./runtime/packages/core/README.md)
 
 **React。** 渲染阶段只构造候选节点，提交完成才交给布局器。更新已存在控件时保持 token，避免重建输入框。缩放窗口时，即使 React 组件经 `memo` 跳过重渲染，也会重新排版。模态窗口激活时，背景控件和场景的输入受到限制。异步启动期间关闭页面，迟到的宿主只执行释放。
 

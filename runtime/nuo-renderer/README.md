@@ -1,5 +1,7 @@
 # nuo-renderer
 
+布局算法位于独立的 [nuo-layout](./layout/README.md) crate，Rust 宿主也可以从 `nuo_renderer::layout` 调用。布局、文字测量和绘制各自有独立入口。
+
 独立 Rust crate。接收已经布局的控件树和移动补丁，保留场景、计算变化范围并绘制。仓库中的 [@nuo/renderer](../packages/renderer/) 负责 React 协调、布局和输入，Rust 层可由其他宿主独立调用。库本身不读取白板源码或依赖 Node.js。
 
 [WebGPU 白板](../../benchmarks/flowboard/cpui/build/index.html) · [Windows 启动脚本](../../benchmarks/flowboard/cpui/build/windows.cmd) · [跨端校验数据](../../benchmarks/flowboard/cpui/platform-checks.json)

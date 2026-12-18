@@ -5,6 +5,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use wasm_bindgen::prelude::*;
 
+/// PUI1 geometry is available separately from drawing, including to native
+/// Rust hosts that want to lay out their scene without the C ABI.
+pub use nuo_layout as layout;
+
 #[cfg_attr(feature = "wgpu", path = "portable.rs")]
 #[cfg_attr(all(feature = "gpu", not(feature = "wgpu")), path = "gpu.rs")]
 #[cfg_attr(not(any(feature = "gpu", feature = "wgpu")), path = "cpu.rs")]

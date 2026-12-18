@@ -46,17 +46,21 @@ export default function Hello() {
 }
 ~~~
 
-在本目录运行 `npm run app -- hello`。已有宿主时不会调用 Zig 或 .NET。可直接打开 `dist/hello/index.html` 和 `dist/hello/windows/NuoHost.exe`。原生程序要保留所在目录内的全部依赖。修改 TSX 后重新执行同一条命令并重开应用。
+在本目录运行 `npm run app -- hello`。已有宿主时不会调用 Rust、Zig 或 .NET。可直接打开 `dist/hello/index.html` 和 `dist/hello/windows/NuoHost.exe`。原生程序要保留所在目录内的全部依赖。修改 TSX 后重新执行同一条命令并重开应用。
 
 `app.json` 和 `assets/` 均可选。清单支持 `id`（与目录名相同）、`title`、`width`、`height`、`minWidth`、`minHeight`、`icon`、`storageKey`、`webStorageKey`。图片路径相对于应用的 `assets/`，例如 `<Image src="mark.png" width={36} height={36} />`。业务包从宿主导入 React、JSX runtime、`@nuo/components` 和 `@nuo/runtime`，无需另装一份 React。只使用两个 JS 引擎都支持的语言能力。应用代码不要调用 DOM、V8 或 Windows 专用 API。
 
 ## 编译
 
-从源码开始，在 Windows x64 上使用 Node 24.9 或更新版本，Zig 0.14.1 和 .NET 10 SDK。首次安装依赖需联网。测试还需要 Edge 和可用的桌面会话。
+从源码开始，在 Windows x64 上使用 Node 24.9 或更新版本，Rust 稳定版（含 wasm32-unknown-unknown 和 x86_64-pc-windows-msvc 目标）、Zig 0.14.1 和 .NET 10 SDK。首次安装依赖需联网。测试还需要 Edge 和可用的桌面会话。
 
 ~~~powershell
 Set-Location E:\work\react\runtime
 npm ci --ignore-scripts
+# 如已配置本地工具链，跳过系统 Rust 的安装步骤
+if (!(Test-Path build/cpui-tools/cargo/bin/rustc.exe)) {
+  rustup target add wasm32-unknown-unknown x86_64-pc-windows-msvc
+}
 # 已安装 Zig 0.14.1 时跳过下一行，可用环境变量 ZIG 指向 zig.exe
 py -3 -m pip install --only-binary=:all: --no-deps --target build/compiler ziglang==0.14.1
 npm run build
@@ -65,11 +69,12 @@ npm run package
 node tests/unified/release.mjs
 ~~~
 
-如需指定 .NET 10 SDK，设置 `NATIVEUI_DOTNET` 为 `dotnet.exe` 的完整路径。没有可用 SDK 时，[构建器](./packages/platform-windows/build.mjs)会使用临时缓存的便携版并检查下载摘要。无需替换全局 SDK。非 Windows 机器可单独构建 Web，需可用的 Zig 和 Node。
+如需指定 .NET 10 SDK，设置 `NATIVEUI_DOTNET` 为 `dotnet.exe` 的完整路径。没有可用 SDK 时，[构建器](./packages/platform-windows/build.mjs)会使用临时缓存的便携版并检查下载摘要。无需替换全局 SDK。非 Windows 机器可单独构建 Web，需可用的 Rust、Zig 和 Node。
 
 | 命令 | 用途 |
 | --- | --- |
 | `npm run build:hosts` | 只准备通用宿主与两种内核产物 |
+| `npm run test:layout` | 在 Windows 下比较 [nuo-layout](./nuo-renderer/layout/README.md) 与迁移前 C++ 的 Wasm 和 DLL 输出 |
 | `npm run build` | 重新编译框架并扫描所有含 `App.tsx` 的应用 |
 | `npm run build:web -- pomodoro` | 仅输出计时器 Web 版本 |
 | `npm run build:windows -- whiteboard` | 仅输出白板 Windows 版本 |
@@ -97,10 +102,10 @@ node tests/unified/release.mjs
 
 - `Window` 是唯一根，默认按列排列并拉伸子元素的横向自动尺寸。`Row`、`Column` 和 `Stack` 分别横排、纵排和叠放。`absolute` 元素的 `left/top` 相对父外框。
 - `padding` 接受单值、上下/左右二元组、上右下左四元组。`flex` 分配主轴剩余空间。若要多个元素严格等分，先把主轴宽或高设为零再用相同的 `flex`。`align`、`justify` 支持居中及末端对齐，另有交叉轴 `stretch` 和主轴 `space-between`。
-- `Text`、`Button`、`TextInput`、`Image` 是叶子节点。普通文字沿用单行测量。为 Text 指定 `wrap`、`lineHeight`、`maxLines`、`overflow`、两端对齐或显式换行即可使用原版 Pretext JS。仅在需要旧断行规则时传入 `textEngine="ptx1"`。示例见[排版指南](../docs/text-layout.md)。颜色写 `#RRGGBB` 或 `#RRGGBBAA`。
+- `Text`、`Button`、`TextInput`、`TextArea`、`Image` 是叶子节点。普通文字沿用单行测量。为 Text 指定 `wrap`、`lineHeight`、`maxLines`、`overflow`、两端对齐或显式换行即可使用原版 Pretext JS。仅在需要旧断行规则时传入 `textEngine="ptx1"`。示例见[排版指南](../docs/text-layout.md)。颜色写 `#RRGGBB` 或 `#RRGGBBAA`。
 - `SceneView` 的图元用 `Rect` 声明，ID 在视图中唯一，交互节点同时提供 `label` 和 `onPress`。命中、版本及撤销规则见 [RSC2](../docs/scene-protocol.md)。`useViewport()` 提供视口，`useServices()` 提供本地存储、时钟、声音和唤醒事件。
 - `DragArea` 默认以同一个 token 发出按下、移动、抬起或取消事件，坐标相对视口内容原点。`Path` 的路径相对自身左上角，用于连接线和图标，不拦截指针。
 - 要让 Core 处理移动预览，在绝对定位的 `Stack` 上设置唯一的 `dragLayer`，在其内部的 `DragArea.preview` 指定相同的 `layer` 和父容器内的移动范围。带连线的图还需要 `preview.routing` 和层外的 `Path.connection`。预览生效时不会派发业务层 move，必须用 up 的坐标结算，保留 move 处理以支持降级。[完整示例](./apps/flowboard/App.tsx) · [实现与实测](../TECH.md#卡片移动为什么可以跳过-react-和布局)
 - Web 启动时加载 `scene.wasm`。首个 `SceneView` 才请求 CanvasKit 脚本与 Wasm，并发视图共享一次加载。静态部署仍须保留这两个文件。离线单文件版仍内嵌资源以支持后续挂载。只改 Web 时，可用 `powershell.exe -NoProfile -File scripts/package.ps1 -WebOnly` 更新 Web ZIP、应用包和摘要，保留已有 Windows ZIP。
-- 当前 Windows 与 Web 使用同一份页面和业务脚本。两个宿主仍需分别构建。布局器是专用的 C++ 子集，尚不提供完整浏览器排版。
+- 当前 Windows 与 Web 使用同一份页面和业务脚本。两个宿主仍需分别构建。布局器使用 Rust 实现 PUI1 约束规则，尚不提供完整浏览器排版。
 

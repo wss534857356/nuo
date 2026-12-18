@@ -1,0 +1,10 @@
+[package]
+name = "nuo-layout"
+version = "0.1.0"
+edition = "2024"
+description = "Fixed-capacity, allocation-free PUI1 layout for Nuo"
+publish = false
+
+[features]
+# Only for the isolated 16k Flowboard fixture.
+large = []

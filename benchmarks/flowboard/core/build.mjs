@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
+import { rustLayout } from '../../../runtime/packages/core/rust-layout.mjs'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const runtime = resolve('../../../runtime')
 const zig = process.env.ZIG || resolve(runtime, 'build/compiler/ziglang/zig.exe')
@@ -18,10 +19,9 @@ for (const config of playground ? ['extended'] : ['control', 'extended']) {
   const dir = resolve('build', playground?'playground':config)
   mkdirSync(dir,{recursive:true})
   copyFileSync('loop.cpp',resolve(dir,'loop.cpp'))
-  for (const file of ['scene.h','scene.cpp','layout.h','layout.cpp','drag.h','drag.cpp','text.h','text.cpp','layout.ts','codec.ts']) {
+  for (const file of ['scene.h','scene.cpp','layout.h','drag.h','drag.cpp','text.h','text.cpp','layout.ts','codec.ts']) {
     let src = readFileSync(resolve(runtime,'packages',file.endsWith('.ts')?'protocol':'core',file),'utf8')
     if (config==='extended') {
-      if (file==='layout.cpp') src=replace(src,'MaxNodes = 4096','MaxNodes = 16384')
       if (file==='scene.cpp') src=replace(replace(src,'MaxRects = 4096','MaxRects = 16384'),'MaxBytes = 131072','MaxBytes = 524288')
       if (file==='layout.ts') src=replace(src,'nodes.length > 4096','nodes.length > 16384')
       if (file==='codec.ts') src=replace(replace(src,'MAX_RECTS = 4096','MAX_RECTS = 16384'),'MAX_BYTES = 128','MAX_BYTES = 512')
@@ -29,7 +29,8 @@ for (const config of playground ? ['extended'] : ['control', 'extended']) {
     writeFileSync(resolve(dir,file),src)
   }
   const cc = (...args) => execFileSync(zig,['cc','-std=c++17','-O2','-fno-exceptions','-fno-rtti',
-    '-ffp-contract=off','-s','scene.cpp','layout.cpp','drag.cpp','text.cpp','loop.cpp',...args],{cwd:dir,stdio:'inherit'})
+    '-ffp-contract=off','-s','scene.cpp','drag.cpp','text.cpp','loop.cpp',
+    ...rustLayout(dir,{wasm:args.includes('wasm32-freestanding'),large:config==='extended'}),...args],{cwd:dir,stdio:'inherit'})
   cc('-target','wasm32-freestanding','-ffreestanding','-nostdlib','-mbulk-memory','-Wl,--no-entry',
     '-Wl,--export-memory',...api.map(fn=>'-Wl,--export='+fn),'-o','scene.wasm')
   if(!playground) cc('-target','x86_64-windows-gnu','-shared','-o','scene.dll')

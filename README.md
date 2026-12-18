@@ -1,6 +1,6 @@
 # Nuo · 面向 Web 和 Windows 的 React 跨端框架
 
-**用一份 React 组件树写界面，在浏览器和 Windows x64 上运行同一个业务包。** Nuo 保留 JSX 和 Hooks，使用共享的 C++ 内核计算布局和场景交互。Web 把内核编译成 Wasm，Windows 使用原生 DLL 和 WPF 控件。
+**用一份 React 组件树写界面，在浏览器和 Windows x64 上运行同一个业务包。** Nuo 保留 JSX 和 Hooks，由 Rust 计算 PUI1 布局，C++ 处理场景、拖动和可选的 PTX1 断行。Web 把内核编译成 Wasm，Windows 使用原生 DLL 和 WPF 控件。
 
 [创建应用](./runtime/README.md) · [运行时架构](./TECH.md) · [组件 API](./runtime/packages/components/index.tsx) · [场景协议](./docs/scene-protocol.md) · [文字排版](./docs/text-layout.md)
 
@@ -12,7 +12,7 @@
 
 下载或克隆仓库后，用浏览器打开 [try.html](./try.html)。拖动「产品方案」，观察连线如何跟随。切换局部更新与原版，再比较挂载全部卡片和仅挂载可见卡片的效果。这个离线对照页包含实验时的两套实现。
 
-要运行当前源码，请按[构建指南](./runtime/README.md#编译)准备 Node.js 和 Zig，进入 `runtime/` 目录后执行以下命令。
+要运行当前源码，请按[构建指南](./runtime/README.md#编译)准备 Node.js、Rust 和 Zig，进入 `runtime/` 目录后执行以下命令。
 
 ~~~sh
 npm ci --ignore-scripts

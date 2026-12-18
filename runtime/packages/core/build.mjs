@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { rustLayout } from './rust-layout.mjs'
 
 const core = fileURLToPath(new URL('.', import.meta.url))
 const build = fileURLToPath(new URL('../../build/', import.meta.url))
@@ -32,9 +33,10 @@ function findZig() {
 const zig = findZig()
 function compile(name, ...options) {
   const path = join(out, name)
+  const layout = rustLayout(out,{wasm:name.endsWith('.wasm')})
   execFileSync(zig, [
     'cc', '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-fno-exceptions',
-    '-fno-rtti', '-ffp-contract=off', '-s', 'scene.cpp', 'layout.cpp', 'drag.cpp', 'text.cpp',
+    '-fno-rtti', '-ffp-contract=off', '-s', 'scene.cpp', 'drag.cpp', 'text.cpp', ...layout,
     ...options, '-o', path,
   ], { cwd: core, stdio: 'inherit' })
   console.log('Built', path)

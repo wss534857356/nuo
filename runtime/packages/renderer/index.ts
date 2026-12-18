@@ -132,7 +132,7 @@ export function mountRenderer(host: Host) {
       const previous=active
       root.event(notify)
       // A memoized component without a viewport subscription may skip React
-      // entirely. Its retained tree still needs a new C++ layout pass.
+      // entirely. Its retained tree still needs a new PUI1 layout pass.
       if (tree && previous===active) {
         try {publish([tree])} catch(e){report(e)}
       }

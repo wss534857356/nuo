@@ -4,6 +4,8 @@
 
 ## 构建和验证
 
+PUI1 由 [nuo-layout](../../nuo-renderer/layout/README.md) 实现。需要 Rust stable 和 `wasm32-unknown-unknown` 目标，Windows 还需要 `x86_64-pc-windows-msvc`。可用 `RUSTC` 指定编译器，也可以复用 `runtime/build/cpui-tools` 中的局部工具链。Zig 继续编译其他三个接口并完成最终链接。Windows 下运行 `npm run test:layout` 可对照迁移前后的输出。
+
 在 `runtime/` 目录执行以下命令。默认读取 `build/compiler/ziglang/zig.exe` 或 PATH 中的 Zig，可通过环境变量 `ZIG` 指定可执行文件。已验证 Zig 0.14.1、Node.js 24 和 Windows x64。
 
 ~~~sh
