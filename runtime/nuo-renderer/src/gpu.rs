@@ -109,8 +109,10 @@ pub(super) struct Device {
     gl: Gl,
     program: WebGlProgram,
     buffer: WebGlBuffer,
+    buffer_bytes: u64,
     backing: Target,
     effects: Option<effects::Pass>,
+    showing_effects: bool,
     atlas: WebGlTexture,
     packing: Atlas,
     pending_bytes: usize,
@@ -146,8 +148,10 @@ impl Device {
             gl,
             program,
             buffer,
+            buffer_bytes: 0,
             backing,
             effects: None,
+            showing_effects: false,
             atlas,
             packing: Atlas::default(),
             pending_bytes: 0,
@@ -160,10 +164,28 @@ impl Device {
         self.pending_bytes = 0;
     }
 
-    pub(super) fn begin_batch(&mut self, _partial: bool) -> Result<&mut Vec<Instance>, String> {
+    fn check(&self) -> Result<(), String> {
         if self.gl.is_context_lost() {
             return Err("WebGL2 context lost".into());
         }
+        Ok(())
+    }
+
+    pub(super) fn storage(&self) -> Result<(u64, bool), String> {
+        self.check()?;
+        // The GL programs use ordinary uniforms, not uniform buffers.
+        Ok((self.buffer_bytes, self.effects.is_some()))
+    }
+
+    pub(super) fn release_material_cache(&mut self, count: usize) -> Result<(), String> {
+        self.check()?;
+        // The completed blit unbound both framebuffers, and compose restored
+        // the scene program and atlas. Dropping the pass requires no bindings.
+        material::release(&mut self.effects, count, self.showing_effects)
+    }
+
+    pub(super) fn begin_batch(&mut self, _partial: bool) -> Result<&mut Vec<Instance>, String> {
+        self.check()?;
         self.batch.clear();
         Ok(&mut self.batch)
     }
@@ -202,21 +224,20 @@ impl Drop for Device {
 
 impl Raster {
     // The caller has already bound the source to READ_FRAMEBUFFER.
-    fn blit_to_screen(&self) {
+    fn blit_to_screen(&mut self) {
         let g = &self.device.gl;
         let (w, h) = (self.width as i32, self.height as i32);
         g.bind_framebuffer(Gl::DRAW_FRAMEBUFFER, None);
         g.blit_framebuffer(0, 0, w, h, 0, 0, w, h, Gl::COLOR_BUFFER_BIT, Gl::NEAREST);
         g.bind_framebuffer(Gl::READ_FRAMEBUFFER, None);
         g.flush();
+        self.device.showing_effects = !self.materials.is_empty();
     }
 
     pub(super) fn present_layers(&mut self) -> Result<(), String> {
         let d = &mut self.device;
         let g = &d.gl;
-        if g.is_context_lost() {
-            return Err("WebGL2 context lost".into());
-        }
+        d.check()?;
         if self.materials.is_empty() {
             // On a fresh OffscreenCanvas frame the first operation would be a
             // blit with no preceding draw. Initialize the disposable buffer
@@ -298,6 +319,8 @@ impl Raster {
         let draws = usize::from(instances != 0);
         if draws > 0 {
             g.buffer_data_with_u8_array(Gl::ARRAY_BUFFER, bytes, Gl::STREAM_DRAW);
+            // bufferData replaces the store. Empty submits leave it intact.
+            device.buffer_bytes = bytes.len() as u64;
             g.draw_arrays_instanced(Gl::TRIANGLE_STRIP, 0, 4, instances as i32);
         }
         // Default WebGL buffers are disposable. Keep the authoritative pixels

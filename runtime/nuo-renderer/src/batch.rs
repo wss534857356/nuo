@@ -9,6 +9,45 @@ pub(super) const ATLAS_H: u32 = 1024;
 pub(super) type Instance = [f32; 16];
 pub(super) const STRIDE: usize = size_of::<Instance>();
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ResourceStats {
+    width: usize,
+    height: usize,
+    atlas_bytes: u64,
+    backing_bytes: u64,
+    material_bytes: u64,
+    buffer_bytes: u64,
+    material_count: usize,
+    atlas_entries: usize,
+}
+
+fn resources(
+    width: usize,
+    height: usize,
+    (buffer_bytes, material_targets): (u64, bool),
+    material_count: usize,
+    atlas_entries: usize,
+) -> ResourceStats {
+    // Both devices use single-level RGBA8 textures. All layers share the
+    // same scratch and output textures, retained after clearing the layers.
+    let backing_bytes = width as u64 * height as u64 * 4;
+    ResourceStats {
+        width,
+        height,
+        atlas_bytes: u64::from(ATLAS_W) * u64::from(ATLAS_H) * 4,
+        backing_bytes,
+        material_bytes: if material_targets {
+            2 * backing_bytes
+        } else {
+            0
+        },
+        buffer_bytes,
+        material_count,
+        atlas_entries,
+    }
+}
+
 pub(super) struct Vector {
     segments: Vec<[f32; 4]>,
     stroke: Color,
@@ -218,6 +257,20 @@ fn append_sprites(
 
 #[wasm_bindgen]
 impl Raster {
+    /// Logical storage retained by this raster, excluding the swapchain,
+    /// transient uploads/readbacks and driver overhead. No GPU readback.
+    #[wasm_bindgen(js_name = resourceStats)]
+    pub fn resource_stats(&self) -> Result<String, String> {
+        let stats = resources(
+            self.width,
+            self.height,
+            self.device.storage()?,
+            self.materials.len(),
+            self.assets.len(),
+        );
+        serde_json::to_string(&stats).map_err(|e| e.to_string())
+    }
+
     /// Ordered rows [asset, x, y, width, height, opacity] in physical pixels.
     /// -1 draws a solid rectangle and 0 uses the last two dimensions as the
     /// line endpoint. Four zeros repaint the whole surface. A nonempty
@@ -282,6 +335,27 @@ impl Atlas {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resource_stats_distinguish_allocations_from_configured_layers() {
+        // Layers may be set before the first presentation and cleared later.
+        let pending = resources(800, 600, (65552, false), 3, 7);
+        assert_eq!(
+            serde_json::to_value(pending).unwrap(),
+            serde_json::json!({
+                "width":800, "height":600, "atlasBytes":8_388_608,
+                "backingBytes":1_920_000, "materialBytes":0,
+                "bufferBytes":65552, "materialCount":3, "atlasEntries":7
+            })
+        );
+        let active = resources(800, 600, (67088, true), 3, 7);
+        let cleared = resources(800, 600, (67088, true), 0, 0);
+        assert_eq!(active.material_bytes, 3_840_000);
+        assert_eq!(cleared.material_bytes, active.material_bytes);
+        assert_eq!(cleared.buffer_bytes, active.buffer_bytes);
+        assert_eq!(cleared.atlas_bytes, active.atlas_bytes);
+        assert_eq!((cleared.material_count, cleared.atlas_entries), (0, 0));
+    }
 
     #[test]
     fn sprite_scissor_is_physical_and_never_wraps_invalid_coordinates() {

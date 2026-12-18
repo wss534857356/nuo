@@ -26,6 +26,7 @@ pub(super) struct Device {
     screen_bindings: wgpu::BindGroup,
     effects: Option<effects::Passes>,
     showing_effects: bool,
+    resolution: wgpu::Buffer,
     vertices: wgpu::Buffer,
     packing: Atlas,
     batch: Vec<Instance>,
@@ -268,6 +269,7 @@ impl Device {
             screen_bindings,
             effects: None,
             showing_effects: false,
+            resolution,
             vertices,
             packing: Atlas::default(),
             batch: Vec::new(),
@@ -279,6 +281,20 @@ impl Device {
     pub(super) fn clear_assets(&mut self) {
         self.packing = Atlas::default();
         self.pending_bytes = 0;
+    }
+
+    pub(super) fn storage(&self) -> Result<(u64, bool), String> {
+        self.check()?;
+        let mut bytes = self.resolution.size() + self.vertices.size();
+        if let Some(effects) = &self.effects {
+            bytes += effects.instances.size();
+        }
+        Ok((bytes, self.effects.is_some()))
+    }
+
+    pub(super) fn release_material_cache(&mut self, count: usize) -> Result<(), String> {
+        self.check()?;
+        material::release(&mut self.effects, count, self.showing_effects)
     }
 
     pub(super) fn begin_batch(&mut self, partial: bool) -> Result<&mut Vec<Instance>, String> {

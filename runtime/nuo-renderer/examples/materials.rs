@@ -1,15 +1,17 @@
 //! Drag either lens. Keys 1, 2, 3 select filter, frosted and liquid respectively.
 //! In liquid mode the cursor steers the light and M toggles the second lens.
 //! `materials --check [directory]` exercises the same DX12 surface without showing it.
+//! `materials --memory` presents one stdin command at a time, without GPU readback.
 use nuo_renderer::Raster;
 use serde_json::{Value, json};
+use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::{env, fs};
+use std::{env, fs, thread};
 use winit::application::ApplicationHandler;
 use winit::dpi::PhysicalSize;
 use winit::event::{ElementState, MouseButton, WindowEvent};
-use winit::event_loop::{ActiveEventLoop, EventLoop};
+use winit::event_loop::{ActiveEventLoop, EventLoop, EventLoopProxy};
 use winit::keyboard::{Key, NamedKey};
 use winit::window::{Window, WindowButtons, WindowId};
 
@@ -266,6 +268,53 @@ fn check(view: &mut Raster, dir: &Path) -> Result<()> {
     Ok(())
 }
 
+type Command = io::Result<String>;
+
+enum Mode {
+    Interactive,
+    Check(PathBuf),
+    Memory(EventLoopProxy<Command>),
+}
+
+fn read_commands(proxy: EventLoopProxy<Command>) {
+    for line in io::stdin().lock().lines() {
+        let stop = match &line {
+            Ok(s) => s.trim() == "quit",
+            Err(_) => true,
+        };
+        if proxy.send_event(line).is_err() || stop {
+            return;
+        }
+    }
+    let _ = proxy.send_event(Ok("quit".into()));
+}
+
+fn reply(message: Value) -> Result<()> {
+    let mut out = io::stdout().lock();
+    writeln!(out, "{message}")?;
+    out.flush()?;
+    Ok(())
+}
+
+fn measure(view: &mut Raster, phase: &str) -> Result<()> {
+    match phase {
+        "plain" | "bypass" | "release" => view.set_materials("[]")?,
+        "filter" | "frosted" | "liquid" => {
+            view.set_materials(&lens(phase, HOME, false, LIGHT, None))?;
+        }
+        "merged" => {
+            view.set_materials(&lens("liquid", HOME, false, LIGHT, Some((SECOND, MERGE))))?;
+        }
+        _ => return Err(format!("Unknown memory command: {phase}").into()),
+    }
+    view.present_materials()?;
+    if phase == "release" {
+        view.release_material_cache()?;
+    }
+    let resources: Value = serde_json::from_str(&view.resource_stats()?)?;
+    reply(json!({"phase":phase, "resources":resources}))
+}
+
 struct Demo {
     view: Raster,
     window: Arc<Window>,
@@ -277,13 +326,13 @@ struct Demo {
 }
 
 impl Demo {
-    fn open(el: &ActiveEventLoop, output: Option<&Path>) -> Result<Self> {
+    fn open(el: &ActiveEventLoop, mode: &Mode) -> Result<Self> {
         let size = PhysicalSize::new(W, H);
         let attrs = Window::default_attributes()
             .with_inner_size(size)
             .with_resizable(false)
             .with_visible(false)
-            .with_active(output.is_none())
+            .with_active(matches!(mode, Mode::Interactive))
             .with_enabled_buttons(WindowButtons::CLOSE | WindowButtons::MINIMIZE);
         let window = Arc::new(el.create_window(attrs)?);
         let mut view = pollster::block_on(Raster::for_window(
@@ -304,14 +353,27 @@ impl Demo {
             cursor: (216, 66),
             grab: None,
         };
-        if let Some(dir) = output {
-            check(&mut demo.view, dir)?;
-            el.exit();
-        } else {
-            demo.title();
-            demo.draw()?;
-            demo.window.set_visible(true);
-            demo.window.request_redraw();
+        match mode {
+            Mode::Check(dir) => {
+                check(&mut demo.view, dir)?;
+                el.exit();
+            }
+            Mode::Memory(proxy) => {
+                let proxy = proxy.clone();
+                thread::Builder::new()
+                    .name("materials-input".into())
+                    .spawn(move || read_commands(proxy))?;
+                reply(json!({
+                    "phase":"ready", "pid":std::process::id(),
+                    "backend":demo.view.backend(), "adapter":demo.view.adapter()
+                }))?;
+            }
+            Mode::Interactive => {
+                demo.title();
+                demo.draw()?;
+                demo.window.set_visible(true);
+                demo.window.request_redraw();
+            }
         }
         Ok(demo)
     }
@@ -407,14 +469,14 @@ impl Demo {
 
 struct App {
     demo: Option<Demo>,
-    output: Option<PathBuf>,
+    mode: Mode,
     status: Result<()>,
 }
 
-impl ApplicationHandler for App {
+impl ApplicationHandler<Command> for App {
     fn resumed(&mut self, el: &ActiveEventLoop) {
         if self.demo.is_none() {
-            match Demo::open(el, self.output.as_deref()) {
+            match Demo::open(el, &self.mode) {
                 Ok(demo) => self.demo = Some(demo),
                 Err(e) => {
                     self.status = Err(e);
@@ -423,7 +485,30 @@ impl ApplicationHandler for App {
             }
         }
     }
+    fn user_event(&mut self, el: &ActiveEventLoop, command: Command) {
+        if el.exiting() {
+            return;
+        }
+        let result = match (command, &mut self.demo) {
+            (Ok(line), _) if line.trim() == "quit" => return el.exit(),
+            (Ok(line), Some(demo)) => measure(&mut demo.view, line.trim()),
+            (Err(e), _) => Err(e.into()),
+            _ => Err("Memory command before initialization".into()),
+        };
+        if let Err(e) = result {
+            self.status = Err(e);
+            el.exit();
+        }
+    }
     fn window_event(&mut self, el: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+        // Winit may request a redraw even for a hidden window. The normal
+        // redraw path would allocate liquid effects before the plain sample.
+        if matches!(self.mode, Mode::Memory(_)) {
+            if matches!(event, WindowEvent::CloseRequested | WindowEvent::Destroyed) {
+                el.exit();
+            }
+            return;
+        }
         if !el.exiting()
             && let Some(demo) = &mut self.demo
             && demo.window.id() == id
@@ -436,24 +521,27 @@ impl ApplicationHandler for App {
 }
 
 fn main() -> Result<()> {
+    const USAGE: &str = "Usage: materials [--check [directory] | --memory]";
     let mut args = env::args_os().skip(1);
-    let output = match args.next() {
-        None => None,
-        Some(arg) if arg == "--check" => Some(
+    let event_loop = EventLoop::<Command>::with_user_event().build()?;
+    let mode = match args.next() {
+        None => Mode::Interactive,
+        Some(arg) if arg == "--memory" => Mode::Memory(event_loop.create_proxy()),
+        Some(arg) if arg == "--check" => Mode::Check(
             args.next()
                 .map(PathBuf::from)
                 .unwrap_or_else(|| PathBuf::from("build/materials-windows")),
         ),
-        _ => return Err("Usage: materials [--check [directory]]".into()),
+        _ => return Err(USAGE.into()),
     };
     if args.next().is_some() {
-        return Err("Usage: materials [--check [directory]]".into());
+        return Err(USAGE.into());
     }
     let mut app = App {
         demo: None,
-        output,
+        mode,
         status: Ok(()),
     };
-    EventLoop::new()?.run_app(&mut app)?;
+    event_loop.run_app(&mut app)?;
     app.status
 }

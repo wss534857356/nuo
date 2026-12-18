@@ -8,7 +8,7 @@ pub(super) struct Passes {
     from_both: wgpu::BindGroup,
     scratch: wgpu::TextureView,
     target: wgpu::TextureView,
-    instances: wgpu::Buffer,
+    pub(super) instances: wgpu::Buffer,
     pub(super) output: wgpu::Texture,
     pub(super) screen: wgpu::BindGroup,
 }

@@ -190,6 +190,21 @@ fn parse(json: &str) -> Result<Vec<Layer>, String> {
     specs.into_iter().map(Layer::try_from).collect()
 }
 
+// A pending configuration and the last presented image are independent.
+// In particular, redraw and capture can still need the previous composition
+// after set_materials("[]") but before presenting the unfiltered scene.
+pub(super) fn release<T>(
+    cache: &mut Option<T>,
+    configured: usize,
+    showing: bool,
+) -> Result<(), String> {
+    if configured != 0 || showing {
+        return Err("Clear materials and present the unfiltered scene before releasing".into());
+    }
+    *cache = None;
+    Ok(())
+}
+
 #[wasm_bindgen]
 impl Raster {
     /// Replace all overlays atomically. The next scene submit or explicit
@@ -205,11 +220,31 @@ impl Raster {
     pub fn present_materials(&mut self) -> Result<(), String> {
         self.present_layers()
     }
+
+    /// Drop the optional composition resources after clearing and presenting.
+    /// The next filtered presentation allocates them again on demand.
+    #[wasm_bindgen(js_name=releaseMaterialCache)]
+    pub fn release_material_cache(&mut self) -> Result<(), String> {
+        self.device.release_material_cache(self.materials.len())
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn release_keeps_configured_or_presented_materials_alive() {
+        let mut cache = Some(42);
+        for (count, showing) in [(1, false), (1, true), (0, true)] {
+            assert!(release(&mut cache, count, showing).is_err());
+            assert_eq!(cache, Some(42));
+        }
+        release(&mut cache, 0, false).unwrap();
+        assert!(cache.is_none());
+        release(&mut cache, 0, false).unwrap();
+    }
+
     #[test]
     fn defaults_and_validation() {
         let base = r#"{"kind":"frosted","x":20,"y":5,"width":88,"height":24}"#;
