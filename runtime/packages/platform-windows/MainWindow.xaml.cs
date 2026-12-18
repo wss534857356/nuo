@@ -356,7 +356,7 @@ public partial class MainWindow : Window
         string? key=e.Key switch {
             Key.Escape=>"Escape",
             Key.Space when current is not (Button or TextBox)=>"Space",
-            Key.Enter when current is not Button=>"Enter",
+            Key.Enter when current is not (Button or TextBox { AcceptsReturn:true })=>"Enter",
             _=>null
         };
         if (key==null) return;

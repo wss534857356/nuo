@@ -124,7 +124,8 @@ function vector(w: Widget, button: boolean) {
   return svg
 }
 
-function bindInput(el: HTMLInputElement, entry: Entry, send: Send) {
+type Field = HTMLInputElement | HTMLTextAreaElement
+function bindInput(el: Field, entry: Entry, send: Send) {
   function publish() {
     if (entry.composing || !el.isConnected || el.value === entry.published) return
     entry.published = el.value
@@ -136,19 +137,22 @@ function bindInput(el: HTMLInputElement, entry: Entry, send: Send) {
   el.oninput = publish
 }
 
-function updateInput(el: HTMLInputElement, entry: Entry, w: Widget) {
-  const type = w.numeric ? 'number' : 'text'
-  if (el.type !== type) el.type = type
+function updateInput(el: Field, entry: Entry, w: Widget) {
+  if (el instanceof HTMLInputElement) {
+    const type = w.numeric ? 'number' : 'text'
+    if (el.type !== type) el.type = type
+    el.inputMode = w.numeric ? 'numeric' : 'text'
+  }
   el.disabled = !!w.disabled
   el.placeholder = w.placeholder ?? ''
-  el.inputMode = w.numeric ? 'numeric' : 'text'
   attr(el, 'maxlength', w.maxLength == null ? undefined : String(w.maxLength))
   if (entry.composing) return
   const value = w.text ?? ''
   if (el.value !== value) {
-    const start = el.selectionStart, end = el.selectionEnd
+    const start = el.selectionStart, end = el.selectionEnd, direction = el.selectionDirection
     el.value = value
-    if (start !== null && end !== null && document.activeElement === el) el.setSelectionRange(start, end)
+    if (start !== null && end !== null && document.activeElement === el)
+      el.setSelectionRange(start, end, direction ?? undefined)
   }
   entry.published = el.value
 }
@@ -163,12 +167,12 @@ export function createWidgets(root: HTMLElement, drawing: Drawing, send: Send,
   modal.className = 'ui-modal'
   modal.oncancel = e => { e.preventDefault(); send({ kind: 'key', key: 'Escape' }) }
   function create(w: Widget): Entry {
-    const el = document.createElement(tags[w.kind])
+    const el = document.createElement(w.kind === 'input' && w.multiline ? 'textarea' : tags[w.kind])
     el.className = 'ui-node'
     el.dataset.kind = w.kind
     el.dataset.token = String(w.token)
     const entry: Entry = { node: w, element: el }
-    if (el instanceof HTMLInputElement) bindInput(el, entry, send)
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) bindInput(el, entry, send)
     else if (el instanceof HTMLButtonElement) {
       el.type = 'button'
       el.onclick = () => { if (el.isConnected) send({ kind: 'button', token: w.token }) }
@@ -190,7 +194,7 @@ export function createWidgets(root: HTMLElement, drawing: Drawing, send: Send,
     const { element: el, node: old } = entry
     entry.node = w
     style(el, w)
-    if (el instanceof HTMLInputElement) updateInput(el, entry, w)
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) updateInput(el, entry, w)
     else if (el instanceof HTMLImageElement) {
       el.alt = w.label ?? ''
       if (w.src && (fresh || old.src !== w.src)) loadImage(el, w.src)
@@ -268,9 +272,13 @@ export function createWidgets(root: HTMLElement, drawing: Drawing, send: Send,
       root.style.overflowY=frame.scrollable ? 'auto' : ''
       root.style.background=frame.scrollable ? frame.nodes[0]?.background ?? '' : ''
     }
-    const next = new Map(frame.nodes.map(n => [n.token, n.kind]))
+    const next = new Map(frame.nodes.map(n => [n.token, n]))
     if (modal.open && !frame.modal) { modal.close(); modal.remove() }
-    for (const [key, entry] of entries) if (next.get(key) !== entry.node.kind) remove(key, entry)
+    for (const [key, entry] of entries) {
+      const w = next.get(key)
+      if (w?.kind !== entry.node.kind || (w.kind === 'input' && !!w.multiline !== !!entry.node.multiline))
+        remove(key, entry)
+    }
     let baseIndex = 0, modalIndex = 0
     for (const w of frame.nodes) {
       const existing = entries.get(w.token)
@@ -289,7 +297,7 @@ export function createWidgets(root: HTMLElement, drawing: Drawing, send: Send,
       if (!modal.open) {
         document.body.append(modal)
         modal.showModal()
-        modal.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus()
+        modal.querySelector<Field>('input:not(:disabled), textarea:not(:disabled)')?.focus()
       }
     }
   }

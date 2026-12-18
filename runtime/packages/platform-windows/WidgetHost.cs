@@ -84,7 +84,7 @@ internal sealed class WidgetHost : Grid, IDisposable
                 Children.Add(placeholder);
                 Input.TextChanged += (_,_) => Publish();
                 Input.PreviewTextInput += (_,e) => {
-                    if (Node.Numeric && e.Text.Any(c => !char.IsAsciiDigit(c))) e.Handled=true;
+                    if (!Node.Multiline && Node.Numeric && e.Text.Any(c => !char.IsAsciiDigit(c))) e.Handled=true;
                     EndComposition();
                 };
                 TextCompositionManager.AddPreviewTextInputStartHandler(Input,(_,_) => composing=true);
@@ -184,19 +184,30 @@ internal sealed class WidgetHost : Grid, IDisposable
             Input.MaxLength=Math.Max(0,n.MaxLength);
             Input.TextAlignment=align;
             placeholder!.Text=n.Placeholder??"";
+            if (Input.AcceptsReturn!=n.Multiline)
+            {
+                Input.AcceptsReturn=n.Multiline;
+                Input.TextWrapping=n.Multiline?TextWrapping.Wrap:TextWrapping.NoWrap;
+                Input.VerticalContentAlignment=n.Multiline?VerticalAlignment.Top:VerticalAlignment.Center;
+                Input.VerticalScrollBarVisibility=n.Multiline?ScrollBarVisibility.Auto:ScrollBarVisibility.Hidden;
+                Input.Padding=n.Multiline?new Thickness(8):default;
+                placeholder.TextWrapping=Input.TextWrapping;
+                placeholder.VerticalAlignment=Input.VerticalContentAlignment;
+                placeholder.Margin=n.Multiline?new Thickness(10,8,10,8):new Thickness(2,0,2,0);
+            }
             placeholder.TextAlignment=align;
             placeholder.FontSize=fontSize;
             placeholder.FontWeight=weight;
             placeholder.Foreground=color;
             // Never clobber a text composition or reset an unchanged selection.
-            if (!composing && (initial || n.Text!=old.Text))
+            if (!composing && (initial || n.Text!=old.Text || n.Multiline!=old.Multiline))
             {
                 lastText=n.Text??"";
-                if (Input.Text!=lastText)
+                if (EditorText(Input)!=lastText)
                 {
                     int start=Input.SelectionStart, length=Input.SelectionLength;
-                    Input.Text=lastText;
-                    Input.Select(Math.Min(start,lastText.Length),length);
+                    Input.Text=n.Multiline?lastText.Replace("\n","\r\n"):lastText;
+                    Input.Select(Math.Min(start,Input.Text.Length),length);
                 }
             }
             Placeholder();
@@ -369,11 +380,18 @@ internal sealed class WidgetHost : Grid, IDisposable
         composing=false;
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input,Publish);
     }
+    // Keep WPF's native CRLF and selection offsets in the control. A React
+    // echo of the same LF value must not replace text or clear undo history.
+    private string EditorText(TextBox input) =>
+        Node.Multiline?input.Text.Replace("\r\n","\n").Replace('\r','\n'):input.Text;
+
     private void Publish()
     {
         Placeholder();
-        if (dead || composing || Input==null || lastText==Input.Text) return;
-        lastText=Input.Text;
+        if (dead || composing || Input==null) return;
+        var value=EditorText(Input);
+        if (lastText==value) return;
+        lastText=value;
         host.Runtime?.Send(new {kind="input",token=Node.Token,value=lastText});
     }
 

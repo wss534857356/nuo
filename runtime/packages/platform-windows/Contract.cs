@@ -57,6 +57,7 @@ internal sealed record Widget
     public int MaxLength { get; init; }
     public bool IconFill { get; init; }
     public bool Numeric { get; init; }
+    public bool Multiline { get; init; }
     public bool Disabled { get; init; }
     public bool Selected { get; init; }
     public bool Pixelated { get; init; }

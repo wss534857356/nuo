@@ -70,6 +70,7 @@ export type Widget = Paint & {
   placeholder?: string
   maxLength?: number
   numeric?: boolean
+  multiline?: boolean // Native editing, soft wrapping, LF in controlled values.
   disabled?: boolean
   selected?: boolean
   icon?: string // geometry path in 24x24, stroke with rounded caps

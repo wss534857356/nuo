@@ -63,7 +63,7 @@ function expand(p:Layout['padding']=0) {
 const published = [
   'background','endColor','color','borderColor','borderWidth','radius','opacity',
   'fontSize','weight','textAlign','shadow','shadowY','testId','label','text',
-  'placeholder','maxLength','numeric','disabled','selected','icon','iconSize',
+  'placeholder','maxLength','numeric','multiline','disabled','selected','icon','iconSize',
   'iconFill','src','pixelated','showIds','grid','live','d','strokeWidth','fill','cursor'
 ]
 export function compute(host:Host, root:TreeNode, width:number, height:number): Result {
@@ -183,6 +183,9 @@ export function compute(host:Host, root:TreeNode, width:number, height:number): 
 function measure(host:Host, w:Widget, p:Layout) {
   if (p.width!==undefined && p.height!==undefined || w.kind==='box' || w.kind==='scene' || w.kind==='image')
     return {width:0,height:0}
+  // Text wrapping and scrolling stay local to the native editor. Typing into
+  // an arbitrarily long document never requires measuring it for layout.
+  if (w.kind==='input' && w.multiline) return {width:240,height:104}
   const fontSize=w.fontSize??16
   const size=host.measure({text:w.text||w.placeholder||'',weight:w.weight??400,fontSize})
   const icon=w.icon||w.src ? (w.iconSize??20) : 0

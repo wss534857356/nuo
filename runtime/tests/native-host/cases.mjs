@@ -54,6 +54,8 @@ export const cases={
       shot('first'),click('width1'),state('narrow'),click('align2'),shot('justify'),
       click('trim'),shot('ellipsis'),click('trim'),click('sample1'),state('punctuation'),
       click('sample2'),shot('emoji'),input('edit','一起写 Nuo 2026 👩‍💻'),state('edited'),
+        input('edit','第一段\r\n\r\n第二段'),shot('multiline'),
+        op('compose','edit',{value:'输入法确认'}),state('composed'),
       click('reset'),resize(406,883),shot('compact')
     ],
     verify(s,e) {
@@ -78,6 +80,9 @@ export const cases={
       assert.match(s.ellipsis.nodes.passage.visibleLines[1].text,/…$/)
       assert.ok(s.emoji.nodes.passage.visibleLines.some(l=>l.text.includes('👨‍👩‍👧‍👦')))
       assert.equal(s.edited.nodes.passage.text,'一起写 Nuo 2026 👩‍💻')
+        assert.equal(s.multiline.nodes.edit.textValue.replaceAll('\r\n','\n'),'第一段\n\n第二段')
+        assert.deepEqual(s.multiline.nodes.passage.visibleLines.map(l=>l.text),['第一段','','第二段'])
+        assert.equal(s.composed.nodes.passage.text,'输入法确认')
       assert.ok(s.compact.width<s.first.width)
     }
   },

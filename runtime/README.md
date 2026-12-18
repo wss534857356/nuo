@@ -1,5 +1,7 @@
 # Nuo 0.2 开发指南
 
+**Rust 布局与多行输入**　[布局实现与验证](./nuo-renderer/layout/README.md) · [输入控件和编辑器设计](../docs/text-input.md) · [段落排版示例](./dist/typography/index.html)。在「自定义文本」中按 Enter 换行，预览实时更新。
+
 **nuo-renderer**　[独立 Rust crate](./nuo-renderer/README.md) · [WebGPU 白板](../benchmarks/flowboard/cpui/build/index.html) · [Windows DX12 白板](../benchmarks/flowboard/cpui/build/windows.cmd)。两个平台共享场景与 WGSL 着色器，原有应用默认绘制方式保持不变。
 
 **React CPUI**　[37 种组件和接入指南](./packages/react-cpui/README.md) · [离线 WebAssembly](./dist/react-cpui/index.html) · [Windows 原生组件库](./dist/react-cpui/gallery.cmd) · [最小 React 示例](./packages/react-cpui/counter.tsx)。独立构建命令为 `npm run cpui:build`。

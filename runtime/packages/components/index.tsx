@@ -33,7 +33,8 @@ type Caption = string | number | readonly (string|number)[]
 export type ButtonProps = Control & {children?:Caption; onPress():void; selected?:boolean
   icon?:string; iconSize?:number; iconFill?:boolean; src?:string; pixelated?:boolean}
 export type FieldProps = Control & {value:string; onChangeText:(s:string)=>void; placeholder?:string
-  numeric?:boolean; maxLength?:number}
+  numeric?:boolean; maxLength?:number; multiline?:boolean}
+export type TextAreaProps = Omit<FieldProps,'numeric'|'multiline'>
 export interface SceneProps extends Container { viewBox:Box; showIds?:boolean; grid?:boolean; pixelated?:boolean }
 
 const caption = (v: Caption | undefined) => Array.isArray(v) ? v.join('') : String(v ?? '')
@@ -56,8 +57,9 @@ export const Text = ({children,...rest}: TextProps) =>
 export const Button = ({children,...rest}: ButtonProps) =>
   createElement('button', {...styled(rest),text:caption(children)})
 export const TextInput = ({value,...rest}: FieldProps) =>
-  createElement('input', {...styled(rest),text:value})
+  createElement('input', {...styled(rest),text:rest.multiline ? value.replace(/\r\n?/g,'\n') : value})
 export const TextField = TextInput
+export const TextArea = (props: TextAreaProps) => createElement(TextInput,{...props,multiline:true})
 export const Image = (props: Attributes & {src:string; pixelated?:boolean}) => createElement('image',styled(props))
 export const Path = (props: Attributes & {d:string; strokeWidth?:number; fill?:string; connection?:DragConnection}) =>
   createElement('path', styled(props))

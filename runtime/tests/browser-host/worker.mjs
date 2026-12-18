@@ -51,6 +51,14 @@ async function typography({page,id,press,shot}) {
   const input=await controlledInput(page,id('edit'),passage)
   assert.deepEqual(await lines(id('probe')),reference)
   await shot('composition')
+  const editor=id('edit')
+  assert.equal(await editor.evaluate(el=>el.tagName),'TEXTAREA')
+  await editor.press('End')
+  await editor.press('Enter')
+  await page.keyboard.insertText('下一段')
+  await page.waitForFunction(text=>document.querySelector('[data-testid=passage]')?.getAttribute('aria-label')===text,
+    input.committed+'\n下一段')
+  assert.equal(await editor.inputValue(),input.committed+'\n下一段')
   return {engine:'pretext',reference,input}
 }
 

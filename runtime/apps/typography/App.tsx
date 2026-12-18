@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useViewport } from '@nuo/runtime'
-import { Button, Column, Path, Row, Spacer, Stack, Text, TextInput, Window } from '@nuo/components'
+import { Button, Column, Path, Row, Spacer, Stack, Text, TextArea, Window } from '@nuo/components'
 
 const samples=[
   '清晨 06:45，潮水刚退。沿着海边的木栈道往北走，白鹭从礁石背后飞起。远处的灯塔还亮着，地图上把这里标作 North Point。\n\n“再等一会儿。”同行的朋友说。我们收起相机，看第一束光越过海平面。',
@@ -34,7 +34,8 @@ export default function Typography(){
   const column=Math.round(inner*(narrow?.64:1))
   const gap=short?7:compact?12:20
   const font=compact?16:18, leading=compact?25:31
-  const available=compact?height-(short?538:646):height-390
+  const editHeight=short?60:compact?72:104
+  const available=compact?height-(short?538:646)-(editHeight-40):height-390
   const max=trim?2:Math.max(3,Math.min(compact?7:10,Math.floor(available/leading)))
   const reset=()=>{setIndex(0);setCustom('');setNarrow(0);setAlign(0);setTrim(false)}
   const settings=<Column width={compact?total:280} padding={short?10:compact?14:20} gap={short?5:compact?8:13}
@@ -42,8 +43,8 @@ export default function Typography(){
     {!short && <Text {...small}>示例文本</Text>}
     <Choices id="sample" selected={custom?-1:index} names={['随笔','标点','Emoji']}
         onPick={i=>{setIndex(i);setCustom('')}}/>
-    <TextInput height={40} fontSize={14} maxLength={500} padding={[0,9]}
-        testId="edit" label="自定义文本" placeholder="输入自己的文字试试" value={custom} onChangeText={setCustom}
+    <TextArea height={editHeight} fontSize={14} maxLength={500} padding={[8,9]}
+        testId="edit" label="自定义文本" placeholder="写下段落，按 Enter 换行" value={custom} onChangeText={setCustom}
         radius={8} background={white} borderColor={line} borderWidth={1} color={ink}/>
     {!short && <Text {...small}>栏宽</Text>}
     <Choices id="width" selected={narrow} names={['宽栏','窄栏']} onPick={setNarrow}/>

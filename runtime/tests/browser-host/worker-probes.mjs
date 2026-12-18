@@ -163,7 +163,7 @@ export async function controlledInput(page,field,passage) {
       el.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:el.value}))
     }
     el.setSelectionRange(1,3)
-    const desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')
+    const desc=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value')
     window.__edits={el,rewrites:[]}
     Object.defineProperty(el,'value',{
       configurable:true,get:desc.get,

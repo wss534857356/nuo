@@ -137,6 +137,7 @@ export function createPresenter(events:(event:HostEvent)=>void,meta:AppMeta,remo
     if (e.defaultPrevented || e.isComposing || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
     const key = e.key === ' ' ? 'Space' : e.key
     if (key !== 'Space' && key !== 'Enter' && key !== 'Escape') return
+    if (e.target instanceof HTMLTextAreaElement && key !== 'Escape') return
     if (e.target instanceof HTMLInputElement) {
       if (key === 'Space') return
       if (!e.target.closest('dialog')) { e.target.blur(); e.preventDefault(); return }
