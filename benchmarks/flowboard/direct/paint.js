@@ -4,8 +4,28 @@ export const family='"Microsoft YaHei UI","Microsoft YaHei",sans-serif'
 export const font=w=>(w.weight||400)+' '+(w.fontSize||16)+'px '+family
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 
-export async function painter(target,{kit,logo,width,height,software,incremental}){
-  const url=URL.createObjectURL(new Blob([bytes(kit)],{type:'application/wasm'}))
+// Shared by the CPUI comparison. Keep the exact same glyph raster, system
+// font, padding and viewport selection for both rendering libraries.
+export function labelPixels(w){
+  const tmp=new OffscreenCanvas(1,1)
+  const ctx=tmp.getContext('2d',{willReadFrequently:true})
+  ctx.font=font(w)
+  tmp.width=Math.ceil(ctx.measureText(w.text).width)+4
+  tmp.height=Math.ceil((w.fontSize||16)*1.6)+4
+  ctx.font=font(w)
+  ctx.fillStyle=w.color||'#163c35'
+  ctx.textBaseline='middle'
+  ctx.fillText(w.text,2,tmp.height/2)
+  return ctx.getImageData(0,0,tmp.width,tmp.height)
+}
+
+export function visibleNodes(frame,width,height){
+  return frame.nodes.filter(w=>(w.shadow||w.background||w.borderColor||w.text||w.kind==='path'||w.kind==='image') &&
+    w.x+w.width>=0 && w.x<width && w.y+w.height>=0 && w.y<height)
+}
+
+export async function painter(target,{kit,logo,width,height,software,incremental,partialUpload=false}){
+  const url=URL.createObjectURL(new Blob([typeof kit==='string'?bytes(kit):kit],{type:'application/wasm'}))
   let ck
   try{ck=await CanvasKitInit({locateFile:()=>url})}
   finally{URL.revokeObjectURL(url)}
@@ -68,18 +88,10 @@ export async function painter(target,{kit,logo,width,height,software,incremental
     const key=[font(w),w.color,w.text].join('|')
     let img=labels.get(key)
     if(!img){
-      const tmp=new OffscreenCanvas(1,1)
-      const ctx=tmp.getContext('2d',{willReadFrequently:true})
-      ctx.font=font(w)
-      tmp.width=Math.ceil(ctx.measureText(w.text).width)+4
-      tmp.height=Math.ceil((w.fontSize||16)*1.6)+4
-      ctx.font=font(w)
-      ctx.fillStyle=w.color||'#163c35'
-      ctx.textBaseline='middle'
-      ctx.fillText(w.text,2,tmp.height/2)
-      img=ck.MakeImage({width:tmp.width,height:tmp.height,colorType:ck.ColorType.RGBA_8888,
+      const pixels=labelPixels(w)
+      img=ck.MakeImage({width:pixels.width,height:pixels.height,colorType:ck.ColorType.RGBA_8888,
         alphaType:ck.AlphaType.Unpremul,colorSpace:ck.ColorSpace.SRGB},
-        ctx.getImageData(0,0,tmp.width,tmp.height).data,tmp.width*4)
+        pixels.data,pixels.width*4)
       labels.set(key,img)
     }
     const icon=w.icon?(w.iconSize||18)+6:0
@@ -107,7 +119,10 @@ export async function painter(target,{kit,logo,width,height,software,incremental
   }
   const intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]
   const screen=[0,0,target.width,target.height]
-  let visible=[],base,extents
+  // Only a persistent CPU target can retain pixels between flushes. This
+  // opt-in is never used with transferToImageBitmap or a GL framebuffer.
+  const retain=partialUpload&&!gl
+  let visible=[],base,extents,previous
   // PDG1 patches are relative to the down commit, even after coalescing.
   // Restore that immutable snapshot on every move. Neither WebGL's default
   // framebuffer nor transferToImageBitmap preserves the previous output.
@@ -129,20 +144,25 @@ export async function painter(target,{kit,logo,width,height,software,incremental
   }
   function invalidate(){
     base?.delete()
-    base=extents=null
+    base=extents=previous=null
   }
   return {
     backend,
     draw(frame,patch,capture){
       if(frame){
         invalidate()
-        visible=frame.nodes.filter(w=>(w.shadow||w.background||w.borderColor||w.text||w.kind==='path'||w.kind==='image') &&
-          w.x+w.width>=0 && w.x<width &&
-          w.y+w.height>=0 && w.y<height)
+        visible=visibleNodes(frame,width,height)
       }
       const moved=new Set(patch?.tokens)
       const lines=new Map(patch?.paths.map(p=>[p.token,p.d]))
-      const dirty=patch&&base?damage(patch,moved,lines):null
+      let dirty=patch&&extents?damage(patch,moved,lines):null
+      if(retain){
+        const current=dirty
+        // Redraw the last position as well. Each delta is relative to down.
+        if(dirty&&previous)dirty=[Math.min(dirty[0],previous[0]),Math.min(dirty[1],previous[1]),
+          Math.max(dirty[2],previous[2]),Math.max(dirty[3],previous[3])]
+        previous=current
+      }
       let painted=0
       canvas.save()
       if(dirty&&gl){
@@ -169,7 +189,7 @@ export async function painter(target,{kit,logo,width,height,software,incremental
         }
       }
       canvas.restore()
-      if(dirty&&!gl){
+      if(dirty&&!gl&&!retain){
         // Clipping a CPU path before rasterization changes its edge coverage.
         // Paint intersecting widgets with their original clip, then copy
         // back the untouched exterior with a hard, integer-aligned mask.
@@ -179,10 +199,13 @@ export async function painter(target,{kit,logo,width,height,software,incremental
         canvas.restore()
       }
       if(incremental&&capture&&frame){
-        base=surface.makeImageSnapshot()
-        if(base)extents=new Map(visible.map(w=>[w.token,{w,box:bounds(w)}]))
+        if(!retain)base=surface.makeImageSnapshot()
+        if(retain||base)extents=new Map(visible.map(w=>[w.token,{w,box:bounds(w)}]))
       }
-      surface.flush()
+      // Keep Skia's original unclipped edge coverage, but on a persistent
+      // 2D output copy only the part recomposed above into the browser.
+      if(retain&&dirty)surface.flush(dirty)
+      else surface.flush()
       return {dirty,painted,total:visible.length}
     },
     dispose(){

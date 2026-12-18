@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f6f2">
+<link rel="icon" href="data:,">
+<title>Nuo · 200 张卡片绘制对照</title>
+<style>
+:root {
+  color-scheme:light; --ink:#173e36; --green:#144f45; --muted:#506b63; --line:#d5e1d9;
+  font:15px/1.6 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  background:#f2f6f2; color:var(--ink); font-variant-numeric:tabular-nums
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p,dl,dd { margin:0 }
+body { width:min(1594px,96%); margin:auto; padding-bottom:16px }
+header,.brand,.switcher,button,.topline,.prompt,label,.feedback,.caption { display:flex; align-items:center }
+header,.topline,.caption { justify-content:space-between; gap:12px }
+header { min-height:80px; padding:12px 0; border-bottom:1px solid var(--line) }
+.brand { gap:10px }
+.brand b { font-size:26px; letter-spacing:-.06em }
+.brand div { padding-left:16px; margin-left:5px; border-left:1px solid #b9ccc1 }
+h1 { font-size:19px; line-height:1.35; letter-spacing:-.02em }
+.brand p { font-size:13px; margin-top:2px; color:var(--muted) }
+.switcher { border:1px solid #cbdad1; padding:4px; border-radius:13px; gap:4px; background:white }
+button {
+  color:#284e44; padding:10px 15px; gap:8px; justify-content:center; border:0; background:transparent;
+  font:inherit; font-weight:600; line-height:1.4; border-radius:9px; cursor:pointer; touch-action:manipulation
+}
+button small { color:#517368; font-size:12px; font-weight:500; white-space:nowrap }
+button:hover { background:#edf6ef }
+button[aria-pressed=true] { color:#fff; background:var(--green) }
+button[aria-pressed=true] small { color:#c1f0db }
+button:disabled { cursor:wait; opacity:.65 }
+[hidden] { display:none!important }
+:focus-visible { outline:3px solid #24957f; outline-offset:3px }
+main {
+  display:grid; grid-template-columns:minmax(0,1140px) clamp(374px,31vw,432px);
+  gap:clamp(14px,1.5vw,22px); align-items:center; padding-top:14px;
+  min-height:min(858px,calc(100dvh - 96px))
+}
+.board { width:100%; min-width:0; max-width:clamp(440px,calc(154.05dvh - 294px),1140px); margin:auto }
+.topline { margin-bottom:13px; flex-wrap:wrap }
+.prompt { font-size:16px; font-weight:600; gap:8px }
+.prompt svg { color:#13816b; flex:none }
+label { font-size:14px; color:#325748; gap:6px; user-select:none; cursor:pointer; white-space:nowrap }
+#overview { width:17px; height:17px; margin:0; accent-color:#126755; cursor:pointer }
+#stage {
+  position:relative; width:100%; aspect-ratio:1140/740; overflow:hidden; border:0; padding:0;
+  border-radius:14px; touch-action:none; background:white; box-shadow:0 0 0 1px #cedbd1,0 6px 18px #143e3407
+}
+#stage canvas {
+  display:block; width:100%; height:100%; border:0; padding:0; margin:0; touch-action:none;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none
+}
+.feedback { margin-top:10px; font-size:13px; color:var(--muted); gap:8px; min-height:25px }
+#status { min-width:0; overflow-wrap:anywhere }
+#retry { flex:none; background:white; border:1px solid #a5c2b5; padding:5px 12px; color:var(--green) }
+aside { background:white; border:1px solid var(--line); border-radius:16px; min-width:0; overflow:hidden }
+.caption { padding:18px 18px 12px }
+h2 { font-size:19px; line-height:1.35 }
+.caption span { color:var(--muted); font-size:12px; display:flex; align-items:center; gap:6px }
+.caption span::before { content:""; width:8px; height:8px; background:#12816b; border-radius:50% }
+table { width:calc(100% - 18px); margin:auto; border-spacing:0; table-layout:fixed }
+th,td { text-align:right; padding:10px 4px; font-weight:400; overflow-wrap:anywhere }
+th:first-child { width:27%; text-align:left; padding-left:9px }
+th:last-child,td:last-child { padding-right:8px }
+thead th { font-size:12px; color:var(--muted); line-height:1.45; padding-block:7px }
+thead small,tbody small { display:block; color:var(--muted); font-size:12px; font-weight:400 }
+tbody th { font-size:14px; font-weight:600; line-height:1.45 }
+td { font:14px/1.4 Consolas,ui-monospace,monospace }
+td[data-field=move] { font-weight:700 }
+tr[aria-current=true] { background:#def2e7; color:#095b48 }
+tr[aria-current=true] th { border-radius:8px 0 0 8px; box-shadow:inset 3px 0 #12816b }
+tr[aria-current=true] td:last-child { border-radius:0 8px 8px 0 }
+#finding {
+  font-size:14px; color:#21483e; background:#f7f9f3; border-left:3px solid #ebae54;
+  padding:9px 12px; margin:9px 17px 15px; overflow-wrap:anywhere
+}
+#finding:empty { display:none }
+.method { margin-top:10px; padding:14px 18px 17px; border-top:1px solid var(--line); background:#fbfdfb }
+h3 { font-size:14px; margin-bottom:8px }
+.method dl { display:grid; grid-template-columns:auto 1fr; gap:7px 11px; font-size:13px }
+dt { font-weight:600 }
+dd { color:var(--muted) }
+.method p { font-size:12px; color:var(--muted); margin-top:11px }
+@media(max-width:1080px) {
+  button { font-size:14px; padding:10px 11px }
+  .brand b { font-size:22px }
+  .brand div { padding-left:10px }
+  h1 { font-size:17px }
+}
+@media(max-width:955px) {
+  body { width:min(94%,800px) }
+  header { padding:12px 0; flex-wrap:wrap }
+  .switcher { width:100% }
+  .switcher button { flex:1; padding:8px 4px }
+  main { grid-template-columns:minmax(0,1fr); min-height:0; gap:12px }
+  .board { max-width:100% }
+  .caption { padding:14px 15px 6px }
+  th,td { padding-block:7px }
+}
+@media(max-width:550px) {
+  .brand { gap:7px }
+  .brand div { margin-left:2px }
+  .brand p { font-size:12px }
+  .switcher button { flex-direction:column; gap:1px; font-size:14px }
+  .topline { margin-bottom:9px; gap:6px }
+  .prompt { font-size:14px; gap:5px }
+  .prompt svg { width:18px }
+  label,.feedback { font-size:12px }
+  #stage { border-radius:10px }
+  .feedback { margin-top:6px }
+  table { width:calc(100% - 12px) }
+  th,td { padding-inline:2px }
+  th:first-child { width:26%; padding-left:7px }
+  th:last-child,td:last-child { padding-right:5px }
+  td,tbody th { font-size:13px }
+  #finding { margin-inline:12px; font-size:13px }
+  .method { padding:12px 14px }
+}
+@media(max-width:370px) {
+  .prompt svg { display:none }
+  td,tbody th,thead th { font-size:12px }
+  .switcher button { font-size:13px }
+  .method dl { column-gap:8px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true">
+      <path fill="#91d2b4" d="M0 6 19 0v20L0 26Z"/>
+      <path fill="#164e45" d="m6 2 20 6v20L6 22Z"/>
+      <path fill="#ffb564" d="m15 5 11 3v10Z"/>
+    </svg>
+    <b>Nuo</b>
+    <div>
+      <h1>200 张卡片绘制对照</h1>
+      <p>同一份 React 组件与 Wasm 布局</p>
+    </div>
+  </div>
+  <div class="switcher" role="group" aria-label="切换绘制方式">
+    <button type="button" data-mode="cpui" aria-pressed="true">CPUI <small>Rust CPU</small></button>
+    <button type="button" data-mode="skcpu" aria-pressed="false">CanvasKit <small>CPU</small></button>
+    <button type="button" data-mode="skgpu" aria-pressed="false">CanvasKit <small>WebGL2</small></button>
+  </div>
+</header>
+<main>
+  <section class="board" aria-label="流程白板">
+    <div class="topline">
+      <div class="prompt">
+        <svg width="23" height="18" viewBox="0 0 22 18" fill="none" aria-hidden="true">
+          <path d="M6 4 1 9l5 5M16 4l5 5-5 5M1 9h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        来回拖动卡片，切换方式再试
+      </div>
+      <label><input type="checkbox" id="overview" checked>显示全部 200 张</label>
+    </div>
+    <div id="stage"></div>
+    <div class="feedback">
+      <span id="status" role="status">正在准备白板…</span>
+      <button id="retry" type="button" hidden>重试</button>
+    </div>
+  </section>
+  <aside aria-labelledby="report">
+    <div class="caption"><h2 id="report">性能实测</h2><span>当前绘制方式</span></div>
+    <table aria-label="三种绘制方式的提交延迟、CPU 总时间与预热后私有内存">
+      <thead><tr>
+        <th scope="col">绘制方式</th>
+        <th scope="col">移动中位<small>ms</small></th>
+        <th scope="col">移动 P95<small>ms</small></th>
+        <th scope="col">CPU 总计<small>ms</small></th>
+        <th scope="col">内存<small>MiB</small></th>
+      </tr></thead>
+      <tbody>
+        <tr data-row="cpui" aria-current="true">
+          <th scope="row">CPUI<small>Rust CPU</small></th>
+          <td data-field="move">—</td><td data-field="p95">—</td><td data-field="cpu">—</td><td data-field="memory">—</td>
+        </tr>
+        <tr data-row="skcpu" aria-current="false">
+          <th scope="row">CanvasKit<small>CPU</small></th>
+          <td data-field="move">—</td><td data-field="p95">—</td><td data-field="cpu">—</td><td data-field="memory">—</td>
+        </tr>
+        <tr data-row="skgpu" aria-current="false">
+          <th scope="row">CanvasKit<small>WebGL2</small></th>
+          <td data-field="move">—</td><td data-field="p95">—</td><td data-field="cpu">—</td><td data-field="memory">—</td>
+        </tr>
+      </tbody>
+    </table>
+    <p id="finding" aria-live="polite"></p>
+    <div class="method">
+      <h3>一次拖动，三个观察角度</h3>
+      <dl>
+        <dt>移动</dt><dd>从派发一次指针事件到确认提交。中位数代表典型用时，P95 反映较慢的操作。屏幕刷新另计。</dd>
+        <dt>CPU</dt><dd>渲染进程在 24 次移动期间累计消耗的 CPU 时间。多个线程可同时工作，累计用时可能增加。</dd>
+        <dt>内存</dt><dd>预热后渲染进程的私有内存。GPU 进程的内存和显存另计。</dd>
+      </dl>
+      <p>表格来自预先测试。取消勾选「显示全部 200 张」，可放大查看其中 15 张，试着拖动「产品方案」。</p>
+    </div>
+  </aside>
+</main>
+<!-- BUNDLE -->
+</body>
+</html>
