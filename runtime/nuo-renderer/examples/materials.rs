@@ -2,11 +2,13 @@
 //! In liquid mode the cursor steers the light and M toggles the second lens.
 //! `materials --check [directory]` exercises the same DX12 surface without showing it.
 //! `materials --memory` presents one stdin command at a time, without GPU readback.
+//! Set NUO_DX12_TRACE=1 to pause for one input line at each startup checkpoint.
 use nuo_renderer::Raster;
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Instant;
 use std::{env, fs, thread};
 use winit::application::ApplicationHandler;
 use winit::dpi::PhysicalSize;
@@ -260,12 +262,60 @@ fn check(view: &mut Raster, dir: &Path) -> Result<()> {
     }
     report["moved"] = json!({"changed":displaced,"restored":true});
     report["cleared"] = Value::Bool(true);
+    view.release_material_cache()?;
+    view.set_materials(&lens("liquid", HOME, false, LIGHT, None))?;
+    view.present_materials()?;
+    if snapshot(view, dir, "recreated")? != samples[2] {
+        return Err("Recreating the material cache changed the liquid image".into());
+    }
+    report["recreated"] = Value::Bool(true);
+    view.set_materials("[]")?;
+    report["firstAsset"] = check_first_asset(view, dir)?;
     fs::write(
         dir.join("checks.json"),
         serde_json::to_string_pretty(&report)?,
     )?;
     println!("{report}");
     Ok(())
+}
+
+// The original scene has no images. Exercise the first atlas allocation and
+// shader binding by drawing four distinct texels over the retained geometry.
+fn check_first_asset(view: &mut Raster, dir: &Path) -> Result<Value> {
+    let before: Value = serde_json::from_str(&view.resource_stats()?)?;
+    let texels: [u8; 16] = [
+        228, 41, 99, 255, 52, 238, 149, 255, 66, 123, 247, 255, 241, 218, 51, 255,
+    ];
+    view.asset(1, 2, 2, &texels)?;
+    let mut frame: Value = serde_json::from_str(&scene())?;
+    let nodes = frame["nodes"].as_array_mut().ok_or("Scene has no nodes")?;
+    nodes.push(json!({"kind":"image","asset":1,"token":nodes.len()+1,
+        "x":32,"y":32,"width":64,"height":64}));
+    view.draw(&frame.to_string(), "")?;
+    let image = snapshot(view, dir, "first-asset")?;
+    for (i, (x, y)) in [(40, 40), (88, 40), (40, 88), (88, 88)]
+        .into_iter()
+        .enumerate()
+    {
+        let at = (x + y * W) as usize * 4;
+        if image[at..at + 4] != texels[4 * i..4 * i + 4] {
+            return Err(format!("First atlas image mismatch at ({x}, {y})").into());
+        }
+    }
+    let after: Value = serde_json::from_str(&view.resource_stats()?)?;
+    // Baseline devices eagerly reserve the full atlas. The optimized path
+    // starts with a 1x1 placeholder and binds the full texture on first use.
+    const FULL: u64 = 2048 * 1024 * 4;
+    if before["atlasEntries"] != 0
+        || after["atlasEntries"] != 1
+        || !matches!(before["atlasBytes"].as_u64(), Some(4 | FULL))
+        || after["atlasBytes"] != FULL
+    {
+        return Err("Inconsistent first atlas allocation".into());
+    }
+    Ok(
+        json!({"beforeBytes":before["atlasBytes"],"afterBytes":after["atlasBytes"],"texelsChecked":4}),
+    )
 }
 
 type Command = io::Result<String>;
@@ -296,7 +346,16 @@ fn reply(message: Value) -> Result<()> {
     Ok(())
 }
 
-fn measure(view: &mut Raster, phase: &str) -> Result<()> {
+// These handshakes run before the stdin forwarding thread is started.
+fn checkpoint(phase: &str) -> Result<()> {
+    reply(json!({"phase":phase}))?;
+    if io::stdin().read_line(&mut String::new())? == 0 {
+        return Err(format!("Missing acknowledgement for {phase}").into());
+    }
+    Ok(())
+}
+
+fn apply_phase(view: &mut Raster, phase: &str) -> Result<()> {
     match phase {
         "plain" | "bypass" | "release" => view.set_materials("[]")?,
         "filter" | "frosted" | "liquid" => {
@@ -311,8 +370,65 @@ fn measure(view: &mut Raster, phase: &str) -> Result<()> {
     if phase == "release" {
         view.release_material_cache()?;
     }
-    let resources: Value = serde_json::from_str(&view.resource_stats()?)?;
-    reply(json!({"phase":phase, "resources":resources}))
+    Ok(())
+}
+
+// Prepare deterministic inputs ahead of time. Each measurement covers parsing,
+// updating the pair and presenting it, including any swapchain backpressure.
+fn motion(view: &mut Raster) -> Result<Value> {
+    const STEPS: usize = 60;
+    const WARMUP: usize = 8;
+    let frames: Vec<_> = (0..STEPS)
+        .map(|i| {
+            let t = std::f32::consts::TAU * i as f32 / STEPS as f32;
+            let (sin, cos) = t.sin_cos();
+            let primary = (
+                HOME.0 + (86. * sin).round() as i32,
+                HOME.1 + (68. * sin * cos).round() as i32,
+            );
+            let secondary = (
+                SECOND.0 - (58. * sin).round() as i32,
+                SECOND.1 + (42. * cos).round() as i32,
+            );
+            lens(
+                "liquid",
+                primary,
+                true,
+                [0.72 * cos, 0.72 * sin],
+                Some((secondary, MERGE)),
+            )
+        })
+        .collect();
+    // Warm up with the tail so the measured trajectory begins continuously.
+    for frame in &frames[STEPS - WARMUP..] {
+        view.set_materials(frame)?;
+        view.present_materials()?;
+    }
+    let mut submit_us = Vec::with_capacity(STEPS);
+    view.wait_idle()?;
+    let start = Instant::now();
+    for frame in &frames {
+        let step = Instant::now();
+        view.set_materials(frame)?;
+        view.present_materials()?;
+        submit_us.push(step.elapsed().as_secs_f64() * 1e6);
+    }
+    view.wait_idle()?;
+    let elapsed_us = start.elapsed().as_secs_f64() * 1e6;
+    Ok(json!({"phase":"motion","submitUs":submit_us,"elapsedUs":elapsed_us}))
+}
+
+fn measure(view: &mut Raster, phase: &str) -> Result<()> {
+    let mut row = if phase == "motion" {
+        motion(view)?
+    } else {
+        apply_phase(view, phase)?;
+        view.wait_idle()?;
+        json!({"phase":phase})
+    };
+    row["resources"] = serde_json::from_str(&view.resource_stats()?)?;
+    row["allocator"] = view.allocator_stats();
+    reply(row)
 }
 
 struct Demo {
@@ -335,6 +451,11 @@ impl Demo {
             .with_active(matches!(mode, Mode::Interactive))
             .with_enabled_buttons(WindowButtons::CLOSE | WindowButtons::MINIMIZE);
         let window = Arc::new(el.create_window(attrs)?);
+        let trace =
+            matches!(mode, Mode::Memory(_)) && env::var("NUO_DX12_TRACE").as_deref() == Ok("1");
+        if trace {
+            checkpoint("window")?;
+        }
         let mut view = pollster::block_on(Raster::for_window(
             window.clone(),
             W,
@@ -343,6 +464,9 @@ impl Demo {
             H as f32,
             true,
         ))?;
+        if trace {
+            checkpoint("renderer")?;
+        }
         view.draw(&scene(), "")?;
         let mut demo = Self {
             view,
@@ -359,13 +483,15 @@ impl Demo {
                 el.exit();
             }
             Mode::Memory(proxy) => {
+                demo.view.wait_idle()?;
                 let proxy = proxy.clone();
                 thread::Builder::new()
                     .name("materials-input".into())
                     .spawn(move || read_commands(proxy))?;
                 reply(json!({
                     "phase":"ready", "pid":std::process::id(),
-                    "backend":demo.view.backend(), "adapter":demo.view.adapter()
+                    "backend":demo.view.backend(), "adapter":demo.view.adapter(),
+                    "allocator":demo.view.allocator_stats()
                 }))?;
             }
             Mode::Interactive => {

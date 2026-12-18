@@ -5,6 +5,9 @@ use crate::batch::{self, ATLAS_H, ATLAS_W, Atlas, Instance, STRIDE};
 use crate::material::{Layer, MAX_LAYERS};
 use std::sync::{Arc, Mutex};
 use wgpu::util::DeviceExt;
+#[cfg(not(target_arch = "wasm32"))]
+#[path = "dx12.rs"]
+mod dx12;
 #[path = "material_wgpu.rs"]
 mod effects;
 
@@ -20,6 +23,7 @@ pub(super) struct Device {
     backing: wgpu::Texture,
     view: wgpu::TextureView,
     atlas: wgpu::Texture,
+    sampler: wgpu::Sampler,
     shapes: wgpu::RenderPipeline,
     screen: wgpu::RenderPipeline,
     shape_bindings: wgpu::BindGroup,
@@ -54,6 +58,34 @@ fn texture(
         format: FORMAT,
         usage: usage | wgpu::TextureUsages::TEXTURE_BINDING,
         view_formats: &[],
+    })
+}
+
+fn bind_shapes(
+    gpu: &wgpu::Device,
+    shapes: &wgpu::RenderPipeline,
+    resolution: &wgpu::Buffer,
+    atlas: &wgpu::Texture,
+    sampler: &wgpu::Sampler,
+) -> wgpu::BindGroup {
+    let atlas_view = atlas.create_view(&Default::default());
+    gpu.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("Nuo batch"),
+        layout: &shapes.get_bind_group_layout(0),
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: resolution.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: wgpu::BindingResource::TextureView(&atlas_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: wgpu::BindingResource::Sampler(sampler),
+            },
+        ],
     })
 }
 
@@ -156,13 +188,21 @@ impl Device {
             .await
             .map_err(|e| format!("No compatible wgpu adapter: {e}"))?;
         let info = adapter.get_info();
+        #[cfg(all(feature = "dx12-probe", not(target_arch = "wasm32")))]
+        dx12::probe::stage("adapter", None)?;
+        #[cfg(not(target_arch = "wasm32"))]
+        let descriptor = dx12::descriptor();
+        #[cfg(target_arch = "wasm32")]
+        let descriptor = wgpu::DeviceDescriptor {
+            label: Some("Nuo renderer"),
+            ..Default::default()
+        };
         let (gpu, queue) = adapter
-            .request_device(&wgpu::DeviceDescriptor {
-                label: Some("Nuo renderer"),
-                ..Default::default()
-            })
+            .request_device(&descriptor)
             .await
             .map_err(|e| e.to_string())?;
+        #[cfg(all(feature = "dx12-probe", not(target_arch = "wasm32")))]
+        dx12::probe::stage("device", Some(&gpu))?;
         if width == 0
             || height == 0
             || width.max(height) > gpu.limits().max_texture_dimension_2d.min(8192)
@@ -192,6 +232,8 @@ impl Device {
         config.present_mode = wgpu::PresentMode::Fifo;
         gpu.push_error_scope(wgpu::ErrorFilter::Validation);
         surface.configure(&gpu, &config);
+        #[cfg(all(feature = "dx12-probe", not(target_arch = "wasm32")))]
+        dx12::probe::stage("surface", Some(&gpu))?;
         let backing = texture(
             &gpu,
             "Nuo retained scene",
@@ -200,14 +242,19 @@ impl Device {
             wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         );
         let view = backing.create_view(&Default::default());
+        // Even a shape-only batch requires a valid texture binding. Do not
+        // allocate the full glyph atlas until the first asset arrives on DX12.
+        #[cfg(not(target_arch = "wasm32"))]
+        let eager = dx12::preload_atlas();
+        #[cfg(target_arch = "wasm32")]
+        let eager = true;
         let atlas = texture(
             &gpu,
             "Nuo glyphs",
-            ATLAS_W,
-            ATLAS_H,
+            if eager { ATLAS_W } else { 1 },
+            if eager { ATLAS_H } else { 1 },
             wgpu::TextureUsages::COPY_DST,
         );
-        let atlas_view = atlas.create_view(&Default::default());
         let resolution = gpu.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Nuo resolution"),
             contents: bytemuck::cast_slice(&[width as f32, height as f32, 0., 0.]),
@@ -224,24 +271,7 @@ impl Device {
             return Err(e.to_string());
         }
         gpu.push_error_scope(wgpu::ErrorFilter::Validation);
-        let shape_bindings = gpu.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("Nuo batch"),
-            layout: &shapes.get_bind_group_layout(0),
-            entries: &[
-                wgpu::BindGroupEntry {
-                    binding: 0,
-                    resource: resolution.as_entire_binding(),
-                },
-                wgpu::BindGroupEntry {
-                    binding: 1,
-                    resource: wgpu::BindingResource::TextureView(&atlas_view),
-                },
-                wgpu::BindGroupEntry {
-                    binding: 2,
-                    resource: wgpu::BindingResource::Sampler(&sampler),
-                },
-            ],
-        });
+        let shape_bindings = bind_shapes(&gpu, &shapes, &resolution, &atlas, &sampler);
         let screen_bindings = gpu.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("Nuo present"),
             layout: &screen.get_bind_group_layout(0),
@@ -263,6 +293,7 @@ impl Device {
             backing,
             view,
             atlas,
+            sampler,
             shapes,
             screen,
             shape_bindings,
@@ -283,13 +314,14 @@ impl Device {
         self.pending_bytes = 0;
     }
 
-    pub(super) fn storage(&self) -> Result<(u64, bool), String> {
+    pub(super) fn storage(&self) -> Result<(u64, bool, u64), String> {
         self.check()?;
         let mut bytes = self.resolution.size() + self.vertices.size();
         if let Some(effects) = &self.effects {
             bytes += effects.instances.size();
         }
-        Ok((bytes, self.effects.is_some()))
+        let atlas_bytes = u64::from(self.atlas.width()) * u64::from(self.atlas.height()) * 4;
+        Ok((bytes, self.effects.is_some(), atlas_bytes))
     }
 
     pub(super) fn release_material_cache(&mut self, count: usize) -> Result<(), String> {
@@ -315,6 +347,24 @@ impl Device {
 
     pub(super) fn upload(&mut self, w: u32, h: u32, rgba: &[u8]) -> Result<Asset, String> {
         let uv = self.packing.insert(w, h, rgba, |x, y, bytes| {
+            // Atlas::insert validated the dimensions and packing before calling
+            // us. Reuse the allocated texture across subsequent clear_assets().
+            if self.atlas.width() == 1 {
+                self.atlas = texture(
+                    &self.gpu,
+                    "Nuo glyphs",
+                    ATLAS_W,
+                    ATLAS_H,
+                    wgpu::TextureUsages::COPY_DST,
+                );
+                self.shape_bindings = bind_shapes(
+                    &self.gpu,
+                    &self.shapes,
+                    &self.resolution,
+                    &self.atlas,
+                    &self.sampler,
+                );
+            }
             self.queue.write_texture(
                 wgpu::TexelCopyTextureInfo {
                     origin: wgpu::Origin3d { x, y, z: 0 },

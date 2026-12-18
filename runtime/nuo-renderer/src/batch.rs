@@ -25,7 +25,7 @@ struct ResourceStats {
 fn resources(
     width: usize,
     height: usize,
-    (buffer_bytes, material_targets): (u64, bool),
+    (buffer_bytes, material_targets, atlas_bytes): (u64, bool, u64),
     material_count: usize,
     atlas_entries: usize,
 ) -> ResourceStats {
@@ -35,7 +35,7 @@ fn resources(
     ResourceStats {
         width,
         height,
-        atlas_bytes: u64::from(ATLAS_W) * u64::from(ATLAS_H) * 4,
+        atlas_bytes,
         backing_bytes,
         material_bytes: if material_targets {
             2 * backing_bytes
@@ -339,7 +339,9 @@ mod tests {
     #[test]
     fn resource_stats_distinguish_allocations_from_configured_layers() {
         // Layers may be set before the first presentation and cleared later.
-        let pending = resources(800, 600, (65552, false), 3, 7);
+        let empty = resources(800, 600, (65552, false, 4), 0, 0);
+        assert_eq!(empty.atlas_bytes, 4);
+        let pending = resources(800, 600, (65552, false, 8388608), 3, 7);
         assert_eq!(
             serde_json::to_value(pending).unwrap(),
             serde_json::json!({
@@ -348,8 +350,8 @@ mod tests {
                 "bufferBytes":65552, "materialCount":3, "atlasEntries":7
             })
         );
-        let active = resources(800, 600, (67088, true), 3, 7);
-        let cleared = resources(800, 600, (67088, true), 0, 0);
+        let active = resources(800, 600, (67088, true, 8388608), 3, 7);
+        let cleared = resources(800, 600, (67088, true, 8388608), 0, 0);
         assert_eq!(active.material_bytes, 3_840_000);
         assert_eq!(cleared.material_bytes, active.material_bytes);
         assert_eq!(cleared.buffer_bytes, active.buffer_bytes);

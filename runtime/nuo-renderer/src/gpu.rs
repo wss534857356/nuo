@@ -171,10 +171,14 @@ impl Device {
         Ok(())
     }
 
-    pub(super) fn storage(&self) -> Result<(u64, bool), String> {
+    pub(super) fn storage(&self) -> Result<(u64, bool, u64), String> {
         self.check()?;
         // The GL programs use ordinary uniforms, not uniform buffers.
-        Ok((self.buffer_bytes, self.effects.is_some()))
+        Ok((
+            self.buffer_bytes,
+            self.effects.is_some(),
+            u64::from(ATLAS_W) * u64::from(ATLAS_H) * 4,
+        ))
     }
 
     pub(super) fn release_material_cache(&mut self, count: usize) -> Result<(), String> {

@@ -16,6 +16,8 @@ crate-type = ["cdylib", "rlib"]
 gpu = ["dep:web-sys", "dep:bytemuck"]
 wgpu = ["dep:wgpu", "dep:bytemuck", "dep:web-sys", "dep:wasm-bindgen-futures"]
 desktop = ["wgpu", "dep:winit", "dep:pollster", "dep:windows-sys"]
+# Opt-in only: let the DX12 benchmark reproduce the old heap policy.
+dx12-probe = ["desktop"]
 
 [[example]]
 name = "flowboard"
