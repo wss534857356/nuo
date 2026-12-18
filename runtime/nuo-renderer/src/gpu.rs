@@ -6,7 +6,7 @@ use web_sys::{
     WebGlTexture,
 };
 
-use crate::batch::{ATLAS_H, ATLAS_W, Atlas, Instance, STRIDE, collect};
+use crate::batch::{ATLAS_H, ATLAS_W, Atlas, Instance, STRIDE};
 
 fn shader(gl: &Gl, kind: u32, source: &str) -> Result<WebGlShader, String> {
     let s = gl.create_shader(kind).ok_or("Missing WebGL shader")?;
@@ -120,6 +120,14 @@ impl Device {
         self.pending_bytes = 0;
     }
 
+    pub(super) fn begin_batch(&mut self, _partial: bool) -> Result<&mut Vec<Instance>, String> {
+        if self.gl.is_context_lost() {
+            return Err("WebGL2 context lost".into());
+        }
+        self.batch.clear();
+        Ok(&mut self.batch)
+    }
+
     pub(super) fn upload(&mut self, w: u32, h: u32, rgba: &[u8]) -> Result<Asset, String> {
         let uv = self.packing.insert(w, h, rgba, |x, y, bytes| {
             self.gl
@@ -177,25 +185,25 @@ impl Raster {
 }
 
 impl Raster {
-    pub(super) fn paint(&mut self, dirty: Option<[usize; 4]>) -> Result<Stats, String> {
+    pub(super) fn submit(
+        &mut self,
+        dirty: Option<[usize; 4]>,
+        clip: Rect,
+        painted: usize,
+        total: usize,
+    ) -> Result<Stats, String> {
         let device = &mut self.device;
         let g = &device.gl;
-        if g.is_context_lost() {
-            return Err("WebGL2 context lost".into());
-        }
         let w = self.width as i32;
         let h = self.height as i32;
         let [l, t, r, b] = dirty
             .unwrap_or([0, 0, self.width, self.height])
             .map(|v| v as i32);
-        device.batch.clear();
-        let painted = collect(&self.list, &self.assets, &mut device.batch, dirty);
         g.bind_framebuffer(Gl::FRAMEBUFFER, Some(&device.fb));
         g.enable(Gl::SCISSOR_TEST);
         g.scissor(l, h - b, r - l, b - t);
         g.clear_color(227. / 255., 235. / 255., 231. / 255., 1.);
         g.clear(Gl::COLOR_BUFFER_BIT);
-        let clip = self.fit.clip;
         let x0 = l.max(clip.x.round() as i32);
         let y0 = t.max(clip.y.round() as i32);
         let x1 = r.min(clip.right().round() as i32);
@@ -219,7 +227,7 @@ impl Raster {
         Ok(Stats {
             dirty,
             painted,
-            total: self.list.len(),
+            total,
             draws,
             instances,
             uploaded_bytes,

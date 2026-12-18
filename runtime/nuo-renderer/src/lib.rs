@@ -273,6 +273,10 @@ pub struct Raster {
     width: usize,
     height: usize,
     incremental: bool,
+    // Sprite packets share the backing texture, but never replace the
+    // retained widget model. Redraw that model in full when switching back.
+    #[cfg(any(feature = "gpu", feature = "wgpu"))]
+    sprite_frame: bool,
 }
 
 impl Raster {
@@ -312,6 +316,8 @@ impl Raster {
             width: width as usize,
             height: height as usize,
             incremental,
+            #[cfg(any(feature = "gpu", feature = "wgpu"))]
+            sprite_frame: false,
         })
     }
 }

@@ -275,6 +275,22 @@ impl Device {
         self.pending_bytes = 0;
     }
 
+    pub(super) fn begin_batch(&mut self, partial: bool) -> Result<&mut Vec<Instance>, String> {
+        self.check()?;
+        self.batch.clear();
+        // Load preserves the exterior. The first opaque quad clears only the
+        // scissored interior, even for a scene without an opaque root node.
+        if partial {
+            self.batch.push(batch::instance(
+                [0., 0., self.config.width as f32, self.config.height as f32],
+                Color::hex(CLEAR),
+                [0.; 4],
+                [0.; 4],
+            ));
+        }
+        Ok(&mut self.batch)
+    }
+
     pub(super) fn upload(&mut self, w: u32, h: u32, rgba: &[u8]) -> Result<Asset, String> {
         let uv = self.packing.insert(w, h, rgba, |x, y, bytes| {
             self.queue.write_texture(
@@ -375,30 +391,22 @@ impl Raster {
         .await
     }
 
-    pub(super) fn paint(&mut self, dirty: Option<[usize; 4]>) -> Result<Stats, String> {
+    pub(super) fn submit(
+        &mut self,
+        dirty: Option<[usize; 4]>,
+        clip: Rect,
+        painted: usize,
+        total: usize,
+    ) -> Result<Stats, String> {
         let d = &mut self.device;
-        d.check()?;
         let mut encoder = d.gpu.create_command_encoder(&Default::default());
         let [l, t, r, b] = dirty
             .unwrap_or([0, 0, self.width, self.height])
             .map(|n| n as u32);
-        let clip = self.fit.clip;
         let x = l.max(clip.x.round() as u32);
         let y = t.max(clip.y.round() as u32);
         let w = r.min(clip.right().round() as u32).saturating_sub(x);
         let h = b.min(clip.bottom().round() as u32).saturating_sub(y);
-        d.batch.clear();
-        // Load preserves the exterior. The first opaque quad clears only the
-        // scissored interior, even for a scene without an opaque root node.
-        if dirty.is_some() {
-            d.batch.push(batch::instance(
-                [0., 0., self.width as f32, self.height as f32],
-                Color::hex(CLEAR),
-                [0.; 4],
-                [0.; 4],
-            ));
-        }
-        let painted = batch::collect(&self.list, &self.assets, &mut d.batch, dirty);
         let bytes = bytemuck::cast_slice(&d.batch);
         let instances = d.batch.len();
         let draws = usize::from(w > 0 && h > 0 && instances > 0);
@@ -437,7 +445,7 @@ impl Raster {
         Ok(Stats {
             dirty,
             painted,
-            total: self.list.len(),
+            total,
             draws,
             instances,
             uploaded_bytes: if draws != 0 { bytes.len() } else { 0 }
