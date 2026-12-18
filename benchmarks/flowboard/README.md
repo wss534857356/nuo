@@ -1,5 +1,7 @@
 # Nuo 流程白板的 Web 性能对照
 
+**1,000 / 5,000 / 10,000 张可编辑卡片**　[打开万卡白板](./ten-k/build/index.html) · [Nuo 与 PixiJS 四后端对照和复跑方法](./ten-k/README.md)。可切换近景与全图，拖动、平移、缩放并批量改写 10% 的标题和颜色。
+
 **Nuo 与 PixiJS 8.23.0**　[打开可编辑的 200 卡白板](./cpui/build/compare-pixi.html) · [查看配对数据和测试方法](./cpui/PIXI.md)。两种引擎分别在 WebGL2、WebGPU 上测试拖动和改名。
 
 **nuo-renderer 独立渲染器**　[Windows 与 Web 构建指南](../../runtime/nuo-renderer/README.md) · [WebGPU 离线页](./cpui/build/index.html) · [Windows DX12 窗口](./cpui/build/windows.cmd)。选择 wgpu 查看当前设备的实时数据，其余后端保留历史对照表。

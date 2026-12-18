@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f6f3">
+<link rel="icon" href="data:,">
+<title>万张白板 · Nuo 与 PixiJS 绘制对照</title>
+<style>
+:root {
+  color-scheme:light;
+  --ink:#193e37; --muted:#536c64; --line:#d5e1da; --green:#115f50; --pink:#98436a;
+  font:15px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; color:var(--ink); background:#f2f6f3
+}
+* { box-sizing:border-box }
+body,h1,h2,p,dl,dd { margin:0 }
+body { width:min(96%,1622px); margin:auto; padding-bottom:14px }
+header,.brand,.setup,.quantity,.group,.toolbar,.feedback,.title,.shortcuts,.shortcuts span,button,label {
+  display:flex; align-items:center
+}
+header,.toolbar,.title { justify-content:space-between; gap:12px }
+header { padding:15px 0; border-bottom:1px solid var(--line) }
+.brand { gap:13px }
+h1 { font-size:23px; line-height:1.3; letter-spacing:.02em }
+.brand p { font-size:13px; color:var(--muted); margin-top:2px }
+.setup { gap:20px }
+.quantity,label { gap:9px; font-size:13px; color:var(--muted); white-space:nowrap }
+.group { gap:3px }
+.quantity .group,.zoom {
+  padding:3px; background:white; border:1px solid #cbdad1; border-radius:12px
+}
+button,select {
+  font-family:inherit; font-size:14px; font-weight:600;
+  line-height:1.35; color:var(--ink); background:transparent; border:0; margin:0;
+  border-radius:8px; padding:0 11px; min-height:36px; cursor:pointer;
+  user-select:none; touch-action:manipulation; white-space:nowrap
+}
+button { justify-content:center; gap:6px }
+select { min-height:44px; background:white; border:1px solid #cbdad1; border-radius:11px; padding-right:6px }
+button:hover { background:#e2ede7 }
+button:active { background:#d5e6df }
+button[aria-pressed=true],#batch { background:var(--green); color:white }
+#batch:hover { background:#0b5042 }
+button:disabled,select:disabled { opacity:.48; cursor:default }
+:focus-visible { outline:3px solid #238b79; outline-offset:2px }
+[hidden] { display:none!important }
+[data-count] { min-width:72px }
+main {
+  display:grid; grid-template-columns:minmax(0,1140px) clamp(420px,31vw,460px);
+  align-items:start; gap:clamp(16px,1.4vw,22px); padding-top:16px
+}
+.board,aside { min-width:0 }
+.toolbar { margin-bottom:11px; gap:7px; flex-wrap:wrap }
+.toolbar .group { gap:4px }
+.toolbar .zoom { gap:0; margin-right:4px }
+.zoom button { padding:0; min-height:32px; width:35px }
+#zoom { width:57px; text-align:center; font-weight:600; font-size:14px }
+button svg,.shortcuts svg {
+  width:18px; height:18px; stroke:currentColor; stroke-width:1.75;
+  fill:none; stroke-linecap:round; stroke-linejoin:round; flex:none
+}
+#batch { margin-left:5px; padding-inline:15px; min-height:40px; border-radius:10px }
+#stage {
+  position:relative; width:100%; aspect-ratio:1140/740; border:0; padding:0;
+  overflow:hidden; border-radius:14px; touch-action:none; background:white;
+  box-shadow:0 0 0 1px #cbdad1,0 5px 18px #24463609
+}
+#stage canvas {
+  display:block; width:100%; height:100%; margin:0; border:0; padding:0; touch-action:none;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none
+}
+#card-editor {
+  position:absolute; z-index:2; margin:0; padding:0 12px; outline:none; text-align:center;
+  font:600 16px/1.4 "Microsoft YaHei UI",system-ui,sans-serif; color:#133e37; background:white;
+  border:2px solid #167a67; border-radius:10px; box-shadow:0 0 0 3px #e8fff9cc,0 7px 25px #0e4a3b33;
+  touch-action:auto; cursor:text; user-select:text; -webkit-user-select:text
+}
+#card-editor::selection { background:var(--green); color:white }
+.feedback { gap:9px; margin-top:9px; min-height:24px; font-size:13px; color:var(--muted) }
+#status { min-width:0; overflow-wrap:anywhere }
+#retry { flex:none; min-height:30px; border:1px solid #aac5b6; color:var(--green); background:white }
+aside { display:grid; gap:13px }
+aside section { min-width:0; border:1px solid var(--line); border-radius:16px; background:white }
+h2 { font-size:17px; line-height:1.4 }
+.live { padding:16px 18px; background:#e3f2e9; border-color:#c8e1d3 }
+.live h2 { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--green) }
+.live h2::before { content:""; width:8px; height:8px; border-radius:50%; background:#1a866c }
+.live dl { margin-top:11px; display:grid; grid-template-columns:.95fr 1.1fr 1fr }
+.live dl div { min-width:0; padding-right:10px }
+.live dl div+div { border-left:1px solid #bed9ca; padding-left:13px }
+.live dl div:last-child { padding-right:0 }
+.live dt { font-size:13px; color:#46655c }
+.live dd { font-size:20px; line-height:1.4; font-weight:650; overflow-wrap:anywhere; margin-top:3px }
+#recent { font-size:16px; line-height:1.7 }
+#latency { font-size:19px; color:var(--green) }
+.title { padding:15px 17px 8px }
+#range { min-height:34px; font-size:13px; border-radius:8px }
+.explain { margin:0 17px 10px; font-size:13px; color:var(--muted) }
+table { table-layout:fixed; width:calc(100% - 18px); margin:auto; border-spacing:0 }
+th,td { text-align:right; font-weight:400; padding:9px 4px }
+th:first-child { width:21%; text-align:left; padding-left:8px }
+th:last-child,td:last-child { padding-right:7px }
+thead th { line-height:1.4; padding-block:6px; font-size:13px; color:var(--muted) }
+th small { display:block; font-size:12px; font-weight:400; color:var(--muted) }
+tbody th { font-weight:650; font-size:15px; line-height:1.4; color:var(--ink-color) }
+td { font:14px/1.4 Consolas,ui-monospace,monospace }
+tr[data-row=rustgpu],tr[data-row=wgpu] { --ink-color:var(--green); --tint:#e1f3e9 }
+tr[data-row=pixigl],tr[data-row=pixigpu] { --ink-color:var(--pink); --tint:#fbeaf1 }
+tr[aria-current=true] { background:var(--tint) }
+tr[aria-current=true] th { border-radius:8px 0 0 8px; box-shadow:inset 3px 0 var(--ink-color) }
+tr[aria-current=true] td:last-child { border-radius:0 8px 8px 0 }
+tbody+tbody tr:first-child > * { border-top:1px solid var(--line) }
+.notes { padding:13px 17px 16px; margin-top:8px; border-top:1px solid var(--line); color:var(--muted); font-size:13px }
+.notes strong { color:var(--ink); font-weight:600 }
+.notes p+p { margin-top:7px }
+.shortcuts { flex-direction:column; align-items:stretch; gap:8px; padding:15px 17px 17px }
+.shortcuts h2 { font-size:15px; margin-bottom:1px }
+.shortcuts span { gap:10px; font-size:13px; color:var(--muted) }
+.shortcuts svg { color:var(--green) }
+@media(max-width:1220px) {
+  .toolbar button { padding-inline:7px; gap:4px; font-size:13px }
+  .toolbar .zoom { margin-right:0 }
+  .toolbar .group { gap:1px }
+  .toolbar .zoom button { width:32px }
+  #batch { padding-inline:11px }
+}
+@media(max-width:1080px) {
+  body { width:min(94%,920px) }
+  main { grid-template-columns:minmax(0,1fr); gap:12px; padding-top:12px }
+  .setup { gap:9px }
+  .quantity > span,.setup label > span { display:none }
+  .toolbar .group { gap:4px }
+  .toolbar button { padding-inline:10px; font-size:14px }
+  .live dl { margin-top:8px }
+  .shortcuts span { font-size:14px }
+}
+@media(max-width:775px) {
+  header { flex-wrap:wrap; border:0; padding-bottom:0 }
+  .setup { width:100%; justify-content:space-between }
+  .quantity > span,.setup label > span { display:inline }
+  .toolbar button { padding-inline:7px; font-size:13px }
+  .toolbar .group { gap:2px }
+}
+@media(max-width:645px) {
+  .quantity > span,.setup label > span { display:none }
+  [data-count] { padding:0 7px; min-width:55px; font-size:13px }
+  .toolbar .actions { margin-left:auto }
+  .toolbar .group { gap:0 }
+  .toolbar button { gap:4px }
+  .toolbar button:not(#zoomIn,#zoomOut) svg { display:none }
+  #batch { padding-inline:10px }
+  #zoom { width:50px; font-size:13px }
+  #stage { border-radius:10px }
+}
+@media(max-width:515px) {
+  h1 { font-size:21px }
+  header { padding-top:10px }
+  .setup { display:grid; grid-template-columns:1fr; gap:7px }
+  .quantity > span,.setup label > span { display:block; width:56px }
+  .quantity .group,#engine,[data-count] { flex:1 }
+  #engine { min-height:40px }
+  .toolbar { margin-bottom:8px; gap:5px }
+  .toolbar .group { flex:1 }
+  .toolbar .view,.toolbar .actions { flex-basis:100%; justify-content:space-between }
+  .toolbar button { font-size:13px; justify-content:center; padding-inline:6px }
+  .toolbar button:not(#zoomIn,#zoomOut) svg { display:block; width:16px }
+  .toolbar .zoom { flex:0 0 auto }
+  #batch { min-height:36px }
+  .feedback { margin-top:6px; font-size:12px }
+  aside { gap:10px }
+  .live { padding:12px }
+  .live dl div { padding-right:5px }
+  .live dl div+div { padding-left:8px }
+  .live dd,#latency { font-size:16px }
+  #recent { font-size:14px }
+  .title { padding:12px 12px 7px }
+  .title label { font-size:12px; gap:6px }
+  .explain { margin-inline:12px }
+  table { width:calc(100% - 10px) }
+  th,td { padding:8px 2px }
+  th:first-child { width:20%; padding-left:6px }
+  th:last-child,td:last-child { padding-right:4px }
+  td,tbody th { font-size:13px }
+  .notes,.shortcuts { padding:12px }
+  .shortcuts span { font-size:13px }
+}
+@media(max-width:375px) {
+  .toolbar button:not(#zoomIn,#zoomOut) svg { display:none }
+  .live dt,td,thead th { font-size:12px }
+  #latency { font-size:14px }
+  th small { font-size:11px }
+  th,td { padding-inline:1px }
+  .title label span { display:none }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="35" height="38" viewBox="0 0 26 28" aria-hidden="true">
+      <path fill="#91d2b4" d="M0 6 19 0v20L0 26Z"/>
+      <path fill="#164e45" d="m6 2 20 6v20L6 22Z"/>
+      <path fill="#ffb564" d="m15 5 11 3v10Z"/>
+    </svg>
+    <div><h1>万张白板</h1><p>Nuo（Rust）与 PixiJS 8.23.0 绘制对照</p></div>
+  </div>
+  <div class="setup">
+    <div class="quantity">
+      <span>卡片数量</span>
+      <div class="group" role="group" aria-label="卡片数量">
+        <button type="button" data-count="1000" aria-pressed="false">1,000</button>
+        <button type="button" data-count="5000" aria-pressed="false">5,000</button>
+        <button type="button" data-count="10000" aria-pressed="true">10,000</button>
+      </div>
+    </div>
+    <label><span>绘制引擎</span>
+      <select id="engine" aria-label="绘制引擎">
+        <optgroup label="WebGL2">
+          <option value="rustgpu" selected>Nuo · WebGL2</option>
+          <option value="pixigl">PixiJS · WebGL2</option>
+        </optgroup>
+        <optgroup label="WebGPU">
+          <option value="wgpu">Nuo · WebGPU</option>
+          <option value="pixigpu">PixiJS · WebGPU</option>
+        </optgroup>
+      </select>
+    </label>
+  </div>
+</header>
+<main>
+  <section class="board" aria-label="可编辑白板">
+    <div class="toolbar">
+      <div class="group view" role="group" aria-label="视图">
+        <div class="group zoom">
+          <button type="button" id="zoomOut" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <span id="zoom" aria-label="缩放比例">—</span>
+          <button type="button" id="zoomIn" aria-label="放大" title="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
+        <button type="button" id="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><rect x="7" y="8" width="10" height="8" rx="1.5"/></svg>查看全图</button>
+        <button type="button" id="near"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M8 10.5h5m-2.5-2.5v5"/></svg>近景编辑</button>
+      </div>
+      <div class="group actions" role="group" aria-label="编辑">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>撤销</button>
+        <button type="button" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1 7"/></svg>重置</button>
+        <button type="button" id="batch" title="一次修改 10% 卡片的标题和颜色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>批量修改 10%</button>
+      </div>
+    </div>
+    <div id="stage"></div>
+    <div class="feedback">
+      <span id="status" role="status">正在准备白板…</span>
+      <button id="retry" type="button" hidden>重试</button>
+    </div>
+  </section>
+  <aside aria-label="操作读数与参考结果">
+    <section class="live" aria-labelledby="current">
+      <h2 id="current">当前白板</h2>
+      <dl>
+        <div><dt>可见卡片</dt><dd id="visible">—</dd></div>
+        <div><dt>最近操作</dt><dd id="recent">—</dd></div>
+        <div><dt>提交耗时</dt><dd id="latency">—</dd></div>
+      </dl>
+    </section>
+    <section aria-labelledby="results">
+      <div class="title">
+        <h2 id="results">性能对照</h2>
+        <label><span>测试视图</span>
+          <select id="range" aria-label="参考数据的测试视图">
+            <option value="near" selected>近景编辑</option>
+            <option value="all">查看全图</option>
+          </select>
+        </label>
+      </div>
+      <p class="explain">表内为预先测得的中位数，高亮行对应当前绘制引擎。</p>
+      <table aria-label="四种绘制方式的提交耗时和渲染进程私有内存">
+        <thead><tr>
+          <th scope="col">引擎</th>
+          <th scope="col">拖动<small>ms</small></th>
+          <th scope="col">平移<small>ms</small></th>
+          <th scope="col">缩放<small>ms</small></th>
+          <th scope="col">批量<small>ms</small></th>
+          <th scope="col">内存<small>MiB</small></th>
+        </tr></thead>
+        <tbody>
+          <tr data-row="rustgpu" aria-current="true">
+            <th scope="row">Nuo<small>WebGL2</small></th>
+            <td data-field="drag">—</td><td data-field="pan">—</td><td data-field="zoom">—</td><td data-field="batch">—</td><td data-field="memory">—</td>
+          </tr>
+          <tr data-row="pixigl" aria-current="false">
+            <th scope="row">PixiJS<small>WebGL2</small></th>
+            <td data-field="drag">—</td><td data-field="pan">—</td><td data-field="zoom">—</td><td data-field="batch">—</td><td data-field="memory">—</td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr data-row="wgpu" aria-current="false">
+            <th scope="row">Nuo<small>WebGPU</small></th>
+            <td data-field="drag">—</td><td data-field="pan">—</td><td data-field="zoom">—</td><td data-field="batch">—</td><td data-field="memory">—</td>
+          </tr>
+          <tr data-row="pixigpu" aria-current="false">
+            <th scope="row">PixiJS<small>WebGPU</small></th>
+            <td data-field="drag">—</td><td data-field="pan">—</td><td data-field="zoom">—</td><td data-field="batch">—</td><td data-field="memory">—</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="notes">
+        <p><strong>提交耗时</strong> 从派发输入事件到绘制提交返回，包含 JavaScript 执行时间，不含 GPU 完成与屏幕刷新时间。</p>
+        <p><strong>批量修改</strong> 一次更新全部卡片中 10% 的标题和颜色。四种方式修改同一批卡片。</p>
+        <p><strong>内存</strong> 仅统计渲染进程的私有内存，GPU 进程和显存另计。</p>
+      </div>
+    </section>
+    <section class="shortcuts" aria-labelledby="guide">
+      <h2 id="guide">白板操作</h2>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4M12 2v20M8 6l4-4 4 4M8 18l4 4 4-4"/></svg>拖动空白处平移，也可按住空格拖动。滚轮围绕指针缩放。</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 12-12 5 5L9 20l-6 1Zm9-9 5 5"/></svg>双击卡片改名。按回车保存，按 Esc 取消。</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="16" r="2.5"/><circle cx="20" cy="8" r="2.5"/><path d="M6.5 16c9 0 2-8 11-8"/></svg>拖动卡片调整位置，从圆点拖到另一张卡片连线。</span>
+    </section>
+  </aside>
+</main>
+<!-- BUNDLE -->
+</body>
+</html>
