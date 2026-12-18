@@ -166,6 +166,43 @@ select { min-width:120px; padding-inline:10px 5px; background:white }
   .scene { padding-top:13px; border-top:1px solid var(--line) }
   .engine { margin-top:13px }
 }
+.meter { margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px;
+  border:1px solid #c9ded4; border-radius:14px; padding:12px 16px; background:#e7f3ec }
+.values { flex:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 12px }
+  .values.live { grid-template-columns:repeat(7,minmax(0,1fr)) }
+.values span { font-size:12px; color:#436459; display:block }
+.values strong { display:block; font-size:20px; line-height:1.35 }
+.values strong small {font-size:11px;font-weight:500;padding-left:4px}
+.meter-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap }
+.meter button { font-size:13px; min-height:34px; padding-inline:11px }
+#walk,#walk:hover { color:white; background:var(--green) }
+#walk:hover { background:#0b5043 }
+#memoryHint {font-weight:500; color:#3b6558;font-size:12px}
+.readout { display:grid; gap:5px; text-align:right }
+dialog { color:var(--ink); padding:20px; border:0; border-radius:16px; width:min(94vw,780px) }
+dialog::backdrop { background:rgba(8,31,29,.44) }
+dialog p { color:var(--muted);font-size:13px;line-height:1.65 }
+dialog table { width:100%; border-collapse:collapse; font-size:13px; white-space:nowrap; margin-top:9px }
+dialog td,dialog th { padding:7px; text-align:right; border-bottom:1px solid var(--line) }
+dialog td:first-child,dialog th:first-child { text-align:left }
+dialog th { background:var(--mint); font-weight:600 }
+dialog h3 { margin:14px 0 6px;font-size:15px }
+.table-wrap { overflow:auto }
+@media(max-width:1300px) {
+  .values.live { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+@media(max-width:780px) {
+  .values,.values.live { flex-basis:100%; gap:7px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .readout { width:100%; display:flex; gap:4px 8px;align-items:center;justify-content:space-between;flex-wrap:wrap;text-align:left }
+  .meter { padding:10px }
+  .values strong { font-size:16px }
+  .values span { font-size:11px }
+  .meter button { font-size:12px; padding-inline:8px }
+}
+@media(max-width:375px) {
+  .values,.values.live { grid-template-columns:1fr 1fr }
+  .meter button { padding-inline:6px }
+}
 </style>
 </head>
 <body>
@@ -183,6 +220,42 @@ select { min-width:120px; padding-inline:10px 5px; background:white }
     <span id="status" role="status">正在准备画布…</span>
   </div>
 </header>
+<section class="meter" aria-label="资源占用">
+  <div class="values" id="values">
+    <div data-live hidden><span>渲染进程私有内存</span><strong id="privateMiB">—</strong></div>
+    <div data-live hidden><span>渲染进程工作集</span><strong id="workingSetMiB">—</strong></div>
+    <div data-live hidden><span>GPU 进程专用显存</span><strong id="dedicatedMiB">—</strong></div>
+    <div data-live hidden><span>GPU 进程共享内存</span><strong id="sharedMiB">—</strong></div>
+    <div><span>渲染器 Wasm 容量</span><strong id="wasm">—</strong></div>
+    <div><span>Nuo GPU 资源</span><strong id="owned">—</strong></div>
+    <div><span>其中玻璃纹理</span><strong id="textures">—</strong></div>
+  </div>
+  <div class="readout">
+    <div class="meter-actions">
+      <button type="button" id="walk" disabled>演示占用</button>
+      <button type="button" id="release" disabled>释放玻璃缓存</button>
+      <button type="button" id="memoryDetails">实测明细</button>
+    </div>
+    <span id="memoryHint" role="status">等待渲染器初始化</span>
+  </div>
+</section>
+<dialog id="resourceReport" aria-labelledby="reportTitle">
+  <div class="line"><h2 id="reportTitle">内存与显存 · MiB</h2><button id="dismiss" type="button">关闭</button></div>
+  <p id="breakdown"></p>
+  <p>渲染器 Wasm 显示当前后端的线性内存容量。Nuo GPU 资源按已分配的纹理和缓冲区大小计算，包含玻璃纹理。操作系统读数还包含浏览器、驱动和交换链等开销，各列不能相加。</p>
+  <section id="history" hidden>
+    <div class="line"><h3>本机采样记录</h3><select id="sampleBackend" aria-label="查看不同后端的实测记录">
+      <option value="wgpu">Edge · WebGPU</option>
+      <option value="rustgpu">Edge · WebGL2</option>
+      <option value="native">Windows · DX12</option>
+    </select></div>
+    <div class="table-wrap"><table><thead><tr>
+      <th>场景</th><th>进程私有</th><th>工作集</th><th>专用显存</th><th>共享 GPU</th><th>Nuo GPU</th><th>玻璃纹理</th>
+    </tr></thead><tbody id="samples"></tbody></table></div>
+    <p id="sampleContext"></p>
+  </section>
+  <p id="aboutLive"></p>
+</dialog>
 <main>
   <figure>
     <div id="stage"><canvas width="1140" height="740" aria-label="两块可拖动的玻璃镜片" aria-describedby="guide"></canvas></div>

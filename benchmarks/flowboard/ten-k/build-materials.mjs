@@ -15,6 +15,10 @@ const fontDir=resolve(runtime,'nuo-renderer/fonts/board')
 const text=f=>readFile(f,'utf8')
 const base64=async f=>(await readFile(f)).toString('base64')
 const data={core:await base64('../core/build/extended/scene.wasm'),font:await base64(resolve(fontDir,'Board.ttf'))}
+if(!process.argv.includes('--unmeasured')&&existsSync('memory-results.json')){
+  const {date,adapter,rounds,summary}=JSON.parse(await text('memory-results.json'))
+  data.measurements={date,adapter,rounds,summary}
+}
 const script=s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'</script>\n'
 let inline=''
 for(const name of ['glyphs','rustgpu','wgpu']){

@@ -1,6 +1,7 @@
 import {W,H,createBoard,camera,visible,lines,toWorld} from './model.js'
 import {makeSkins} from './skins.js'
 import {illustration} from './art.js'
+import {memoryPanel} from './memory-panel.js'
 
 const $=id=>document.getElementById(id)
 const stage=$('stage')
@@ -12,7 +13,10 @@ const bytes=key=>Uint8Array.fromBase64?Uint8Array.fromBase64(payload[key]):Uint8
 const art=illustration()
 const demo=window.materialLab={ready:false,submits:0,composites:0,visible:0,
   inspect:()=>({kind,scene,lenses,light,press,scale:v?.scale,layers:config()}),
-  get surface(){return surface}}
+  get surface(){return surface},
+  resources:()=>({...JSON.parse(surface.resourceStats()),wasmBytes:rendererMemory.buffer.byteLength}),
+  step:phase=>step(phase)}
+let rendererMemory
 let canvas,surface,gl,mode,request=0,frame=0,uploaded=0,gesture=null
 let scene='art',kind='liquid',light,press,lenses,board,skins,v
 
@@ -186,8 +190,9 @@ async function start(next){
   const api=gpu?wgpu_bindings:rustgpu_bindings
   if(!loaded.has(next))loaded.set(next,api({module_or_path:bytes(next)}).catch(e=>{loaded.delete(next);throw e}))
   try{
-    await loaded.get(next)
+    const wasm=await loaded.get(next)
     if(token!==request)return
+    rendererMemory=wasm.memory
     const target=canvas.transferControlToOffscreen()
     if(!gpu){
       gl=target.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
@@ -202,10 +207,40 @@ async function start(next){
     bind()
     draw()
     demo.ready=true
+    meter.update()
   }catch(e){if(token===request)report(e)}
 }
 window.addEventListener('error',e=>report(e.error??e))
 window.addEventListener('unhandledrejection',e=>report(e.reason))
+// Exercise the same state changes for manual playback and process sampling.
+// Only loading the board or changing its camera requires a scene submission.
+function step(phase){
+  if(!demo.ready)throw Error('Renderer is not ready')
+  if(phase==='plain'||phase==='bypass'||phase==='release'){
+    $('bypass').checked=true
+    if(phase==='plain'){
+      home()
+      scene='art'
+      draw()
+    }else present()
+    if(phase!=='bypass')surface.releaseMaterialCache()
+  }else if(phase==='near'||phase==='all'){
+    scene='board'
+    if(board)v=camera(board,phase==='all')
+    $('merge').checked=true
+    select('liquid')
+    draw()
+    if(phase==='all'&&demo.visible!==board.count){v=camera(board,true);draw()}
+  }else{
+    if(phase!=='merged'&&!Object.hasOwn(modes,phase))throw Error('Unknown phase')
+    $('merge').checked=phase==='merged'
+    select(phase==='merged'?'liquid':phase)
+  }
+  controls()
+  meter.update()
+  return demo.resources()
+}
+const meter=memoryPanel(demo)
 for(const b of document.querySelectorAll('[data-material]'))b.onclick=()=>select(b.dataset.material)
 for(const b of document.querySelectorAll('[data-scene]'))b.onclick=()=>{
   scene=b.dataset.scene
@@ -229,6 +264,7 @@ home()
 const query=new URLSearchParams(location.search)
 if(query.get('scene')==='board')scene='board'
 select(Object.hasOwn(modes,query.get('material'))?query.get('material'):'liquid')
+if(query.has('plain')){$('bypass').checked=true;controls()}
 const preferred=query.get('mode')
 $('engine').value=preferred==='rustgpu'||(!navigator.gpu&&preferred!=='wgpu')?'rustgpu':'wgpu'
 start($('engine').value).then(()=>{
