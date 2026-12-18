@@ -29,10 +29,11 @@ function exercise({x,y},width){
 }
 
 async function main(){
-  const {values:{all,full,verify}}=parseArgs({options:{
-    all:{type:'boolean'},full:{type:'boolean'},verify:{type:'string'}
+  const {values:{all,full,verify,measure}}=parseArgs({options:{
+    all:{type:'boolean'},full:{type:'boolean'},verify:{type:'string'},measure:{type:'boolean'}
   }})
   if(verify==='')throw Error('--verify requires a directory')
+  if(measure&&!verify)throw Error('--measure requires a hidden --verify window')
   const width=all?4160:1140,height=all?1760:740
   const text=createBoardText(require('./glyphs.cjs'),await readFile(resolve(__dirname,'glyphs.wasm')),
     await readFile(resolve(__dirname,'Board.ttf')))
@@ -111,7 +112,16 @@ async function main(){
         queue.push(msg)
       }else if(msg.type==='present'&&pending&&msg.seq===pending.revision){
         watch()
-        if(verify&&!latest)queue.push(...exercise(pending,width))
+        if(measure&&!latest){
+          // Hold the actual first frame without allocating a staging buffer
+          // for capture. The parent resumes us after sampling both processes.
+          console.log(JSON.stringify({type:'measure',pid:child.pid,cards:pending.cards,paint:msg.stats}))
+          watch('memory sampler')
+          const input=createInterface({input:process.stdin})
+          await input[Symbol.asyncIterator]().next()
+          input.close()
+          watch()
+        }else if(verify&&!latest)queue.push(...exercise(pending,width))
         latest={...pending,paint:msg.stats}
         trace({type:'commit',...latest})
         pending=null

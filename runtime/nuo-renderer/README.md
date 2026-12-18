@@ -44,7 +44,7 @@ async fn mount(window: Arc<Window>) -> Result<Raster, String> {
 }
 ~~~
 
-- `asset(id, width, height, rgba)` 注册唯一的正整数 ID 和连续的直通道 RGBA8 贴图。示例为标签和标志生成贴图。GPU 图集固定为 2048 × 1024，完整场景提交前可调用 `clear_assets()` 回收旧贴图并重新注册资源。
+- `asset(id, width, height, rgba)` 注册唯一的正整数 ID 和连续的直通道 RGBA8 贴图。DX12 初始绑定 1 × 1 占位纹理，首次上传时创建 2048 × 1024 图集。Web 仍预分配完整图集。调用 `clear_assets()` 重置图集内的可用空间，保留已创建的纹理供后续场景复用。
 - `draw(frame, "")` 使用 JSON 完整替换场景，节点按绘制顺序排列。非空字符串 `frame` 的结构为 `{"nodes":[...]}`。字段和支持范围见 [Widget 和 Paint](./src/lib.rs)。
 - `draw("", patch)` 根据 token 位移并替换指定路径，位移相对于最后一次完整提交。传两个空字符串可撤销临时位移。返回 JSON 统计量，包括更新矩形、绘制节点数和实例上传量。
 - `capture()` 在原生 wgpu 上从保留纹理同步读回 RGBA，供测试用。常规绘制不需要读回。画布物理尺寸改变时需要重建渲染器。
@@ -93,7 +93,7 @@ Web 使用 `JSON.parse(raster.resourceStats())`，Rust 使用 `raster.resource_s
 | 字段 | 口径 |
 | --- | --- |
 | `width`、`height` | 当前目标的物理像素宽高 |
-| `atlasBytes`、`atlasEntries` | 整张 2048 × 1024 RGBA8 图集的字节数及已注册资源数 |
+| `atlasBytes`、`atlasEntries` | 当前 RGBA8 图集的逻辑字节数及已注册资源数。DX12 第一次上传前为 4 字节，完整图集为 8 MiB |
 | `backingBytes` | 未加材质的保留底图，宽 × 高 × 4 |
 | `materialBytes`、`materialCount` | 两张中间纹理的已分配字节总数，以及配置的材质层数。一个融合对算一层 |
 | `bufferBytes` | 显式 GPU 缓冲区总容量。wgpu 读取实例、分辨率及材质参数缓冲区大小，WebGL2 记录最后一次指定的实例缓冲区大小 |
@@ -107,6 +107,12 @@ raster.releaseMaterialCache()   // 需要回收时释放额外材质资源
 ~~~
 
 Rust 对应 `release_material_cache()?`。当仍配置有材质或当前展示的画面仍需要它时，调用会报错。释放后允许重复调用，下次使用材质时重新创建资源。底图、图集和普通实例缓冲区不受影响。驱动何时归还物理内存由系统决定。
+
+### Windows 的分配策略
+
+[DX12 设备初始化](./src/dx12.rs)使用 `MemoryHints::MemoryUsage` 和 4,096 个并存的非采样器绑定槽位。场景实例共用少量绑定组，卡片数量不受该槽位数限制。WebGPU 的设备配置保持不变。以后若大量创建独立绑定组，应复核同时存活的描述符数量。
+
+原生 `Raster::allocator_stats()` 从 wgpu 读取分配器的活跃字节数、预留字节数及块大小。后端没有提供报告时返回 JSON null。分配器报告不包含交换链、描述符堆和驱动的全部分配。`wait_idle()` 仅供检查使用，交互绘制不会逐帧等待 GPU 空闲。常规部署使用 `desktop` 特性，只有[诊断构建](../../benchmarks/flowboard/ten-k/DX12.md)额外启用 `dx12-probe`。
 
 ## 两端共享什么
 

@@ -6,6 +6,11 @@
     "changed": 79408,
     "detail": 0.4663998357963875
   },
+  "firstAsset": {
+    "afterBytes": 8388608,
+    "beforeBytes": 4,
+    "texelsChecked": 4
+  },
   "frosted": {
     "changed": 80076,
     "detail": 0.32487684729064037
@@ -25,5 +30,6 @@
     "restored": true
   },
   "originalDetail": 33.75090311986864,
+  "recreated": true,
   "width": 1080
 }

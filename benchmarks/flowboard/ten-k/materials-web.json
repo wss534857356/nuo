@@ -1,6 +1,6 @@
 {
   "browser": "159.0.4402.55",
-  "html": "72c1b5bacea9034854d1e582859ba02626bff301e9cd1b5d04e41fa1b41a8c54",
+  "html": "b9aa2c3ae0244fac852c389b9958c4e63c062528a554d1954d8f2be834cdbe08",
   "checks": [
     {
       "backend": "BrowserWebGpu",

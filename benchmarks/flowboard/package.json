@@ -6,6 +6,8 @@
     "glass:build": "node ten-k/build-materials.mjs",
     "glass:check": "node ten-k/check-materials.mjs",
     "glass:windows": "node cpui/build.mjs --material-window",
+    "glass:dx12": "node cpui/build.mjs --material-window && node cpui/build.mjs --dx12-probe && node ten-k/dx12-profile.mjs && node ten-k/dx12-profile.mjs --verify && node ten-k/check-dx12.mjs",
+    "glass:native-memory": "node cpui/build.mjs --material-window && node ten-k/measure-memory.mjs --native && node ten-k/measure-memory.mjs --native --verify && node ten-k/build-materials.mjs --bundle-only",
     "glass:live": "node ten-k/memory-host.mjs",
     "glass:measure": "node ten-k/build-materials.mjs --unmeasured && node cpui/build.mjs --material-window && node ten-k/measure-memory.mjs && node ten-k/measure-memory.mjs --verify && node ten-k/build-materials.mjs --bundle-only",
     "glass:live:check": "node ten-k/memory-host.mjs --verify",

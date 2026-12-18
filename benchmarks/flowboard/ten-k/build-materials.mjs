@@ -16,8 +16,19 @@ const text=f=>readFile(f,'utf8')
 const base64=async f=>(await readFile(f)).toString('base64')
 const data={core:await base64('../core/build/extended/scene.wasm'),font:await base64(resolve(fontDir,'Board.ttf'))}
 if(!process.argv.includes('--unmeasured')&&existsSync('memory-results.json')){
-  const {date,adapter,rounds,summary}=JSON.parse(await text('memory-results.json'))
+  const {date,adapter,rounds,summary,finished,runs}=JSON.parse(await text('memory-results.json'))
   data.measurements={date,adapter,rounds,summary}
+  if(existsSync('native-memory.json')){
+    const latest=JSON.parse(await text('native-memory.json'))
+    if(latest.finished>finished){
+      const previous=runs.find(run=>run.key==='native')?.data[0]?.resources
+      if(adapter===latest.adapter&&previous?.atlasBytes===8*1024*1024&&previous.atlasEntries===0){
+        data.measurements.previous=summary.native
+      }
+      data.measurements.native={date:latest.date,adapter:latest.adapter,rounds:latest.rounds}
+      summary.native=latest.summary.native
+    }
+  }
 }
 const script=s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'</script>\n'
 let inline=''

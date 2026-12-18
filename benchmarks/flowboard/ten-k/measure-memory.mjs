@@ -12,7 +12,9 @@ import {url,nativeCounters,webCounters} from './memory-host.mjs'
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const common=['plain','filter','frosted','liquid','merged','bypass','release']
-const backends=['wgpu','rustgpu','native']
+const nativeOnly=process.argv.includes('--native')
+const backends=nativeOnly?['native']:['wgpu','rustgpu','native']
+const output=nativeOnly?'native-memory.json':'memory-results.json'
 const phases=key=>key==='native'?common:[...common,'near','all']
 const fields=['privateMiB','workingSetMiB','dedicatedMiB','sharedMiB']
 const median=a=>a.some(x=>!Number.isFinite(x))?null:a.toSorted((a,b)=>a-b)[a.length>>1]
@@ -34,7 +36,9 @@ function verify(row,phase,mode){
   }
   assert.deepEqual([r.width,r.height],native?[1080,660]:[1140,740])
   assert.equal(r.backingBytes,4*r.width*r.height)
-  assert.equal(r.atlasBytes,2048*1024*4)
+  // Earlier archives and Web builds preallocate the atlas. A DX12 scene
+  // without images only needs an initial 1x1 binding.
+  assert.equal(r.atlasBytes,native&&r.atlasEntries===0&&row.allocator!==undefined?4:2048*1024*4)
   assert.equal(r.materialBytes,['plain','release'].includes(phase)?0:2*r.backingBytes)
   assert.equal(r.materialCount,['plain','bypass','release'].includes(phase)?0:!native&&['liquid','filter','frosted'].includes(phase)?2:1)
   assert.ok(r.bufferBytes>0)
@@ -108,7 +112,7 @@ async function native(){
       child.stdin.write(phase+'\n')
       const item=await next()
       assert.equal(item.phase,phase)
-      return {resources:item.resources}
+      return {resources:item.resources,allocator:item.allocator}
     },counters)
     return {key:'native',adapter,backend,data,startup}
   }finally{
@@ -120,7 +124,7 @@ async function native(){
 
 function summarize(report){
   const summary={}
-  assert.equal(report.runs.length,report.rounds*3)
+  assert.equal(report.runs.length,report.rounds*backends.length)
   for(const key of backends){
     const group=report.runs.filter(run=>run.key===key)
     assert.equal(group.length,report.rounds)
@@ -147,7 +151,7 @@ function summarize(report){
 }
 
 if(process.argv.includes('--verify')){
-  const report=JSON.parse(await readFile('memory-results.json'))
+  const report=JSON.parse(await readFile(output))
   assert.equal(report.rounds,3)
   assert.deepEqual(report.summary,summarize(report))
   console.log('Verified',report.runs.length,'isolated processes and',report.runs.flatMap(r=>r.data.flatMap(x=>x.readings)).length,'samples')
@@ -155,9 +159,9 @@ if(process.argv.includes('--verify')){
   const started=new Date()
   const report={date:started.toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'}),started:started.toISOString(),
     rounds:3,timings,os:os.release(),cpu:os.cpus()[0].model,
-    web:await hash(url),native:await hash('build/nuo-materials.exe'),runs:[]}
-  for(let i=0;i<report.rounds;i++)for(let j=0;j<3;j++){
-    const key=backends[(i+j)%3]
+    web:nativeOnly?undefined:await hash(url),native:await hash('build/nuo-materials.exe'),runs:[]}
+  for(let i=0;i<report.rounds;i++)for(let j=0;j<backends.length;j++){
+    const key=backends[(i+j)%backends.length]
     const run=key==='native'?await native():await web(key)
     if(run.adapter)report.adapter=run.adapter
     report.runs.push({...run,round:i+1})
@@ -166,5 +170,5 @@ if(process.argv.includes('--verify')){
   }
   report.summary=summarize(report)
   report.finished=new Date().toISOString()
-  await writeFile('memory-results.json',JSON.stringify(report,null,2)+'\n')
+  await writeFile(output,JSON.stringify(report,null,2)+'\n')
 }

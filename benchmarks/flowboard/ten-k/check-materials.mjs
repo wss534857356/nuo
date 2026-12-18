@@ -227,6 +227,14 @@ try{
       assert.equal(await page.locator('#samples tr').first().locator('td').last().textContent(),'0.00')
     }
     await page.screenshot({path:'build/memory-report.png'})
+    if(await page.locator('#dx12Compare').isVisible()){
+      const row=page.locator('#samples tr').nth(4)
+      const current=await row.allTextContents()
+      await page.check('#beforeDX12')
+      assert.notDeepEqual(await row.allTextContents(),current)
+      await page.uncheck('#beforeDX12')
+      assert.deepEqual(await row.allTextContents(),current)
+    }
   }
   await page.click('#dismiss')
   for(const width of [768,390,320]){

@@ -29,7 +29,11 @@ Windows 直接运行 [Rust + Winit 示例](../../../runtime/nuo-renderer/example
 
 Web 在页面进程中写入一次性标记，通过 CDP 定位其 PID。另用浏览器进程列表锁定 GPU 进程，控制器只允许一个 GPU PID。原生模式以 `--memory` 启动隐藏的 DX12 窗口，不执行画面回读。采样使用 [Win32 进程计数](./memory-host.mjs) 和 [PDH](./gpu-memory.mjs)。[微软记录了部分 Windows 版本的进程级 GPU 计数偏差](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/gpu-process-memory-counters-report-wrong-value)。应结合渲染器实际分配和相同测试过程判断，单凭进程显存的变化无法推断泄漏或材质自身成本。
 
-### 2026-12-18 · 本机结果
+### 2026-12-19 · Windows DX12 优化
+
+[分阶段分析和六组对照](./DX12.md) · [新版原生三轮采样](./native-memory.json)。在同一张 1080 × 660 双镜片画面中，进程私有提交量由 464.46 降到 133.66 MiB，工作集由 157.51 降到 94.15 MiB，专用显存由 313.67 降到 43.05 MiB。点本地页面的「实测明细」，选择 Windows · DX12，可切换优化前后的记录。
+
+### 2026-12-18 · 优化前的基线
 
 NVIDIA GeForce RTX 2070 SUPER，Edge 159.0.4402.55。三轮共启动 9 个独立进程实例，正式采集 225 组读数。单位为 MiB，进程私有列的范围是三个单轮中位数的最小值至最大值。
 

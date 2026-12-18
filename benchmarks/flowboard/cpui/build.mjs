@@ -29,6 +29,12 @@ function run(relative,name,...args){
   if(r.error)throw r.error
   if(r.status!==0)throw Error('Failed to run '+name)
 }
+if(process.argv.includes('--dx12-probe')){
+  run('cargo/bin/cargo.exe','cargo','build','--release','--locked','--features','dx12-probe','--example','materials')
+  await mkdir('../ten-k/build',{recursive:true})
+  await copyFile(resolve(target,'release/examples/materials.exe'),'../ten-k/build/nuo-dx12-probe.exe')
+  process.exit(0)
+}
 if(process.argv.includes('--material-window')){
   run('cargo/bin/cargo.exe','cargo','build','--release','--locked','--features','desktop','--example','materials')
   const exe=resolve(target,'release/examples/materials.exe')

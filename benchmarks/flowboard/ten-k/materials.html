@@ -188,6 +188,11 @@ dialog td:first-child,dialog th:first-child { text-align:left }
 dialog th { background:var(--mint); font-weight:600 }
 dialog h3 { margin:14px 0 6px;font-size:15px }
 .table-wrap { overflow:auto }
+#dx12Delta { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin:14px 0 }
+#dx12Delta div { background:#e5f3eb; border-radius:10px; padding:10px 12px; font-size:13px }
+#dx12Delta strong { display:block; font-size:19px; margin-top:3px }
+#dx12Delta b { color:var(--green); float:right }
+#dx12Delta small { color:var(--muted); font-weight:400; font-size:14px }
 @media(max-width:1300px) {
   .values.live { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }
@@ -249,6 +254,10 @@ dialog h3 { margin:14px 0 6px;font-size:15px }
       <option value="rustgpu">Edge · WebGL2</option>
       <option value="native">Windows · DX12</option>
     </select></div>
+    <div id="dx12Compare" hidden>
+      <div id="dx12Delta"></div>
+      <label class="switch">双镜片融合 · 下表显示优化前的数据<input type="checkbox" id="beforeDX12"></label>
+    </div>
     <div class="table-wrap"><table><thead><tr>
       <th>场景</th><th>进程私有</th><th>工作集</th><th>专用显存</th><th>共享 GPU</th><th>Nuo GPU</th><th>玻璃纹理</th>
     </tr></thead><tbody id="samples"></tbody></table></div>

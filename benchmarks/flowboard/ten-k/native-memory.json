@@ -1,0 +1,1149 @@
+{
+  "date": "2026-12-19",
+  "started": "2026-12-18T16:37:44.164Z",
+  "rounds": 3,
+  "timings": {
+    "startupDelayMs": 10000,
+    "settleMs": 850,
+    "samples": 3,
+    "intervalMs": 500
+  },
+  "os": "10.0.26300",
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "native": "a2856199705082d0284719bd643c0dd6d73bdbd62e4bd64cd2536bf15771ba1c",
+  "runs": [
+    {
+      "key": "native",
+      "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+      "backend": "Dx12",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 4521984,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 12582912
+          },
+          "readings": [
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 117.07421875,
+              "workingSetMiB": 91.54296875,
+              "dedicatedMiB": 35.046875,
+              "sharedMiB": 31.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 117.07421875,
+              "workingSetMiB": 91.54296875,
+              "dedicatedMiB": 35.046875,
+              "sharedMiB": 31.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 117.07421875,
+              "workingSetMiB": 91.54296875,
+              "dedicatedMiB": 35.046875,
+              "sharedMiB": 31.0234375
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 94.34375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 94.34375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 94.34375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 94.375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 94.375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 94.375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 94.3828125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 94.3828125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 94.3828125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 94.38671875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 91.95703125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 91.95703125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 92.0078125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 92.0078125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 92.0078125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 4521984,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 12582912
+          },
+          "readings": [
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 92.07421875,
+              "dedicatedMiB": 35.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 92.07421875,
+              "dedicatedMiB": 35.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 64340,
+              "gpuPid": 64340,
+              "privateMiB": 133.6640625,
+              "workingSetMiB": 92.07421875,
+              "dedicatedMiB": 35.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 64340,
+        "gpuPid": 64340,
+        "privateMiB": 115.80078125,
+        "workingSetMiB": 90.84375,
+        "dedicatedMiB": 35.046875,
+        "sharedMiB": 30.62109375
+      },
+      "round": 1
+    },
+    {
+      "key": "native",
+      "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+      "backend": "Dx12",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 4521984,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 12582912
+          },
+          "readings": [
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 117.72265625,
+              "workingSetMiB": 91.421875,
+              "dedicatedMiB": 35.046875,
+              "sharedMiB": 31.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 117.72265625,
+              "workingSetMiB": 91.421875,
+              "dedicatedMiB": 35.046875,
+              "sharedMiB": 31.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 117.72265625,
+              "workingSetMiB": 91.421875,
+              "dedicatedMiB": 35.046875,
+              "sharedMiB": 31.0234375
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.10546875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.10546875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.10546875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.13671875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.13671875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.13671875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.14453125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.14453125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.14453125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.1484375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.1484375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.1484375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.1484375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.1484375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 133.71484375,
+              "workingSetMiB": 94.1484375,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 4521984,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 12582912
+          },
+          "readings": [
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 134.06640625,
+              "workingSetMiB": 94.19140625,
+              "dedicatedMiB": 35.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 134.06640625,
+              "workingSetMiB": 94.19140625,
+              "dedicatedMiB": 35.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 39516,
+              "gpuPid": 39516,
+              "privateMiB": 134.06640625,
+              "workingSetMiB": 94.19140625,
+              "dedicatedMiB": 35.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 39516,
+        "gpuPid": 39516,
+        "privateMiB": 116.44921875,
+        "workingSetMiB": 90.7109375,
+        "dedicatedMiB": 35.046875,
+        "sharedMiB": 30.62109375
+      },
+      "round": 2
+    },
+    {
+      "key": "native",
+      "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+      "backend": "Dx12",
+      "data": [
+        {
+          "phase": "plain",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 4521984,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 12582912
+          },
+          "readings": [
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 116.80859375,
+              "workingSetMiB": 91.48828125,
+              "dedicatedMiB": 35.046875,
+              "sharedMiB": 31.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 116.80859375,
+              "workingSetMiB": 91.48828125,
+              "dedicatedMiB": 35.046875,
+              "sharedMiB": 31.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 116.80859375,
+              "workingSetMiB": 91.48828125,
+              "dedicatedMiB": 35.046875,
+              "sharedMiB": 31.0234375
+            }
+          ]
+        },
+        {
+          "phase": "filter",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.28125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.28125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.28125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "frosted",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.3125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.3125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.3125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "liquid",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.3203125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.3203125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.3203125,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "merged",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 1,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.32421875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.32421875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.32421875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "bypass",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 263696,
+            "height": 660,
+            "materialBytes": 5702400,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 11403264,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 20971520
+          },
+          "readings": [
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.32421875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.32421875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.32421875,
+              "dedicatedMiB": 43.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        },
+        {
+          "phase": "release",
+          "resources": {
+            "atlasBytes": 4,
+            "atlasEntries": 0,
+            "backingBytes": 2851200,
+            "bufferBytes": 262160,
+            "height": 660,
+            "materialBytes": 0,
+            "materialCount": 0,
+            "width": 1080
+          },
+          "allocator": {
+            "allocatedBytes": 4521984,
+            "bindingLimit": 4096,
+            "blocks": [
+              8388608,
+              4194304
+            ],
+            "reservedBytes": 12582912
+          },
+          "readings": [
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.3671875,
+              "dedicatedMiB": 35.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.3671875,
+              "dedicatedMiB": 35.05078125,
+              "sharedMiB": 32.0234375
+            },
+            {
+              "rendererPid": 52948,
+              "gpuPid": 52948,
+              "privateMiB": 133.0703125,
+              "workingSetMiB": 94.3671875,
+              "dedicatedMiB": 35.05078125,
+              "sharedMiB": 32.0234375
+            }
+          ]
+        }
+      ],
+      "startup": {
+        "rendererPid": 52948,
+        "gpuPid": 52948,
+        "privateMiB": 115.53515625,
+        "workingSetMiB": 90.77734375,
+        "dedicatedMiB": 35.046875,
+        "sharedMiB": 30.62109375
+      },
+      "round": 3
+    }
+  ],
+  "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+  "summary": {
+    "native": {
+      "plain": {
+        "privateMiB": 117.07421875,
+        "workingSetMiB": 91.48828125,
+        "dedicatedMiB": 35.046875,
+        "sharedMiB": 31.0234375,
+        "ownedMiB": 2.969135284423828,
+        "materialMiB": 0
+      },
+      "filter": {
+        "privateMiB": 133.6640625,
+        "workingSetMiB": 94.28125,
+        "dedicatedMiB": 43.05078125,
+        "sharedMiB": 32.0234375,
+        "ownedMiB": 8.408832550048828,
+        "materialMiB": 5.438232421875
+      },
+      "frosted": {
+        "privateMiB": 133.6640625,
+        "workingSetMiB": 94.3125,
+        "dedicatedMiB": 43.05078125,
+        "sharedMiB": 32.0234375,
+        "ownedMiB": 8.408832550048828,
+        "materialMiB": 5.438232421875
+      },
+      "liquid": {
+        "privateMiB": 133.6640625,
+        "workingSetMiB": 94.3203125,
+        "dedicatedMiB": 43.05078125,
+        "sharedMiB": 32.0234375,
+        "ownedMiB": 8.408832550048828,
+        "materialMiB": 5.438232421875
+      },
+      "merged": {
+        "privateMiB": 133.6640625,
+        "workingSetMiB": 94.1484375,
+        "dedicatedMiB": 43.05078125,
+        "sharedMiB": 32.0234375,
+        "ownedMiB": 8.408832550048828,
+        "materialMiB": 5.438232421875
+      },
+      "bypass": {
+        "privateMiB": 133.6640625,
+        "workingSetMiB": 94.1484375,
+        "dedicatedMiB": 43.05078125,
+        "sharedMiB": 32.0234375,
+        "ownedMiB": 8.408832550048828,
+        "materialMiB": 5.438232421875
+      },
+      "release": {
+        "privateMiB": 133.6640625,
+        "workingSetMiB": 94.19140625,
+        "dedicatedMiB": 35.05078125,
+        "sharedMiB": 32.0234375,
+        "ownedMiB": 2.969135284423828,
+        "materialMiB": 0
+      }
+    }
+  },
+  "finished": "2026-12-18T16:39:00.252Z"
+}
