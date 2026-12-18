@@ -4,6 +4,18 @@
 
 [创建应用](./runtime/README.md) · [运行时架构](./TECH.md) · [组件 API](./runtime/packages/components/index.tsx) · [场景协议](./docs/scene-protocol.md) · [文字排版](./docs/text-layout.md)
 
+## 试试 10,000 张可编辑卡片
+
+**[打开白板](https://wss534857356.github.io/nuo/)** · [观看 20 秒演示](https://wss534857356.github.io/nuo/video/) · [在线对比 PixiJS](https://wss534857356.github.io/nuo/compare/) · [下载离线版和视频](https://github.com/wss534857356/nuo/releases/tag/whiteboard-10k)
+
+[![在 100 张可见卡片中框选九张卡片，点击播放视频](./benchmarks/flowboard/ten-k/selection.png)](https://wss534857356.github.io/nuo/video/)
+
+双击卡片改名，从空白处拖出选框，再拖动其中一张让整组一起移动。滚轮缩放，按住空格平移，按 Esc 取消选择，Ctrl+Z 撤销。演示使用 WebGL2，修改只保留在当前页面。
+
+白板用 React 管理卡片状态，Rust 负责布局、字形和 GPU 绘制。可在[示例源码和测量报告](./benchmarks/flowboard/ten-k/)中查看 WebGL2、WebGPU 下的拖动、平移、缩放及批量更新数据。
+
+## 更多实验
+
 **浮光 · 毛玻璃与动效**　[和 Flutter 拖动对照](./benchmarks/materials/comparison.html) · [样式指南](./docs/styles-and-motion.md) · [示例源码](./runtime/apps/materials/App.tsx)。在 `runtime` 运行 `npm run build:web -- materials`，打开 [Web 主线程](./runtime/dist/materials/index.html) 或 [Worker](./runtime/dist/materials/worker.html)，拖动太阳并切换「画布内」「控件层」「只染色」。Windows 使用同一份 JSX 和 CSS。
 
 **Web 异步渲染**　打开构建产物里的 `worker.html` 或在地址末尾加 `?render=worker`，即可在独立线程运行 React、Wasm 和 CanvasKit。[运行方式与线程分工](./docs/async-render.md) · [主线程与 Worker 响应对照](./benchmarks/async-render/README.md)

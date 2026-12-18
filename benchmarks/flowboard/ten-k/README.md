@@ -1,12 +1,14 @@
 # 万卡白板 · Nuo 与 PixiJS 8.23.0
 
-[打开离线白板](./build/index.html) · [逐次采样](./results.json) · [自动检查](./check.mjs) · [之前的 200 卡实验](../cpui/PIXI.md)
+[在线对比](https://wss534857356.github.io/nuo/compare/) · [下载离线版](https://github.com/wss534857356/nuo/releases/tag/whiteboard-10k) · [逐次采样](./results.json) · [自动检查](./check.mjs) · [之前的 200 卡实验](../cpui/PIXI.md)
 
 选择 1,000、5,000 或 10,000 张卡片。点「查看全图」观察整体变化，点「近景编辑」回到中心卡片。拖动空白处或按住空格拖动可平移，滚轮围绕指针缩放。卡片可拖动，近景下从左右圆点拖向另一张卡可连线。双击任一卡片修改标题，回车或失焦提交，Esc 取消。批量修改会同时改写 10% 的标题和颜色，可以撤销。切换绘制引擎会保留当前画布，每档数量独立保存本次页面会话的状态。
 
 ## 纯画布演示
 
-[打开 16:9 纯画布](./build/cards.html) · [播放录制视频](./build/nuo-cards.mp4)
+[打开 16:9 纯画布](https://wss534857356.github.io/nuo/) · [播放录制视频](https://wss534857356.github.io/nuo/video/)
+
+在本地构建后，可以直接打开 `build/cards.html` 体验纯画布，或打开 `build/index.html` 切换多个绘制引擎。
 
 纯画布复用 Nuo WebGL2、React、Rust 布局和文字贴图。双击改名，拖动单卡，从空白处开始框选，按住选中卡片拖动整组。滚轮缩放，按住空格平移，Esc 取消，Ctrl+Z 撤销。演示中的空位是事先排好的落点，全程保留同一批 10,000 张卡片。单独的演示入口不影响上方计时页。
 

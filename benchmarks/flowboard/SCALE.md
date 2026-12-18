@@ -56,13 +56,14 @@
 从项目根目录安装 `runtime` 和 `benchmarks/flowboard` 各自的锁定依赖。基准与业务工程隔离。依赖 Node 24、Zig 0.14.1、Windows x64、Edge 和可移植 Flutter SDK。测量期间避免其他构建任务。Flutter SDK 的缓存、脚本和包留在 `.tools`，不会修改全局 PATH。
 
 ~~~powershell
-Set-Location E:\work\react\runtime
+# 从仓库根目录开始
+Set-Location .\runtime
 npm ci --ignore-scripts
 # 若本机没有 Zig，可用以下命令准备本地副本
 py -3 -m pip install --only-binary=:all: --no-deps --target build/compiler ziglang==0.14.1
 node packages/core/build.mjs
 npm run build:web
-Set-Location E:\work\react\benchmarks\flowboard
+Set-Location ..\benchmarks\flowboard
 npm ci --ignore-scripts
 # 已有本机 SDK 时跳过下载，详见 flutter/README.md
 powershell.exe -NoProfile -File flutter/sdk.ps1

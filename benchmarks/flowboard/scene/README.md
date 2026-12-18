@@ -29,7 +29,8 @@
 在 [runtime](../../../runtime/README.md) 准备 Node 24、项目依赖和 Zig。测试默认使用本机 Edge，可通过 `NUO_BROWSER` 选择 Chromium 可执行文件。
 
 ~~~powershell
-Set-Location E:\work\react\runtime
+# 从仓库根目录开始
+Set-Location .\runtime
 npm.cmd run scene:lab
 npm.cmd run scene:check
 ~~~

@@ -57,7 +57,8 @@ export default function Hello() {
 从源码开始，在 Windows x64 上使用 Node 24.9 或更新版本，Rust 稳定版（含 wasm32-unknown-unknown 和 x86_64-pc-windows-msvc 目标）、Zig 0.14.1 和 .NET 10 SDK。首次安装依赖需联网。测试还需要 Edge 和可用的桌面会话。
 
 ~~~powershell
-Set-Location E:\work\react\runtime
+# 从仓库根目录开始
+Set-Location .\runtime
 npm ci --ignore-scripts
 # 如已配置本地工具链，跳过系统 Rust 的安装步骤
 if (!(Test-Path build/cpui-tools/cargo/bin/rustc.exe)) {
