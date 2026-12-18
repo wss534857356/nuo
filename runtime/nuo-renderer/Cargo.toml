@@ -1,5 +1,6 @@
 [package]
 name = "nuo-renderer"
+description = "Retained rendering of Nuo widget frames and drag updates using CPUI, WebGL2 or wgpu"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -9,6 +10,13 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 gpu = ["dep:web-sys", "dep:bytemuck"]
+wgpu = ["dep:wgpu", "dep:bytemuck", "dep:web-sys", "dep:wasm-bindgen-futures"]
+desktop = ["wgpu", "dep:winit", "dep:pollster"]
+
+[[example]]
+name = "flowboard"
+path = "examples/flowboard.rs"
+required-features = ["desktop"]
 
 [dependencies]
 cpui-render = "=0.4.0"
@@ -17,10 +25,23 @@ serde_json = "1"
 wasm-bindgen = "=0.2.130"
 zeno = "=0.3.3"
 bytemuck = { version = "=1.25.2", optional = true }
-web-sys = { version = "=0.3.107", optional = true, features = [
+wgpu = { version = "=27.0.1", default-features = false, features = ["std", "dx12", "wgsl", "webgpu"], optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+winit = { version = "=0.30.13", optional = true }
+pollster = { version = "=0.4.0", optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen-futures = { version = "=0.4.80", optional = true }
+
+[dependencies.web-sys]
+version = "=0.3.107"
+optional = true
+features = [
+    "OffscreenCanvas",
     "WebGl2RenderingContext", "WebGlShader", "WebGlProgram", "WebGlBuffer",
     "WebGlTexture", "WebGlFramebuffer", "WebGlUniformLocation",
-] }
+]
 
 [profile.dev]
 debug = 0

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const browser=await launch()
 const entry=new URL('./build/index.html',import.meta.url)
+entry.searchParams.set('mode','rustgpu')
 try{
   const page=await browser.newPage({offline:true,viewport:{width:1440,height:900}})
   const errors=[]

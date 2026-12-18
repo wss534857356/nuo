@@ -6,9 +6,9 @@ const stage=get('stage'),overview=get('overview'),status=get('status')
 const data=JSON.parse(get('assets').textContent)
 get('assets').remove()
 const query=new URLSearchParams(location.search)
-const names={rustgpu:'Rust GPU',cpui:'CPUI',skcpu:'CanvasKit CPU',skgpu:'CanvasKit WebGL2'}
+const names={wgpu:'wgpu · WebGPU',rustgpu:'Rust GPU',cpui:'CPUI',skcpu:'CanvasKit CPU',skgpu:'CanvasKit WebGL2'}
 const measuring=query.has('measure')
-let mode=Object.hasOwn(names,query.get('mode'))?query.get('mode'):'rustgpu'
+let mode=Object.hasOwn(names,query.get('mode'))?query.get('mode'):'wgpu'
 overview.checked=!query.has('viewport')
 const incrementalToggle=get('incremental'),outline=get('outline')
 incrementalToggle.checked=!query.has('full')
@@ -16,6 +16,8 @@ outline.checked=query.has('outline')
 const buttons=[...document.querySelectorAll('button[data-mode]')]
 let cancel
 function report(){
+  get('portable').hidden=mode!=='wgpu'
+  get('reference').hidden=mode==='wgpu'
   const samples=data.summary?.[overview.checked?'all':'viewport']
   for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.mode===mode)
   for(const row of document.querySelectorAll('tr[data-row]')){
@@ -45,7 +47,7 @@ function start(){
   damage.id='damage'
   damage.hidden=true
   stage.replaceChildren(canvas,damage)
-  for(const id of ['area','painted','draws'])get(id).textContent='—'
+  for(const id of ['area','painted','draws','instances','upload','web-backend','step'])get(id).textContent='—'
   status.textContent='正在启动 '+names[view]+'…'
   get('retry').hidden=true
   const width=overview.checked?4160:1140,height=overview.checked?1760:740
@@ -81,7 +83,12 @@ function start(){
     const w=(right-x)/canvas.width,h=(bottom-y)/canvas.height
     get('area').textContent=(w*h*100).toFixed(2)+'%'
     get('painted').textContent=painted+' / '+total
-    get('draws').textContent=draws??'—'
+    get('draws').textContent=view==='wgpu'?String(draws+1):draws??'—'
+    if(view==='wgpu'){
+      get('web-backend').textContent=s.backend==='BrowserWebGpu'?'WebGPU':s.backend
+      get('instances').textContent=s.paint.instances.toLocaleString('en-US')
+      get('upload').textContent=(s.paint.uploadedBytes/1024).toFixed(1)+' KiB'
+    }
     damage.hidden=!dirty||!outline.checked
     if(!damage.hidden)Object.assign(damage.style,{left:x/canvas.width*100+'%',top:y/canvas.height*100+'%',
       width:w*100+'%',height:h*100+'%'})
@@ -108,6 +115,7 @@ function start(){
       stage.dataset.ready='true'
       status.textContent=names[view]+' · 已就绪'
     }else if(!measuring&&s.patch){
+      if(view==='wgpu')get('step').textContent=elapsed.toFixed(2)+' ms'
       status.textContent=names[view]+' · 最近一步提交 '+elapsed.toFixed(2)+' ms'
     }
   }
@@ -144,7 +152,7 @@ function start(){
   window.addEventListener('blur',abortDrag,{signal})
   window.addEventListener('keydown',e=>{if(e.key==='Escape')abortDrag()},{signal})
   async function init(){
-    const key=view==='cpui'||view==='rustgpu'?view:'sk'
+    const key=view==='cpui'||view==='rustgpu'||view==='wgpu'?view:'sk'
     const kit=data[key]?Uint8Array.from(atob(data[key]),c=>c.charCodeAt(0)).buffer:
       await fetch(key+'.wasm',{signal}).then(r=>{
         if(!r.ok)throw Error('HTTP '+r.status)
@@ -152,7 +160,7 @@ function start(){
       })
     if(signal.aborted)return
     const instance=await boot({core:data.core,kit,logo:data.logo,width,height,software:view==='skcpu',
-      partialUpload,gpu:view==='rustgpu',onLost:()=>fail('WebGL2 上下文丢失，请重试或切换到 CPU'),
+      partialUpload,gpu:view==='rustgpu',portable:view==='wgpu',onLost:()=>fail('WebGL2 上下文丢失，请重试或切换到 CPU'),
       incremental,mode:'main',target:canvas.transferControlToOffscreen()},receive,key==='sk'?undefined:rustPainter)
     if(signal.aborted)instance.dispose()
     else host=instance

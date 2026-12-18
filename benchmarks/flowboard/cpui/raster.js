@@ -13,18 +13,25 @@ async function logoPixels(logo){
 // Hand over committed geometry once and keep the original PDG1 deltas small.
 // Both Rust backends receive identical images and share scene preparation.
 const instances=new Map()
-export async function rustPainter(target,{width,height,incremental,kit,logo,gpu,onLost}){
-  const bindings=gpu?rustgpu_bindings:cpui_bindings
+export async function rustPainter(target,{width,height,incremental,kit,logo,gpu,portable,onLost}){
+  if(portable&&!navigator.gpu)throw Error('此浏览器未提供 WebGPU，请改用 WebGL2 或 CPU')
+  const bindings=portable?wgpu_bindings:gpu?rustgpu_bindings:cpui_bindings
   if(!instances.has(bindings))instances.set(bindings,bindings({module_or_path:kit}).catch(e=>{
     instances.delete(bindings)
     throw e
   }))
   const wasm=await instances.get(bindings)
   const mark=await logoPixels(logo)
-  const ctx=gpu?target.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false}):
+  const ctx=portable?null:gpu?target.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false}):
     target.getContext('2d',{alpha:false})
-  if(!ctx)throw Error(gpu?'WebGL2 不可用，可切换 CPU 模式':'2D canvas unavailable')
-  const surface=new bindings.Raster(target.width,target.height,width,height,incremental,ctx)
+  if(!portable&&!ctx)throw Error(gpu?'WebGL2 不可用，可切换 CPU 模式':'2D canvas unavailable')
+  const surface=portable?await bindings.Raster.forCanvas(target,width,height,incremental):
+    new bindings.Raster(target.width,target.height,width,height,incremental,ctx)
+  const backend=portable?surface.backend():gpu?'Rust WebGL2':'CPUI'
+  if(portable&&backend!=='BrowserWebGpu'){
+    surface.free()
+    throw Error('Unexpected wgpu backend '+backend)
+  }
   if(gpu)target.addEventListener('webglcontextlost',onLost)
   const assets=new Map()
   function bind(w){
@@ -40,11 +47,11 @@ export async function rustPainter(target,{width,height,incremental,kit,logo,gpu,
     return {...w,asset}
   }
   return {
-    backend:gpu?'Rust WebGL2':'CPUI',
+    backend,
     draw(frame,patch){
       const data=frame?JSON.stringify({nodes:visibleNodes(frame,width,height).map(bind)}):''
       const stats=JSON.parse(surface.draw(data,patch?JSON.stringify(patch):''))
-      if(gpu)return stats
+      if(gpu||portable)return stats
       // A growth of Wasm linear memory invalidates old typed array views.
       const ptr=surface.ptr()
       const rgba=new Uint8ClampedArray(wasm.memory.buffer,ptr,4*target.width*target.height)

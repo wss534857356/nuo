@@ -151,6 +151,17 @@ dd { color:var(--muted) }
   .live dd { font-size:14px }
   .method dl { column-gap:8px }
 }
+#portable .hero{padding:23px 22px;background:#154d43;color:white}
+#portable h2{font-size:23px;color:inherit}
+#portable .hero p{color:#c7e8dd;font-size:14px;margin-top:6px}
+.readings{display:grid;grid-template-columns:1fr 1fr;margin:12px}
+.readings div{padding:12px}
+.readings dt{color:var(--muted);font-size:13px}
+.readings dd{font-weight:650;font-size:21px;font-variant-numeric:tabular-nums}
+#portable .method p{font-size:14px;line-height:1.65}
+#portable .method h3{font-size:16px;margin-top:10px}
+@media(max-width:1180px){header{flex-wrap:wrap}.switcher{flex-wrap:wrap}}
+@media(max-width:580px){[data-mode="wgpu"]{grid-column:1 / -1}}
 </style>
 </head>
 <body>
@@ -168,7 +179,8 @@ dd { color:var(--muted) }
     </div>
   </div>
   <div class="switcher" role="group" aria-label="切换绘制方式">
-    <button type="button" data-mode="rustgpu" aria-pressed="true">Rust GPU <small>WebGL2</small></button>
+    <button type="button" data-mode="wgpu" aria-pressed="true">wgpu <small>WebGPU</small></button>
+    <button type="button" data-mode="rustgpu" aria-pressed="false">Rust GPU <small>WebGL2</small></button>
     <button type="button" data-mode="cpui" aria-pressed="false">CPUI <small>Rust CPU</small></button>
     <button type="button" data-mode="skcpu" aria-pressed="false">CanvasKit <small>CPU</small></button>
     <button type="button" data-mode="skgpu" aria-pressed="false">CanvasKit <small>WebGL2</small></button>
@@ -200,7 +212,24 @@ dd { color:var(--muted) }
       <button id="retry" type="button" hidden>重试</button>
     </div>
   </section>
-  <aside aria-labelledby="report">
+  <aside id="portable" aria-labelledby="wgpu-title">
+    <div class="hero"><h2 id="wgpu-title">nuo-renderer</h2>
+      <p>Rust · wgpu · WGSL</p></div>
+    <dl class="readings">
+      <div><dt>当前后端</dt><dd id="web-backend">—</dd></div>
+      <div><dt>最近移动提交</dt><dd id="step">—</dd></div>
+      <div><dt>图元实例</dt><dd id="instances">—</dd></div>
+      <div><dt>本帧上传</dt><dd id="upload">—</dd></div>
+    </dl>
+    <div class="method">
+      <h3>同一套绘制代码</h3>
+      <p>Windows 使用 DirectX 12，浏览器使用 WebGPU。两端共用 Rust 场景和 WGSL 着色器。</p>
+      <h3>观察一次拖动</h3>
+      <p>按住深绿色的「产品方案」移动。勾选「标出重绘范围」查看变化区域，关闭「局部重绘」可比较上传量。</p>
+      <p>每帧批量绘制图元，再绘制一个全屏三角形呈现结果。计时到提交返回，实际显示还需等待 GPU 和屏幕刷新。</p>
+    </div>
+  </aside>
+  <aside id="reference" aria-labelledby="report" hidden>
     <div class="caption"><h2 id="report">局部重绘实测</h2><span>当前绘制方式</span></div>
     <p class="basis">表格始终显示局部重绘的预先测试结果。切换为全量绘制时，可对照画布下方的实时读数。</p>
     <table aria-label="四种绘制方式的提交延迟、CPU 总时间与预热后私有内存">

@@ -8,7 +8,7 @@ export {painter}
 // tree so the direct route does not have to mirror even a list of targets.
 export async function boot(options,send,makePainter=painter){
   const {mode,width,height}=options
-  const ctx=new OffscreenCanvas(1,1).getContext('2d')
+  const ctx=options.context??new OffscreenCanvas(1,1).getContext('2d')
   const target=mode==='bitmap'?new OffscreenCanvas(1140,740):options.target
   const view=target?await makePainter(target,options):null
   const core=await loadWasm(Uint8Array.from(atob(options.core),c=>c.charCodeAt(0)).buffer)

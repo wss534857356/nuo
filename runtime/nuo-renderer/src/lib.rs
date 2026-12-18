@@ -5,17 +5,18 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use wasm_bindgen::prelude::*;
 
-#[cfg_attr(feature = "gpu", path = "gpu.rs")]
-#[cfg_attr(not(feature = "gpu"), path = "cpu.rs")]
+#[cfg_attr(feature = "wgpu", path = "portable.rs")]
+#[cfg_attr(all(feature = "gpu", not(feature = "wgpu")), path = "gpu.rs")]
+#[cfg_attr(not(any(feature = "gpu", feature = "wgpu")), path = "cpu.rs")]
 mod backend;
 use backend::Device;
-#[cfg(not(feature = "gpu"))]
+#[cfg(not(any(feature = "gpu", feature = "wgpu")))]
 use backend::{Asset, Vector};
-#[cfg(feature = "gpu")]
+#[cfg(any(feature = "gpu", feature = "wgpu"))]
 mod batch;
-#[cfg(feature = "gpu")]
+#[cfg(any(feature = "gpu", feature = "wgpu"))]
 mod segments;
-#[cfg(feature = "gpu")]
+#[cfg(any(feature = "gpu", feature = "wgpu"))]
 use batch::{Asset, Vector};
 
 #[derive(Deserialize)]
@@ -68,11 +69,11 @@ struct Stats {
     dirty: Option<[usize; 4]>,
     painted: usize,
     total: usize,
-    #[cfg(feature = "gpu")]
+    #[cfg(any(feature = "gpu", feature = "wgpu"))]
     draws: usize,
-    #[cfg(feature = "gpu")]
+    #[cfg(any(feature = "gpu", feature = "wgpu"))]
     instances: usize,
-    #[cfg(feature = "gpu")]
+    #[cfg(any(feature = "gpu", feature = "wgpu"))]
     #[serde(rename = "uploadedBytes")]
     uploaded_bytes: usize,
 }
@@ -374,7 +375,7 @@ impl Raster {
     }
 }
 
-#[cfg(all(test, not(feature = "gpu")))]
+#[cfg(all(test, not(any(feature = "gpu", feature = "wgpu"))))]
 mod tests;
 
 impl Raster {
