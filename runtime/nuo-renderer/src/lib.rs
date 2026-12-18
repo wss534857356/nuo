@@ -19,6 +19,8 @@ use backend::{Asset, Vector};
 #[cfg(any(feature = "gpu", feature = "wgpu"))]
 mod batch;
 #[cfg(any(feature = "gpu", feature = "wgpu"))]
+mod material;
+#[cfg(any(feature = "gpu", feature = "wgpu"))]
 mod segments;
 #[cfg(any(feature = "gpu", feature = "wgpu"))]
 use batch::{Asset, Vector};
@@ -277,6 +279,8 @@ pub struct Raster {
     // retained widget model. Redraw that model in full when switching back.
     #[cfg(any(feature = "gpu", feature = "wgpu"))]
     sprite_frame: bool,
+    #[cfg(any(feature = "gpu", feature = "wgpu"))]
+    materials: Vec<material::Layer>,
 }
 
 impl Raster {
@@ -318,6 +322,8 @@ impl Raster {
             incremental,
             #[cfg(any(feature = "gpu", feature = "wgpu"))]
             sprite_frame: false,
+            #[cfg(any(feature = "gpu", feature = "wgpu"))]
+            materials: Vec::new(),
         })
     }
 }

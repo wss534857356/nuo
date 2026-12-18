@@ -8,6 +8,9 @@ use web_sys::{
 
 use crate::batch::{ATLAS_H, ATLAS_W, Atlas, Instance, STRIDE};
 
+#[path = "gl_material.rs"]
+mod effects;
+
 fn shader(gl: &Gl, kind: u32, source: &str) -> Result<WebGlShader, String> {
     let s = gl.create_shader(kind).ok_or("Missing WebGL shader")?;
     gl.shader_source(&s, source);
@@ -22,10 +25,16 @@ fn shader(gl: &Gl, kind: u32, source: &str) -> Result<WebGlShader, String> {
     Ok(s)
 }
 
-fn program(gl: &Gl) -> Result<WebGlProgram, String> {
-    let vs = shader(gl, Gl::VERTEX_SHADER, include_str!("batch.vert"))?;
-    let fs = shader(gl, Gl::FRAGMENT_SHADER, include_str!("batch.frag"))?;
-    let p = gl.create_program().ok_or("Missing WebGL program")?;
+fn program(gl: &Gl, vertex: &str, fragment: &str) -> Result<WebGlProgram, String> {
+    let vs = shader(gl, Gl::VERTEX_SHADER, vertex)?;
+    let fs = shader(gl, Gl::FRAGMENT_SHADER, fragment).inspect_err(|_| {
+        gl.delete_shader(Some(&vs));
+    })?;
+    let Some(p) = gl.create_program() else {
+        gl.delete_shader(Some(&vs));
+        gl.delete_shader(Some(&fs));
+        return Err("Missing WebGL program".into());
+    };
     gl.attach_shader(&p, &vs);
     gl.attach_shader(&p, &fs);
     gl.link_program(&p);
@@ -51,12 +60,57 @@ fn texture(gl: &Gl, width: u32, height: u32, filter: u32) -> Result<WebGlTexture
     Ok(t)
 }
 
+// All render targets use the same physical pixel grid. A refracted sample
+// outside the canvas must see the closest edge, never the opposite edge.
+struct Target {
+    gl: Gl,
+    fb: WebGlFramebuffer,
+    texture: WebGlTexture,
+}
+
+impl Target {
+    fn new(gl: &Gl, width: u32, height: u32) -> Result<Self, String> {
+        let texture = texture(gl, width, height, Gl::LINEAR)?;
+        for axis in [Gl::TEXTURE_WRAP_S, Gl::TEXTURE_WRAP_T] {
+            gl.tex_parameteri(Gl::TEXTURE_2D, axis, Gl::CLAMP_TO_EDGE as i32);
+        }
+        let Some(fb) = gl.create_framebuffer() else {
+            gl.delete_texture(Some(&texture));
+            return Err("Missing WebGL framebuffer".into());
+        };
+        let target = Self {
+            gl: gl.clone(),
+            fb,
+            texture,
+        };
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&target.fb));
+        gl.framebuffer_texture_2d(
+            Gl::FRAMEBUFFER,
+            Gl::COLOR_ATTACHMENT0,
+            Gl::TEXTURE_2D,
+            Some(&target.texture),
+            0,
+        );
+        if gl.check_framebuffer_status(Gl::FRAMEBUFFER) != Gl::FRAMEBUFFER_COMPLETE {
+            return Err("Incomplete WebGL framebuffer".into());
+        }
+        Ok(target)
+    }
+}
+
+impl Drop for Target {
+    fn drop(&mut self) {
+        self.gl.delete_framebuffer(Some(&self.fb));
+        self.gl.delete_texture(Some(&self.texture));
+    }
+}
+
 pub(super) struct Device {
     gl: Gl,
     program: WebGlProgram,
     buffer: WebGlBuffer,
-    fb: WebGlFramebuffer,
-    backing: WebGlTexture,
+    backing: Target,
+    effects: Option<effects::Pass>,
     atlas: WebGlTexture,
     packing: Atlas,
     pending_bytes: usize,
@@ -65,7 +119,7 @@ pub(super) struct Device {
 
 impl Device {
     fn new(gl: Gl, width: u32, height: u32) -> Result<Self, String> {
-        let program = program(&gl)?;
+        let program = program(&gl, include_str!("batch.vert"), include_str!("batch.frag"))?;
         gl.use_program(Some(&program));
         let res = gl
             .get_uniform_location(&program, "resolution")
@@ -82,22 +136,8 @@ impl Device {
             gl.vertex_attrib_pointer_with_i32(i, 4, Gl::FLOAT, false, STRIDE as i32, i as i32 * 16);
             gl.vertex_attrib_divisor(i, 1);
         }
-        let backing = texture(&gl, width, height, Gl::NEAREST)?;
-        let fb = gl
-            .create_framebuffer()
-            .ok_or("Missing retained framebuffer")?;
-        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&fb));
-        gl.framebuffer_texture_2d(
-            Gl::FRAMEBUFFER,
-            Gl::COLOR_ATTACHMENT0,
-            Gl::TEXTURE_2D,
-            Some(&backing),
-            0,
-        );
-        if gl.check_framebuffer_status(Gl::FRAMEBUFFER) != Gl::FRAMEBUFFER_COMPLETE {
-            return Err("Retained framebuffer unavailable".into());
-        }
         gl.active_texture(Gl::TEXTURE0);
+        let backing = Target::new(&gl, width, height)?;
         let atlas = texture(&gl, ATLAS_W, ATLAS_H, Gl::LINEAR)?;
         if gl.get_error() != Gl::NO_ERROR {
             return Err("WebGL2 initialization failed".into());
@@ -106,8 +146,8 @@ impl Device {
             gl,
             program,
             buffer,
-            fb,
             backing,
+            effects: None,
             atlas,
             packing: Atlas::default(),
             pending_bytes: 0,
@@ -156,9 +196,47 @@ impl Drop for Device {
         gl.use_program(None);
         gl.delete_program(Some(&self.program));
         gl.delete_buffer(Some(&self.buffer));
-        gl.delete_framebuffer(Some(&self.fb));
-        gl.delete_texture(Some(&self.backing));
         gl.delete_texture(Some(&self.atlas));
+    }
+}
+
+impl Raster {
+    // The caller has already bound the source to READ_FRAMEBUFFER.
+    fn blit_to_screen(&self) {
+        let g = &self.device.gl;
+        let (w, h) = (self.width as i32, self.height as i32);
+        g.bind_framebuffer(Gl::DRAW_FRAMEBUFFER, None);
+        g.blit_framebuffer(0, 0, w, h, 0, 0, w, h, Gl::COLOR_BUFFER_BIT, Gl::NEAREST);
+        g.bind_framebuffer(Gl::READ_FRAMEBUFFER, None);
+        g.flush();
+    }
+
+    pub(super) fn present_layers(&mut self) -> Result<(), String> {
+        let d = &mut self.device;
+        let g = &d.gl;
+        if g.is_context_lost() {
+            return Err("WebGL2 context lost".into());
+        }
+        if self.materials.is_empty() {
+            g.bind_framebuffer(Gl::READ_FRAMEBUFFER, Some(&d.backing.fb));
+        } else {
+            if d.effects.is_none() {
+                let pass = effects::Pass::new(g, self.width as u32, self.height as u32);
+                // A failed shader or FBO allocation must not break the next
+                // upload, scene batch, or unfiltered presentation.
+                g.bind_framebuffer(Gl::FRAMEBUFFER, None);
+                g.use_program(Some(&d.program));
+                g.bind_texture(Gl::TEXTURE_2D, Some(&d.atlas));
+                d.effects = Some(pass?);
+            }
+            if let Some(pass) = &d.effects {
+                pass.compose(&d.backing, &self.materials);
+                g.use_program(Some(&d.program));
+                g.bind_texture(Gl::TEXTURE_2D, Some(&d.atlas));
+            }
+        }
+        self.blit_to_screen();
+        Ok(())
     }
 }
 
@@ -194,12 +272,11 @@ impl Raster {
     ) -> Result<Stats, String> {
         let device = &mut self.device;
         let g = &device.gl;
-        let w = self.width as i32;
         let h = self.height as i32;
         let [l, t, r, b] = dirty
             .unwrap_or([0, 0, self.width, self.height])
             .map(|v| v as i32);
-        g.bind_framebuffer(Gl::FRAMEBUFFER, Some(&device.fb));
+        g.bind_framebuffer(Gl::FRAMEBUFFER, Some(&device.backing.fb));
         g.enable(Gl::SCISSOR_TEST);
         g.scissor(l, h - b, r - l, b - t);
         g.clear_color(227. / 255., 235. / 255., 231. / 255., 1.);
@@ -220,10 +297,11 @@ impl Raster {
         // Default WebGL buffers are disposable. Keep the authoritative pixels
         // in the FBO and present them with a single GPU-to-GPU blit.
         g.disable(Gl::SCISSOR_TEST);
-        g.bind_framebuffer(Gl::DRAW_FRAMEBUFFER, None);
-        g.blit_framebuffer(0, 0, w, h, 0, 0, w, h, Gl::COLOR_BUFFER_BIT, Gl::NEAREST);
-        g.bind_framebuffer(Gl::READ_FRAMEBUFFER, None);
-        g.flush();
+        if self.materials.is_empty() {
+            self.blit_to_screen();
+        } else {
+            self.present_layers()?;
+        }
         Ok(Stats {
             dirty,
             painted,

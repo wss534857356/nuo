@@ -1,9 +1,12 @@
-//! One retained texture and one pair of WGSL pipelines on both targets.
+//! One retained scene with optional material passes on both targets.
 //! The last pass is necessary because swapchain textures need not retain pixels.
 use super::*;
 use crate::batch::{self, ATLAS_H, ATLAS_W, Atlas, Instance, STRIDE};
+use crate::material::{Layer, MAX_LAYERS};
 use std::sync::{Arc, Mutex};
 use wgpu::util::DeviceExt;
+#[path = "material_wgpu.rs"]
+mod effects;
 
 const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 const CLEAR: u32 = 0xe3ebe7;
@@ -14,7 +17,6 @@ pub(super) struct Device {
     info: wgpu::AdapterInfo,
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     backing: wgpu::Texture,
     view: wgpu::TextureView,
     atlas: wgpu::Texture,
@@ -22,6 +24,8 @@ pub(super) struct Device {
     screen: wgpu::RenderPipeline,
     shape_bindings: wgpu::BindGroup,
     screen_bindings: wgpu::BindGroup,
+    effects: Option<effects::Passes>,
+    showing_effects: bool,
     vertices: wgpu::Buffer,
     packing: Atlas,
     batch: Vec<Instance>,
@@ -262,6 +266,8 @@ impl Device {
             screen,
             shape_bindings,
             screen_bindings,
+            effects: None,
+            showing_effects: false,
             vertices,
             packing: Atlas::default(),
             batch: Vec::new(),
@@ -323,8 +329,27 @@ impl Device {
         Ok(())
     }
 
-    fn present(&self, mut encoder: wgpu::CommandEncoder) -> Result<(), String> {
+    fn present(
+        &mut self,
+        mut encoder: wgpu::CommandEncoder,
+        layers: &[Layer],
+    ) -> Result<(), String> {
         self.check()?;
+        if !layers.is_empty() {
+            if self.effects.is_none() {
+                self.effects = Some(effects::Passes::new(self));
+            }
+            self.effects
+                .as_ref()
+                .unwrap()
+                .draw(self, &mut encoder, layers);
+        }
+        self.finish(encoder, !layers.is_empty())?;
+        self.showing_effects = !layers.is_empty();
+        Ok(())
+    }
+
+    fn finish(&self, mut encoder: wgpu::CommandEncoder, filtered: bool) -> Result<(), String> {
         let next = match self.surface.get_current_texture() {
             Err(wgpu::SurfaceError::Outdated | wgpu::SurfaceError::Lost) => {
                 self.surface.configure(&self.gpu, &self.config);
@@ -334,6 +359,11 @@ impl Device {
         }
         .map_err(|e| format!("Surface acquisition: {e}"))?;
         let out = next.texture.create_view(&Default::default());
+        let bindings = if filtered {
+            &self.effects.as_ref().unwrap().screen
+        } else {
+            &self.screen_bindings
+        };
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("Nuo present"),
@@ -341,7 +371,7 @@ impl Device {
                 ..Default::default()
             });
             pass.set_pipeline(&self.screen);
-            pass.set_bind_group(0, &self.screen_bindings, &[]);
+            pass.set_bind_group(0, bindings, &[]);
             pass.draw(0..3, 0..1);
         }
         self.queue.submit([encoder.finish()]);
@@ -351,6 +381,10 @@ impl Device {
 }
 
 impl Raster {
+    pub(super) fn present_layers(&mut self) -> Result<(), String> {
+        let encoder = self.device.gpu.create_command_encoder(&Default::default());
+        self.device.present(encoder, &self.materials)
+    }
     /// Create a renderer from an owned surface target without depending on
     /// the example window loop. Recreate it if physical dimensions change.
     pub async fn for_surface(
@@ -441,15 +475,15 @@ impl Raster {
                 pass.draw(0..4, 0..instances as u32);
             }
         }
-        d.present(encoder)?;
+        let vertex_bytes = if draws != 0 { bytes.len() } else { 0 };
+        d.present(encoder, &self.materials)?;
         Ok(Stats {
             dirty,
             painted,
             total,
             draws,
             instances,
-            uploaded_bytes: if draws != 0 { bytes.len() } else { 0 }
-                + std::mem::take(&mut d.pending_bytes),
+            uploaded_bytes: vertex_bytes + std::mem::take(&mut d.pending_bytes),
         })
     }
 
@@ -464,8 +498,13 @@ impl Raster {
             mapped_at_creation: false,
         });
         let mut encoder = d.gpu.create_command_encoder(&Default::default());
+        let source = if d.showing_effects {
+            &d.effects.as_ref().unwrap().output
+        } else {
+            &d.backing
+        };
         encoder.copy_texture_to_buffer(
-            d.backing.as_image_copy(),
+            source.as_image_copy(),
             wgpu::TexelCopyBufferInfo {
                 buffer: &out,
                 layout: wgpu::TexelCopyBufferLayout {
@@ -531,7 +570,10 @@ impl Raster {
         self.device.info.name.clone()
     }
     pub fn redraw(&self) -> Result<(), String> {
-        self.device
-            .present(self.device.gpu.create_command_encoder(&Default::default()))
+        self.device.check()?;
+        self.device.finish(
+            self.device.gpu.create_command_encoder(&Default::default()),
+            self.device.showing_effects,
+        )
     }
 }
