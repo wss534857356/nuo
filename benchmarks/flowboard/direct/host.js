@@ -40,7 +40,7 @@ export async function boot(options,send,makePainter=painter){
       return
     }
     const t=performance.now()
-    stats.paint=view.draw(frame,patch,capture)
+    stats.paint=view.draw(frame,patch,capture,capture?active.testId.slice(5):null)
     stats.draw=performance.now()-t
     stats.backend=view.backend
     if(mode==='bitmap'){

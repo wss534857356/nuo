@@ -12,18 +12,23 @@ const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 // survives renderer switches, including the undo history of all 200 cards.
 const session={}
 let text
-const names={wgpu:'wgpu · WebGPU',rustgpu:'Rust GPU',cpui:'CPUI',skcpu:'CanvasKit CPU',skgpu:'CanvasKit WebGL2'}
+const names={wgpu:'Nuo · WebGPU',rustgpu:'Nuo · WebGL2',cpui:'CPUI',skcpu:'CanvasKit CPU',skgpu:'CanvasKit WebGL2',
+  pixigl:'PixiJS · WebGL2',pixigpu:'PixiJS · WebGPU'}
 const measuring=query.has('measure')
-let mode=Object.hasOwn(names,query.get('mode'))?query.get('mode'):'wgpu'
+const buttons=[...document.querySelectorAll('button[data-mode]')]
+let mode=buttons.some(b=>b.dataset.mode===query.get('mode'))?query.get('mode'):
+  buttons.find(b=>b.getAttribute('aria-pressed')==='true').dataset.mode
 overview.checked=!query.has('viewport')
-const incrementalToggle=get('incremental'),outline=get('outline')
+const incrementalToggle=get('incremental')??document.createElement('input')
+const outline=get('outline')??document.createElement('input')
 incrementalToggle.checked=!query.has('full')
 outline.checked=query.has('outline')
-const buttons=[...document.querySelectorAll('button[data-mode]')]
 let cancel
 function report(){
-  get('portable').hidden=mode!=='wgpu'
-  get('reference').hidden=mode==='wgpu'
+  if(!data.compare){
+    get('portable').hidden=mode!=='wgpu'
+    get('reference').hidden=mode==='wgpu'
+  }
   const samples=data.summary?.[overview.checked?'all':'viewport']
   for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.mode===mode)
   for(const row of document.querySelectorAll('tr[data-row]')){
@@ -35,6 +40,14 @@ function report(){
     }
   }
   const selected=samples?.[mode==='skcpu'&&query.has('legacy')?'legacy':mode]
+  if(data.compare){
+    const gl=mode==='rustgpu'||mode==='pixigl'
+    const nuo=gl?samples?.rustgpu:samples?.wgpu,pixi=gl?samples?.pixigl:samples?.pixigpu
+    get('finding').textContent=nuo&&pixi?
+      (data.match?'':'历史构建 · ')+(gl?'WebGL2':'WebGPU')+' 下改名提交中位数为 Nuo '+
+        nuo.edit.toFixed(1)+' ms，PixiJS '+pixi.edit.toFixed(1)+' ms。':'双击卡片改名，切换绘制方式会保留当前白板。'
+    return
+  }
   get('finding').textContent=!incrementalToggle.checked||(!selected&&query.has('legacy'))?'当前采用对照路径，表中数据仅供局部重绘参考。':
     selected?(data.match?'':'历史构建 · ')+names[mode]+' 按下 '+
     selected.down.toFixed(1)+' ms，移动一步 '+selected.move.toFixed(2)+' ms，松开 '+
@@ -53,7 +66,7 @@ function start(){
   damage.id='damage'
   damage.hidden=true
   stage.replaceChildren(canvas,damage)
-  for(const id of ['area','painted','draws','instances','upload','web-backend','step'])get(id).textContent='—'
+  if(!data.compare)for(const id of ['area','painted','draws','instances','upload','web-backend','step'])get(id).textContent='—'
   status.textContent='正在启动 '+names[view]+'…'
   get('retry').hidden=true
   const width=overview.checked?4160:1140,height=overview.checked?1760:740
@@ -62,6 +75,7 @@ function start(){
   const incremental=incrementalToggle.checked
   const partialUpload=view==='skcpu'&&!query.has('legacy')
   const trace=window.experiment={mode:view,width,height,scale,ox,oy,inputs:data.inputs,incremental,partialUpload,sent:0,events:[]}
+  if(measuring)Object.defineProperty(trace,'liveText',{get:()=>text.stats()})
   const listeners=new AbortController()
   const {signal}=listeners
   let host,active,last,at,down,tap,editor
@@ -85,6 +99,7 @@ function start(){
     console.error(error)
   }
   function readouts(s){
+    if(data.compare)return
     const {dirty,painted,total,draws}=s.paint
     const [x,y,right,bottom]=dirty??[0,0,canvas.width,canvas.height]
     const w=(right-x)/canvas.width,h=(bottom-y)/canvas.height
@@ -105,10 +120,11 @@ function start(){
     if(signal.aborted || message.type==='handled')return
     if(message.type==='error'){fail(message.message);return}
     const now=performance.now()
+    if(measuring)trace.receivedAt=now
     const s=trace.last=message.stats
     if(!s.patch){
       const stats=trace.text=text.stats()
-      get('glyphs').textContent=String(stats.glyphs)
+      if(!data.compare)get('glyphs').textContent=String(stats.glyphs)
     }
     if((view==='skgpu'&&s.backend!=='WebGL2')||(view==='rustgpu'&&s.backend!=='Rust WebGL2')){
       fail('未获得 WebGL2 上下文，请选择 CPU 模式')
@@ -126,7 +142,7 @@ function start(){
       stage.dataset.ready='true'
       status.textContent=names[view]+' · 已就绪'
     }else if(!measuring&&s.patch){
-      if(view==='wgpu')get('step').textContent=elapsed.toFixed(2)+' ms'
+      if(!data.compare&&view==='wgpu')get('step').textContent=elapsed.toFixed(2)+' ms'
       status.textContent=names[view]+' · 最近一步提交 '+elapsed.toFixed(2)+' ms'
     }
   }
@@ -236,15 +252,18 @@ function start(){
     text??=createBoardText(glyphs_bindings,decode(data.glyphs),decode(data.font))
     data.glyphs=data.font=null
     const key=view==='cpui'||view==='rustgpu'||view==='wgpu'?view:'sk'
-    const kit=data[key]?Uint8Array.from(atob(data[key]),c=>c.charCodeAt(0)).buffer:
+    const pixi=view==='pixigl'||view==='pixigpu'
+    if(pixi&&NuoPixi.VERSION!==data.inputs.pixiVersion)throw Error('PixiJS version mismatch')
+    const kit=pixi?null:data[key]?Uint8Array.from(atob(data[key]),c=>c.charCodeAt(0)).buffer:
       await fetch(key+'.wasm',{signal}).then(r=>{
         if(!r.ok)throw Error('HTTP '+r.status)
         return r.arrayBuffer()
       })
     if(signal.aborted)return
     const instance=await boot({core:data.core,kit,logo:data.logo,width,height,text,session,software:view==='skcpu',
-      partialUpload,gpu:view==='rustgpu',portable:view==='wgpu',onLost:()=>fail('WebGL2 上下文丢失，请重试或切换到 CPU'),
-      incremental,mode:'main',target:canvas.transferControlToOffscreen()},receive,key==='sk'?undefined:rustPainter)
+      partialUpload,pixiGPU:view==='pixigpu',gpu:view==='rustgpu',portable:view==='wgpu',onLost:()=>fail('WebGL2 上下文丢失，请重试或切换到 CPU'),
+      incremental,mode:'main',target:canvas.transferControlToOffscreen()},receive,
+      pixi?NuoPixi.painter:key==='sk'?undefined:rustPainter)
     if(signal.aborted)instance.dispose()
     else host=instance
   }

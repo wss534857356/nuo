@@ -1,7 +1,7 @@
 import {visibleNodes} from '../direct/paint.js'
 import {sceneAssets} from './board-text.js'
 
-async function logoPixels(logo){
+export async function logoPixels(logo){
   const bytes=Uint8Array.from(atob(logo),c=>c.charCodeAt(0))
   const image=await createImageBitmap(new Blob([bytes],{type:'image/png'}))
   const {width,height}=image

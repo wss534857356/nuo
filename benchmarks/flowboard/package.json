@@ -8,6 +8,9 @@
     "wgpu:start": "node cpui/build/windows.cjs",
     "wgpu:check": "node cpui/check-wgpu.mjs && node cpui/check-windows.mjs && node cpui/check-platforms.mjs",
     "wgpu:edit": "node cpui/check-edit.mjs && node cpui/check-win-edit.mjs",
+    "pixi:build": "node cpui/build.mjs",
+    "pixi:bench": "node cpui/bench.mjs --pixi && node cpui/build.mjs --bundle-only && node cpui/verify-pixi.mjs",
+    "pixi:check": "node cpui/check-pixi.mjs",
     "build": "node build.mjs",
     "bench": "node run.mjs",
     "build:scale": "node core/build.mjs && node scale/build.mjs",
@@ -18,6 +21,7 @@
   "dependencies": {
     "@napi-rs/canvas": "1.2.1",
     "esbuild": "0.28.2",
+    "pixi.js": "8.23.0",
     "playwright-core": "1.66.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

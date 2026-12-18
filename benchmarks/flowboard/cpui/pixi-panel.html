@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f6f2">
+<link rel="icon" href="data:,">
+<title>Nuo 与 PixiJS 8.23.0 · 白板绘制对照</title>
+<style>
+:root {
+  color-scheme:light; --ink:#173f37; --muted:#526b65; --line:#d3e0d9;
+  --nuo:#126451; --pixi:#974365; --nuo-soft:#e1f3e9; --pixi-soft:#fbeaf1;
+  font:15px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  background:#f3f6f2; color:var(--ink); font-variant-numeric:tabular-nums
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p,dl,dd { margin:0 }
+body { width:min(1600px,96%); margin:auto; padding-bottom:14px }
+header,.brand,.modes,.pair,.tools,.tips,.tips span,label,.feedback,.caption {
+  display:flex; align-items:center
+}
+header,.tools,.caption { justify-content:space-between; gap:12px }
+header { padding:15px 0; border-bottom:1px solid var(--line) }
+.brand { gap:13px }
+h1 { font-size:24px; line-height:1.25; letter-spacing:-.035em }
+h1 span { font-size:.73em; color:var(--muted); font-weight:400; margin-inline:3px }
+h1 small { font-size:14px; color:var(--muted); font-weight:500; letter-spacing:0 }
+.brand p { color:var(--muted); font-size:13px; margin-top:3px }
+.modes { gap:12px }
+.pair {
+  padding:4px; gap:3px; border:1px solid #cbdad1; border-radius:13px; background:#fff
+}
+.pair span { padding:0 11px 0 8px; font-size:13px; font-weight:600; color:#46645b }
+button {
+  cursor:pointer; border:0; border-radius:9px; padding:9px 14px; background:#eff4f1;
+  font:inherit; font-weight:600; color:#344c46; touch-action:manipulation
+}
+button[data-mode] { min-width:76px }
+[data-mode=rustgpu],[data-mode=wgpu],[data-row=rustgpu],[data-row=wgpu] {
+  --accent:var(--nuo); --soft:var(--nuo-soft)
+}
+[data-mode=pixigl],[data-mode=pixigpu],[data-row=pixigl],[data-row=pixigpu] {
+  --accent:var(--pixi); --soft:var(--pixi-soft)
+}
+button[data-mode]:hover { color:var(--accent); background:var(--soft) }
+button[data-mode][aria-pressed=true] { color:#fff; background:var(--accent) }
+button:disabled { cursor:wait; opacity:.65 }
+:focus-visible { outline:3px solid #138b7c; outline-offset:3px }
+[hidden] { display:none!important }
+main {
+  display:grid; grid-template-columns:minmax(0,1140px) clamp(386px,31vw,438px);
+  align-items:center; gap:clamp(16px,1.5vw,22px); padding-top:16px;
+  min-height:min(850px,calc(100dvh - 104px))
+}
+.board { min-width:0; width:100%; max-width:clamp(440px,calc(154.05dvh - 300px),1140px); margin:auto }
+.tools { margin-bottom:12px; flex-wrap:wrap }
+.tips { gap:18px }
+.tips span,label { gap:6px; font-size:14px; white-space:nowrap; font-weight:500 }
+.tips svg { width:18px; height:18px; stroke:#207561; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+label { cursor:pointer; user-select:none }
+#overview { width:17px; height:17px; accent-color:var(--nuo); margin:0; cursor:pointer }
+#stage {
+  position:relative; width:100%; aspect-ratio:1140/740; padding:0; border:0; overflow:hidden;
+  touch-action:none; border-radius:14px; background:white; box-shadow:0 0 0 1px #ccdbd3,0 5px 18px #24463608
+}
+#stage canvas {
+  display:block; width:100%; height:100%; border:0; padding:0; margin:0; touch-action:none;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none
+}
+#damage { position:absolute; pointer-events:none; box-shadow:inset 0 0 0 2px #e57c13; background:#ffad3412 }
+#card-editor {
+  position:absolute; z-index:2; margin:0; padding:0 12px; border:2px solid #167a67; border-radius:10px;
+  outline:none; background:white; box-shadow:0 0 0 3px #e8fff9cc,0 7px 25px #0e4a3b33;
+  color:#133e37; font:600 16px/1.4 "Microsoft YaHei UI",system-ui,sans-serif;
+  text-align:center; cursor:text; touch-action:auto; user-select:text; -webkit-user-select:text
+}
+#card-editor::selection { color:white; background:#13664f }
+.feedback { min-height:28px; gap:6px 12px; flex-wrap:wrap; margin-top:8px; color:var(--muted); font-size:13px }
+#status { color:var(--ink); overflow-wrap:anywhere; min-width:0 }
+#retry { padding:5px 13px; border:1px solid #a5c2b5; background:white; color:var(--nuo) }
+.hint { margin-left:auto }
+aside { min-width:0; border:1px solid var(--line); border-radius:17px; background:#fff; overflow:hidden }
+.caption { padding:17px 18px 0 }
+h2 { font-size:19px }
+.caption span { font-size:12px; color:var(--muted) }
+.basis { margin:5px 18px 10px; color:var(--muted); font-size:13px }
+table { width:calc(100% - 20px); margin:auto; table-layout:fixed; border-spacing:0 }
+th,td { text-align:right; padding:8px 4px; font-weight:400 }
+th:first-child { width:24%; text-align:left; padding-left:9px }
+th:last-child,td:last-child { padding-right:8px }
+thead th { color:var(--muted); font-size:12px; line-height:1.45; padding-block:5px }
+th small { display:block; color:var(--muted); font-size:12px; font-weight:400 }
+tbody th { font-size:15px; font-weight:650; line-height:1.35; color:var(--accent) }
+td { font:14px/1.4 Consolas,ui-monospace,monospace }
+td[data-field=move] { font-weight:700 }
+tbody + tbody::before { content:""; display:table-row; height:7px }
+tbody:first-of-type tr:last-child > * { border-bottom:1px solid var(--line) }
+tr[aria-current=true] { background:var(--soft) }
+tr[aria-current=true] th { box-shadow:inset 3px 0 var(--accent); border-radius:8px 0 0 8px }
+tr[aria-current=true] td:last-child { border-radius:0 8px 8px 0 }
+#finding {
+  color:#264539; background:#f6f7ef; border-left:3px solid #e6ab57; font-size:14px;
+  margin:10px 17px 14px; padding:10px 12px; overflow-wrap:anywhere
+}
+#finding:empty { display:none }
+.method { border-top:1px solid var(--line); margin-top:12px; padding:14px 18px 17px; background:#fcfdfb }
+h3 { font-size:15px; margin-bottom:5px }
+.method p,dl { color:var(--muted); font-size:13px }
+.method p strong { color:var(--nuo) }
+.method p strong:last-child { color:var(--pixi) }
+dl { display:grid; grid-template-columns:max-content 1fr; gap:7px 11px; margin-top:13px }
+dt { color:var(--ink); font-weight:600 }
+@media(max-width:1100px) {
+  .modes { gap:8px }
+  button[data-mode] { min-width:66px; padding-inline:9px }
+  .tips { gap:10px }
+  .tips span,label,.feedback { font-size:13px }
+}
+@media(max-width:940px) {
+  body { width:min(94%,800px) }
+  header { flex-wrap:wrap; padding:12px 0 }
+  .modes { width:100% }
+  .pair { flex:1 }
+  .pair button { flex:1 }
+  main { grid-template-columns:minmax(0,1fr); min-height:0; gap:12px }
+  .board { max-width:100% }
+}
+@media(max-width:590px) {
+  header { border:0; padding-bottom:0 }
+  h1 { font-size:21px }
+  .brand { gap:10px }
+  .brand svg { width:29px }
+  .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-width:0 }
+  .pair span { grid-column:1/-1; text-align:center; padding:1px 0 2px; font-size:12px }
+  button[data-mode] { padding:10px 2px; min-width:0; font-size:14px }
+  main { padding-top:12px }
+  .tools { gap:6px; margin-bottom:9px }
+  .tips span:last-child { display:none }
+  .tips svg { width:16px }
+  .tips span,label { font-size:12px; gap:4px }
+  #stage { border-radius:10px }
+  .feedback { margin-top:7px; font-size:12px; gap:4px 9px }
+  .hint { width:100% }
+  .caption { padding:14px 14px 0 }
+  .basis { margin-inline:14px }
+  table { width:calc(100% - 12px) }
+  th,td { padding:7px 2px }
+  th:first-child { padding-left:7px }
+  th:last-child,td:last-child { padding-right:5px }
+  td,tbody th { font-size:13px }
+  #finding { margin-inline:12px; font-size:13px }
+  .method { padding:12px 14px }
+}
+@media(max-width:370px) {
+  .tips svg { display:none }
+  td,tbody th { font-size:12px }
+  th:first-child { width:23%; padding-left:6px }
+  dl { column-gap:8px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="35" height="38" viewBox="0 0 26 28" aria-hidden="true">
+      <path fill="#91d2b4" d="M0 6 19 0v20L0 26Z"/>
+      <path fill="#164e45" d="m6 2 20 6v20L6 22Z"/>
+      <path fill="#ffb564" d="m15 5 11 3v10Z"/>
+    </svg>
+    <div>
+      <h1>Nuo <span>与</span> PixiJS <small>8.23.0</small></h1>
+      <p>200 张可编辑卡片 · 白板绘制对照</p>
+    </div>
+  </div>
+  <div class="modes" role="group" aria-label="选择图形接口与绘制引擎">
+    <div class="pair" role="group" aria-labelledby="gl">
+      <span id="gl">WebGL2</span>
+      <button type="button" data-mode="rustgpu" aria-pressed="false">Nuo</button>
+      <button type="button" data-mode="pixigl" aria-pressed="true">PixiJS</button>
+    </div>
+    <div class="pair" role="group" aria-labelledby="gpu">
+      <span id="gpu">WebGPU</span>
+      <button type="button" data-mode="wgpu" aria-pressed="false">Nuo</button>
+      <button type="button" data-mode="pixigpu" aria-pressed="false">PixiJS</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="board" aria-label="交互白板">
+    <div class="tools">
+      <div class="tips">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4M12 2v20M8 6l4-4 4 4M8 18l4 4 4-4"/></svg>拖动卡片</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 12-12 5 5L9 20l-6 1Zm9-9 5 5"/></svg>双击改名</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="16" r="2.5"/><circle cx="20" cy="8" r="2.5"/><path d="M6.5 16c9 0 2-8 11-8"/></svg>从圆点拉线</span>
+      </div>
+      <label><input type="checkbox" id="overview" checked>显示全部 200 张</label>
+    </div>
+    <div id="stage"></div>
+    <div class="feedback">
+      <span id="status" role="status">正在准备白板…</span>
+      <button id="retry" type="button" hidden>重试</button>
+      <span class="hint">回车保存 · Esc 取消 · Ctrl + Z 撤销</span>
+    </div>
+  </section>
+  <aside id="reference" aria-labelledby="report">
+    <div class="caption"><h2 id="report">拖动性能</h2><span>预先测量 · 高亮当前行</span></div>
+    <p class="basis">在同一图形接口下切换两种引擎，拖动同一张卡片比较手感。取消勾选「显示全部 200 张」可放大到 15 张。</p>
+    <table aria-label="白板移动提交延迟、CPU 时间和私有内存">
+      <thead><tr>
+        <th scope="col">绘制方式</th>
+        <th scope="col">中位延迟<small>ms</small></th>
+        <th scope="col">P95 延迟<small>ms</small></th>
+        <th scope="col">CPU 总计<small>ms</small></th>
+        <th scope="col">内存<small>MiB</small></th>
+      </tr></thead>
+      <tbody>
+        <tr data-row="rustgpu" aria-current="false">
+          <th scope="row">Nuo<small>WebGL2</small></th>
+          <td data-field="move">—</td><td data-field="p95">—</td><td data-field="cpu">—</td><td data-field="memory">—</td>
+        </tr>
+        <tr data-row="pixigl" aria-current="true">
+          <th scope="row">PixiJS<small>WebGL2</small></th>
+          <td data-field="move">—</td><td data-field="p95">—</td><td data-field="cpu">—</td><td data-field="memory">—</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr data-row="wgpu" aria-current="false">
+          <th scope="row">Nuo<small>WebGPU</small></th>
+          <td data-field="move">—</td><td data-field="p95">—</td><td data-field="cpu">—</td><td data-field="memory">—</td>
+        </tr>
+        <tr data-row="pixigpu" aria-current="false">
+          <th scope="row">PixiJS<small>WebGPU</small></th>
+          <td data-field="move">—</td><td data-field="p95">—</td><td data-field="cpu">—</td><td data-field="memory">—</td>
+        </tr>
+      </tbody>
+    </table>
+    <p id="finding" aria-live="polite"></p>
+    <div class="method">
+      <h3>拖动时，哪些内容会更新？</h3>
+      <p>两边共用 React、布局和 Rust 文字绘制。<strong>Nuo</strong> 重画变化区域。<strong>PixiJS</strong> 按下时缓存静止卡片，移动时更新当前卡片与连线。</p>
+      <dl>
+        <dt>提交延迟</dt><dd>从派发一次移动事件到绘制提交返回，不含 GPU 完成和屏幕刷新时间。中位数代表典型用时，P95 反映较慢的操作。</dd>
+        <dt>CPU 时间</dt><dd>渲染进程处理 24 次移动累计使用的 CPU 时间。</dd>
+        <dt>内存</dt><dd>预热后渲染进程的私有内存，不含 GPU 进程及显存。</dd>
+      </dl>
+    </div>
+  </aside>
+</main>
+<!-- BUNDLE -->
+</body>
+</html>

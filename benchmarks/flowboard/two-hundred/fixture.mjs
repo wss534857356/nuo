@@ -57,6 +57,13 @@ function visible(g,s) {
 async function compile(mode) {
   let source=input.replace('const s=size(width,height)','const s=benchmarkBoard(width,height)')+grid
   assert.ok(source.includes('const s=benchmarkBoard(width,height)'))
+  if(mode==='paired'){
+    // Mark existing card boundaries in the flat display list for both
+    // engines. No extra layout node is needed for Pixi's static card layer.
+    source=source.replace('<Stack dragLayer={id}',"<Stack testId={'layer-'+id} dragLayer={id}")
+    assert.ok(source.includes("testId={'layer-'+id}"))
+    mode='editable'
+  }
   if(mode==='editable'){
     source=source.replace('      place(id,col,row)',`
       cards[id]={...cards[id],name:cards[id].name.slice(0,2)+' '+String(initial.order.length+1).padStart(3,'0')}
@@ -84,7 +91,7 @@ async function compile(mode) {
     }}]})
   return built.outputFiles[0].text
 }
-export async function fixture(){
+export async function fixture({paired=false}={}){
   const host=await read('host.js')
   const wasm=await read('scene.wasm','base64')
   const mark=await read('assets/mark.png','base64')
@@ -98,6 +105,7 @@ export async function fixture(){
   assert.ok(template.includes('__ENGINE__')&&template.includes('__CARD_APP__'))
   const apps={}
   for(const key of ['full','local','culled','editable'])apps[key]=await compile(key)
+  if(paired)apps.paired=await compile('paired')
   return {template,apps,hashes:{host:sha(host),wasm:sha(Buffer.from(wasm,'base64')),source:sha(input),
     ...Object.fromEntries(Object.entries(apps).map(([k,v])=>[k,sha(v)]))}}
 }

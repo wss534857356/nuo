@@ -67,17 +67,24 @@ if(!process.argv.includes('--bundle-only')){
   }
 }
 if(process.argv.includes('--bindings-only'))process.exit(0)
-const {apps,hashes}=await fixture()
-const bundle=await build({
+const {apps,hashes}=await fixture({paired:true})
+const compile=async source=>(await build({
   absWorkingDir:dir,entryPoints:['client.js'],nodePaths:[resolve(runtime,'node_modules')],
   write:false,bundle:true,platform:'browser',target:'es2022',jsx:'automatic',
   define:{'process.env.NODE_ENV':'"production"'},minify:true,format:'iife',
   plugins:[{name:'flowboard',setup(b){
     b.onResolve({filter:/^lab:app$/},()=>({path:'app',namespace:'lab'}))
-    b.onLoad({filter:/.*/,namespace:'lab'},()=>({contents:'export function start(boardSession){'+apps.editable+'}'}))
+    b.onLoad({filter:/.*/,namespace:'lab'},()=>({contents:'export function start(boardSession){'+source+'}'}))
   }}]
-})
-const client=bundle.outputFiles[0].text
+})).outputFiles[0].text
+const client=await compile(apps.editable)
+const pairedClient=await compile(apps.paired)
+const pixiPackage=JSON.parse(await readFile('../node_modules/pixi.js/package.json','utf8'))
+const pixiLicense=await readFile('../node_modules/pixi.js/LICENSE','utf8')
+const pixi=(await build({absWorkingDir:dir,entryPoints:['pixi.js'],write:false,platform:'browser',
+  target:'es2022',bundle:true,minify:true,format:'iife',globalName:'NuoPixi',
+  define:{'process.env.NODE_ENV':'"production"'}})).outputFiles[0].text
+await writeFile('build/pixi-painter.js',pixi)
 const read=(file,enc='utf8')=>readFile(resolve(web,file),enc)
 const core=await read('scene.wasm','base64'),logo=await read('assets/mark.png','base64')
 const sk=await read('canvaskit.js'),cp=await readFile('build/bindings/cpui.js','utf8')
@@ -91,28 +98,39 @@ const inputs={app:hashes.editable,core:hashes.wasm,glyphs:sha(glyphs),font:sha(b
   rustgpu:sha(gpuwasm),gpuGlue:sha(gpu),skGlue:sha(sk),cpGlue:sha(cp),
   wgpu:sha(portable),wgpuGlue:sha(wgpu)}
 const template=await readFile('panel.html','utf8')
+const pixiTemplate=await readFile('pixi-panel.html','utf8')
+const pixiInputs={...inputs,app:hashes.paired,client:sha(pairedClient),pixijs:sha(pixi),pixiVersion:pixiPackage.version}
+const comparison=await readFile('pixi-results.json','utf8').then(JSON.parse,e=>{if(e.code!=='ENOENT')throw e})
 const records=await readFile('gpu-results.json','utf8').then(JSON.parse,e=>{if(e.code!=='ENOENT')throw e})
 const match=records&&Object.keys(inputs).every(k=>inputs[k]===records.inputs[k])
 if(records&&!match)console.warn('Reference build differs from current build. Rerun the benchmark to update.')
 const script=code=>'<script>'+escapeScript(code)+'</script>'
-function page(backend){
-  const data={core,logo,inputs,summary:records?.summary,match,glyphs:glyphs.toString('base64'),font:boardFont.toString('base64')}
+function page(backend,compare=false){
+  const data={core,logo,inputs:compare?pixiInputs:inputs,compare,summary:compare?comparison?.summary:records?.summary,
+    match:compare?!!comparison&&Object.keys(pixiInputs).every(k=>comparison.inputs[k]===pixiInputs[k]):match,
+    glyphs:glyphs.toString('base64'),font:boardFont.toString('base64')}
   if(!backend){
     data.wgpu=portable.toString('base64')
     data.rustgpu=gpuwasm.toString('base64')
-    data.cpui=cpwasm.toString('base64')
-    data.sk=skwasm.toString('base64')
+    if(!compare){
+      data.cpui=cpwasm.toString('base64')
+      data.sk=skwasm.toString('base64')
+    }
   }
   // Only the offline demo embeds all libraries. Benchmark pages fetch a
   // single binary after launch, avoiding a retained base64 string per engine.
-  const glue={cpui:cp,rustgpu:gpu,sk,wgpu}
+  const glue=compare?{rustgpu:gpu,wgpu,pixi}:{cpui:cp,rustgpu:gpu,sk,wgpu}
+  const html=compare?pixiTemplate:template
   const content=script(glyphGlue)+'<script type="text/plain" id="board-ofl">'+license+'</script>'+
+    (compare&&(!backend||backend==='pixi')?'<script type="text/plain" id="pixi-license">'+pixiLicense+'</script>':'')+
     (backend?script(glue[backend]):Object.values(glue).map(script).join(''))+
-    '<script type="application/json" id="assets">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>'+script(client)
-  if(!template.includes('<!-- BUNDLE -->'))throw Error('Missing bundle slot')
-  return template.replace('<!-- BUNDLE -->',()=>content)
+    '<script type="application/json" id="assets">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>'+script(compare?pairedClient:client)
+  if(!html.includes('<!-- BUNDLE -->'))throw Error('Missing bundle slot')
+  return html.replace('<!-- BUNDLE -->',()=>content)
 }
 await Promise.all([
+  writeFile('build/compare-pixi.html',page(null,true)),writeFile('build/pixi.html',page('pixi',true)),
+  writeFile('build/pixi-rustgpu.html',page('rustgpu',true)),writeFile('build/pixi-wgpu.html',page('wgpu',true)),
   writeFile('build/index.html',page()), writeFile('build/cpui.html',page('cpui')),
   writeFile('build/sk.html',page('sk')),writeFile('build/sk.wasm',skwasm),
   writeFile('build/rustgpu.html',page('rustgpu')),writeFile('build/rustgpu.wasm',gpuwasm),
@@ -122,3 +140,4 @@ await Promise.all([
   copyFile(resolve(runtime,'packages/react-cpui/fonts/Inter-LICENSE.txt'),'build/Inter-LICENSE.txt')
 ])
 console.log(new URL('build/index.html',import.meta.url).href,inputs)
+console.log(new URL('build/compare-pixi.html',import.meta.url).href,pixiInputs.pixiVersion,pixiInputs.pixijs)
