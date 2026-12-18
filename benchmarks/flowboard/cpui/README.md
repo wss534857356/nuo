@@ -1,5 +1,7 @@
 # 200 卡白板 · CPUI 与 CanvasKit
 
+**当前示例支持编辑。** [打开白板](./build/index.html)，双击卡片改名，回车或点击空白处提交。普通显示由 Rust 生成文字，整个画布最多出现一个临时编辑框。[设计与限制](../../../docs/text-input.md) · [验收记录](./edit-checks.json)。下文中的时延和内存来自旧版字体路径，不能直接套用到可编辑版本。
+
 [Windows DX12 与浏览器 WebGPU 已跑通](../../../runtime/nuo-renderer/README.md)。历史版本记录见 [Rust GPU 后端与四组对照](./GPU.md)。[离线页](./build/index.html)默认选中 wgpu，可手动切换到 Rust GPU（WebGL2）。下方保留首次 CPU 对照的测量和截图，旧数据对应提交 `88c2244`。
 
 [打开离线对照页](./build/index.html) · [32 次拖动的原始数据](./results.json) · [画面与 Wasm 校验](./checks.json) · [React CPUI 组件库](../../../runtime/packages/react-cpui/README.md)

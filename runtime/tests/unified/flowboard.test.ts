@@ -3,6 +3,23 @@ import test from 'node:test'
 import {size, reduce, initial, ids, locate, moving, port, curve, type Id, type State, type Side} from '../../apps/flowboard/graph.ts'
 
 const start = ():State=>({graph:initial,past:[]})
+test('Flowboard: titles belong to each card, share drag history and skip no-op edits',()=>{
+  const original=start()
+  const rename=(s:State,value:string)=>reduce(s,{type:'rename',id:'c',value,original:'产品方案'})
+  assert.equal(rename(original,'   '),original)
+  assert.equal(rename(original,'产品方案'),original)
+  const edited=rename(original,'  中文\r\n标题  ')
+  assert.deepEqual(edited.graph.titles,{c:'中文 标题'})
+  assert.equal(edited.graph.positions,initial.positions)
+  assert.equal(rename(edited,'中文 标题'),edited)
+  const drag=pointer(size(1140,740),'c')
+  const moved=drag(drag(edited,'down',500,320),'up',580,360)
+  assert.equal(moved.graph.titles?.c,'中文 标题')
+  const restored=reduce(moved,{type:'undo'})
+  assert.equal(restored.graph,edited.graph)
+  assert.equal(reduce(restored,{type:'undo'}).graph,initial)
+  assert.equal(rename(original,'A'.repeat(79)+'😀').graph.titles?.c,'A'.repeat(79))
+})
 function pointer(s:ReturnType<typeof size>,id:Id,side?:Side) {
   return (state:State,phase:'down'|'move'|'up'|'cancel',x:number,y:number)=>
     reduce(state,{type:'drag',size:s,id,side,event:{phase,x,y:y+s.top}})

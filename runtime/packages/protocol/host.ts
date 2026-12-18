@@ -61,6 +61,7 @@ export type Widget = Paint & {
   strokeWidth?: number
   fill?: string
   cursor?: 'grab'|'crosshair'
+  editText?: string // Draft source for a transient editor on an interactive layer.
   token: number
   x:number; y:number; width:number; height:number // absolute DIP/CSS px
   testId?: string  // AutomationId or data-testid

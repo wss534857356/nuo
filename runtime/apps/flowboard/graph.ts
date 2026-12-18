@@ -6,7 +6,7 @@ export type Side = 'l'|'r'
 type Point = {x:number; y:number}
 type Position = {u:number; v:number}
 export type Link = {from:Id; out:Side; to:Id; into:Side}
-export type Graph = {positions:Record<Id,Position>; links:Link[]; order:readonly Id[]}
+export type Graph = {positions:Record<Id,Position>; links:Link[]; order:readonly Id[]; titles?:Partial<Record<Id,string>>}
 export type BoardSize = ReturnType<typeof size>
 type Gesture = {id:Id; side?:Side; origin:Point; now:Point; size:BoardSize}
 export type State = {graph:Graph; past:Graph[]; drag?:Gesture}
@@ -103,6 +103,7 @@ export function moving(g:Graph,d:Gesture):Graph {
 }
 export type Action =
   | {type:'cancel'|'reset'|'undo'}
+  | {type:'rename';id:Id;value:string;original:string}
   | {type:'drag';id:Id;side?:Side;size:BoardSize;event:DragEvent}
 
 const commit=(state:State,graph:Graph):State=>({graph,past:[...state.past.slice(-49),state.graph]})
@@ -111,6 +112,11 @@ export function reduce(state:State, action:Action):State {
   const {graph,past,drag}=state
   if(action.type==='reset') return graph===initial?{graph,past}:commit(state,initial)
   if(action.type==='undo') return past.length?{graph:past[past.length-1],past:past.slice(0,-1)}:{graph,past}
+  if(action.type==='rename'){
+    const value=action.value.replace(/[\r\n\t]+/g,' ').trim().slice(0,80).replace(/[\uD800-\uDBFF]$/,'')
+    if(!value||!graph.order.includes(action.id)||value===(graph.titles?.[action.id]??action.original))return state
+    return commit(state,{...graph,titles:{...graph.titles,[action.id]:value}})
+  }
   if(action.type!=='drag') return drag?{graph,past}:state
   const {event,size:s,side,id}=action
   const p = {x:event.x,y:event.y-s.top}

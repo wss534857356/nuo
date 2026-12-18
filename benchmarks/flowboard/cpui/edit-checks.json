@@ -1,0 +1,57 @@
+{
+  "inputs": {
+    "app": "a135d127064737efeb3fdb6263b8d99bdffb5696716a1f4b26b5eae282b0575e",
+    "core": "f7cc7ff05a0e646b458da76f3f481bb1e9dbcaa73bdd80deea9c2ef58e69b2d3",
+    "glyphs": "288c64f3e2d939ea1c37decc119e9c2ff88a70b9f34947eb2eecdfc4af4d8799",
+    "font": "bffbbc3cdc4418205fe9bf69b1ee6813cdd33c17d3f3066231a0264a88205848"
+  },
+  "web": {
+    "browser": "159.0.4402.55",
+    "modes": [
+      "rustgpu",
+      "cpui",
+      "skcpu",
+      "skgpu",
+      "wgpu"
+    ],
+    "all": 200,
+    "readBack": 200,
+    "cache": {
+      "assets": 231,
+      "generations": 6
+    },
+    "text": {
+      "nativeTextCalls": 0,
+      "peakEditors": 1,
+      "glyphs": 79,
+      "labels": 1578
+    }
+  },
+  "windows": {
+    "passed": true,
+    "views": [
+      {
+        "all": false,
+        "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+        "original": "产品方案",
+        "renames": [
+          "原生标题甲",
+          "失焦提交"
+        ],
+        "dragRevision": 17,
+        "changed": 3
+      },
+      {
+        "all": true,
+        "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+        "original": "产品方案",
+        "renames": [
+          "原生标题甲",
+          "失焦提交"
+        ],
+        "dragRevision": 17,
+        "changed": 3
+      }
+    ]
+  }
+}

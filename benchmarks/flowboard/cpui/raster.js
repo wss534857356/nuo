@@ -1,4 +1,5 @@
-import {font,labelPixels,visibleNodes} from '../direct/paint.js'
+import {visibleNodes} from '../direct/paint.js'
+import {sceneAssets} from './board-text.js'
 
 async function logoPixels(logo){
   const bytes=Uint8Array.from(atob(logo),c=>c.charCodeAt(0))
@@ -13,7 +14,7 @@ async function logoPixels(logo){
 // Hand over committed geometry once and keep the original PDG1 deltas small.
 // Both Rust backends receive identical images and share scene preparation.
 const instances=new Map()
-export async function rustPainter(target,{width,height,incremental,kit,logo,gpu,portable,onLost}){
+export async function rustPainter(target,{width,height,incremental,kit,logo,gpu,portable,onLost,text}){
   if(portable&&!navigator.gpu)throw Error('此浏览器未提供 WebGPU，请改用 WebGL2 或 CPU')
   const bindings=portable?wgpu_bindings:gpu?rustgpu_bindings:cpui_bindings
   if(!instances.has(bindings))instances.set(bindings,bindings({module_or_path:kit}).catch(e=>{
@@ -33,24 +34,15 @@ export async function rustPainter(target,{width,height,incremental,kit,logo,gpu,
     throw Error('Unexpected wgpu backend '+backend)
   }
   if(gpu)target.addEventListener('webglcontextlost',onLost)
-  const assets=new Map()
-  function bind(w){
-    if(!w.text&&w.kind!=='image')return w
-    const key=w.text?[font(w),w.color,w.text].join('|'):'logo'
-    let asset=assets.get(key)
-    if(!asset){
-      asset=assets.size+1
-      const pixels=w.text?labelPixels(w):mark
-      surface.asset(asset,pixels.width,pixels.height,new Uint8Array(pixels.data.buffer))
-      assets.set(key,asset)
-    }
-    return {...w,asset}
-  }
+  const assets=sceneAssets(text,mark,(id,pixels)=>{
+    surface.asset(id,pixels.width,pixels.height,new Uint8Array(pixels.data.buffer,pixels.data.byteOffset,pixels.data.byteLength))
+  },()=>surface.clear_assets())
   return {
     backend,
     draw(frame,patch){
-      const data=frame?JSON.stringify({nodes:visibleNodes(frame,width,height).map(bind)}):''
+      const data=frame?JSON.stringify({nodes:assets.map(visibleNodes(frame,width,height))}):''
       const stats=JSON.parse(surface.draw(data,patch?JSON.stringify(patch):''))
+      if(frame)stats.cache=assets.stats()
       if(gpu||portable)return stats
       // A growth of Wasm linear memory invalidates old typed array views.
       const ptr=surface.ptr()

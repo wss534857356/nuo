@@ -4,8 +4,8 @@ export const family='"Microsoft YaHei UI","Microsoft YaHei",sans-serif'
 export const font=w=>(w.weight||400)+' '+(w.fontSize||16)+'px '+family
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 
-// Shared by the CPUI comparison. Keep the exact same glyph raster, system
-// font, padding and viewport selection for both rendering libraries.
+// Fallback for the original non-editable comparison. The editable CPUI
+// page supplies Rust glyphs via the painter's text argument instead.
 export function labelPixels(w){
   const tmp=new OffscreenCanvas(1,1)
   const ctx=tmp.getContext('2d',{willReadFrequently:true})
@@ -24,7 +24,7 @@ export function visibleNodes(frame,width,height){
     w.x+w.width>=0 && w.x<width && w.y+w.height>=0 && w.y<height)
 }
 
-export async function painter(target,{kit,logo,width,height,software,incremental,partialUpload=false}){
+export async function painter(target,{kit,logo,width,height,software,incremental,partialUpload=false,text}){
   const url=URL.createObjectURL(new Blob([typeof kit==='string'?bytes(kit):kit],{type:'application/wasm'}))
   let ck
   try{ck=await CanvasKitInit({locateFile:()=>url})}
@@ -85,10 +85,15 @@ export async function painter(target,{kit,logo,width,height,software,incremental
   // Use the same system fonts on the two threads. Upload each unique glyph
   // run once. No text, pixels or positions are requested from the document.
   function label(w,x,y){
-    const key=[font(w),w.color,w.text].join('|')
+    const key=[font(w),w.width,w.color,w.text].join('|')
     let img=labels.get(key)
     if(!img){
-      const pixels=labelPixels(w)
+      const pixels=text?text.pixels(w):labelPixels(w)
+      if(labels.size>=256){
+        const oldest=labels.keys().next().value
+        labels.get(oldest).delete()
+        labels.delete(oldest)
+      }
       img=ck.MakeImage({width:pixels.width,height:pixels.height,colorType:ck.ColorType.RGBA_8888,
         alphaType:ck.AlphaType.Unpremul,colorSpace:ck.ColorSpace.SRGB},
         pixels.data,pixels.width*4)

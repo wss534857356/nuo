@@ -1,35 +1,17 @@
 import {spawn} from 'node:child_process'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {createInterface} from 'node:readline'
 import {parseArgs} from 'node:util'
-import {createCanvas,loadImage} from '@napi-rs/canvas'
 import {core,logo,inputs} from 'lab:app'
 import {boot} from '../direct/host.js'
-import {font,labelPixels,visibleNodes} from '../direct/paint.js'
+import {visibleNodes} from '../direct/paint.js'
+import {createBoardText,sceneAssets} from './board-text.js'
 
-// labelPixels uses only an OffscreenCanvas 2D context. The board itself is
-// painted by wgpu, never rendered by Node and uploaded as a frame.
-globalThis.OffscreenCanvas??=class {
-  constructor(width,height){return createCanvas(width,height)}
-}
-
-async function assets(write){
-  const image=await loadImage(Buffer.from(logo,'base64'))
-  const ctx=createCanvas(image.width,image.height).getContext('2d')
-  ctx.drawImage(image,0,0)
-  const cache=new Map()
-  return w=>{
-    if(!w.text&&w.kind!=='image')return w
-    const key=w.text?[font(w),w.color,w.text].join('|'):'logo'
-    if(!cache.has(key)){
-      const pixels=w.text?labelPixels(w):ctx.getImageData(0,0,image.width,image.height)
-      const id=cache.size+1
-      write({type:'asset',id,width:pixels.width,height:pixels.height,rgba:Array.from(pixels.data)})
-      cache.set(key,id)
-    }
-    return {...w,asset:cache.get(key)}
-  }
+function assets(write,text){
+  return sceneAssets(text,logo,
+    (id,p)=>write({type:'asset',id,width:p.width,height:p.height,rgba:Array.from(p.data)}),
+    ()=>write({type:'clearAssets'}))
 }
 
 // Synthetic input enters the same dispatch queue as winit pointer events.
@@ -52,12 +34,16 @@ async function main(){
   }})
   if(verify==='')throw Error('--verify requires a directory')
   const width=all?4160:1140,height=all?1760:740
+  const text=createBoardText(require('./glyphs.cjs'),await readFile(resolve(__dirname,'glyphs.wasm')),
+    await readFile(resolve(__dirname,'Board.ttf')))
   const args=[...(all?['--all']:[]),...(full?['--full']:[])]
   if(verify){
     await mkdir(verify,{recursive:true})
     args.push('--verify',resolve(verify))
   }
   const child=spawn(resolve(__dirname,'nuo-flowboard.exe'),args,{stdio:['pipe','pipe','inherit'],windowsHide:!!verify})
+  const trace=msg=>{if(!verify&&process.env.NUO_FLOWBOARD_TRACE==='1')console.log(JSON.stringify(msg))}
+  trace({type:'window',pid:child.pid})
   const lines=createInterface({input:child.stdout,crlfDelay:Infinity})
   const closed=new Promise(done=>child.once('close',(code,signal)=>done({code,signal})))
   const queue=[]
@@ -83,7 +69,7 @@ async function main(){
     pending=stats
     watch('present '+stats.revision)
     write({type:'draw',seq:stats.revision,
-      frame:frame?JSON.stringify({nodes:visibleNodes(frame,width,height).map(bind)}):'',
+      frame:frame?JSON.stringify({nodes:bind.map(visibleNodes(frame,width,height))}):'',
       patch:patch?JSON.stringify(patch):''})
   }
   function pump(){
@@ -95,7 +81,11 @@ async function main(){
         capture=item
         watch('capture '+item)
         write({type:'capture',name:item})
-      }else host.dispatch({...item,seq:++seq})
+      }else if(item.type==='edit'){
+        const card=host.editAt(item.x,item.y)
+        if(card)write({type:'openEditor',...card})
+      }else if(item.type==='rename')host.rename(item.id,item.value)
+      else host.dispatch({...item,seq:++seq})
     }
     if(verify&&latest&&!pending&&!capture&&!queue.length){
       closing=true
@@ -107,12 +97,13 @@ async function main(){
     watch('ready')
     for await(const line of lines){
       const msg=JSON.parse(line)
+      if(['edit','rename','cancelEdit'].includes(msg.type))trace(msg)
       if(msg.type==='ready'&&!host){
         console.log(JSON.stringify({...msg,inputs,width,height,incremental:!full}))
-        bind=await assets(write)
-        const context=createCanvas(1,1).getContext('2d')
-        host=await boot({core,context,mode:'commands',width,height},receive)
-      }else if(msg.type==='pointer'&&host&&!verify){
+        bind=assets(write,text)
+        host=await boot({core,text,mode:'commands',width,height},receive)
+      }else if(msg.type==='cancelEdit')continue
+      else if(['pointer','edit','rename'].includes(msg.type)&&host&&!verify){
         // Keep the newest absolute position, never coalesce across a
         // down/up/cancel boundary or let a slow GPU accumulate old moves.
         if(msg.phase==='move'&&queue.at(-1)?.phase==='move')queue.pop()
@@ -122,6 +113,7 @@ async function main(){
         watch()
         if(verify&&!latest)queue.push(...exercise(pending,width))
         latest={...pending,paint:msg.stats}
+        trace({type:'commit',...latest})
         pending=null
       }else if(msg.type==='captured'&&capture&&msg.name===capture){
         watch()
@@ -138,6 +130,7 @@ async function main(){
   }finally{
     watch()
     host?.dispose()
+    text.dispose()
     if(child.exitCode===null&&child.signalCode===null)child.kill()
   }
 }

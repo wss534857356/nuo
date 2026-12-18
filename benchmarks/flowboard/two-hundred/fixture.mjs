@@ -57,6 +57,12 @@ function visible(g,s) {
 async function compile(mode) {
   let source=input.replace('const s=size(width,height)','const s=benchmarkBoard(width,height)')+grid
   assert.ok(source.includes('const s=benchmarkBoard(width,height)'))
+  if(mode==='editable'){
+    source=source.replace('      place(id,col,row)',`
+      cards[id]={...cards[id],name:cards[id].name.slice(0,2)+' '+String(initial.order.length+1).padStart(3,'0')}
+      place(id,col,row)`)
+    assert.ok(source.includes('cards[id]={...cards[id]'))
+  }
   if(mode==='full'){
     source=source.replace(/preview=\{\{layer:id,[\s\S]*?\}\}\}\s*onDrag=/,'onDrag=')
     assert.ok(!source.includes('preview={{layer:id,'))
@@ -65,8 +71,9 @@ async function compile(mode) {
     source=source.replace('graph.order.map(id=><Card','visible(graph,s).map(id=><Card')
     assert.ok(source.includes('visible(graph,s).map(id=><Card'))
   }
+  const entry=mode==='editable'?'()=>globalThis.Nuo.React.createElement(App,{session:boardSession})':'App'
   const built=await build({absWorkingDir:dir,write:false,platform:'browser',target:'es2022',jsx:'automatic',
-    format:'iife',bundle:true,minify:true,stdin:{resolveDir:flow,contents:'import App from "./App.tsx";globalThis.Nuo.start(App,'+meta+')'},
+    format:'iife',bundle:true,minify:true,stdin:{resolveDir:flow,contents:'import App from "./App.tsx";globalThis.Nuo.start('+entry+','+meta+')'},
     plugins:[{name:'card-fixture',setup(b){
       b.onResolve({filter:/^[^./]/},({path})=>Object.hasOwn(names,path)?{path,namespace:'nuo'}:undefined)
       b.onLoad({filter:/.*/,namespace:'nuo'},({path})=>({contents:'module.exports=globalThis.Nuo.'+names[path]}))
@@ -90,7 +97,7 @@ export async function fixture(){
       '<script data-nuo-entry="__ENGINE__">'+escapeScript(host)+'</script>')
   assert.ok(template.includes('__ENGINE__')&&template.includes('__CARD_APP__'))
   const apps={}
-  for(const key of ['full','local','culled'])apps[key]=await compile(key)
+  for(const key of ['full','local','culled','editable'])apps[key]=await compile(key)
   return {template,apps,hashes:{host:sha(host),wasm:sha(Buffer.from(wasm,'base64')),source:sha(input),
     ...Object.fromEntries(Object.entries(apps).map(([k,v])=>[k,sha(v)]))}}
 }

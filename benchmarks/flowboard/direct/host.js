@@ -8,7 +8,7 @@ export {painter}
 // tree so the direct route does not have to mirror even a list of targets.
 export async function boot(options,send,makePainter=painter){
   const {mode,width,height}=options
-  const ctx=options.context??new OffscreenCanvas(1,1).getContext('2d')
+  const ctx=options.text?null:(options.context??new OffscreenCanvas(1,1).getContext('2d'))
   const target=mode==='bitmap'?new OffscreenCanvas(1140,740):options.target
   const view=target?await makePainter(target,options):null
   const core=await loadWasm(Uint8Array.from(atob(options.core),c=>c.charCodeAt(0)).buffer)
@@ -51,6 +51,7 @@ export async function boot(options,send,makePainter=painter){
   const app=install(()=>({
     core,viewport:()=>({width,height}),fontFamily:()=>family,textLocale:()=>'zh-CN',
     measure(w){
+      if(options.text)return options.text.measure(w)
       ctx.font=font(w)
       return {width:Math.ceil(ctx.measureText(w.text).width),height:Math.ceil((w.fontSize||16)*1.3)}
     },
@@ -58,11 +59,25 @@ export async function boot(options,send,makePainter=painter){
     render:frame=>submit(frame,null),patchDrag:patch=>submit(null,patch),
     present(){throw Error('Only Flowboard widgets are supported')},dispose(){}
   }),report)
-  start()
+  start(options.session)
   function pick(x,y){
     return hit.findLast(w=>!w.disabled&&x>=w.x&&x<w.x+w.width&&y>=w.y&&y<w.y+w.height)
   }
   return {
+    undo(){
+      const w=hit.find(n=>n.kind==='button'&&n.testId==='undo')
+      if(w&&!w.disabled)app.send({kind:'button',token:w.token})
+    },
+    editAt(x,y){
+      const w=pick(x,y)
+      if(!w?.testId?.startsWith('card-')||typeof w.editText!=='string')return null
+      return {id:w.testId.slice(5),value:w.editText,x:w.x,y:w.y,width:w.width,height:w.height}
+    },
+    rename(id,value){
+      const w=hit.find(n=>n.testId==='card-'+id)
+      if(!w||w.disabled||typeof w.editText!=='string'||typeof value!=='string')return
+      app.send({kind:'input',token:w.token,value})
+    },
     dispatch(e){
       seq=e.seq
       const {phase,x,y}=e

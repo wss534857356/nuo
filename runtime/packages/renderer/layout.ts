@@ -63,7 +63,7 @@ function expand(p:Layout['padding']=0) {
 const published = [
   'background','endColor','color','borderColor','borderWidth','radius','opacity',
   'fontSize','weight','textAlign','shadow','shadowY','testId','label','text',
-  'placeholder','maxLength','numeric','multiline','disabled','selected','icon','iconSize',
+  'placeholder','maxLength','numeric','multiline','editText','disabled','selected','icon','iconSize',
   'iconFill','src','pixelated','showIds','grid','live','d','strokeWidth','fill','cursor'
 ]
 export function compute(host:Host, root:TreeNode, width:number, height:number): Result {

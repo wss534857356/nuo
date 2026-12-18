@@ -29,6 +29,27 @@ function run(relative,name,...args){
   if(r.error)throw r.error
   if(r.status!==0)throw Error('Failed to run '+name)
 }
+const bindings=resolve('build/bindings')
+const arch='wasm32-unknown-unknown'
+const fontPath=resolve(crate,'fonts/board')
+await mkdir(bindings,{recursive:true})
+function bind(name,wasm){
+  run('wasm-bindgen-0.2.130-x86_64-pc-windows-msvc/wasm-bindgen.exe','wasm-bindgen',
+    '--target','no-modules','--no-modules-global',name+'_bindings','--no-typescript','--out-dir',bindings,'--out-name',name,
+    resolve(target,arch,'release',wasm))
+}
+if(!process.argv.includes('--bundle-only')){
+  run('cargo/bin/cargo.exe','cargo','rustc','--release','--locked','--target',arch,'-p','nuo-glyphs','--lib','--','-Cstrip=none')
+  bind('glyphs','nuo_glyphs.wasm')
+}
+const glyphGlue=await readFile('build/bindings/glyphs.js','utf8')
+const glyphs=await readFile('build/bindings/glyphs_bg.wasm')
+const boardFont=await readFile(resolve(fontPath,'Board.ttf'))
+const license=await readFile(resolve(fontPath,'OFL.txt'),'utf8')
+await writeFile('build/Board-OFL.txt',license)
+await writeFile('build/Board.ttf',boardFont)
+await writeFile('build/glyphs.wasm',glyphs)
+await writeFile('build/glyphs.cjs',glyphGlue+'\nmodule.exports=glyphs_bindings;')
 if(process.argv.includes('--windows')){
   const dev=process.argv.includes('--dev')
   run('cargo/bin/cargo.exe','cargo','build','--locked','--features','desktop','--example','flowboard',...(dev?[]:['--release']))
@@ -38,18 +59,14 @@ if(process.argv.includes('--windows')){
   console.log(resolve('build/windows.cmd'))
   process.exit(0)
 }
-const bindings=resolve('build/bindings')
-await mkdir(bindings,{recursive:true})
 if(!process.argv.includes('--bundle-only')){
-  const arch='wasm32-unknown-unknown'
   for(const name of ['cpui','rustgpu','wgpu']){
     const flags=name==='cpui'?[]:['--features',name==='rustgpu'?'gpu':'wgpu']
     run('cargo/bin/cargo.exe','cargo','rustc','--release','--locked','--target',arch,'--lib',...flags,'--','-Cstrip=none')
-    run('wasm-bindgen-0.2.130-x86_64-pc-windows-msvc/wasm-bindgen.exe','wasm-bindgen',
-      '--target','no-modules','--no-modules-global',name+'_bindings','--no-typescript','--out-dir',bindings,'--out-name',name,
-      resolve(target,arch,'release/nuo_renderer.wasm'))
+    bind(name,'nuo_renderer.wasm')
   }
 }
+if(process.argv.includes('--bindings-only'))process.exit(0)
 const {apps,hashes}=await fixture()
 const bundle=await build({
   absWorkingDir:dir,entryPoints:['client.js'],nodePaths:[resolve(runtime,'node_modules')],
@@ -57,7 +74,7 @@ const bundle=await build({
   define:{'process.env.NODE_ENV':'"production"'},minify:true,format:'iife',
   plugins:[{name:'flowboard',setup(b){
     b.onResolve({filter:/^lab:app$/},()=>({path:'app',namespace:'lab'}))
-    b.onLoad({filter:/.*/,namespace:'lab'},()=>({contents:'export function start(){'+apps.local+'}'}))
+    b.onLoad({filter:/.*/,namespace:'lab'},()=>({contents:'export function start(boardSession){'+apps.editable+'}'}))
   }}]
 })
 const client=bundle.outputFiles[0].text
@@ -70,7 +87,7 @@ const gpu=await readFile('build/bindings/rustgpu.js','utf8')
 const gpuwasm=await readFile('build/bindings/rustgpu_bg.wasm')
 const wgpu=await readFile('build/bindings/wgpu.js','utf8')
 const portable=await readFile('build/bindings/wgpu_bg.wasm')
-const inputs={app:hashes.local,core:hashes.wasm,client:sha(client),canvasKit:sha(skwasm),cpui:sha(cpwasm),
+const inputs={app:hashes.editable,core:hashes.wasm,glyphs:sha(glyphs),font:sha(boardFont),client:sha(client),canvasKit:sha(skwasm),cpui:sha(cpwasm),
   rustgpu:sha(gpuwasm),gpuGlue:sha(gpu),skGlue:sha(sk),cpGlue:sha(cp),
   wgpu:sha(portable),wgpuGlue:sha(wgpu)}
 const template=await readFile('panel.html','utf8')
@@ -79,7 +96,7 @@ const match=records&&Object.keys(inputs).every(k=>inputs[k]===records.inputs[k])
 if(records&&!match)console.warn('Reference build differs from current build. Rerun the benchmark to update.')
 const script=code=>'<script>'+escapeScript(code)+'</script>'
 function page(backend){
-  const data={core,logo,inputs,summary:records?.summary,match}
+  const data={core,logo,inputs,summary:records?.summary,match,glyphs:glyphs.toString('base64'),font:boardFont.toString('base64')}
   if(!backend){
     data.wgpu=portable.toString('base64')
     data.rustgpu=gpuwasm.toString('base64')
@@ -89,7 +106,8 @@ function page(backend){
   // Only the offline demo embeds all libraries. Benchmark pages fetch a
   // single binary after launch, avoiding a retained base64 string per engine.
   const glue={cpui:cp,rustgpu:gpu,sk,wgpu}
-  const content=(backend?script(glue[backend]):Object.values(glue).map(script).join(''))+
+  const content=script(glyphGlue)+'<script type="text/plain" id="board-ofl">'+license+'</script>'+
+    (backend?script(glue[backend]):Object.values(glue).map(script).join(''))+
     '<script type="application/json" id="assets">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>'+script(client)
   if(!template.includes('<!-- BUNDLE -->'))throw Error('Missing bundle slot')
   return template.replace('<!-- BUNDLE -->',()=>content)

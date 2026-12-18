@@ -1,8 +1,8 @@
-import { useEffect, useReducer, type Dispatch } from 'react'
+import { useEffect, useLayoutEffect, useReducer, type Dispatch } from 'react'
 import { useViewport } from '@nuo/runtime'
 import { Window, Row, Stack, Button, Text, Image, Spacer, Path, DragArea } from '@nuo/components'
 import { initial, size, locate, port, curve, reduce, drop, moving,
-  type Action, type Graph, type Id, type BoardSize } from './graph.ts'
+  type Action, type Graph, type Id, type BoardSize, type State } from './graph.ts'
 
 const ink='#193C37', grey='#55736E', teal='#12816B'
 const cards = {
@@ -25,6 +25,7 @@ function Card({id,graph,s,dispatch,selected,target}:{
 }) {
   const {x,y}=locate(graph,id,s)
   const {w,h}=s, data=cards[id], lit=selected||target
+  const title=graph.titles?.[id]??data.name
   const tile=Math.min(44,Math.round(h*.5))
   const radius=Math.round(h*.21)
   const font=Math.min(21,Math.max(14,Math.round(w*.098)))
@@ -37,9 +38,11 @@ function Card({id,graph,s,dispatch,selected,target}:{
       <Stack width={tile} height={tile} align="center" justify="center" radius={tile*.31} background={data.tile}>
         <Path width={24} height={24} d={data.icon} strokeWidth={1.9} color={data.ink}/>
       </Stack>
-      <Text fontSize={font} weight={700} color={id==='c'?'#FFFFFF':ink}>{data.name}</Text>
+      <Text fontSize={font} maxWidth={graph.titles?.[id]?w-tile-Math.round(w*.06)-34:undefined}
+          weight={700} color={id==='c'?'#FFFFFF':ink}>{title}</Text>
     </Row>
-    <DragArea testId={'card-'+id} label={'移动'+data.name} cursor="grab" width={w} height={h}
+    <DragArea testId={'card-'+id} label={'移动'+title} cursor="grab" width={w} height={h}
+      editText={title} onChangeText={value=>dispatch({type:'rename',id,value,original:data.name})}
       preview={{layer:id,minLeft:s.pad,maxLeft:s.pad+s.rangeX,minTop:24,maxTop:24+s.rangeY,
         routing:{vertical:s.vertical,span:s.vertical?s.bottom:s.width,half:(s.vertical?w:h)/2}}}
       onDrag={event=>dispatch({type:'drag',id,size:s,event})}/>
@@ -52,23 +55,45 @@ function Card({id,graph,s,dispatch,selected,target}:{
           borderWidth={2} borderColor={lit?teal:grey} background="#FFFFFF" align="center" justify="center">
           <Stack width={lit?7:4} height={lit?7:4} radius={4} background={lit?teal:grey}/>
         </Stack>
-        <DragArea width={34} height={34} cursor="crosshair" label={data.name+'连接点'}
+        <DragArea width={34} height={34} cursor="crosshair" label={title+'连接点'}
             testId={'port-'+id+'-'+side} onDrag={event=>dispatch({type:'drag',id,side,size:s,event})}/>
       </Stack>
     })}
   </Stack>
 }
 
-export default function Flowboard() {
+// Remounting a GPU surface must not discard user changes. The overview and
+// close-up use different grids, so rebase each position on the new grid.
+type Session = {base?:Graph;state?:State}
+function restore(session?:Session):State {
+  if(!session?.state||!session.base)return {graph:initial,past:[]}
+  const base=session.base
+  function rebase(g:Graph):Graph {
+    if(g===base)return initial
+    const positions={...initial.positions}
+    for(const id of g.order){
+      const old=base.positions[id],next=initial.positions[id],p=g.positions[id]
+      positions[id]={u:Math.min(1,Math.max(0,next.u+(p.u-old.u))),v:Math.min(1,Math.max(0,next.v+(p.v-old.v)))}
+    }
+    return {...g,positions}
+  }
+  return {graph:rebase(session.state.graph),past:session.state.past.map(rebase)}
+}
+
+export default function Flowboard({session}:{session?:Session}={}) {
   const {width,height}=useViewport()
   const s=size(width,height)
-  const [state,dispatch]=useReducer(reduce,{graph:initial,past:[]})
+  const [state,dispatch]=useReducer(reduce,session,restore)
+  useLayoutEffect(()=>{
+    if(session&&!state.drag){session.base=initial;session.state=state}
+  },[session,state])
   useEffect(()=>{dispatch({type:'cancel'})},[width,height])
   const drag=state.drag
   const graph=drag?moving(state.graph,drag):state.graph
   const matched=drag?.side?drop(graph,drag):null
   const compact=width<600, tiny=width<390
-  const caption=drag?.side ? (matched?'松开，连接到「'+cards[matched.to].name+'」':'拖到另一张卡片上松开，空白处取消')
+  const caption=drag?.side ? (matched?'松开，连接到「'+(graph.titles?.[matched.to]??cards[matched.to].name)+'」':'拖到另一张卡片上松开，空白处取消')
+    : session?'双击卡片改名，拖动卡片移动，从圆点拉线连接'
     : compact?'拖动卡片移动 · 从圆点拖到另一张卡片连线':'拖动卡片移动位置，按住圆点拖到另一张卡片即可连线'
   const hintW=Math.min(width-28,compact?342:456)
   const command={width:tiny?40:compact?74:92,height:40,radius:10,fontSize:14,weight:600,iconSize:18}

@@ -7,6 +7,7 @@
     "wgpu:windows": "node cpui/build.mjs --windows",
     "wgpu:start": "node cpui/build/windows.cjs",
     "wgpu:check": "node cpui/check-wgpu.mjs && node cpui/check-windows.mjs && node cpui/check-platforms.mjs",
+    "wgpu:edit": "node cpui/check-edit.mjs && node cpui/check-win-edit.mjs",
     "build": "node build.mjs",
     "bench": "node run.mjs",
     "build:scale": "node core/build.mjs && node scale/build.mjs",

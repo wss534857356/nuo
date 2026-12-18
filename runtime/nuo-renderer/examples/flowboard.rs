@@ -15,6 +15,12 @@ use winit::event_loop::{ActiveEventLoop, EventLoop, EventLoopProxy};
 use winit::keyboard::{Key, NamedKey};
 use winit::window::{Window, WindowButtons, WindowId};
 
+#[cfg(windows)]
+#[path = "flowboard/editor.rs"]
+mod editor;
+#[cfg(windows)]
+use winit::platform::windows::WindowAttributesExtWindows;
+
 const SIZE: PhysicalSize<u32> = PhysicalSize::new(1140, 740);
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -59,6 +65,8 @@ enum Command {
         height: u32,
         rgba: Vec<u8>,
     },
+    #[serde(rename = "clearAssets")]
+    ClearAssets,
     Draw {
         seq: u64,
         frame: String,
@@ -67,6 +75,9 @@ enum Command {
     Capture {
         name: String,
     },
+    #[cfg(windows)]
+    #[serde(rename = "openEditor")]
+    OpenEditor(editor::Card),
     Close,
 }
 
@@ -95,6 +106,10 @@ fn send(message: Value) -> Result<()> {
 }
 
 struct Viewer {
+    #[cfg(windows)]
+    editor: Option<editor::Editor>,
+    #[cfg(windows)]
+    clicks: editor::Clicks,
     renderer: Raster,
     window: Arc<Window>,
     output: Option<PathBuf>,
@@ -116,6 +131,8 @@ impl Viewer {
             .with_enabled_buttons(WindowButtons::CLOSE | WindowButtons::MINIMIZE)
             .with_visible(false)
             .with_active(options.output.is_none());
+        #[cfg(windows)]
+        let attrs = attrs.with_clip_children(true);
         let window = Arc::new(events.create_window(attrs)?);
         let (w, h) = options.logical;
         let renderer = pollster::block_on(Raster::for_window(
@@ -136,6 +153,10 @@ impl Viewer {
             "type": "ready", "backend": renderer.backend(), "adapter": renderer.adapter()
         }))?;
         Ok(Self {
+            #[cfg(windows)]
+            editor: None,
+            #[cfg(windows)]
+            clicks: editor::Clicks::default(),
             renderer,
             window,
             output: options.output.clone(),
@@ -150,6 +171,22 @@ impl Viewer {
     fn command(&mut self, events: &ActiveEventLoop, command: Command) -> Result<()> {
         match command {
             Command::Close => events.exit(),
+            Command::ClearAssets => self.renderer.clear_assets(),
+            #[cfg(windows)]
+            Command::OpenEditor(card) => {
+                if self.output.is_none() && self.presented && !card.id.is_empty() {
+                    if self.dragging {
+                        return send(json!({"type":"cancelEdit"}));
+                    }
+                    self.finish_editor()?;
+                    self.editor = Some(editor::Editor::open(
+                        &self.window,
+                        card,
+                        self.scale,
+                        self.offset,
+                    )?);
+                }
+            }
             Command::Asset {
                 id,
                 width,
@@ -195,6 +232,16 @@ impl Viewer {
         Ok(())
     }
 
+    #[cfg(windows)]
+    fn finish_editor(&mut self) -> Result<()> {
+        if let Some(editor) = self.editor.take() {
+            let result = editor.finish();
+            self.window.request_redraw();
+            send(result)?;
+        }
+        Ok(())
+    }
+
     fn pointer(&mut self, phase: &str) -> Result<()> {
         let Some(p) = self.cursor else { return Ok(()) };
         if self.output.is_some() || !self.presented {
@@ -206,10 +253,14 @@ impl Viewer {
             ("up" | "cancel", true) => self.dragging = false,
             _ => return Ok(()),
         }
-        send(json!({
-            "type":"pointer", "phase":phase,
-            "x":(p.x - self.offset.0) / self.scale, "y":(p.y - self.offset.1) / self.scale
-        }))
+        let x = (p.x - self.offset.0) / self.scale;
+        let y = (p.y - self.offset.1) / self.scale;
+        send(json!({"type":"pointer", "phase":phase, "x":x, "y":y}))?;
+        #[cfg(windows)]
+        if self.clicks.update(phase, p) {
+            send(json!({"type":"edit", "x":x, "y":y}))?;
+        }
+        Ok(())
     }
 
     fn event(&mut self, events: &ActiveEventLoop, event: WindowEvent) -> Result<()> {
@@ -246,6 +297,12 @@ impl Viewer {
                 state,
                 ..
             } => {
+                // The Winit parent captures the pointer but doesn't take
+                // keyboard focus back from a child control on a client click.
+                #[cfg(windows)]
+                if state.is_pressed() {
+                    self.finish_editor()?;
+                }
                 self.pointer(if state.is_pressed() { "down" } else { "up" })?;
             }
             WindowEvent::KeyboardInput { event, .. }
@@ -255,6 +312,8 @@ impl Viewer {
                 self.pointer("cancel")?;
             }
             WindowEvent::Focused(false) | WindowEvent::Resized(_) | WindowEvent::Occluded(true) => {
+                #[cfg(windows)]
+                self.clicks.reset();
                 self.pointer("cancel")?;
             }
             _ => {}
@@ -277,6 +336,19 @@ impl App {
 }
 
 impl ApplicationHandler<Input> for App {
+    // Finish outside the EDIT window procedure, once IME and focus messages
+    // have been dispatched. Never destroy a control inside WM_KILLFOCUS.
+    #[cfg(windows)]
+    fn about_to_wait(&mut self, events: &ActiveEventLoop) {
+        if !events.exiting()
+            && let Some(viewer) = &mut self.viewer
+            && viewer.editor.as_ref().is_some_and(editor::Editor::finished)
+            && let Err(e) = viewer.finish_editor()
+        {
+            self.fail(events, e);
+        }
+    }
+
     fn resumed(&mut self, events: &ActiveEventLoop) {
         if let Some(viewer) = &self.viewer {
             viewer.window.request_redraw();

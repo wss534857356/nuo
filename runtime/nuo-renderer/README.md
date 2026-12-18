@@ -44,7 +44,7 @@ async fn mount(window: Arc<Window>) -> Result<Raster, String> {
 }
 ~~~
 
-- `asset(id, width, height, rgba)` 注册唯一的正整数 ID 和连续的直通道 RGBA8 贴图。示例为标签和标志生成贴图。GPU 图集固定为 1024 × 512。
+- `asset(id, width, height, rgba)` 注册唯一的正整数 ID 和连续的直通道 RGBA8 贴图。示例为标签和标志生成贴图。GPU 图集固定为 2048 × 1024，完整场景提交前可调用 `clear_assets()` 回收旧贴图并重新注册资源。
 - `draw(frame, "")` 使用 JSON 完整替换场景，节点按绘制顺序排列。非空字符串 `frame` 的结构为 `{"nodes":[...]}`。字段和支持范围见 [Widget 和 Paint](./src/lib.rs)。
 - `draw("", patch)` 根据 token 位移并替换指定路径，位移相对于最后一次完整提交。传两个空字符串可撤销临时位移。返回 JSON 统计量，包括更新矩形、绘制节点数和实例上传量。
 - `capture()` 在原生 wgpu 上从保留纹理同步读回 RGBA，供测试用。常规绘制不需要读回。画布物理尺寸改变时需要重建渲染器。
@@ -53,7 +53,7 @@ async fn mount(window: Arc<Window>) -> Result<Raster, String> {
 
 [批次生成](./src/batch.rs)把圆角矩形、阴影、描边、路径线段和文字贴图变成 64 字节实例。[批次着色器](./src/batch.wgsl)绘制到保留的 RGBA8 纹理。移动时只更新合并后的变化区域，先覆盖原内容，再按层级重画相交节点。[呈现着色器](./src/present.wgsl)用一个全屏三角形输出到当前交换链纹理。白板因此有一次图元绘制和一次呈现绘制。
 
-Windows 的 [Winit 示例](./examples/flowboard.rs)由 [Node 宿主](../../benchmarks/flowboard/cpui/windows-host.js)启动。Node 运行 React、布局 Wasm、命中测试和文字贴图生成，Rust 进程接收标准输入中的逐行 JSON，返回窗口输入事件和呈现确认。一个提交等待确认期间合并相邻的移动事件。浏览器由 [Wasm 适配器](../../benchmarks/flowboard/cpui/raster.js)把 OffscreenCanvas 交给同一个 Rust 后端。两端都复用 200 卡 React 应用与布局 Wasm，文字分别通过系统字体和各自的 2D 环境生成。
+Windows 的 [Winit 示例](./examples/flowboard.rs)由 [Node 宿主](../../benchmarks/flowboard/cpui/windows-host.js)启动。Node 运行 React、布局 Wasm、命中测试和文字贴图生成，Rust 进程接收标准输入中的逐行 JSON，返回窗口输入事件和呈现确认。一个提交等待确认期间合并相邻的移动事件。浏览器由 [Wasm 适配器](../../benchmarks/flowboard/cpui/raster.js)把 OffscreenCanvas 交给同一个 Rust 后端。两端都复用 200 卡 React 应用与布局 Wasm，两端的文字测量和标题贴图都由 [nuo-glyphs](./glyphs/src/lib.rs) 与同一份[中文字体](./fonts/board/README.md)生成。双击卡片改名时，临时创建一个原生输入框，退出编辑就销毁。[交互说明](../../docs/text-input.md)
 
 ## 试用与复测
 
@@ -66,12 +66,13 @@ npm.cmd --prefix runtime run build:web -- flowboard
 npm.cmd --prefix benchmarks/flowboard run wgpu:web
 npm.cmd --prefix benchmarks/flowboard run wgpu:windows
 npm.cmd --prefix benchmarks/flowboard run wgpu:check
+npm.cmd --prefix benchmarks/flowboard run wgpu:edit
 npm.cmd --prefix benchmarks/flowboard run wgpu:start
 ~~~
 
 - Web 离线入口为 `benchmarks/flowboard/cpui/build/index.html`。使用支持 WebGPU 的浏览器。选中「标出重绘范围」并拖动「产品方案」可看到更新区域。不支持 WebGPU 时会显示原因，可手动切换 WebGL2 或 CPU。
-- Windows 双击 `benchmarks/flowboard/cpui/build/windows.cmd`，或使用上面的启动命令。追加 `-- --all` 进入全览，追加 `-- --full` 禁用局部重绘。保留 Node.js 与本地 npm 依赖，直接运行 Rust 的 exe 会等待宿主发送场景。
-- [Web 验收](../../benchmarks/flowboard/cpui/check-wgpu.mjs)截取浏览器合成画面并检查 WebGPU 提交。[Windows 验收](../../benchmarks/flowboard/cpui/check-windows.mjs)创建隐藏窗口并从 GPU 保留纹理读回。两端各 16 组全量和局部画面逐像素相同。[跨端验收](../../benchmarks/flowboard/cpui/check-platforms.mjs)核对 32 个状态的应用和布局哈希、位置、连线、图元数及像素差。字体光栅化有差异，跨端坐标最大差约 0.00012 个逻辑像素。完整输出在 `benchmarks/flowboard/cpui/build`。
+- Windows 双击 `benchmarks/flowboard/cpui/build/windows.cmd`，或使用上面的启动命令。追加 `-- --all` 进入全览，追加 `-- --full` 禁用局部重绘。运行时保留 Node.js 和同目录的 windows.cjs、nuo-flowboard.exe、Board.ttf、Board-OFL.txt、glyphs.cjs、glyphs.wasm，直接运行 Rust 的 exe 会等待宿主发送场景。
+- [Web 验收](../../benchmarks/flowboard/cpui/check-wgpu.mjs)截取浏览器合成画面并检查 WebGPU 提交。[Windows 验收](../../benchmarks/flowboard/cpui/check-windows.mjs)创建隐藏窗口并从 GPU 保留纹理读回。两端各 16 组全量和局部画面逐像素相同。[跨端验收](../../benchmarks/flowboard/cpui/check-platforms.mjs)核对 32 个状态的应用和布局哈希、位置、连线、图元数及像素差。两端使用同一字形模块，跨端坐标最大差约 0.00012 个逻辑像素。完整输出在 `benchmarks/flowboard/cpui/build`。
 - 可在此 crate 下运行 `cargo test --lib --locked` 和 `cargo test --lib --locked --features desktop` 分别检查 CPU 和 GPU 共享几何。
 
 当前示例固定为 1140 × 740 物理像素。支持的是白板所需的控件子集，通用 SVG 填充、动态扩容图集、移动端和设备丢失后的透明恢复还未实现。此处为功能验证，其他后端页面展示的历史性能表不包含 wgpu，也不代表 Windows 的帧率。

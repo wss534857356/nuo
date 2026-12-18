@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2f6f2">
 <link rel="icon" href="data:,">
-<title>Nuo · 200 张卡片绘制对照</title>
+<title>Nuo · 200 张可编辑卡片</title>
 <style>
 :root {
   color-scheme:light; --ink:#173e36; --green:#144f45; --muted:#506b63; --line:#d5e1d9;
@@ -162,6 +162,14 @@ dd { color:var(--muted) }
 #portable .method h3{font-size:16px;margin-top:10px}
 @media(max-width:1180px){header{flex-wrap:wrap}.switcher{flex-wrap:wrap}}
 @media(max-width:580px){[data-mode="wgpu"]{grid-column:1 / -1}}
+#card-editor {
+  position:absolute; z-index:2; box-sizing:border-box; margin:0; padding:0 12px;
+  border:2px solid #167a67; border-radius:10px; outline:none; background:#fff;
+  box-shadow:0 0 0 3px #e8fff9cc,0 7px 25px #0e4a3b33;
+  color:#133e37; font:600 16px/1.4 "Microsoft YaHei UI",system-ui,sans-serif;
+  text-align:center; cursor:text; touch-action:auto; user-select:text;
+}
+#card-editor::selection { color:#fff;background:#13664f }
 </style>
 </head>
 <body>
@@ -174,8 +182,8 @@ dd { color:var(--muted) }
     </svg>
     <b>Nuo</b>
     <div>
-      <h1>200 张卡片绘制对照</h1>
-      <p>同一份 React 组件与 Wasm 布局</p>
+      <h1>200 张可编辑卡片</h1>
+      <p>Rust 字形绘制 · 单个临时输入框</p>
     </div>
   </div>
   <div class="switcher" role="group" aria-label="切换绘制方式">
@@ -193,7 +201,7 @@ dd { color:var(--muted) }
         <svg width="23" height="18" viewBox="0 0 22 18" fill="none" aria-hidden="true">
           <path d="M6 4 1 9l5 5M16 4l5 5-5 5M1 9h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        来回拖动卡片，切换方式再试
+        双击卡片改名，拖动圆点连线
       </div>
       <div class="options">
         <label><input type="checkbox" id="overview" checked>显示全部 200 张</label>
@@ -222,10 +230,10 @@ dd { color:var(--muted) }
       <div><dt>本帧上传</dt><dd id="upload">—</dd></div>
     </dl>
     <div class="method">
-      <h3>同一套绘制代码</h3>
-      <p>Windows 使用 DirectX 12，浏览器使用 WebGPU。两端共用 Rust 场景和 WGSL 着色器。</p>
-      <h3>观察一次拖动</h3>
-      <p>按住深绿色的「产品方案」移动。勾选「标出重绘范围」查看变化区域，关闭「局部重绘」可比较上传量。</p>
+      <h3>改一张卡片的标题</h3>
+      <p>双击卡片输入新标题。回车或点击别处保存，Esc 取消，Ctrl+Z 撤销。取消勾选「显示全部 200 张」可放大编辑。</p>
+      <h3>已缓存 <span id="glyphs">0</span> 个字形</h3>
+      <p>卡片文字由 Rust 从内嵌字体绘制。编辑时只创建一个输入框。改动保留在当前页面，刷新后清空。</p>
       <p>每帧批量绘制图元，再绘制一个全屏三角形呈现结果。计时到提交返回，实际显示还需等待 GPU 和屏幕刷新。</p>
     </div>
   </aside>
@@ -268,7 +276,7 @@ dd { color:var(--muted) }
         <dt>内存</dt><dd>预热后渲染进程的私有内存。GPU 进程的内存和显存另计。</dd>
       </dl>
       <p><strong>Rust GPU</strong> 由 Rust/Wasm 批量提交图元，使用 WebGL2 着色器绘制，复用纹理中未变的区域。仅此模式报告 GPU 绘制调用次数。</p>
-      <p>取消勾选「显示全部 200 张」可放大到 15 张。打开「标出重绘范围」，拖动「产品方案」观察橙框。</p>
+      <p>双击卡片改名，回车保存，Esc 取消。历史测试记录使用旧版文字贴图，未测编辑耗时。</p>
     </div>
   </aside>
 </main>

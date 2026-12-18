@@ -65,7 +65,8 @@ export const Path = (props: Attributes & {d:string; strokeWidth?:number; fill?:s
   createElement('path', styled(props))
 // During a retained preview the host consumes move events. Always commit from
 // the up coordinates. Hosts without this capability still send every move.
-export const DragArea = (props: Control & {cursor?:'grab'|'crosshair'; preview?:DragPreview; onDrag:(event:DragEvent)=>void}) =>
+export const DragArea = (props: Control & {cursor?:'grab'|'crosshair'; preview?:DragPreview; onDrag:(event:DragEvent)=>void
+    editText?:string; onChangeText?:(value:string)=>void}) =>
   createElement('drag', styled(props))
 export const SceneView = (props:SceneProps) => createElement('scene', styled(props))
 export const Rect = (props:RectSpec) => createElement('rect',props)

@@ -12,7 +12,7 @@ const read=async name=>JSON.parse(await readFile('build/'+name+'/checks.json','u
 const [web,windows]=await Promise.all([read('webgpu'),read('windows')])
 const sha=data=>createHash('sha256').update(data).digest('hex')
 const report={
-  browser:web.browser,inputs:{app:web.runs[0].inputs.app,core:web.runs[0].inputs.core},
+  browser:web.browser,inputs:Object.fromEntries(['app','core','glyphs','font'].map(k=>[k,web.runs[0].inputs[k]])),
   windows:{backend:windows.runs[0].view.backend,adapter:windows.runs[0].view.adapter},
   web:{backend:web.runs[0].stats.first.backend,adapter:web.runs[0].gpu.adapter},
   wgsl:{},frames:[],maxCoordinateError:0,
@@ -33,7 +33,8 @@ for(const n of windows.runs){
   const w=web.runs.find(r=>r.name===n.name)
   assert.equal(n.view.backend,'Dx12')
   assert.equal(w.stats.first.backend,'BrowserWebGpu')
-  for(const key of ['app','core']){
+  for(const key of Object.keys(report.inputs)){
+    assert.match(report.inputs[key],/^[a-f0-9]{64}$/)
     assert.equal(n.view.inputs[key],report.inputs[key])
     assert.equal(w.inputs[key],report.inputs[key])
   }
