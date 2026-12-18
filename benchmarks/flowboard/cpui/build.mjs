@@ -29,7 +29,16 @@ function run(relative,name,...args){
   if(r.error)throw r.error
   if(r.status!==0)throw Error('Failed to run '+name)
 }
-const bindings=resolve('build/bindings')
+if(process.argv.includes('--material-window')){
+  run('cargo/bin/cargo.exe','cargo','build','--release','--locked','--features','desktop','--example','materials')
+  const exe=resolve(target,'release/examples/materials.exe')
+  await mkdir('../ten-k/build',{recursive:true})
+  await copyFile(exe,'../ten-k/build/nuo-materials.exe')
+  run(exe,exe,'--check',resolve('../ten-k/build/windows-check'))
+  process.exit(0)
+}
+const materialsOnly=process.argv.includes('--material-bindings')
+const bindings=resolve(materialsOnly?'../ten-k/build/material-bindings':'build/bindings')
 const arch='wasm32-unknown-unknown'
 const fontPath=resolve(crate,'fonts/board')
 await mkdir(bindings,{recursive:true})
@@ -42,14 +51,16 @@ if(!process.argv.includes('--bundle-only')){
   run('cargo/bin/cargo.exe','cargo','rustc','--release','--locked','--target',arch,'-p','nuo-glyphs','--lib','--','-Cstrip=none')
   bind('glyphs','nuo_glyphs.wasm')
 }
-const glyphGlue=await readFile('build/bindings/glyphs.js','utf8')
-const glyphs=await readFile('build/bindings/glyphs_bg.wasm')
+const glyphGlue=await readFile(resolve(bindings,'glyphs.js'),'utf8')
+const glyphs=await readFile(resolve(bindings,'glyphs_bg.wasm'))
 const boardFont=await readFile(resolve(fontPath,'Board.ttf'))
 const license=await readFile(resolve(fontPath,'OFL.txt'),'utf8')
-await writeFile('build/Board-OFL.txt',license)
-await writeFile('build/Board.ttf',boardFont)
-await writeFile('build/glyphs.wasm',glyphs)
-await writeFile('build/glyphs.cjs',glyphGlue+'\nmodule.exports=glyphs_bindings;')
+if(!materialsOnly){
+  await writeFile('build/Board-OFL.txt',license)
+  await writeFile('build/Board.ttf',boardFont)
+  await writeFile('build/glyphs.wasm',glyphs)
+  await writeFile('build/glyphs.cjs',glyphGlue+'\nmodule.exports=glyphs_bindings;')
+}
 if(process.argv.includes('--windows')){
   const dev=process.argv.includes('--dev')
   run('cargo/bin/cargo.exe','cargo','build','--locked','--features','desktop','--example','flowboard',...(dev?[]:['--release']))
@@ -60,13 +71,13 @@ if(process.argv.includes('--windows')){
   process.exit(0)
 }
 if(!process.argv.includes('--bundle-only')){
-  for(const name of ['cpui','rustgpu','wgpu']){
+  for(const name of materialsOnly?['rustgpu','wgpu']:['cpui','rustgpu','wgpu']){
     const flags=name==='cpui'?[]:['--features',name==='rustgpu'?'gpu':'wgpu']
     run('cargo/bin/cargo.exe','cargo','rustc','--release','--locked','--target',arch,'--lib',...flags,'--','-Cstrip=none')
     bind(name,'nuo_renderer.wasm')
   }
 }
-if(process.argv.includes('--bindings-only'))process.exit(0)
+if(materialsOnly||process.argv.includes('--bindings-only'))process.exit(0)
 const {apps,hashes}=await fixture({paired:true})
 const compile=async source=>(await build({
   absWorkingDir:dir,entryPoints:['client.js'],nodePaths:[resolve(runtime,'node_modules')],

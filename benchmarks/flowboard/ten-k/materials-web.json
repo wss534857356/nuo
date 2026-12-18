@@ -1,0 +1,60 @@
+{
+  "browser": "159.0.4402.55",
+  "html": "5d50f5622916a862f0d2eaac0cac4a7d5a175511a0c2763fe59446647168f9e1",
+  "checks": [
+    {
+      "backend": "BrowserWebGpu",
+      "differences": {
+        "liquid": 0,
+        "original": 0,
+        "filter": 0,
+        "frosted": 0,
+        "cards": 0,
+        "all": 0,
+        "clipped": 0
+      },
+      "detail": {
+        "liquid": 12.726,
+        "original": 18.047,
+        "filter": 0.279,
+        "frosted": 0.213,
+        "cards": 2.125,
+        "all": 3.401,
+        "clipped": 18.047
+      },
+      "bridge": 8.2329,
+      "neutral": 0.0002,
+      "refraction": 9.2994,
+      "light": 4.9761,
+      "unchangedScene": true,
+      "visible": 10000
+    },
+    {
+      "backend": "WebGL2",
+      "differences": {
+        "liquid": 0.0003,
+        "original": 0,
+        "filter": 0,
+        "frosted": 0.0001,
+        "cards": 0.0001,
+        "all": 0.0003,
+        "clipped": 0
+      },
+      "detail": {
+        "liquid": 12.726,
+        "original": 18.047,
+        "filter": 0.279,
+        "frosted": 0.213,
+        "cards": 2.125,
+        "all": 3.401,
+        "clipped": 18.047
+      },
+      "bridge": 8.2329,
+      "neutral": 0.0002,
+      "refraction": 9.2984,
+      "light": 4.9759,
+      "unchangedScene": true,
+      "visible": 10000
+    }
+  ]
+}

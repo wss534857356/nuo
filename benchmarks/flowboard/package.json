@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "glass:build": "node ten-k/build-materials.mjs",
+    "glass:check": "node ten-k/check-materials.mjs",
+    "glass:windows": "node cpui/build.mjs --material-window",
     "wgpu:web": "node cpui/build.mjs",
     "wgpu:windows": "node cpui/build.mjs --windows",
     "wgpu:start": "node cpui/build/windows.cjs",

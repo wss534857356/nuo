@@ -1,0 +1,29 @@
+{
+  "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+  "backend": "Dx12",
+  "cleared": true,
+  "filter": {
+    "changed": 79408,
+    "detail": 0.4663998357963875
+  },
+  "frosted": {
+    "changed": 80076,
+    "detail": 0.32487684729064037
+  },
+  "fusion": {
+    "bridgePixels": 1120,
+    "merge": 96,
+    "relitPixels": 63937
+  },
+  "height": 660,
+  "liquid": {
+    "changed": 80076,
+    "detail": 11.7311986863711
+  },
+  "moved": {
+    "changed": 80075,
+    "restored": true
+  },
+  "originalDetail": 33.75090311986864,
+  "width": 1080
+}

@@ -57,6 +57,35 @@ async fn mount(window: Arc<Window>) -> Result<Raster, String> {
 
 四个边界全为零时重画整面。其余情况传入画布内整数边界，右和下为开区间。调用方须按顺序提交所有与更新区域相交的内容。首次绘制使用整面。切回控件树 `draw` 时会完整恢复控件场景。
 
+### GPU 背景滤镜、毛玻璃与液态玻璃
+
+[玻璃实验室](../../benchmarks/flowboard/ten-k/MATERIALS.md)提供可拖动的 Web 和 Windows 示例。WebGPU 和 Windows DX12 共用 [WGSL](./src/material.wgsl)，WebGL2 使用配套的 [GLSL](./src/gl_material.frag)。材质合成适用于 `draw` 和 `drawSprites` 两条路径。
+
+~~~js
+// raster 已有一张基础画面。所有位置、圆角和滤镜距离都使用目标物理像素。
+raster.setMaterials(JSON.stringify([{
+  kind: 'liquid', x: 144, y: 168, width: 340, height: 200, radius: 75,
+  sigma: 1, saturation: 1.1, refraction: 24, light: [-0.6, -0.8], press: 0,
+  secondary: {x: 500, y: 186, width: 154, height: 154, radius: 77}, merge: 80
+}]))
+raster.presentMaterials()
+~~~
+
+Rust 对应 `set_materials(&str)` 和 `present_materials()`。更换材质后，下一次场景提交会自动合成。只移动镜片或改变光向时，单独调用 `present_materials()` 即可。先前的底图完整保留。传入 `[]` 后再次呈现可恢复原图。配置解析失败时保留上一次有效设置。原生 `capture()` 读取已提交的合成结果。
+
+每层必填 `kind`、`x`、`y`、`width`、`height`。可选项及默认值如下，详情见[参数校验与范围计算](./src/material.rs)。
+
+| kind | 圆角 radius | 高斯 σ | 饱和度 | tint 染色 | 效果 |
+| --- | ---: | ---: | ---: | --- | --- |
+| `filter` | 0 | 8 | 1 | `#00000000` | 自定义背景模糊与饱和度 |
+| `frosted` | 24 | 12 | 1.2 | `#f5fbff5c` | 染色毛玻璃预设 |
+| `liquid` | 48 | 2 | 1.12 | `#effaff19` | 边缘折射和方向性高光 |
+
+- `sigma` 范围 0–24，0 跳过模糊。`saturation` 范围 0–4，0 为灰度。`tint` 支持 `#rrggbb` 与 `#rrggbbaa`。
+- 仅 `liquid` 支持 `refraction`（0–64，默认 18）、`light`（两个分量各 −1 至 1）和 `press`（0–1）。可用 `secondary` 增加第二个圆角矩形，`merge` 设定平滑融合宽度（0–160，默认 48）。
+- 最多 16 层，输入 JSON 上限 32 KiB。各层取样同一张未加效果的保留底图，后面的材质覆盖前面的材质。首次启用时按需分配两张与目标同尺寸的 RGBA8 纹理，后续复用。合成先复制底图，再按区域做横向和纵向滤波。没有全屏 CPU 回读。既有场景统计中的 draws 和 uploadedBytes 只计算底图的批次与资源。
+- 当前实现为最上层的 GPU 材质合成。它只读取当前渲染面的底图，不会采样外部 DOM 或原生窗口。应用控制镜片位置、命中和光向。原有 CanvasKit / SkiaSharp 的 `BackdropFilter` 仍走原有路径。液态效果为 Nuo 自绘，尚未接入 Apple 系统材质。
+
 ## 两端共享什么
 
 [批次生成](./src/batch.rs)把圆角矩形、阴影、描边、路径线段和文字贴图变成 64 字节实例。[批次着色器](./src/batch.wgsl)绘制到保留的 RGBA8 纹理。移动时只更新合并后的变化区域，先覆盖原内容，再按层级重画相交节点。[呈现着色器](./src/present.wgsl)用一个全屏三角形输出到当前交换链纹理。白板因此有一次图元绘制和一次呈现绘制。
