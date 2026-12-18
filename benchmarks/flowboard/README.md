@@ -1,5 +1,7 @@
 # Nuo 流程白板的 Web 性能对照
 
+**CPUI 与 CanvasKit**　[200 卡实测与复跑](./cpui/README.md) · [打开离线对照页](./cpui/build/index.html)。固定 React 组件、Wasm 布局和拖动轨迹，比较绘制提交、进程 CPU 时间和私有内存。
+
 **200 张卡片的异步渲染实验**包含两组对照。[Fiber 调度](./two-hundred/FIBER.md)测试重算期间的点选反馈。[CanvasKit 局部重绘](./direct/README.md)对比主线程、回传指令、回传位图和 Worker 直绘。[离线白板](./direct/build/index.html)可切换全量与局部重绘，拖动时查看重绘范围和绘制节点数。
 
 **卡片拖动已更新。** [离线体验](../../try.html)可以切换 Nuo 局部更新、历史基线和 React Native Web。推荐先选 1,000 张全部挂载，再拖动「产品方案」。按下和松开仍会提交整棵树，移动期间只更新这张卡片和它的连线。[新版五卡片数据、截图和复跑](./retained/README.md)单独记录，下方与页面内的历史报告均保留原结果。

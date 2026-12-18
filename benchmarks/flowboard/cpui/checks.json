@@ -1,0 +1,1293 @@
+{
+  "cpui": {
+    "bytes": 1434916,
+    "initialMiB": 1.5
+  },
+  "canvasKit": {
+    "bytes": 7317345,
+    "initialMiB": 128
+  },
+  "browser": "159.0.4402.55",
+  "checks": [
+    {
+      "all": true,
+      "mode": "cpui",
+      "incremental": false,
+      "hashes": {
+        "first": "c76ff5e06114e9aacef0f970aa26781197aa627088277c01b2d0f11b938ce3ef",
+        "short": "a48959c33b8bbb9928504b6d5bc11e68ba84f6f14f9607aa46cedbb2cb74b414",
+        "overlap": "b24ed334fa1e5ef34d14499dbce3acda94743ddcc8bbf322dfa3371dce58a5c3",
+        "reverse": "702175a190954ee29d3fe3333fac6c1ec5a4a9000e72131786e5639830f78bf2",
+        "dragged": "b45673b15d0afab4e625dd53554acbbc90fdb9e3550f26626b43e325577c3c30",
+        "released": "dcf5294b52180949d701aae0f2a1c60730e801bc6aaa712e553b4a1f5be06c43",
+        "isolated": "4807b62e4179ed9e7065a7f2788389075b99f3f85e2ac8884b856dc7a8a1f34a",
+        "corner": "8359160fb31398c284f05abdc61a9765a5045c96b00158638b7fb03b822d44d7"
+      },
+      "coords": [
+        [
+          1994.5,
+          851.75,
+          3,
+          1604
+        ],
+        [
+          2230,
+          1065.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1602,
+          657,
+          3,
+          1604
+        ],
+        [
+          2100,
+          859.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ]
+      ]
+    },
+    {
+      "all": true,
+      "mode": "cpui",
+      "incremental": true,
+      "hashes": {
+        "first": "c76ff5e06114e9aacef0f970aa26781197aa627088277c01b2d0f11b938ce3ef",
+        "short": "a48959c33b8bbb9928504b6d5bc11e68ba84f6f14f9607aa46cedbb2cb74b414",
+        "overlap": "b24ed334fa1e5ef34d14499dbce3acda94743ddcc8bbf322dfa3371dce58a5c3",
+        "reverse": "702175a190954ee29d3fe3333fac6c1ec5a4a9000e72131786e5639830f78bf2",
+        "dragged": "b45673b15d0afab4e625dd53554acbbc90fdb9e3550f26626b43e325577c3c30",
+        "released": "dcf5294b52180949d701aae0f2a1c60730e801bc6aaa712e553b4a1f5be06c43",
+        "isolated": "4807b62e4179ed9e7065a7f2788389075b99f3f85e2ac8884b856dc7a8a1f34a",
+        "corner": "8359160fb31398c284f05abdc61a9765a5045c96b00158638b7fb03b822d44d7"
+      },
+      "coords": [
+        [
+          1994.5,
+          851.75,
+          3,
+          1604
+        ],
+        [
+          2230,
+          1065.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1602,
+          657,
+          3,
+          1604
+        ],
+        [
+          2100,
+          859.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ]
+      ]
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "incremental": false,
+      "hashes": {
+        "first": "98a72ab09af9124df9dc64a0ba2d0e2faafd9cd948736c80d63115bea2b663b2",
+        "short": "8b87edb43369277960f8080977400fbe69a770bf9d81c77366d94f53325bce24",
+        "overlap": "0aa6dd114db44a683d064df8df4d3bbfcd5cc9f21f5eeaebcee9be2a8b8c430c",
+        "reverse": "0b9707b03647c8271fca094c442b5ee665db7c234f4c0a9c84875a3802a2cd01",
+        "dragged": "c0cc07e36c0d58f64c73f10648ec86afa093810f47ab8f020324d721afc10282",
+        "released": "be02eea7be840ef6926c39b8559d38ea4f0fd478aa5eb5929764740e8d69815b",
+        "isolated": "8403d3848bbb1273c03e861d2884a91911eef0e7e99168515816a65fcce1de71",
+        "corner": "a9fabaf3981ddf299d55d7bb3f6f2855931387419590edc210100a3f0fadb955"
+      },
+      "coords": [
+        [
+          1994.5,
+          851.75,
+          3,
+          1604
+        ],
+        [
+          2230,
+          1065.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1602,
+          657,
+          3,
+          1604
+        ],
+        [
+          2100,
+          859.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ]
+      ]
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "incremental": true,
+      "hashes": {
+        "first": "98a72ab09af9124df9dc64a0ba2d0e2faafd9cd948736c80d63115bea2b663b2",
+        "short": "8b87edb43369277960f8080977400fbe69a770bf9d81c77366d94f53325bce24",
+        "overlap": "0aa6dd114db44a683d064df8df4d3bbfcd5cc9f21f5eeaebcee9be2a8b8c430c",
+        "reverse": "0b9707b03647c8271fca094c442b5ee665db7c234f4c0a9c84875a3802a2cd01",
+        "dragged": "c0cc07e36c0d58f64c73f10648ec86afa093810f47ab8f020324d721afc10282",
+        "released": "be02eea7be840ef6926c39b8559d38ea4f0fd478aa5eb5929764740e8d69815b",
+        "isolated": "8403d3848bbb1273c03e861d2884a91911eef0e7e99168515816a65fcce1de71",
+        "corner": "a9fabaf3981ddf299d55d7bb3f6f2855931387419590edc210100a3f0fadb955"
+      },
+      "coords": [
+        [
+          1994.5,
+          851.75,
+          3,
+          1604
+        ],
+        [
+          2230,
+          1065.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1602,
+          657,
+          3,
+          1604
+        ],
+        [
+          2100,
+          859.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ]
+      ]
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "incremental": false,
+      "hashes": {
+        "first": "9a3fbc2a8fc029f4b6b6349767970c8b405d5d1bed13be313309bea81ecda77b",
+        "short": "523e8a884bd8050ecceb3c58aae92a8550729939119d82841bd18fcae4412d79",
+        "overlap": "42a0ce9fd37f56f24fb6017549277ed5dc0ccf2c01a4cd2ccd6baa3f50eabea8",
+        "reverse": "3de0932fd0c6287314336e69201a14b3c0fe6a83375e8861fdef26701210f309",
+        "dragged": "04841d543c5ead736c4f063b5cf7039ea16a53e32356bb92fc5d516f78e5e780",
+        "released": "87aa5bd012e7ed5ca060f590ad6173556c8592ec9448348ae3f452d76091364b",
+        "isolated": "9c32b5a67d96c97a0fa1e464606b17295fc051574bea3d84cd6f42afc8f94ca4",
+        "corner": "d5d26aeafaa63cb66f80c717a8a9268c83b2c43c1ef04680bb9a7b7616824b51"
+      },
+      "coords": [
+        [
+          1994.5,
+          851.75,
+          3,
+          1604
+        ],
+        [
+          2230,
+          1065.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1602,
+          657,
+          3,
+          1604
+        ],
+        [
+          2100,
+          859.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ]
+      ]
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "incremental": true,
+      "hashes": {
+        "first": "9a3fbc2a8fc029f4b6b6349767970c8b405d5d1bed13be313309bea81ecda77b",
+        "short": "523e8a884bd8050ecceb3c58aae92a8550729939119d82841bd18fcae4412d79",
+        "overlap": "42a0ce9fd37f56f24fb6017549277ed5dc0ccf2c01a4cd2ccd6baa3f50eabea8",
+        "reverse": "3de0932fd0c6287314336e69201a14b3c0fe6a83375e8861fdef26701210f309",
+        "dragged": "04841d543c5ead736c4f063b5cf7039ea16a53e32356bb92fc5d516f78e5e780",
+        "released": "87aa5bd012e7ed5ca060f590ad6173556c8592ec9448348ae3f452d76091364b",
+        "isolated": "9c32b5a67d96c97a0fa1e464606b17295fc051574bea3d84cd6f42afc8f94ca4",
+        "corner": "d5d26aeafaa63cb66f80c717a8a9268c83b2c43c1ef04680bb9a7b7616824b51"
+      },
+      "coords": [
+        [
+          1994.5,
+          851.75,
+          3,
+          1604
+        ],
+        [
+          2230,
+          1065.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1602,
+          657,
+          3,
+          1604
+        ],
+        [
+          2100,
+          859.9999389648438,
+          3,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ],
+        [
+          1970,
+          842,
+          0,
+          1604
+        ]
+      ]
+    },
+    {
+      "all": false,
+      "mode": "cpui",
+      "incremental": false,
+      "hashes": {
+        "first": "294b7bc80d69f0852328bca3d1a3045d6869a4224efc685dc023ac29bb09c22d",
+        "short": "d0a4363dcd49c62b32559c59c0d9d083e29cc37c3c4d305b32923a4850c767de",
+        "overlap": "17db969fd6d8dadefe4624758d5e3b634891176a86fac634aa8b13fe1333909c",
+        "reverse": "715041439533724a50e77139e7e7bec9d396555425a7617fbb5d851ffe01f5bc",
+        "dragged": "578b4631ee65775c35e58f9335e45eb696f6b26c3aeee0ed2851361394477a9c",
+        "released": "07e9a1142395b1d1cbcd70c4064bee2409b53662d62dd782bfcf85204880ae0f",
+        "isolated": "5796387f0800c1509249e05dce5bc7069efc01ad65246d4e652271e5432e793f",
+        "corner": "2b072745267e13867948f53ff561dcbccf71d114bdfd80be21ed2f3211c4de12"
+      },
+      "coords": [
+        [
+          594.5,
+          385.75,
+          3,
+          136
+        ],
+        [
+          930,
+          600,
+          3,
+          136
+        ],
+        [
+          250,
+          191,
+          3,
+          136
+        ],
+        [
+          700,
+          394,
+          3,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ]
+      ]
+    },
+    {
+      "all": false,
+      "mode": "cpui",
+      "incremental": true,
+      "hashes": {
+        "first": "294b7bc80d69f0852328bca3d1a3045d6869a4224efc685dc023ac29bb09c22d",
+        "short": "d0a4363dcd49c62b32559c59c0d9d083e29cc37c3c4d305b32923a4850c767de",
+        "overlap": "17db969fd6d8dadefe4624758d5e3b634891176a86fac634aa8b13fe1333909c",
+        "reverse": "715041439533724a50e77139e7e7bec9d396555425a7617fbb5d851ffe01f5bc",
+        "dragged": "578b4631ee65775c35e58f9335e45eb696f6b26c3aeee0ed2851361394477a9c",
+        "released": "07e9a1142395b1d1cbcd70c4064bee2409b53662d62dd782bfcf85204880ae0f",
+        "isolated": "5796387f0800c1509249e05dce5bc7069efc01ad65246d4e652271e5432e793f",
+        "corner": "2b072745267e13867948f53ff561dcbccf71d114bdfd80be21ed2f3211c4de12"
+      },
+      "coords": [
+        [
+          594.5,
+          385.75,
+          3,
+          136
+        ],
+        [
+          930,
+          600,
+          3,
+          136
+        ],
+        [
+          250,
+          191,
+          3,
+          136
+        ],
+        [
+          700,
+          394,
+          3,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ]
+      ]
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "incremental": false,
+      "hashes": {
+        "first": "582ded3396c17eb48aa5e9484aed695b8b61ba7ba503be2098d4d9a42d84ac82",
+        "short": "8b620f17c717c43a3885aceea5e152bb42e77292ac9c1057265b682786a3e586",
+        "overlap": "7c01c74981f87d230c7e355e65e148a5d01fa2f07af660f59a3710b8d4c7eb76",
+        "reverse": "976645bd7364030a4ea0f8a673f686d6cef0451e51912d0a1b582886273605f4",
+        "dragged": "327c03914ffb098eb7361b7be8bba41da6b7585842fe51fc508ddac243c3e22c",
+        "released": "701ff3d7cf8a8471ab93576a053b82077bb771fe88377d09d2bf78fd9444b495",
+        "isolated": "9860558bd42be7e0a199b9f42be51282086969a62359b228b6e280f11ade220b",
+        "corner": "56d2bdf1129407daab546b4db77d69cb7cd5870fda3b1cebc287a308007dfdab"
+      },
+      "coords": [
+        [
+          594.5,
+          385.75,
+          3,
+          136
+        ],
+        [
+          930,
+          600,
+          3,
+          136
+        ],
+        [
+          250,
+          191,
+          3,
+          136
+        ],
+        [
+          700,
+          394,
+          3,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ]
+      ]
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "incremental": true,
+      "hashes": {
+        "first": "582ded3396c17eb48aa5e9484aed695b8b61ba7ba503be2098d4d9a42d84ac82",
+        "short": "8b620f17c717c43a3885aceea5e152bb42e77292ac9c1057265b682786a3e586",
+        "overlap": "7c01c74981f87d230c7e355e65e148a5d01fa2f07af660f59a3710b8d4c7eb76",
+        "reverse": "976645bd7364030a4ea0f8a673f686d6cef0451e51912d0a1b582886273605f4",
+        "dragged": "327c03914ffb098eb7361b7be8bba41da6b7585842fe51fc508ddac243c3e22c",
+        "released": "701ff3d7cf8a8471ab93576a053b82077bb771fe88377d09d2bf78fd9444b495",
+        "isolated": "9860558bd42be7e0a199b9f42be51282086969a62359b228b6e280f11ade220b",
+        "corner": "56d2bdf1129407daab546b4db77d69cb7cd5870fda3b1cebc287a308007dfdab"
+      },
+      "coords": [
+        [
+          594.5,
+          385.75,
+          3,
+          136
+        ],
+        [
+          930,
+          600,
+          3,
+          136
+        ],
+        [
+          250,
+          191,
+          3,
+          136
+        ],
+        [
+          700,
+          394,
+          3,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ]
+      ]
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "incremental": false,
+      "hashes": {
+        "first": "abb39b9b58d9af1444793a0a055d9f20675043c8ca1ab44a996efe9132f0bd68",
+        "short": "fa6c85f35f5cdf21cd9a1162a38670a7e0657424daf6cd86867087115bc5557e",
+        "overlap": "232f4c76947d48bcbe0f92b672eea50d9f9bd67471f8c9a9a42fab2f1be02e8e",
+        "reverse": "2ca0693ef72027e5fd2588438e83642cd776918762ea0222136f6108564c7468",
+        "dragged": "02c53bb6fb910f1690b3bdfa9687b1b2e9376f72e8a56137458eb082326be6ea",
+        "released": "fb665bf9d186525d5278dc5653200bfb5c46dbfa4a6dc64269fb549746c240ac",
+        "isolated": "453809b9d85fb1e87e6a17bf6051791ad0184f700b950cdd64e3001b4ab00877",
+        "corner": "01ef3aa203f3e74bc3d58e2046c581dbd30541f7db3f8b4d2b2d631dc304772a"
+      },
+      "coords": [
+        [
+          594.5,
+          385.75,
+          3,
+          136
+        ],
+        [
+          930,
+          600,
+          3,
+          136
+        ],
+        [
+          250,
+          191,
+          3,
+          136
+        ],
+        [
+          700,
+          394,
+          3,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ]
+      ]
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "incremental": true,
+      "hashes": {
+        "first": "abb39b9b58d9af1444793a0a055d9f20675043c8ca1ab44a996efe9132f0bd68",
+        "short": "fa6c85f35f5cdf21cd9a1162a38670a7e0657424daf6cd86867087115bc5557e",
+        "overlap": "232f4c76947d48bcbe0f92b672eea50d9f9bd67471f8c9a9a42fab2f1be02e8e",
+        "reverse": "2ca0693ef72027e5fd2588438e83642cd776918762ea0222136f6108564c7468",
+        "dragged": "02c53bb6fb910f1690b3bdfa9687b1b2e9376f72e8a56137458eb082326be6ea",
+        "released": "fb665bf9d186525d5278dc5653200bfb5c46dbfa4a6dc64269fb549746c240ac",
+        "isolated": "453809b9d85fb1e87e6a17bf6051791ad0184f700b950cdd64e3001b4ab00877",
+        "corner": "01ef3aa203f3e74bc3d58e2046c581dbd30541f7db3f8b4d2b2d631dc304772a"
+      },
+      "coords": [
+        [
+          594.5,
+          385.75,
+          3,
+          136
+        ],
+        [
+          930,
+          600,
+          3,
+          136
+        ],
+        [
+          250,
+          191,
+          3,
+          136
+        ],
+        [
+          700,
+          394,
+          3,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ],
+        [
+          570,
+          376,
+          0,
+          136
+        ]
+      ]
+    }
+  ],
+  "comparison": [
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "first",
+      "pixels": 117724,
+      "max": 234,
+      "mean": 3.378
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "short",
+      "pixels": 117848,
+      "max": 234,
+      "mean": 3.3887
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "overlap",
+      "pixels": 117210,
+      "max": 234,
+      "mean": 3.3581
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "reverse",
+      "pixels": 117222,
+      "max": 234,
+      "mean": 3.3707
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "dragged",
+      "pixels": 117405,
+      "max": 234,
+      "mean": 3.3721
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "released",
+      "pixels": 117238,
+      "max": 234,
+      "mean": 3.3718
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "isolated",
+      "pixels": 117692,
+      "max": 234,
+      "mean": 3.3789
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "corner",
+      "pixels": 117957,
+      "max": 234,
+      "mean": 3.3828
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "first",
+      "pixels": 104640,
+      "max": 234,
+      "mean": 3.2685
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "short",
+      "pixels": 104720,
+      "max": 234,
+      "mean": 3.2709
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "overlap",
+      "pixels": 104331,
+      "max": 234,
+      "mean": 3.2466
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "reverse",
+      "pixels": 104335,
+      "max": 234,
+      "mean": 3.2591
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "dragged",
+      "pixels": 104442,
+      "max": 234,
+      "mean": 3.2645
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "released",
+      "pixels": 104221,
+      "max": 234,
+      "mean": 3.2651
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "isolated",
+      "pixels": 104739,
+      "max": 234,
+      "mean": 3.2687
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "corner",
+      "pixels": 104847,
+      "max": 234,
+      "mean": 3.2708
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "first",
+      "pixels": 20972,
+      "max": 234,
+      "mean": 0.1512
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "short",
+      "pixels": 22719,
+      "max": 234,
+      "mean": 0.1564
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "overlap",
+      "pixels": 21281,
+      "max": 234,
+      "mean": 0.148
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "reverse",
+      "pixels": 20282,
+      "max": 234,
+      "mean": 0.1389
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "dragged",
+      "pixels": 21308,
+      "max": 234,
+      "mean": 0.1508
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "released",
+      "pixels": 20709,
+      "max": 234,
+      "mean": 0.1465
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "isolated",
+      "pixels": 21706,
+      "max": 234,
+      "mean": 0.159
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "corner",
+      "pixels": 21198,
+      "max": 234,
+      "mean": 0.155
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "first",
+      "pixels": 21320,
+      "max": 234,
+      "mean": 0.1767
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "short",
+      "pixels": 24011,
+      "max": 234,
+      "mean": 0.1899
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "overlap",
+      "pixels": 22541,
+      "max": 234,
+      "mean": 0.1657
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "reverse",
+      "pixels": 21146,
+      "max": 234,
+      "mean": 0.159
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "dragged",
+      "pixels": 22409,
+      "max": 234,
+      "mean": 0.1795
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "released",
+      "pixels": 21169,
+      "max": 234,
+      "mean": 0.1728
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "isolated",
+      "pixels": 23458,
+      "max": 234,
+      "mean": 0.1867
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "corner",
+      "pixels": 21551,
+      "max": 234,
+      "mean": 0.182
+    }
+  ],
+  "incremental": [
+    {
+      "all": true,
+      "mode": "cpui",
+      "step": "first",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "cpui",
+      "step": "short",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "cpui",
+      "step": "overlap",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "cpui",
+      "step": "reverse",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "cpui",
+      "step": "dragged",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "cpui",
+      "step": "released",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "cpui",
+      "step": "isolated",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "cpui",
+      "step": "corner",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "first",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "short",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "overlap",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "reverse",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "dragged",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "released",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "isolated",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skcpu",
+      "step": "corner",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "first",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "short",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "overlap",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "reverse",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "dragged",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "released",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "isolated",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": true,
+      "mode": "skgpu",
+      "step": "corner",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "cpui",
+      "step": "first",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "cpui",
+      "step": "short",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "cpui",
+      "step": "overlap",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "cpui",
+      "step": "reverse",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "cpui",
+      "step": "dragged",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "cpui",
+      "step": "released",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "cpui",
+      "step": "isolated",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "cpui",
+      "step": "corner",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "first",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "short",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "overlap",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "reverse",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "dragged",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "released",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "isolated",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skcpu",
+      "step": "corner",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "first",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "short",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "overlap",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "reverse",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "dragged",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "released",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "isolated",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    },
+    {
+      "all": false,
+      "mode": "skgpu",
+      "step": "corner",
+      "pixels": 0,
+      "max": 0,
+      "mean": 0
+    }
+  ]
+}
