@@ -1,6 +1,6 @@
 // Test data lives outside the immutable native host. The release runs the
 // actual V8 bundles and WPF controls off screen using a private storage root.
-import { spawnSync } from 'node:child_process'
+import { runVerification } from './desktop.mjs'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -31,10 +31,7 @@ for (const name of names) {
   hashes['app.js']=digest(appFile)
   assert.equal(hashes['app.js'],digest(join(root,'build','unified','apps',name,'app.js')))
   writeFileSync(plan,JSON.stringify(steps))
-  const result=spawnSync(join(app,'NuoHost.exe'),['--verify',scratch,plan],
-    {windowsHide:true,timeout:90000})
-  if (result.error) throw result.error
-  if (result.status !== 0) {
+  if (runVerification(join(app,'NuoHost.exe'),scratch,plan) !== 0) {
     const file=join(scratch,'failure.log')
     if (existsSync(file)) console.error(readFileSync(file,'utf8'))
     throw new Error('Native run failed for '+name+'; see '+scratch)
@@ -43,7 +40,7 @@ for (const name of names) {
   try {
     const byName=Object.fromEntries(evidence.states.map(state=>[state.name,state]))
     assert.ok(evidence.silent && evidence.isolated)
-    assert.ok(evidence.layoutCalls>0,'no C++ layout calls')
+    assert.ok(evidence.layoutCalls>0,'no Rust layout calls')
     assert.ok(!byName.first.problem,'initial frame failed')
     verify(byName,evidence)
   } catch(error) {
@@ -59,5 +56,5 @@ for (const name of names) {
   const viewport={width:first.width,height:first.height}
   const nodes=Object.entries(first.nodes).map(([testId,n])=>({testId,...n}))
   writeFileSync(join(output,'frame.json'),JSON.stringify({viewport,nodes},null,2)+'\n')
-  console.log('PASS '+name+' / '+evidence.layoutCalls+' C++ layouts / '+evidence.events.length+' events / '+output)
+  console.log('PASS '+name+' / '+evidence.layoutCalls+' Rust layouts / '+evidence.events.length+' events / '+output)
 }
