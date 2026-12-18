@@ -1,5 +1,7 @@
 # Nuo 0.2 开发指南
 
+**nuo-renderer**　[独立 Rust crate](./nuo-renderer/README.md) · [WebGPU 白板](../benchmarks/flowboard/cpui/build/index.html) · [Windows DX12 白板](../benchmarks/flowboard/cpui/build/windows.cmd)。两个平台共享场景与 WGSL 着色器，原有应用默认绘制方式保持不变。
+
 **React CPUI**　[37 种组件和接入指南](./packages/react-cpui/README.md) · [离线 WebAssembly](./dist/react-cpui/index.html) · [Windows 原生组件库](./dist/react-cpui/gallery.cmd) · [最小 React 示例](./packages/react-cpui/counter.tsx)。独立构建命令为 `npm run cpui:build`。
 
 **浮光 · 样式和动效**　[Web](./dist/materials/index.html) · [Worker](./dist/materials/worker.html) · [Windows](./dist/materials/windows/NuoHost.exe) · [CSS 与 JSX 写法](../docs/styles-and-motion.md) · [Flutter 画面对照](../benchmarks/materials/comparison.html)

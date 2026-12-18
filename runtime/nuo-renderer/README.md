@@ -1,0 +1,77 @@
+# nuo-renderer
+
+独立 Rust crate。接收已经布局的控件树和移动补丁，保留场景、计算变化范围并绘制。仓库中的 [@nuo/renderer](../packages/renderer/) 负责 React 协调、布局和输入，Rust 层可由其他宿主独立调用。库本身不读取白板源码或依赖 Node.js。
+
+[WebGPU 白板](../../benchmarks/flowboard/cpui/build/index.html) · [Windows 启动脚本](../../benchmarks/flowboard/cpui/build/windows.cmd) · [跨端校验数据](../../benchmarks/flowboard/cpui/platform-checks.json)
+
+![Edge 中的 WebGPU 白板及局部重绘区域](../../benchmarks/flowboard/cpui/wgpu-web.png)
+
+## 库的入口
+
+| Cargo 特性 | 绘制后端 | 初始化 |
+| --- | --- | --- |
+| 默认 | CPUI 软件绘制 | `Raster::new`，通过 `ptr()` 读取 RGBA |
+| `gpu` | WebGL2 | `Raster::new`，传入 WebGL2 上下文 |
+| `wgpu` | 浏览器 WebGPU 或 Windows DX12 | Web 绑定 `Raster.forCanvas` 或 Rust `Raster::for_surface` |
+| `desktop` | wgpu 和 Winit 窗口 | `Raster::for_window`，传入 `Arc<Window>` |
+
+每次构建选择一个后端。启用 `wgpu` 时优先使用 [portable.rs](./src/portable.rs)。Winit 示例使用 Cargo 的 `desktop` 特性。将库接入另一个 Rust 工作区时可使用本地路径依赖，以下路径以本仓库根目录为例。
+
+~~~toml
+[dependencies]
+nuo-renderer = { path = "runtime/nuo-renderer", features = ["desktop"] }
+winit = "0.30.13"
+~~~
+
+以下是窗口事件循环创建好 `Arc<Window>` 后的最小流程。应用负责输入和布局，窗口重绘事件可以直接调用 `redraw`。
+
+~~~rust
+use nuo_renderer::Raster;
+use std::sync::Arc;
+use winit::window::Window;
+
+async fn mount(window: Arc<Window>) -> Result<Raster, String> {
+    let size = window.inner_size();
+    let mut view = Raster::for_window(
+        window, size.width, size.height, 800.0, 600.0, true
+    ).await?;
+    view.draw(r##"{"nodes":[{"kind":"box","token":1,"x":80,"y":80,
+        "width":180,"height":90,"radius":16,"background":"#145C50"}]}"##, "")?;
+    view.draw("", r#"{"tokens":[1],"dx":20,"dy":12,"paths":[]}"#)?;
+    Ok(view)
+}
+~~~
+
+- `asset(id, width, height, rgba)` 注册唯一的正整数 ID 和连续的直通道 RGBA8 贴图。示例为标签和标志生成贴图。GPU 图集固定为 1024 × 512。
+- `draw(frame, "")` 使用 JSON 完整替换场景，节点按绘制顺序排列。非空字符串 `frame` 的结构为 `{"nodes":[...]}`。字段和支持范围见 [Widget 和 Paint](./src/lib.rs)。
+- `draw("", patch)` 根据 token 位移并替换指定路径，位移相对于最后一次完整提交。传两个空字符串可撤销临时位移。返回 JSON 统计量，包括更新矩形、绘制节点数和实例上传量。
+- `capture()` 在原生 wgpu 上从保留纹理同步读回 RGBA，供测试用。常规绘制不需要读回。画布物理尺寸改变时需要重建渲染器。
+
+## 两端共享什么
+
+[批次生成](./src/batch.rs)把圆角矩形、阴影、描边、路径线段和文字贴图变成 64 字节实例。[批次着色器](./src/batch.wgsl)绘制到保留的 RGBA8 纹理。移动时只更新合并后的变化区域，先覆盖原内容，再按层级重画相交节点。[呈现着色器](./src/present.wgsl)用一个全屏三角形输出到当前交换链纹理。白板因此有一次图元绘制和一次呈现绘制。
+
+Windows 的 [Winit 示例](./examples/flowboard.rs)由 [Node 宿主](../../benchmarks/flowboard/cpui/windows-host.js)启动。Node 运行 React、布局 Wasm、命中测试和文字贴图生成，Rust 进程接收标准输入中的逐行 JSON，返回窗口输入事件和呈现确认。一个提交等待确认期间合并相邻的移动事件。浏览器由 [Wasm 适配器](../../benchmarks/flowboard/cpui/raster.js)把 OffscreenCanvas 交给同一个 Rust 后端。两端都复用 200 卡 React 应用与布局 Wasm，文字分别通过系统字体和各自的 2D 环境生成。
+
+## 试用与复测
+
+构建环境需要 Node.js 24.9+、Rust、wasm32-unknown-unknown、与锁文件匹配的 wasm-bindgen CLI 0.2.130。Windows x64 需要 MSVC 和 Windows SDK。可使用当前工作区的局部工具链，见 [React CPUI 构建环境](../packages/react-cpui/README.md)。首次检出后在 runtime 和 benchmarks/flowboard 分别执行 npm ci 安装依赖。
+
+在仓库根目录打开 PowerShell，已有对应的 Flowboard Web 构建时可跳过第一行。这里复用它的 `scene.wasm` 和静态资源。
+
+~~~powershell
+npm.cmd --prefix runtime run build:web -- flowboard
+npm.cmd --prefix benchmarks/flowboard run wgpu:web
+npm.cmd --prefix benchmarks/flowboard run wgpu:windows
+npm.cmd --prefix benchmarks/flowboard run wgpu:check
+npm.cmd --prefix benchmarks/flowboard run wgpu:start
+~~~
+
+- Web 离线入口为 `benchmarks/flowboard/cpui/build/index.html`。使用支持 WebGPU 的浏览器。选中「标出重绘范围」并拖动「产品方案」可看到更新区域。不支持 WebGPU 时会显示原因，可手动切换 WebGL2 或 CPU。
+- Windows 双击 `benchmarks/flowboard/cpui/build/windows.cmd`，或使用上面的启动命令。追加 `-- --all` 进入全览，追加 `-- --full` 禁用局部重绘。保留 Node.js 与本地 npm 依赖，直接运行 Rust 的 exe 会等待宿主发送场景。
+- [Web 验收](../../benchmarks/flowboard/cpui/check-wgpu.mjs)截取浏览器合成画面并检查 WebGPU 提交。[Windows 验收](../../benchmarks/flowboard/cpui/check-windows.mjs)创建隐藏窗口并从 GPU 保留纹理读回。两端各 16 组全量和局部画面逐像素相同。[跨端验收](../../benchmarks/flowboard/cpui/check-platforms.mjs)核对 32 个状态的应用和布局哈希、位置、连线、图元数及像素差。字体光栅化有差异，跨端坐标最大差约 0.00012 个逻辑像素。完整输出在 `benchmarks/flowboard/cpui/build`。
+- 可在此 crate 下运行 `cargo test --lib --locked` 和 `cargo test --lib --locked --features desktop` 分别检查 CPU 和 GPU 共享几何。
+
+当前示例固定为 1140 × 740 物理像素。支持的是白板所需的控件子集，通用 SVG 填充、动态扩容图集、移动端和设备丢失后的透明恢复还未实现。此处为功能验证，其他后端页面展示的历史性能表不包含 wgpu，也不代表 Windows 的帧率。
+
+![Windows DX12 从 GPU 读回的拖动画面](../../benchmarks/flowboard/cpui/wgpu-windows.png)

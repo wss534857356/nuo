@@ -1,6 +1,6 @@
 # 200 卡白板 · CPUI 与 CanvasKit
 
-新版本已加入 [Rust GPU 后端与四组对照](./GPU.md)。[离线页](./build/index.html)默认选中 Rust GPU。下方保留首次 CPU 对照的测量和截图，旧数据对应提交 `88c2244`。
+[Windows DX12 与浏览器 WebGPU 已跑通](../../../runtime/nuo-renderer/README.md)。历史版本记录见 [Rust GPU 后端与四组对照](./GPU.md)。[离线页](./build/index.html)默认选中 wgpu，可手动切换到 Rust GPU（WebGL2）。下方保留首次 CPU 对照的测量和截图，旧数据对应提交 `88c2244`。
 
 [打开离线对照页](./build/index.html) · [32 次拖动的原始数据](./results.json) · [画面与 Wasm 校验](./checks.json) · [React CPUI 组件库](../../../runtime/packages/react-cpui/README.md)
 
@@ -32,7 +32,7 @@
 
 ## 对照方法
 
-[白板入口](../direct/host.js)与[200 卡应用](../two-hundred/fixture.mjs)共用一份 React 组件树、Wasm 布局、PDG1 拖动补丁、三条曲线和系统字体生成的文字贴图。三种绘制方式都运行在网页主线程。CPUI 使用 [cpui-render 0.4.0 适配器](./native/src/lib.rs)，页面传入已布局的节点，移动时只传受影响的 token、位移和曲线路径。CanvasKit 使用[原有绘制代码](../direct/paint.js)。这里分离了绘制层，不包含 React CPUI 组件库的独立布局、Windows 双进程或原生窗口开销。
+[白板入口](../direct/host.js)与[200 卡应用](../two-hundred/fixture.mjs)共用一份 React 组件树、Wasm 布局、PDG1 拖动补丁、三条曲线和系统字体生成的文字贴图。三种绘制方式都运行在网页主线程。CPUI 使用 [cpui-render 0.4.0 适配器](../../../runtime/nuo-renderer/src/lib.rs)，页面传入已布局的节点，移动时只传受影响的 token、位移和曲线路径。CanvasKit 使用[原有绘制代码](../direct/paint.js)。这里分离了绘制层，不包含 React CPUI 组件库的独立布局、Windows 双进程或原生窗口开销。
 
 - **CPUI** 在 Rust/Wasm 内维护 CPU 像素缓冲区。重画时把受影响的描边、圆角和曲线完整纳入内部区域，避免裁剪边界改变抗锯齿。只把需要更新的矩形转成 RGBA 并提交到 2D 画布。
 - **CanvasKit CPU** 在持久的 2D 画布上使用区域提交。移动范围合并按下位置、上一步和当前步，软件光栅化保持原始裁剪范围，最后调用 `surface.flush(dirty)`。原有全画布快照恢复方式作为第四组 `legacy` 单独测量，白板链接加 `?mode=skcpu&legacy` 可切到该对照。仍需传递整张位图的旧实验保持原行为。
@@ -65,4 +65,4 @@ node gpu-controls.mjs
 node verify.mjs
 ~~~
 
-只体验时构建一次即可。冒烟测试使用 `node bench.mjs --smoke`。当前基准用 Rust GPU 替换了旧的快照恢复对照，保留其余三组，输出为 `gpu-results.json` 和 `gpu-checks.json`。原三组及快照恢复的 `results.json` 和 `checks.json` 仍可查阅。Rust 单元测试在已配置 Rust 的环境运行 `cargo test --locked --manifest-path native/Cargo.toml --lib`。输出在忽略的 build 目录，CPUI 初始化所需的 Inter 字体沿用[字体许可](../../../runtime/packages/react-cpui/fonts/Inter-LICENSE.txt)。
+只体验时构建一次即可。冒烟测试使用 `node bench.mjs --smoke`。当前基准用 Rust GPU 替换了旧的快照恢复对照，保留其余三组，输出为 `gpu-results.json` 和 `gpu-checks.json`。原三组及快照恢复的 `results.json` 和 `checks.json` 仍可查阅。Rust 单元测试在已配置 Rust 的环境运行 `cargo test --locked --manifest-path ../../../runtime/nuo-renderer/Cargo.toml --lib`。输出在忽略的 build 目录，CPUI 初始化所需的 Inter 字体沿用[字体许可](../../../runtime/packages/react-cpui/fonts/Inter-LICENSE.txt)。

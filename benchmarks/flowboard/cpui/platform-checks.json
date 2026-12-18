@@ -1,0 +1,314 @@
+{
+  "browser": "159.0.4402.55",
+  "inputs": {
+    "app": "991b8d7d7145ba842288826fb85150379e9d6a66188893d7859caa687508d0c2",
+    "core": "a7144e47cd61723fa9d81ade1fdd07b587f48e5daacdbf7fe567a03d7a239a6c"
+  },
+  "windows": {
+    "backend": "Dx12",
+    "adapter": "NVIDIA GeForce RTX 2070 SUPER"
+  },
+  "web": {
+    "backend": "BrowserWebGpu",
+    "adapter": {
+      "vendor": "nvidia",
+      "architecture": "turing",
+      "fallback": false
+    }
+  },
+  "wgsl": {
+    "batch": "a9a7209e5034deddcae81666cff64606ef2aa7274a4b67c0f8635b17139616ab",
+    "present": "ad53adf9c1590a91cfee8cd97dfa79eafadadf238b856992a15456a18c53af68"
+  },
+  "frames": [
+    {
+      "name": "near-full",
+      "step": "first",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "ea9ae42c360ab6974c41a85a7a90ad4e6e1d16999d0e1bbde8bc2b6b7a8c3319",
+      "web": "cc8f3a67cd25b8c770568045728cd5f0494dd987dcba16395099dda5fc008077"
+    },
+    {
+      "name": "near-full",
+      "step": "pressed",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "eb6ae693bbb41101eb6709ce0885f5d689eba00ab7e09b2cc2d7d0af48567f4a",
+      "web": "444e8e1bb3e39c62d15de8ee295c5685d3ea3a5b0ef87ce36f178a501ff9f3c9"
+    },
+    {
+      "name": "near-full",
+      "step": "reverse",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "5f90db564487734186cc48a89c499f1e8c90210ad2459ab1e9d74ba441508276",
+      "web": "525f746ca3d11b9648a5382e24cd4bfe4d8321db9011f6e583cdfac92d5eba60"
+    },
+    {
+      "name": "near-full",
+      "step": "dragged",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "c37df9b727c94121fe2f82e691a7bb7d545955c63321cb04035dcbcd68b4feb1",
+      "web": "2d7b9f19c3cd71149493c88ab340463e788afff6f0652a8429eb992e52d8bd81"
+    },
+    {
+      "name": "near-full",
+      "step": "released",
+      "offset": 0,
+      "different": 17977,
+      "mean": 0.6353,
+      "windows": "31afda94dcdcb4210f37200900c357fcc623999c0b1329567a22d4c563d2fac0",
+      "web": "5b41b4f70f0a9a173a59e39ad2a7fa1ba1a2a1693e910c67b9e3b4c1ad5fa33e"
+    },
+    {
+      "name": "near-full",
+      "step": "undo",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "ea9ae42c360ab6974c41a85a7a90ad4e6e1d16999d0e1bbde8bc2b6b7a8c3319",
+      "web": "cc8f3a67cd25b8c770568045728cd5f0494dd987dcba16395099dda5fc008077"
+    },
+    {
+      "name": "near-full",
+      "step": "cancel",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "ea9ae42c360ab6974c41a85a7a90ad4e6e1d16999d0e1bbde8bc2b6b7a8c3319",
+      "web": "cc8f3a67cd25b8c770568045728cd5f0494dd987dcba16395099dda5fc008077"
+    },
+    {
+      "name": "near-full",
+      "step": "link",
+      "offset": 0,
+      "different": 17977,
+      "mean": 0.6353,
+      "windows": "4260c9d852cb70f0e14d15ddfe3994eb6dbaf015e245a057e3bfb02cc8bad4b2",
+      "web": "0a867e48aefdf5eca3c4152f609d475033a9570c65eb9c2c330c0b393d81d148"
+    },
+    {
+      "name": "near-full",
+      "step": "unlinked",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "ea9ae42c360ab6974c41a85a7a90ad4e6e1d16999d0e1bbde8bc2b6b7a8c3319",
+      "web": "cc8f3a67cd25b8c770568045728cd5f0494dd987dcba16395099dda5fc008077"
+    },
+    {
+      "name": "near-dirty",
+      "step": "first",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "ea9ae42c360ab6974c41a85a7a90ad4e6e1d16999d0e1bbde8bc2b6b7a8c3319",
+      "web": "cc8f3a67cd25b8c770568045728cd5f0494dd987dcba16395099dda5fc008077"
+    },
+    {
+      "name": "near-dirty",
+      "step": "pressed",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "eb6ae693bbb41101eb6709ce0885f5d689eba00ab7e09b2cc2d7d0af48567f4a",
+      "web": "444e8e1bb3e39c62d15de8ee295c5685d3ea3a5b0ef87ce36f178a501ff9f3c9"
+    },
+    {
+      "name": "near-dirty",
+      "step": "reverse",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "5f90db564487734186cc48a89c499f1e8c90210ad2459ab1e9d74ba441508276",
+      "web": "525f746ca3d11b9648a5382e24cd4bfe4d8321db9011f6e583cdfac92d5eba60"
+    },
+    {
+      "name": "near-dirty",
+      "step": "dragged",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "c37df9b727c94121fe2f82e691a7bb7d545955c63321cb04035dcbcd68b4feb1",
+      "web": "2d7b9f19c3cd71149493c88ab340463e788afff6f0652a8429eb992e52d8bd81"
+    },
+    {
+      "name": "near-dirty",
+      "step": "released",
+      "offset": 0,
+      "different": 17977,
+      "mean": 0.6353,
+      "windows": "31afda94dcdcb4210f37200900c357fcc623999c0b1329567a22d4c563d2fac0",
+      "web": "5b41b4f70f0a9a173a59e39ad2a7fa1ba1a2a1693e910c67b9e3b4c1ad5fa33e"
+    },
+    {
+      "name": "near-dirty",
+      "step": "undo",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "ea9ae42c360ab6974c41a85a7a90ad4e6e1d16999d0e1bbde8bc2b6b7a8c3319",
+      "web": "cc8f3a67cd25b8c770568045728cd5f0494dd987dcba16395099dda5fc008077"
+    },
+    {
+      "name": "near-dirty",
+      "step": "cancel",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "ea9ae42c360ab6974c41a85a7a90ad4e6e1d16999d0e1bbde8bc2b6b7a8c3319",
+      "web": "cc8f3a67cd25b8c770568045728cd5f0494dd987dcba16395099dda5fc008077"
+    },
+    {
+      "name": "near-dirty",
+      "step": "link",
+      "offset": 0,
+      "different": 17977,
+      "mean": 0.6353,
+      "windows": "4260c9d852cb70f0e14d15ddfe3994eb6dbaf015e245a057e3bfb02cc8bad4b2",
+      "web": "0a867e48aefdf5eca3c4152f609d475033a9570c65eb9c2c330c0b393d81d148"
+    },
+    {
+      "name": "near-dirty",
+      "step": "unlinked",
+      "offset": 0,
+      "different": 17972,
+      "mean": 0.6239,
+      "windows": "ea9ae42c360ab6974c41a85a7a90ad4e6e1d16999d0e1bbde8bc2b6b7a8c3319",
+      "web": "cc8f3a67cd25b8c770568045728cd5f0494dd987dcba16395099dda5fc008077"
+    },
+    {
+      "name": "all-full",
+      "step": "first",
+      "offset": 0,
+      "different": 21610,
+      "mean": 0.3755,
+      "windows": "696ef4c5a7c60104034ea558c660e29183e51443e253dfe72c97b36290c3ccb4",
+      "web": "158ca090dbec3617c3e60c40f78426b8a44eb6c86d2d536cdfcdb868831f6435"
+    },
+    {
+      "name": "all-full",
+      "step": "pressed",
+      "offset": 0,
+      "different": 21610,
+      "mean": 0.3755,
+      "windows": "0e623bee3add098820284cc88a3a51b0fd8d58b00273f13c136387695c5b0227",
+      "web": "76bd6eeae9161c07c38fb757bbbc6aa482f0c2196ce0901b8212abf1f7e8bf78"
+    },
+    {
+      "name": "all-full",
+      "step": "reverse",
+      "offset": 0.0001220703125,
+      "different": 21620,
+      "mean": 0.3766,
+      "windows": "5848ed08f25d9c09d382b0a3f04ea465718bcab28bb7d40f716917c11a9917da",
+      "web": "bf9a347425a8c0f6b3468b7d67bcee6baa53dddd10ca950522a278747be0b19d"
+    },
+    {
+      "name": "all-full",
+      "step": "dragged",
+      "offset": 0.0001220703125,
+      "different": 21618,
+      "mean": 0.3758,
+      "windows": "6dc6da5f58f9f5771e24ad159d3566bf371dee002c9bf85c467dfd5619c9dace",
+      "web": "4e104707a41ca40aa31ff24f7d6795618b7a0505f833668cf4e1c3994bd53615"
+    },
+    {
+      "name": "all-full",
+      "step": "released",
+      "offset": 0.0001220703125,
+      "different": 21620,
+      "mean": 0.3765,
+      "windows": "fab151a7335c5ec3d99a994a9a803130208cb7beb3504acfb0b00f5b7e50def8",
+      "web": "00f7e2da0d89f5f638931c7fcbf63b70269dcd8646a2e15f9daaba3d3d188644"
+    },
+    {
+      "name": "all-full",
+      "step": "undo",
+      "offset": 0,
+      "different": 21610,
+      "mean": 0.3755,
+      "windows": "696ef4c5a7c60104034ea558c660e29183e51443e253dfe72c97b36290c3ccb4",
+      "web": "158ca090dbec3617c3e60c40f78426b8a44eb6c86d2d536cdfcdb868831f6435"
+    },
+    {
+      "name": "all-full",
+      "step": "cancel",
+      "offset": 0,
+      "different": 21610,
+      "mean": 0.3755,
+      "windows": "696ef4c5a7c60104034ea558c660e29183e51443e253dfe72c97b36290c3ccb4",
+      "web": "158ca090dbec3617c3e60c40f78426b8a44eb6c86d2d536cdfcdb868831f6435"
+    },
+    {
+      "name": "all-dirty",
+      "step": "first",
+      "offset": 0,
+      "different": 21610,
+      "mean": 0.3755,
+      "windows": "696ef4c5a7c60104034ea558c660e29183e51443e253dfe72c97b36290c3ccb4",
+      "web": "158ca090dbec3617c3e60c40f78426b8a44eb6c86d2d536cdfcdb868831f6435"
+    },
+    {
+      "name": "all-dirty",
+      "step": "pressed",
+      "offset": 0,
+      "different": 21610,
+      "mean": 0.3755,
+      "windows": "0e623bee3add098820284cc88a3a51b0fd8d58b00273f13c136387695c5b0227",
+      "web": "76bd6eeae9161c07c38fb757bbbc6aa482f0c2196ce0901b8212abf1f7e8bf78"
+    },
+    {
+      "name": "all-dirty",
+      "step": "reverse",
+      "offset": 0.0001220703125,
+      "different": 21620,
+      "mean": 0.3766,
+      "windows": "5848ed08f25d9c09d382b0a3f04ea465718bcab28bb7d40f716917c11a9917da",
+      "web": "bf9a347425a8c0f6b3468b7d67bcee6baa53dddd10ca950522a278747be0b19d"
+    },
+    {
+      "name": "all-dirty",
+      "step": "dragged",
+      "offset": 0.0001220703125,
+      "different": 21618,
+      "mean": 0.3758,
+      "windows": "6dc6da5f58f9f5771e24ad159d3566bf371dee002c9bf85c467dfd5619c9dace",
+      "web": "4e104707a41ca40aa31ff24f7d6795618b7a0505f833668cf4e1c3994bd53615"
+    },
+    {
+      "name": "all-dirty",
+      "step": "released",
+      "offset": 0.0001220703125,
+      "different": 21620,
+      "mean": 0.3765,
+      "windows": "fab151a7335c5ec3d99a994a9a803130208cb7beb3504acfb0b00f5b7e50def8",
+      "web": "00f7e2da0d89f5f638931c7fcbf63b70269dcd8646a2e15f9daaba3d3d188644"
+    },
+    {
+      "name": "all-dirty",
+      "step": "undo",
+      "offset": 0,
+      "different": 21610,
+      "mean": 0.3755,
+      "windows": "696ef4c5a7c60104034ea558c660e29183e51443e253dfe72c97b36290c3ccb4",
+      "web": "158ca090dbec3617c3e60c40f78426b8a44eb6c86d2d536cdfcdb868831f6435"
+    },
+    {
+      "name": "all-dirty",
+      "step": "cancel",
+      "offset": 0,
+      "different": 21610,
+      "mean": 0.3755,
+      "windows": "696ef4c5a7c60104034ea558c660e29183e51443e253dfe72c97b36290c3ccb4",
+      "web": "158ca090dbec3617c3e60c40f78426b8a44eb6c86d2d536cdfcdb868831f6435"
+    }
+  ],
+  "maxCoordinateError": 0.0001220703125
+}

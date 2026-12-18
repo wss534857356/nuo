@@ -2,7 +2,7 @@
 
 [打开离线对照页](./build/index.html) · [32 轮实测记录](./gpu-results.json) · [像素、调用与恢复验证](./gpu-checks.json)
 
-Rust GPU 是白板实验中的新绘制选项。它复用 Nuo 的 React 组件、Wasm 布局和 PDG1 拖动协议，与 CPUI CPU 共享 Rust 场景和局部失效计算。选择不同后端会重建画布并复位白板，正式运行时的默认后端保持原样。
+这里记录的是 WebGL2 版 Rust GPU。另见 [Windows DX12 与 WebGPU 版 wgpu](../../../runtime/nuo-renderer/README.md)。它复用 Nuo 的 React 组件、Wasm 布局和 PDG1 拖动协议，与 CPUI CPU 共享 Rust 场景和局部失效计算。选择不同后端会重建画布并复位白板，正式运行时的默认后端保持原样。
 
 ## 怎么看局部重绘
 
@@ -42,12 +42,12 @@ Rust GPU 绘制模块共 279,272 字节，最小 Wasm 线性内存为 1.0625 MiB
 
 ## 实现
 
-[共享场景](./native/src/lib.rs)在完整提交时保存按图层顺序排列的绘制节点和 token 索引。移动补丁始终相对按下时的坐标。Rust 合并按下位置、上一帧位置、当前位置以及三条连线的范围，补上抗锯齿边缘，再过滤相交节点。按下和松开仍需更新整棵 React 树并完整绘制。
+[共享场景](../../../runtime/nuo-renderer/src/lib.rs)在完整提交时保存按图层顺序排列的绘制节点和 token 索引。移动补丁始终相对按下时的坐标。Rust 合并按下位置、上一帧位置、当前位置以及三条连线的范围，补上抗锯齿边缘，再过滤相交节点。按下和松开仍需更新整棵 React 树并完整绘制。
 
-[CPU 实现](./native/src/cpu.rs)继续使用 CPUI。切换 Cargo 的 `gpu` 特性会编译出[独立的 Rust GPU 后端](./native/src/gpu.rs)，它使用 CPUI 的颜色和矩形类型，通过 web-sys 直接调用 WebGL2。两套 Wasm 独立生成，GPU 版不用 CanvasKit，也没有 CPU 帧缓冲区转纹理这一步。
+[CPU 实现](../../../runtime/nuo-renderer/src/cpu.rs)继续使用 CPUI。切换 Cargo 的 `gpu` 特性会编译出[独立的 Rust GPU 后端](../../../runtime/nuo-renderer/src/gpu.rs)，它使用 CPUI 的颜色和矩形类型，通过 web-sys 直接调用 WebGL2。两套 Wasm 独立生成，GPU 版不用 CanvasKit，也没有 CPU 帧缓冲区转纹理这一步。
 
-- [路径处理](./native/src/segments.rs)解析直线、圆弧、二次和三次曲线。按目标像素自适应细分，控制点到弦的容差为 0.15 像素。图标、线段和箭头都进入实例批次。
-- [顶点着色器](./native/src/batch.vert)根据四个顶点的编号生成包围图元的矩形。[片元着色器](./native/src/batch.frag)用距离计算圆角、描边、线段和圆头的覆盖率。使用预乘透明度按原顺序混合。
+- [路径处理](../../../runtime/nuo-renderer/src/segments.rs)解析直线、圆弧、二次和三次曲线。按目标像素自适应细分，控制点到弦的容差为 0.15 像素。图标、线段和箭头都进入实例批次。
+- [顶点着色器](../../../runtime/nuo-renderer/src/batch.vert)根据四个顶点的编号生成包围图元的矩形。[片元着色器](../../../runtime/nuo-renderer/src/batch.frag)用距离计算圆角、描边、线段和圆头的覆盖率。使用预乘透明度按原顺序混合。
 - 文字由与其他组相同的系统字体路径生成，和小图标位图一起按需放入 1024 × 512 的 RGBA 纹理图集。每个绘制实例占 64 字节。场景的一个节点可以展开成多个实例，例如阴影、底色、描边和若干曲线段。
 - GPU 用一张 1140 × 740 的 RGBA8 纹理保留上一帧。在局部模式中，scissor 限制清除和绘制范围，一次 `drawArraysInstanced` 提交相交的图元。最后一次 `blitFramebuffer` 在 GPU 内把整张结果复制到可见画布。页面上的绘制调用数不包含这次复制。
 - 释放画布时回收程序、缓冲、纹理和帧缓冲。丢失 WebGL2 上下文时明确提示重试或选择 CPU 模式，重试会重新创建画布并重置示例。
@@ -74,4 +74,4 @@ node gpu-controls.mjs
 node verify.mjs
 ~~~
 
-在配置了 Cargo 的终端中，使用 `cargo test --manifest-path native/Cargo.toml --lib --locked` 测试 CPU 场景，追加 `--features gpu` 测试 GPU 路径细分。演示页默认选中 Rust GPU，附加 `?viewport&outline` 可直接进入近景并显示重绘区域，附加 `?full` 会关闭局部重绘。
+在配置了 Cargo 的终端中，使用 `cargo test --manifest-path ../../../runtime/nuo-renderer/Cargo.toml --lib --locked` 测试 CPU 场景，追加 `--features gpu` 测试 GPU 路径细分。演示页默认选中 wgpu，可手动切换到 Rust GPU（WebGL2），附加 `?mode=rustgpu&viewport&outline` 可直接进入近景并显示重绘区域，附加 `?full` 会关闭局部重绘。

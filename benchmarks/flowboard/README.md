@@ -1,5 +1,7 @@
 # Nuo 流程白板的 Web 性能对照
 
+**nuo-renderer 独立渲染器**　[Windows 与 Web 构建指南](../../runtime/nuo-renderer/README.md) · [WebGPU 离线页](./cpui/build/index.html) · [Windows DX12 窗口](./cpui/build/windows.cmd)。选择 wgpu 查看当前设备的实时数据，其余后端保留历史对照表。
+
 **Rust GPU、CPUI 与 CanvasKit**　[200 卡实测与复跑](./cpui/GPU.md) · [打开离线对照页](./cpui/build/index.html) · [早期 CPU 对照](./cpui/README.md)。固定 React 组件、Wasm 布局和拖动轨迹，比较绘制提交、进程 CPU 时间和私有内存。打开「标出重绘范围」可查看 Rust GPU 每步更新的面积和绘制节点。
 
 **200 张卡片的异步渲染实验**包含两组对照。[Fiber 调度](./two-hundred/FIBER.md)测试重算期间的点选反馈。[CanvasKit 局部重绘](./direct/README.md)对比主线程、回传指令、回传位图和 Worker 直绘。[离线白板](./direct/build/index.html)可切换全量与局部重绘，拖动时查看重绘范围和绘制节点数。
