@@ -11,14 +11,21 @@ async function logoPixels(logo){
 }
 
 // Hand over committed geometry once and keep the original PDG1 deltas small.
-// The two painters receive exactly the same label images from labelPixels().
-let instance
-export async function cpui(target,{width,height,incremental,kit,logo}){
-  const ctx=target.getContext('2d',{alpha:false})
-  if(!ctx)throw Error('2D canvas unavailable')
-  const wasm=await (instance??=wasm_bindgen({module_or_path:kit}).catch(e=>{instance=null;throw e}))
+// Both Rust backends receive identical images and share scene preparation.
+const instances=new Map()
+export async function rustPainter(target,{width,height,incremental,kit,logo,gpu,onLost}){
+  const bindings=gpu?rustgpu_bindings:cpui_bindings
+  if(!instances.has(bindings))instances.set(bindings,bindings({module_or_path:kit}).catch(e=>{
+    instances.delete(bindings)
+    throw e
+  }))
+  const wasm=await instances.get(bindings)
   const mark=await logoPixels(logo)
-  const surface=new wasm_bindgen.Raster(target.width,target.height,width,height,incremental)
+  const ctx=gpu?target.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false}):
+    target.getContext('2d',{alpha:false})
+  if(!ctx)throw Error(gpu?'WebGL2 不可用，可切换 CPU 模式':'2D canvas unavailable')
+  const surface=new bindings.Raster(target.width,target.height,width,height,incremental,ctx)
+  if(gpu)target.addEventListener('webglcontextlost',onLost)
   const assets=new Map()
   function bind(w){
     if(!w.text&&w.kind!=='image')return w
@@ -33,10 +40,11 @@ export async function cpui(target,{width,height,incremental,kit,logo}){
     return {...w,asset}
   }
   return {
-    backend:'CPUI',
+    backend:gpu?'Rust WebGL2':'CPUI',
     draw(frame,patch){
       const data=frame?JSON.stringify({nodes:visibleNodes(frame,width,height).map(bind)}):''
       const stats=JSON.parse(surface.draw(data,patch?JSON.stringify(patch):''))
+      if(gpu)return stats
       // A growth of Wasm linear memory invalidates old typed array views.
       const ptr=surface.ptr()
       const rgba=new Uint8ClampedArray(wasm.memory.buffer,ptr,4*target.width*target.height)
@@ -45,6 +53,10 @@ export async function cpui(target,{width,height,incremental,kit,logo}){
       ctx.putImageData(image,0,0,x0,y0,x1-x0,y1-y0)
       return stats
     },
-    dispose(){surface.free()}
+    dispose(){
+      if(gpu)target.removeEventListener('webglcontextlost',onLost)
+      surface.free()
+      if(gpu&&!ctx.isContextLost())ctx.getExtension('WEBGL_lose_context')?.loseContext()
+    }
   }
 }

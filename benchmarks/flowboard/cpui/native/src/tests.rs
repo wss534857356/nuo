@@ -10,13 +10,13 @@ fn opaque_rgba_and_image_channels() {
         {"kind":"image","token":2,"asset":1,"x":60,"y":5,"width":10,"height":10}
     ]});
     surface.draw(&frame.to_string(), "").unwrap();
-    assert_eq!(surface.rgba[0].to_le_bytes(), [227, 235, 231, 255]);
+    assert_eq!(surface.device.rgba[0].to_le_bytes(), [227, 235, 231, 255]);
     assert_eq!(
-        surface.rgba[9 * 100 + 12].to_le_bytes(),
+        surface.device.rgba[9 * 100 + 12].to_le_bytes(),
         [243, 34, 138, 255]
     );
     assert_eq!(
-        surface.rgba[9 * 100 + 64].to_le_bytes(),
+        surface.device.rgba[9 * 100 + 64].to_le_bytes(),
         [17, 231, 150, 255]
     );
 }
@@ -30,12 +30,12 @@ fn invalid_packets_do_not_publish_any_pixels() {
       {"kind":"path","token":5,"x":0,"y":0,"width":120,"height":80,"d":"M3 4V10H9M4 9A8.5 8.5 0 1 1 5 17","strokeWidth":2}
     ]});
     surface.draw(&good.to_string(), "").unwrap();
-    let baseline = surface.rgba.clone();
+    let baseline = surface.device.rgba.clone();
     let bad = json!({"tokens":[],"dx":0,"dy":0,"paths":[{"token":5,"d":"bad path"}]});
     assert!(surface.draw("", &bad.to_string()).is_err());
-    assert_eq!(surface.rgba, baseline);
+    assert_eq!(surface.device.rgba, baseline);
     assert!(surface.draw("invalid json", "").is_err());
-    assert_eq!(surface.rgba, baseline);
+    assert_eq!(surface.device.rgba, baseline);
 }
 
 fn compare(w: f32, h: f32) {
@@ -66,7 +66,7 @@ fn compare(w: f32, h: f32) {
             .unwrap();
         raster.draw(&frame, "").unwrap();
     }
-    let original = full.rgba.clone();
+    let original = full.device.rgba.clone();
     let mut culled = false;
     for (x, y) in [
         (1., 2.),
@@ -76,7 +76,7 @@ fn compare(w: f32, h: f32) {
         (-300., -200.),
         (1., 2.),
     ] {
-        let before = incremental.rgba.clone();
+        let before = incremental.device.rgba.clone();
         let d = format!(
             "M150 180 C210 180 255 270 {} {} M343 265 L350 270 L343 275",
             350. + x,
@@ -91,24 +91,24 @@ fn compare(w: f32, h: f32) {
         let total = stats["total"].as_u64().unwrap();
         assert!(painted > 0 && painted <= total);
         culled |= painted < total;
-        for (i, &pixel) in incremental.rgba.iter().enumerate() {
+        for (i, &pixel) in incremental.device.rgba.iter().enumerate() {
             if !(l..r).contains(&(i % 1140)) || !(t..b).contains(&(i / 1140)) {
                 assert_eq!(before[i], pixel, "outside damage at {i}");
             }
-            if pixel != full.rgba[i] {
+            if pixel != full.device.rgba[i] {
                 panic!(
                     "mismatch at ({},{}) after ({x},{y}), width {w}, {stats}: {:08x} vs {:08x}",
                     i % 1140,
                     i / 1140,
                     pixel,
-                    full.rgba[i]
+                    full.device.rgba[i]
                 )
             }
         }
     }
     assert!(culled, "at least one move must skip off-region items");
     incremental.draw("", "").unwrap();
-    assert_eq!(incremental.rgba, original);
+    assert_eq!(incremental.device.rgba, original);
 }
 
 #[test]

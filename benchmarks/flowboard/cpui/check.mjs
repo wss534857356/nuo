@@ -10,7 +10,7 @@ process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const browser=await launch()
 const entry=new URL('./build/index.html',import.meta.url).href
 const proof={browser:browser.version(),checks:[],comparison:[],incremental:[]}
-const modes=['cpui','skcpu','skgpu']
+const modes=['cpui','rustgpu','skcpu','skgpu']
 function difference(a,b){
   assert.equal(a.length,b.length)
   let pixels=0,max=0,sum=0
@@ -28,6 +28,27 @@ function difference(a,b){
 }
 try{
   const page=await browser.newPage({offline:true,viewport:{width:1660,height:1020}})
+  // Observe actual browser calls independently from counters in the renderer.
+  // Never instrument benchmark runs.
+  await page.addInitScript(()=>{
+    if(new URLSearchParams(location.search).get('mode')!=='rustgpu')return
+    const calls=window.observed={draws:0,blits:0,readbacks:0,textures:0,errors:[],instances:0,bytes:0}
+    const proto=WebGL2RenderingContext.prototype
+    for(const method of ['drawArraysInstanced','blitFramebuffer','bufferData','readPixels','texSubImage2D']){
+      const f=proto[method]
+      proto[method]=function(...args){
+        const result=f.apply(this,args)
+        if(method==='bufferData')calls.bytes=args[1].byteLength
+        if(method==='texSubImage2D')calls.textures++
+        if(method==='readPixels')calls.readbacks++
+        if(method==='drawArraysInstanced'){calls.draws++;calls.instances=args[3]}
+        if(method==='blitFramebuffer')calls.blits++
+        const err=this.getError()
+        if(err)calls.errors.push([method,err])
+        return result
+      }
+    }
+  })
   const errors=[],mouse=page.mouse,canvas=page.locator('#stage canvas')
   page.setDefaultTimeout(12000)
   page.on('pageerror',e=>errors.push(e.message))
@@ -68,7 +89,7 @@ try{
         await page.addStyleTag({content:'#stage{position:fixed;inset:0 auto auto 0;z-index:10;width:1140px;height:740px;border-radius:0}'})
         const init=await wait()
         const {last:{x,y,cards,edges,backend},width,height,scale,ox,oy}=init
-        assert.deepEqual([cards,edges,backend],[200,3,{cpui:'CPUI',skcpu:'CPU',skgpu:'WebGL2'}[mode]])
+        assert.deepEqual([cards,edges,backend],[200,3,{cpui:'CPUI',rustgpu:'Rust WebGL2',skcpu:'CPU',skgpu:'WebGL2'}[mode]])
         assert.equal(width,all?4160:1140)
         const at=(x,y)=>[ox+x*scale,oy+y*scale]
         const coords=[],hashes={}
@@ -90,11 +111,23 @@ try{
           }
         }
         const move=async(step,x,y,links=3)=>{
+          const before=mode==='rustgpu'?await page.evaluate(()=>observed):null
           await mouse.move(...at(x,y))
           const {last}=await wait()
           assert.equal(last.changed,links)
           assert.ok(last.patch)
           assert.equal(!!last.paint.dirty,incremental)
+          if(before){
+            const after=await page.evaluate(()=>observed)
+            assert.equal(after.draws-before.draws,1)
+            assert.equal(after.blits-before.blits,1)
+            assert.equal(after.textures,before.textures)
+            assert.equal(after.bytes,last.paint.uploadedBytes)
+            assert.equal(after.instances,last.paint.instances)
+            assert.equal(after.bytes,64*after.instances)
+            assert.equal(after.readbacks,0)
+            assert.deepEqual(after.errors,[])
+          }
           coords.push([last.x,last.y,last.changed,last.paint.total])
           await capture(step)
         }
@@ -134,7 +167,12 @@ try{
         }
         geometry??=coords
         assert.deepEqual(coords,geometry)
-        proof.checks.push({all,mode,incremental,hashes,coords})
+        const observed=mode==='rustgpu'?await page.evaluate(()=>window.observed):undefined
+        if(observed){
+          assert.deepEqual(observed.errors,[])
+          assert.equal(observed.draws,observed.blits)
+        }
+        proof.checks.push({all,mode,incremental,hashes,coords,observed})
         console.log('passed',all,mode,incremental)
       }
     }

@@ -1,15 +1,18 @@
 import {boot} from '../direct/host.js'
-import {cpui} from './raster.js'
+import {rustPainter} from './raster.js'
 
 const get=id=>document.getElementById(id)
 const stage=get('stage'),overview=get('overview'),status=get('status')
 const data=JSON.parse(get('assets').textContent)
 get('assets').remove()
 const query=new URLSearchParams(location.search)
-const names={cpui:'CPUI',skcpu:'CanvasKit CPU',skgpu:'CanvasKit WebGL2'}
+const names={rustgpu:'Rust GPU',cpui:'CPUI',skcpu:'CanvasKit CPU',skgpu:'CanvasKit WebGL2'}
 const measuring=query.has('measure')
-let mode=Object.hasOwn(names,query.get('mode'))?query.get('mode'):'cpui'
+let mode=Object.hasOwn(names,query.get('mode'))?query.get('mode'):'rustgpu'
 overview.checked=!query.has('viewport')
+const incrementalToggle=get('incremental'),outline=get('outline')
+incrementalToggle.checked=!query.has('full')
+outline.checked=query.has('outline')
 const buttons=[...document.querySelectorAll('button[data-mode]')]
 let cancel
 function report(){
@@ -20,11 +23,12 @@ function report(){
     row.setAttribute('aria-current',row.dataset.row===mode)
     for(const cell of row.querySelectorAll('[data-field]')){
       const metric=cell.dataset.field
-      cell.textContent=samples?samples[key][metric].toFixed(['move','p95'].includes(metric)?2:1):'—'
+      cell.textContent=samples?.[key]?samples[key][metric].toFixed(['move','p95'].includes(metric)?2:1):'—'
     }
   }
   const selected=samples?.[mode==='skcpu'&&query.has('legacy')?'legacy':mode]
-  get('finding').textContent=selected?(data.match?'':'历史构建 · ')+names[mode]+' 按下 '+
+  get('finding').textContent=!incrementalToggle.checked||(!selected&&query.has('legacy'))?'当前采用对照路径，下表数据仅供局部重绘参考。':
+    selected?(data.match?'':'历史构建 · ')+names[mode]+' 按下 '+
     selected.down.toFixed(1)+' ms，移动一步 '+selected.move.toFixed(2)+' ms，松开 '+
     selected.up.toFixed(1)+' ms。':'请先运行基准测试生成数据。'
 }
@@ -37,13 +41,17 @@ function start(){
   canvas.height=740
   canvas.setAttribute('aria-label','纸间白板，拖动卡片或从圆点拉线')
   stage.dataset.ready='false'
-  stage.replaceChildren(canvas)
+  const damage=document.createElement('div')
+  damage.id='damage'
+  damage.hidden=true
+  stage.replaceChildren(canvas,damage)
+  for(const id of ['area','painted','draws'])get(id).textContent='—'
   status.textContent='正在启动 '+names[view]+'…'
   get('retry').hidden=true
   const width=overview.checked?4160:1140,height=overview.checked?1760:740
   const scale=Math.min(canvas.width/width,canvas.height/height)
   const ox=(canvas.width-width*scale)/2,oy=(canvas.height-height*scale)/2
-  const incremental=!query.has('full')
+  const incremental=incrementalToggle.checked
   const partialUpload=view==='skcpu'&&!query.has('legacy')
   const trace=window.experiment={mode:view,width,height,scale,ox,oy,inputs:data.inputs,incremental,partialUpload,sent:0,events:[]}
   const listeners=new AbortController()
@@ -64,16 +72,29 @@ function start(){
     get('retry').hidden=false
     console.error(error)
   }
+  function readouts(s){
+    const {dirty,painted,total,draws}=s.paint
+    const [x,y,right,bottom]=dirty??[0,0,canvas.width,canvas.height]
+    const w=(right-x)/canvas.width,h=(bottom-y)/canvas.height
+    get('area').textContent=(w*h*100).toFixed(2)+'%'
+    get('painted').textContent=painted+' / '+total
+    get('draws').textContent=draws??'—'
+    damage.hidden=!dirty||!outline.checked
+    if(!damage.hidden)Object.assign(damage.style,{left:x/canvas.width*100+'%',top:y/canvas.height*100+'%',
+      width:w*100+'%',height:h*100+'%'})
+  }
+  outline.addEventListener('change',()=>{if(trace.last)readouts(trace.last)},{signal})
   function receive(message){
     if(signal.aborted || message.type==='handled')return
     if(message.type==='error'){fail(message.message);return}
     const now=performance.now()
     const s=trace.last=message.stats
-    if(view==='skgpu'&&s.backend!=='WebGL2'){
+    if((view==='skgpu'&&s.backend!=='WebGL2')||(view==='rustgpu'&&s.backend!=='Rust WebGL2')){
       fail('未获得 WebGL2 上下文，请选择 CPU 模式')
       return
     }
     const elapsed=now-at
+    if(!measuring)readouts(s)
     if(measuring&&s.seq){
       const e=trace.events[s.seq-1]
       e.elapsed=elapsed
@@ -120,7 +141,7 @@ function start(){
   window.addEventListener('blur',abortDrag,{signal})
   window.addEventListener('keydown',e=>{if(e.key==='Escape')abortDrag()},{signal})
   async function init(){
-    const key=view==='cpui'?'cpui':'sk'
+    const key=view==='cpui'||view==='rustgpu'?view:'sk'
     const kit=data[key]?Uint8Array.from(atob(data[key]),c=>c.charCodeAt(0)).buffer:
       await fetch(key+'.wasm',{signal}).then(r=>{
         if(!r.ok)throw Error('HTTP '+r.status)
@@ -128,13 +149,13 @@ function start(){
       })
     if(signal.aborted)return
     const instance=await boot({core:data.core,kit,logo:data.logo,width,height,software:view==='skcpu',
-      partialUpload,
-      incremental,mode:'main',target:canvas.transferControlToOffscreen()},receive,view==='cpui'?cpui:undefined)
+      partialUpload,gpu:view==='rustgpu',onLost:()=>fail('WebGL2 上下文丢失，请重试或切换到 CPU'),
+      incremental,mode:'main',target:canvas.transferControlToOffscreen()},receive,key==='sk'?undefined:rustPainter)
     if(signal.aborted)instance.dispose()
     else host=instance
   }
   init().catch(fail)
 }
 for(const button of buttons)button.onclick=()=>{mode=button.dataset.mode;start()}
-get('retry').onclick=overview.onchange=start
+get('retry').onclick=overview.onchange=incrementalToggle.onchange=start
 start()

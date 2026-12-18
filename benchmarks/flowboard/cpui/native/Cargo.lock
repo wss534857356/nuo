@@ -707,10 +707,12 @@ dependencies = [
 name = "nuo-cpui-raster"
 version = "0.1.0"
 dependencies = [
+ "bytemuck",
  "cpui-render",
  "serde",
  "serde_json",
  "wasm-bindgen",
+ "web-sys",
  "zeno",
 ]
 

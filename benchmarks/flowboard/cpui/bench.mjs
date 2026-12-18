@@ -10,8 +10,9 @@ import {monitor} from './memory.mjs'
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const smoke=process.argv.includes('--smoke')
-const modes=['cpui','skcpu','skgpu','legacy']
-const routes={cpui:'CPUI',skcpu:'CPU',skgpu:'WebGL2',legacy:'CPU'}
+const modes=['cpui','skcpu','skgpu','rustgpu']
+const routes={cpui:'CPUI',skcpu:'CPU',skgpu:'WebGL2',rustgpu:'Rust WebGL2'}
+const gpuCounters=['draws','instances','uploadedBytes']
 // Balance ordinal position and the order of each pair within a block.
 const order=[[0,1,3,2],[1,2,0,3],[2,3,1,0],[3,0,2,1]]
 const viewport={width:1440,height:900}
@@ -23,7 +24,7 @@ const median=xs=>{const a=xs.toSorted((a,b)=>a-b);return (a[(a.length-1)>>1]+a[a
 const p95=xs=>xs.toSorted((a,b)=>a-b)[Math.ceil(xs.length*.95)-1]
 const round=n=>+n.toFixed(3)
 const files=new Map()
-for(const key of ['sk','cpui'])for(const ext of ['html','wasm']){
+for(const key of ['sk','cpui','rustgpu'])for(const ext of ['html','wasm']){
   const file=key+'.'+ext
   files.set('/'+file,await readFile('build/'+file))
 }
@@ -46,14 +47,13 @@ async function sample(mode,all,index){
     page.on('pageerror',e=>errors.push(e.message))
     page.on('request',r=>{if(!r.url().startsWith('blob:'))requests.push(r.url().split('?')[0])})
     page.setDefaultTimeout(18000)
-    const key=mode==='cpui'?'cpui':'sk'
+    const key=mode==='skcpu'||mode==='skgpu'?'sk':mode
     const route=url+'/'+key
-    const selected=mode==='legacy'?'skcpu':mode
-    await page.goto(route+'.html?measure&mode='+selected+(all?'':'&viewport')+(mode==='legacy'?'&legacy':''))
+    await page.goto(route+'.html?measure&mode='+mode+(all?'':'&viewport'))
     await page.waitForFunction(()=>window.experiment?.error||window.experiment?.last)
     const start=await page.evaluate(()=>experiment)
     assert.equal(start.error,undefined)
-    assert.equal(start.mode,selected)
+    assert.equal(start.mode,mode)
     assert.equal(start.partialUpload,mode==='skcpu')
     assert.equal(start.last.backend,routes[mode])
     assert.equal(start.last.cards,200)
@@ -61,6 +61,7 @@ async function sample(mode,all,index){
     assert.equal(start.width,all?4160:1140)
     assert.ok(start.incremental)
     assert.deepEqual(requests,[route+'.html',route+'.wasm'])
+    assert.match(start.inputs.rustgpu,/^[a-f0-9]{64}$/)
     report.inputs??=start.inputs
     assert.deepEqual(start.inputs,report.inputs)
     const cdp=await page.context().newCDPSession(page)
@@ -106,8 +107,14 @@ async function sample(mode,all,index){
         assert.equal(stats.changed,3)
         assert.equal(stats.layouts,down.stats.layouts)
         assert.equal(stats.cards,200)
-        assert.ok(stats.patch&&stats.paint.dirty)
-        assert.ok(stats.paint.painted>0&&stats.paint.painted<=stats.paint.total)
+        const {dirty,painted,total}=stats.paint
+        assert.ok(stats.patch&&dirty?.length===4&&dirty.every(Number.isInteger))
+        const [l,t,r,b]=dirty
+        assert.ok(0<=l&&l<r&&r<=1140&&0<=t&&t<b&&b<=740)
+        assert.equal(total,down.stats.paint.total)
+        assert.ok(Number.isInteger(painted)&&painted>0&&painted<total)
+        if(mode==='rustgpu')for(const key of gpuCounters)
+          assert.ok(Number.isSafeInteger(stats.paint[key])&&stats.paint[key]>0,'Invalid Rust GPU '+key)
         assert.ok(Math.abs(stats.x-start.last.x-(e.x-down.x))<.1 && Math.abs(stats.y-start.last.y-(e.y-down.y))<.1)
         assert.equal(stats.backend,routes[mode])
       }
@@ -115,10 +122,12 @@ async function sample(mode,all,index){
       await mouse.click(...undo)
       const reset=await page.evaluate(()=>experiment.last)
       assert.ok(Math.abs(reset.x-start.last.x)<.1 && Math.abs(reset.y-start.last.y)<.1)
-      return {down:round(down.elapsed),up:round(up.elapsed),elapsed:moves.map(e=>round(e.elapsed)),
+      const data={down:round(down.elapsed),up:round(up.elapsed),elapsed:moves.map(e=>round(e.elapsed)),
         draw:moves.map(e=>round(e.stats.draw)),painted:moves.map(e=>e.stats.paint.painted),
         total:down.stats.paint.total,wall:round(wall),busy:round(busy),cpu:last.cpuMs-first.cpuMs,
         cpuStart:first.cpuMs,cpuEnd:last.cpuMs}
+      if(mode==='rustgpu')for(const key of gpuCounters)data[key]=moves.map(e=>e.stats.paint[key])
+      return data
     }
     await drag(8,1,false)
     await settle()
@@ -127,7 +136,7 @@ async function sample(mode,all,index){
     const warm=await counter.sample()
     const data=await drag(24,repeats,true)
     const end=await counter.sample()
-    if(mode==='skgpu'&&!report.webgl){
+    if((mode==='skgpu'||mode==='rustgpu')&&!report.webgl){
       report.webgl=await page.evaluate(()=>{
         const gl=new OffscreenCanvas(1,1).getContext('webgl2')
         const ext=gl?.getExtension('WEBGL_debug_renderer_info')
@@ -161,10 +170,11 @@ for(const all of [true,false]){
       down:mid(r=>r.down),up:mid(r=>r.up),mainTask:mid(r=>r.busy/repeats),wall:mid(r=>r.wall/repeats),
       drawn:mid(r=>median(r.painted)),total:mid(r=>r.total),n:rows.length*repeats*24,
       range:{move:span(move),cpu:span(cpu),memory:span(memory)}}
+    if(mode==='rustgpu')for(const key of gpuCounters)group[mode][key]=mid(r=>median(r[key]))
   }
 }
 report.finished=new Date().toISOString()
 console.log(summary)
 const header=JSON.stringify({...report,runs:undefined},null,2).slice(0,-2)
-await writeFile(smoke?'build/smoke.json':'results.json',header+',\n  "runs": [\n'+
+await writeFile(smoke?'build/smoke.json':'gpu-results.json',header+',\n  "runs": [\n'+
   runs.map(r=>'    '+JSON.stringify(r)).join(',\n')+'\n  ]\n}\n')

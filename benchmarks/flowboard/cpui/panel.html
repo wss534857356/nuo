@@ -17,7 +17,7 @@ body,h1,h2,h3,p,dl,dd { margin:0 }
 body { width:min(1594px,96%); margin:auto; padding-bottom:16px }
 header,.brand,.switcher,button,.topline,.prompt,label,.feedback,.caption { display:flex; align-items:center }
 header,.topline,.caption { justify-content:space-between; gap:12px }
-header { min-height:80px; padding:12px 0; border-bottom:1px solid var(--line) }
+header { min-height:74px; padding:10px 0; border-bottom:1px solid var(--line) }
 .brand { gap:10px }
 .brand b { font-size:26px; letter-spacing:-.06em }
 .brand div { padding-left:16px; margin-left:5px; border-left:1px solid #b9ccc1 }
@@ -40,12 +40,14 @@ main {
   gap:clamp(14px,1.5vw,22px); align-items:center; padding-top:14px;
   min-height:min(858px,calc(100dvh - 96px))
 }
-.board { width:100%; min-width:0; max-width:clamp(440px,calc(154.05dvh - 294px),1140px); margin:auto }
+.board { width:100%; min-width:0; max-width:clamp(440px,calc(154.05dvh - 397px),1140px); margin:auto }
 .topline { margin-bottom:13px; flex-wrap:wrap }
 .prompt { font-size:16px; font-weight:600; gap:8px }
 .prompt svg { color:#13816b; flex:none }
 label { font-size:14px; color:#325748; gap:6px; user-select:none; cursor:pointer; white-space:nowrap }
-#overview { width:17px; height:17px; margin:0; accent-color:#126755; cursor:pointer }
+.options { display:flex; align-items:center; flex-wrap:wrap; gap:7px 16px }
+.options input { width:17px; height:17px; margin:0; accent-color:#126755; cursor:pointer }
+#outline { accent-color:#b85c12 }
 #stage {
   position:relative; width:100%; aspect-ratio:1140/740; overflow:hidden; border:0; padding:0;
   border-radius:14px; touch-action:none; background:white; box-shadow:0 0 0 1px #cedbd1,0 6px 18px #143e3407
@@ -54,7 +56,17 @@ label { font-size:14px; color:#325748; gap:6px; user-select:none; cursor:pointer
   display:block; width:100%; height:100%; border:0; padding:0; margin:0; touch-action:none;
   user-select:none; -webkit-user-select:none; -webkit-touch-callout:none
 }
-.feedback { margin-top:10px; font-size:13px; color:var(--muted); gap:8px; min-height:25px }
+#damage { position:absolute; pointer-events:none; box-shadow:inset 0 0 0 2px #e57c13; background:#ffad3412 }
+.live {
+  display:grid; grid-template-columns:1fr 1.25fr 1fr; margin-top:12px; padding:9px 0;
+  background:white; border:1px solid var(--line); border-radius:12px
+}
+.live div { padding:0 16px; min-width:0 }
+.live div+div { border-left:1px solid var(--line) }
+.live dt { font-size:13px; font-weight:400; color:var(--muted) }
+.live dd { font:600 20px/1.35 Consolas,ui-monospace,monospace; color:var(--green); white-space:nowrap }
+#area { color:#aa5412 }
+.feedback { margin-top:8px; font-size:13px; color:var(--muted); gap:8px; min-height:25px }
 #status { min-width:0; overflow-wrap:anywhere }
 #retry { flex:none; background:white; border:1px solid #a5c2b5; padding:5px 12px; color:var(--green) }
 aside { background:white; border:1px solid var(--line); border-radius:16px; min-width:0; overflow:hidden }
@@ -62,6 +74,7 @@ aside { background:white; border:1px solid var(--line); border-radius:16px; min-
 h2 { font-size:19px; line-height:1.35 }
 .caption span { color:var(--muted); font-size:12px; display:flex; align-items:center; gap:6px }
 .caption span::before { content:""; width:8px; height:8px; background:#12816b; border-radius:50% }
+.basis { margin:0 18px 7px; font-size:13px; color:var(--muted) }
 table { width:calc(100% - 18px); margin:auto; border-spacing:0; table-layout:fixed }
 th,td { text-align:right; padding:10px 4px; font-weight:400; overflow-wrap:anywhere }
 th:first-child { width:27%; text-align:left; padding-left:9px }
@@ -101,16 +114,26 @@ dd { color:var(--muted) }
   .caption { padding:14px 15px 6px }
   th,td { padding-block:7px }
 }
+@media(max-width:725px) {
+  .switcher button { flex-direction:column; gap:2px; font-size:14px }
+  .options { width:100%; justify-content:space-between; column-gap:8px }
+}
 @media(max-width:550px) {
   .brand { gap:7px }
   .brand div { margin-left:2px }
   .brand p { font-size:12px }
-  .switcher button { flex-direction:column; gap:1px; font-size:14px }
+  .switcher { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px }
+  .switcher button { flex-direction:row; gap:5px; font-size:14px; padding:10px 2px }
   .topline { margin-bottom:9px; gap:6px }
   .prompt { font-size:14px; gap:5px }
   .prompt svg { width:18px }
   label,.feedback { font-size:12px }
   #stage { border-radius:10px }
+  .live { margin-top:9px }
+  .live div { padding-inline:8px }
+  .live dt { font-size:12px }
+  .live dd { font-size:15px }
+  .basis { margin-inline:15px }
   .feedback { margin-top:6px }
   table { width:calc(100% - 12px) }
   th,td { padding-inline:2px }
@@ -124,6 +147,8 @@ dd { color:var(--muted) }
   .prompt svg { display:none }
   td,tbody th,thead th { font-size:12px }
   .switcher button { font-size:13px }
+  .live div { padding-inline:6px }
+  .live dd { font-size:14px }
   .method dl { column-gap:8px }
 }
 </style>
@@ -143,7 +168,8 @@ dd { color:var(--muted) }
     </div>
   </div>
   <div class="switcher" role="group" aria-label="切换绘制方式">
-    <button type="button" data-mode="cpui" aria-pressed="true">CPUI <small>Rust CPU</small></button>
+    <button type="button" data-mode="rustgpu" aria-pressed="true">Rust GPU <small>WebGL2</small></button>
+    <button type="button" data-mode="cpui" aria-pressed="false">CPUI <small>Rust CPU</small></button>
     <button type="button" data-mode="skcpu" aria-pressed="false">CanvasKit <small>CPU</small></button>
     <button type="button" data-mode="skgpu" aria-pressed="false">CanvasKit <small>WebGL2</small></button>
   </div>
@@ -157,17 +183,27 @@ dd { color:var(--muted) }
         </svg>
         来回拖动卡片，切换方式再试
       </div>
-      <label><input type="checkbox" id="overview" checked>显示全部 200 张</label>
+      <div class="options">
+        <label><input type="checkbox" id="overview" checked>显示全部 200 张</label>
+        <label><input type="checkbox" id="incremental" checked>局部重绘</label>
+        <label><input type="checkbox" id="outline">标出重绘范围</label>
+      </div>
     </div>
     <div id="stage"></div>
+    <dl class="live" aria-label="当前画布的实时重绘数据">
+      <div><dt>重绘面积</dt><dd id="area">—</dd></div>
+      <div><dt>绘制节点 / 总数</dt><dd id="painted">—</dd></div>
+      <div><dt>GPU 绘制调用</dt><dd id="draws">—</dd></div>
+    </dl>
     <div class="feedback">
       <span id="status" role="status">正在准备白板…</span>
       <button id="retry" type="button" hidden>重试</button>
     </div>
   </section>
   <aside aria-labelledby="report">
-    <div class="caption"><h2 id="report">性能实测</h2><span>当前绘制方式</span></div>
-    <table aria-label="三种绘制方式的提交延迟、CPU 总时间与预热后私有内存">
+    <div class="caption"><h2 id="report">局部重绘实测</h2><span>当前绘制方式</span></div>
+    <p class="basis">表格始终显示局部重绘的预先测试结果。切换为全量绘制时，可对照画布下方的实时读数。</p>
+    <table aria-label="四种绘制方式的提交延迟、CPU 总时间与预热后私有内存">
       <thead><tr>
         <th scope="col">绘制方式</th>
         <th scope="col">移动中位<small>ms</small></th>
@@ -176,7 +212,11 @@ dd { color:var(--muted) }
         <th scope="col">内存<small>MiB</small></th>
       </tr></thead>
       <tbody>
-        <tr data-row="cpui" aria-current="true">
+        <tr data-row="rustgpu" aria-current="true">
+          <th scope="row">Rust GPU<small>WebGL2</small></th>
+          <td data-field="move">—</td><td data-field="p95">—</td><td data-field="cpu">—</td><td data-field="memory">—</td>
+        </tr>
+        <tr data-row="cpui" aria-current="false">
           <th scope="row">CPUI<small>Rust CPU</small></th>
           <td data-field="move">—</td><td data-field="p95">—</td><td data-field="cpu">—</td><td data-field="memory">—</td>
         </tr>
@@ -198,7 +238,8 @@ dd { color:var(--muted) }
         <dt>CPU</dt><dd>渲染进程在 24 次移动期间累计消耗的 CPU 时间。多个线程可同时工作，累计用时可能增加。</dd>
         <dt>内存</dt><dd>预热后渲染进程的私有内存。GPU 进程的内存和显存另计。</dd>
       </dl>
-      <p>表格来自预先测试。取消勾选「显示全部 200 张」，可放大查看其中 15 张，试着拖动「产品方案」。</p>
+      <p><strong>Rust GPU</strong> 由 Rust/Wasm 批量提交图元，使用 WebGL2 着色器绘制，复用纹理中未变的区域。仅此模式报告 GPU 绘制调用次数。</p>
+      <p>取消勾选「显示全部 200 张」可放大到 15 张。打开「标出重绘范围」，拖动「产品方案」观察橙框。</p>
     </div>
   </aside>
 </main>

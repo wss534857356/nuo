@@ -32,10 +32,13 @@ const bindings=resolve('build/bindings')
 await mkdir(bindings,{recursive:true})
 if(!process.argv.includes('--bundle-only')){
   const arch='wasm32-unknown-unknown'
-  run('cargo/bin/cargo.exe','cargo','rustc','--release','--locked','--target',arch,'--lib','--','-Cstrip=none')
-  run('wasm-bindgen-0.2.130-x86_64-pc-windows-msvc/wasm-bindgen.exe','wasm-bindgen',
-    '--target','no-modules','--no-typescript','--out-dir',bindings,'--out-name','cpui',
-    resolve(target,arch,'release/nuo_cpui_raster.wasm'))
+  for(const name of ['cpui','rustgpu']){
+    const flags=name==='rustgpu'?['--features','gpu']:[]
+    run('cargo/bin/cargo.exe','cargo','rustc','--release','--locked','--target',arch,'--lib',...flags,'--','-Cstrip=none')
+    run('wasm-bindgen-0.2.130-x86_64-pc-windows-msvc/wasm-bindgen.exe','wasm-bindgen',
+      '--target','no-modules','--no-modules-global',name+'_bindings','--no-typescript','--out-dir',bindings,'--out-name',name,
+      resolve(target,arch,'release/nuo_cpui_raster.wasm'))
+  }
 }
 const {apps,hashes}=await fixture()
 const bundle=await build({
@@ -53,22 +56,26 @@ const core=await read('scene.wasm','base64'),logo=await read('assets/mark.png','
 const sk=await read('canvaskit.js'),cp=await readFile('build/bindings/cpui.js','utf8')
 const skwasm=await readFile(resolve(web,'canvaskit.wasm'))
 const cpwasm=await readFile('build/bindings/cpui_bg.wasm')
+const gpu=await readFile('build/bindings/rustgpu.js','utf8')
+const gpuwasm=await readFile('build/bindings/rustgpu_bg.wasm')
 const inputs={app:hashes.local,core:hashes.wasm,client:sha(client),canvasKit:sha(skwasm),cpui:sha(cpwasm),
-  skGlue:sha(sk),cpGlue:sha(cp)}
+  rustgpu:sha(gpuwasm),gpuGlue:sha(gpu),skGlue:sha(sk),cpGlue:sha(cp)}
 const template=await readFile('panel.html','utf8')
-const records=await readFile('results.json','utf8').then(JSON.parse,e=>{if(e.code!=='ENOENT')throw e})
+const records=await readFile('gpu-results.json','utf8').then(JSON.parse,e=>{if(e.code!=='ENOENT')throw e})
 const match=records&&Object.keys(inputs).every(k=>inputs[k]===records.inputs[k])
 if(records&&!match)console.warn('Reference build differs from current build. Rerun the benchmark to update.')
 const script=code=>'<script>'+escapeScript(code)+'</script>'
 function page(backend){
   const data={core,logo,inputs,summary:records?.summary,match}
   if(!backend){
+    data.rustgpu=gpuwasm.toString('base64')
     data.cpui=cpwasm.toString('base64')
     data.sk=skwasm.toString('base64')
   }
-  // Only the offline demo embeds both libraries. Benchmark pages fetch a
+  // Only the offline demo embeds all libraries. Benchmark pages fetch a
   // single binary after launch, avoiding a retained base64 string per engine.
-  const content=(backend==='sk'?'':script(cp))+(backend==='cpui'?'':script(sk))+
+  const glue={cpui:cp,rustgpu:gpu,sk}
+  const content=(backend?script(glue[backend]):Object.values(glue).map(script).join(''))+
     '<script type="application/json" id="assets">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>'+script(client)
   if(!template.includes('<!-- BUNDLE -->'))throw Error('Missing bundle slot')
   return template.replace('<!-- BUNDLE -->',()=>content)
@@ -76,6 +83,7 @@ function page(backend){
 await Promise.all([
   writeFile('build/index.html',page()), writeFile('build/cpui.html',page('cpui')),
   writeFile('build/sk.html',page('sk')),writeFile('build/sk.wasm',skwasm),
+  writeFile('build/rustgpu.html',page('rustgpu')),writeFile('build/rustgpu.wasm',gpuwasm),
   copyFile('build/bindings/cpui_bg.wasm','build/cpui.wasm'),
   copyFile(resolve(web,'THIRD-PARTY-NOTICES.txt'),'build/THIRD-PARTY-NOTICES.txt'),
   copyFile(resolve(runtime,'packages/react-cpui/fonts/Inter-LICENSE.txt'),'build/Inter-LICENSE.txt')
