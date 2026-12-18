@@ -2,8 +2,9 @@
 use super::*;
 
 pub(super) type Asset = [f32; 4];
-pub(super) const ATLAS_W: u32 = 1024;
-pub(super) const ATLAS_H: u32 = 512;
+// Space for 200 independent board titles, UI chrome and edits between repacks.
+pub(super) const ATLAS_W: u32 = 2048;
+pub(super) const ATLAS_H: u32 = 1024;
 // Four vec4 attributes: geometry, unpremultiplied color, style, atlas rect.
 pub(super) type Instance = [f32; 16];
 pub(super) const STRIDE: usize = size_of::<Instance>();

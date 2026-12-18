@@ -1,0 +1,15 @@
+[package]
+name = "nuo-glyphs"
+description = "Single-line, cached outline glyph rasterization for the Nuo board"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ab_glyph_rasterizer = "=0.1.10"
+ttf-parser = { version = "=0.25.1", default-features = false, features = ["std", "opentype-layout"] }
+unicode-segmentation = "=1.14.0"
+wasm-bindgen = "=0.2.130"

@@ -318,6 +318,17 @@ impl Raster {
 
 #[wasm_bindgen]
 impl Raster {
+    /// Invalidate the asset generation before uploading a replacement scene.
+    /// Slots can be reused only after all references to their old UVs expire.
+    pub fn clear_assets(&mut self) {
+        self.assets.clear();
+        self.list.clear();
+        self.indices.clear();
+        self.changed.clear();
+        #[cfg(any(feature = "gpu", feature = "wgpu"))]
+        self.device.clear_assets();
+    }
+
     pub fn asset(&mut self, id: u32, width: u32, height: u32, rgba: &[u8]) -> Result<(), String> {
         if id == 0
             || width == 0

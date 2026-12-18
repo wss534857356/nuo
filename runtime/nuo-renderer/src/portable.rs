@@ -270,6 +270,11 @@ impl Device {
         })
     }
 
+    pub(super) fn clear_assets(&mut self) {
+        self.packing = Atlas::default();
+        self.pending_bytes = 0;
+    }
+
     pub(super) fn upload(&mut self, w: u32, h: u32, rgba: &[u8]) -> Result<Asset, String> {
         let uv = self.packing.insert(w, h, rgba, |x, y, bytes| {
             self.queue.write_texture(

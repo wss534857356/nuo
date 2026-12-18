@@ -846,6 +846,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "nuo-glyphs"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph_rasterizer",
+ "ttf-parser",
+ "unicode-segmentation",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "nuo-layout"
 version = "0.1.0"
 
@@ -863,6 +873,7 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
  "wgpu",
+ "windows-sys 0.59.0",
  "winit",
  "zeno",
 ]

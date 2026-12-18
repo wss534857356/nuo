@@ -6,7 +6,7 @@ edition = "2024"
 publish = false
 
 [workspace]
-members = ["layout"]
+members = ["layout", "glyphs"]
 resolver = "3"
 
 [lib]
@@ -15,7 +15,7 @@ crate-type = ["cdylib", "rlib"]
 [features]
 gpu = ["dep:web-sys", "dep:bytemuck"]
 wgpu = ["dep:wgpu", "dep:bytemuck", "dep:web-sys", "dep:wasm-bindgen-futures"]
-desktop = ["wgpu", "dep:winit", "dep:pollster"]
+desktop = ["wgpu", "dep:winit", "dep:pollster", "dep:windows-sys"]
 
 [[example]]
 name = "flowboard"
@@ -35,6 +35,12 @@ wgpu = { version = "=27.0.1", default-features = false, features = ["std", "dx12
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 winit = { version = "=0.30.13", optional = true }
 pollster = { version = "=0.4.0", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.59.0", optional = true, features = [
+    "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Controls", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Input_Ime", "Win32_UI_Shell",
+] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen-futures = { version = "=0.4.80", optional = true }
