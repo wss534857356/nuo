@@ -27,7 +27,7 @@ function report(){
     }
   }
   const selected=samples?.[mode==='skcpu'&&query.has('legacy')?'legacy':mode]
-  get('finding').textContent=!incrementalToggle.checked||(!selected&&query.has('legacy'))?'当前采用对照路径，下表数据仅供局部重绘参考。':
+  get('finding').textContent=!incrementalToggle.checked||(!selected&&query.has('legacy'))?'当前采用对照路径，表中数据仅供局部重绘参考。':
     selected?(data.match?'':'历史构建 · ')+names[mode]+' 按下 '+
     selected.down.toFixed(1)+' ms，移动一步 '+selected.move.toFixed(2)+' ms，松开 '+
     selected.up.toFixed(1)+' ms。':'请先运行基准测试生成数据。'
@@ -59,6 +59,9 @@ function start(){
   let host,active,last,at
   const timer=setTimeout(()=>fail('启动超时'),30000)
   cancel=()=>{
+    // Context loss disposes the Rust object immediately. Retry also tears
+    // down the previous route, so disposal must be idempotent.
+    if(signal.aborted)return
     clearTimeout(timer)
     listeners.abort()
     host?.dispose()

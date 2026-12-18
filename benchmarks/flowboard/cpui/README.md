@@ -1,5 +1,7 @@
 # 200 卡白板 · CPUI 与 CanvasKit
 
+新版本已加入 [Rust GPU 后端与四组对照](./GPU.md)。[离线页](./build/index.html)默认选中 Rust GPU。下方保留首次 CPU 对照的测量和截图，旧数据对应提交 `88c2244`。
+
 [打开离线对照页](./build/index.html) · [32 次拖动的原始数据](./results.json) · [画面与 Wasm 校验](./checks.json) · [React CPUI 组件库](../../../runtime/packages/react-cpui/README.md)
 
 **在这台机器上，CPUI 的优势最稳定地体现在渲染进程私有内存。** 两种视口下均为 63–66 MiB 左右，CanvasKit 为 211–216 MiB 左右。全览时 CPUI 移动提交更快，近景与按下、松开阶段则是 WebGL2 更快。建议把 CPUI 作为低内存绘制选项，保留 WebGL2。仅凭这里的结果，还无法预测 Windows 原生应用的总内存。
@@ -59,7 +61,8 @@ node build.mjs
 node check.mjs
 node bench.mjs
 node build.mjs --bundle-only
+node gpu-controls.mjs
 node verify.mjs
 ~~~
 
-只体验时构建一次即可。冒烟测试使用 `node bench.mjs --smoke`。完整基准会覆盖 `results.json`，最后一步根据截图检查和实测文件生成 `checks.json`。Rust 单元测试在已配置 Rust 的环境运行 `cargo test --locked --manifest-path native/Cargo.toml --lib`。输出在忽略的 build 目录，CPUI 初始化所需的 Inter 字体沿用[字体许可](../../../runtime/packages/react-cpui/fonts/Inter-LICENSE.txt)。
+只体验时构建一次即可。冒烟测试使用 `node bench.mjs --smoke`。当前基准用 Rust GPU 替换了旧的快照恢复对照，保留其余三组，输出为 `gpu-results.json` 和 `gpu-checks.json`。原三组及快照恢复的 `results.json` 和 `checks.json` 仍可查阅。Rust 单元测试在已配置 Rust 的环境运行 `cargo test --locked --manifest-path native/Cargo.toml --lib`。输出在忽略的 build 目录，CPUI 初始化所需的 Inter 字体沿用[字体许可](../../../runtime/packages/react-cpui/fonts/Inter-LICENSE.txt)。

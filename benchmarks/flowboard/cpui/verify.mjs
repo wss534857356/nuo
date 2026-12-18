@@ -5,6 +5,10 @@ import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const results=JSON.parse(await readFile('gpu-results.json','utf8'))
 const checks=JSON.parse(await readFile('build/checks.json','utf8'))
+const controls=JSON.parse(await readFile('build/controls.json','utf8'))
+assert.deepEqual(controls.inputs,results.inputs)
+assert.ok(controls.recovery)
+assert.equal(controls.scenarios.length,4)
 const modes=['cpui','skcpu','skgpu','rustgpu']
 const steps=['first','short','overlap','reverse','dragged','released','isolated','corner']
 const median=xs=>{const a=xs.toSorted((a,b)=>a-b);return (a[(a.length-1)>>1]+a[a.length>>1])/2}
@@ -51,6 +55,10 @@ assert.equal(checks.checks.length,16)
 assert.equal(checks.incremental.length,64)
 assert.equal(results.runs.length,32)
 for(const all of [false,true]){
+  const both=controls.scenarios.filter(s=>s.all===all)
+  const local=both.find(s=>s.incremental),complete=both.find(s=>!s.incremental)
+  assert.equal(complete.total,complete.painted)
+  assert.ok(local.painted<complete.painted&&local.uploadedBytes<complete.uploadedBytes)
   const summary=results.summary[all?'all':'viewport']
   const geometry=checks.checks.find(c=>c.all===all&&c.mode==='cpui'&&!c.incremental).coords
   assert.deepEqual(geometry.map(p=>p[2]),[3,3,3,3,0,0])
@@ -61,6 +69,11 @@ for(const all of [false,true]){
     const pair=checks.checks.filter(c=>c.all===all&&c.mode===mode)
     assert.equal(pair.length,2)
     const full=pair.find(c=>c.incremental===false),dirty=pair.find(c=>c.incremental===true)
+    if(mode==='rustgpu')for(const {observed} of pair){
+      assert.ok(observed.draws>0&&observed.draws===observed.blits)
+      assert.equal(observed.readbacks,0)
+      assert.deepEqual(observed.errors,[])
+    }
     assert.deepEqual(full.coords,geometry)
     assert.deepEqual(dirty.coords,geometry)
     assert.deepEqual(full.hashes,dirty.hashes)
@@ -83,6 +96,10 @@ for(const all of [false,true]){
         assert.ok(values.every(n=>Number.isFinite(n)&&n>=0))
       }
       assert.ok(r.painted.every(n=>Number.isInteger(n)&&n>0&&n<total))
+      if(mode==='rustgpu'){
+        assert.ok(r.draws.every(n=>n===1))
+        assert.ok(r.uploadedBytes.every((n,i)=>n===r.instances[i]*64))
+      }
     }
     if(mode==='rustgpu')for(const key of ['draws','instances','uploadedBytes']){
       for(const r of rows){
@@ -95,4 +112,4 @@ for(const all of [false,true]){
   }
 }
 console.log('32 drags, 2304 moves, 64 full vs incremental pixel checks',metadata)
-await writeFile('gpu-checks.json',JSON.stringify({...metadata,...checks},null,2)+'\n')
+await writeFile('gpu-checks.json',JSON.stringify({...metadata,controls,...checks},null,2)+'\n')
