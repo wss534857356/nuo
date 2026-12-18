@@ -20,24 +20,40 @@ impl Passes {
             label: Some("Nuo materials"),
             source: wgpu::ShaderSource::Wgsl(include_str!("material.wgsl").into()),
         });
+        let attributes = wgpu::vertex_attr_array![
+            0 => Float32x4, 1 => Float32x4, 2 => Float32x4,
+            3 => Float32x4, 4 => Float32x4, 5 => Float32x4,
+        ];
         let pipeline = |name: &str, blend| {
-            gpu.create_render_pipeline(&wgpu::RenderPipelineDescriptor{
-            label:Some(name),layout:None,
-            vertex:wgpu::VertexState{
-                module:&shader,entry_point:Some("vs"),compilation_options:Default::default(),
-                buffers:&[wgpu::VertexBufferLayout {
-                    array_stride:size_of::<Layer>() as u64,
-                    step_mode:wgpu::VertexStepMode::Instance,
-                    attributes:&wgpu::vertex_attr_array![0=>Float32x4,1=>Float32x4,2=>Float32x4,3=>Float32x4,4=>Float32x4,5=>Float32x4],
-                }],
-            },
-            primitive:Default::default(),depth_stencil:None,multisample:Default::default(),
-            multiview:None,cache:None,
-            fragment:Some(wgpu::FragmentState{
-                module:&shader,entry_point:Some(name),compilation_options:Default::default(),
-                targets:&[Some(wgpu::ColorTargetState{format:FORMAT,blend,write_mask:wgpu::ColorWrites::ALL})],
-            }),
-        })
+            gpu.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some(name),
+                layout: None,
+                vertex: wgpu::VertexState {
+                    module: &shader,
+                    entry_point: Some("vs"),
+                    compilation_options: Default::default(),
+                    buffers: &[wgpu::VertexBufferLayout {
+                        array_stride: size_of::<Layer>() as u64,
+                        step_mode: wgpu::VertexStepMode::Instance,
+                        attributes: &attributes,
+                    }],
+                },
+                primitive: Default::default(),
+                depth_stencil: None,
+                multisample: Default::default(),
+                multiview: None,
+                cache: None,
+                fragment: Some(wgpu::FragmentState {
+                    module: &shader,
+                    entry_point: Some(name),
+                    compilation_options: Default::default(),
+                    targets: &[Some(wgpu::ColorTargetState {
+                        format: FORMAT,
+                        blend,
+                        write_mask: wgpu::ColorWrites::ALL,
+                    })],
+                }),
+            })
         };
         let horizontal = pipeline("horizontal", None);
         let composite = pipeline(

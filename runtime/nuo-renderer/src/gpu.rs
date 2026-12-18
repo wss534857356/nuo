@@ -218,6 +218,12 @@ impl Raster {
             return Err("WebGL2 context lost".into());
         }
         if self.materials.is_empty() {
+            // On a fresh OffscreenCanvas frame the first operation would be a
+            // blit with no preceding draw. Initialize the disposable buffer
+            // explicitly so a deferred browser clear cannot erase that blit.
+            g.bind_framebuffer(Gl::DRAW_FRAMEBUFFER, None);
+            g.disable(Gl::SCISSOR_TEST);
+            g.clear(Gl::COLOR_BUFFER_BIT);
             g.bind_framebuffer(Gl::READ_FRAMEBUFFER, Some(&d.backing.fb));
         } else {
             if d.effects.is_none() {
