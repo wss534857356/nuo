@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=4">
+<meta name="theme-color" content="#e9efec">
+<title>Nuo Studio · 白板、文档与动态</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif;color:#163e34;background:#e9efec}
+  body{display:grid;place-items:center;padding:12px}
+  main{position:relative;width:min(1140px,calc(100vw - 24px),calc((100dvh - 24px)*1140/740));aspect-ratio:1140/740;border-radius:17px;
+    overflow:hidden;background:white;box-shadow:0 16px 54px #294a3b17,0 0 0 1px #d4e1da}
+  canvas{display:block;width:100%;height:100%;outline:none;touch-action:none;user-select:none}
+  textarea{position:absolute;width:1px;height:1px;opacity:.001;pointer-events:none;border:0;padding:0;resize:none;font-size:16px}
+  #notice{display:grid;place-content:center;position:absolute;inset:0;text-align:center;background:white;padding:3em}
+  #notice[hidden]{display:none}
+  @media(max-width:760px){body{display:block;padding:0}main{width:960px;border-radius:0}}
+</style>
+<main>
+  <canvas tabindex="0" aria-label="Nuo Studio"></canvas>
+  <textarea aria-label="输入文字" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+  <div id="notice">正在加载 Nuo Studio…</div>
+</main>
+<script id="license" type="text/plain">__LICENSE__</script>
+<script>__GPU__</script>
+<script>__GL__</script>
+<script>__HOST__</script>
+</html>

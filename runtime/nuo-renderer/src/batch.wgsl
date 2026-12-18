@@ -31,7 +31,9 @@ fn vs(
     }
     let corner = vec2<f32>(f32(index & 1u), f32(index >> 1u));
     let p = mix(floor(lo - vec2<f32>(fringe)), ceil(hi + vec2<f32>(fringe)), corner);
-    let ndc = (p / resolution.xy) * vec2<f32>(2.0, -2.0) + vec2<f32>(-1.0, 1.0);
+    // Solid geometry has no atlas coordinates. Use that slot for a clip box.
+    let clipped = select(p, clamp(p,texels.xy,max(texels.xy,texels.zw)), style.w == 1.0);
+    let ndc = (clipped / resolution.xy) * vec2<f32>(2.0, -2.0) + vec2<f32>(-1.0, 1.0);
     return Quad(vec4<f32>(ndc, 0.0, 1.0), geometry, tint, style, texels);
 }
 
@@ -56,7 +58,7 @@ fn fs(q: Quad) -> @location(0) vec4<f32> {
         let center = vec2<f32>(0.5);
         let local = clamp(uv * q.texels.zw, center, q.texels.zw - center);
         let sample_uv = (q.texels.xy + local) / vec2<f32>(textureDimensions(glyph_atlas, 0));
-        return textureSampleLevel(glyph_atlas, glyph_sampler, sample_uv, 0.0) * q.tint.a;
+        return textureSampleLevel(glyph_atlas, glyph_sampler, sample_uv, 0.0) * vec4<f32>(q.tint.rgb,1.0) * q.tint.a;
     }
 
     var mask: f32;

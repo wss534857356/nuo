@@ -26,5 +26,6 @@ void main() {
     }
     vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
     vec2 p = mix(floor(lo-pad), ceil(hi+pad), corner);
+    if (style.w == 1.0) p = clamp(p, texels.xy, texels.zw);
     gl_Position = vec4(p/resolution * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
 }

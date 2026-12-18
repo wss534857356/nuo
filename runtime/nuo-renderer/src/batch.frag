@@ -19,7 +19,7 @@ void main() {
         if (any(lessThan(uv,vec2(0))) || any(greaterThanEqual(uv,vec2(1)))) discard;
         vec2 pos = clamp(uv*source.zw, vec2(0.5), source.zw-0.5);
         // Atlas contains premultiplied RGBA. No filtering across glyph cells.
-        pixel = texture(atlas, (source.xy+pos)/vec2(textureSize(atlas,0))) * color.a;
+        pixel = texture(atlas, (source.xy+pos)/vec2(textureSize(atlas,0))) * vec4(color.rgb,1.0) * color.a;
         return;
     }
     float mask;

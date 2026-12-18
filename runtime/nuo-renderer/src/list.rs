@@ -1,0 +1,97 @@
+//! Typed display list for Rust callers. No serialized frame or JS callback.
+use super::{Color, Raster, Rect, batch::instance};
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Brush {
+    Box { radius: f32, border: f32 },
+    Line(f32),
+    Image(u32),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Primitive {
+    /// x, y, width, height. Lines use x1, y1, x2, y2.
+    pub geometry: [f32; 4],
+    /// Left, top, right, bottom in target pixels.
+    pub clip: [f32; 4],
+    /// RGB tint, also applied to white glyph masks.
+    pub color: u32,
+    pub brush: Brush,
+}
+
+impl Primitive {
+    pub fn bounds(&self) -> [f32; 4] {
+        let [x, y, w, h] = self.geometry;
+        let [l, t, r, b] = self.clip;
+        let (x0, y0, x1, y1) = match self.brush {
+            Brush::Line(width) => {
+                let d = width * 0.5 + 1.;
+                (x.min(w) - d, y.min(h) - d, x.max(w) + d, y.max(h) + d)
+            }
+            _ => (x - 1., y - 1., x + w + 1., y + h + 1.),
+        };
+        [x0.max(l), y0.max(t), x1.min(r), y1.min(b)]
+    }
+}
+
+impl Raster {
+    /// Pass the full ordered scene, even for a dirty rectangle. The returned
+    /// count excludes primitives rejected by the CPU clip and damage checks.
+    pub fn draw_list(
+        &mut self,
+        list: &[Primitive],
+        dirty: Option<[usize; 4]>,
+    ) -> Result<usize, String> {
+        let [l, t, r, b] = dirty.unwrap_or([0, 0, self.width, self.height]);
+        if l >= r || t >= b || r > self.width || b > self.height {
+            return Err("Invalid damage".into());
+        }
+        let batch = self.device.begin_batch(dirty.is_some())?;
+        let start = batch.len();
+        for item in list {
+            let [x0, y0, x1, y1] = item.bounds();
+            if x0 >= x1
+                || y0 >= y1
+                || x1 <= l as f32
+                || y1 <= t as f32
+                || x0 >= r as f32
+                || y0 >= b as f32
+            {
+                continue;
+            }
+            let mut geom = item.geometry;
+            let mut cell = item.clip;
+            let style = match item.brush {
+                Brush::Box { radius, border } => [0., radius, border, 1.],
+                Brush::Line(width) => [1., width, 0., 1.],
+                Brush::Image(id) => {
+                    let [x, y, w, h] = geom;
+                    let [left, top, right, bottom] = item.clip;
+                    let (u, v) = (x.max(left), y.max(top));
+                    let (a, b) = ((x + w).min(right) - u, (y + h).min(bottom) - v);
+                    if a <= 0. || b <= 0. {
+                        continue;
+                    }
+                    let [tx, ty, tw, th] = self.assets.get(&id).ok_or("Missing image")?.data;
+                    geom = [u, v, a, b];
+                    cell = [
+                        tx + (u - x) * tw / w,
+                        ty + (v - y) * th / h,
+                        a * tw / w,
+                        b * th / h,
+                    ];
+                    if cell[2] < 1. || cell[3] < 1. {
+                        continue;
+                    }
+                    [2., 0., 0., 0.]
+                }
+            };
+            batch.push(instance(geom, Color::hex(item.color), style, cell))
+        }
+        let count = batch.len() - start;
+        let clip = Rect::new(0., 0., self.width as f32, self.height as f32);
+        self.submit(dirty, clip, count, list.len())?;
+        self.sprite_frame = true;
+        Ok(count)
+    }
+}

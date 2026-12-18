@@ -879,6 +879,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "nuo-studio"
+version = "0.1.0"
+dependencies = [
+ "nuo-glyphs",
+ "nuo-renderer",
+ "pollster",
+ "serde",
+ "serde_json",
+ "unicode-segmentation",
+ "wasm-bindgen",
+ "windows-sys 0.59.0",
+ "winit",
+]
+
+[[package]]
 name = "objc-sys"
 version = "0.3.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"

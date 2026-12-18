@@ -1,0 +1,167 @@
+// Browser host only. The app, drawing, hit-testing, selection and undo live in Rust.
+const WIDTH=1140, HEIGHT=740
+const query=new URLSearchParams(location.search)
+const input=document.querySelector('textarea'),notice=document.getElementById('notice')
+let canvas=document.querySelector('canvas'),app,composing=false,timer,frame
+const decode=key=>Uint8Array.fromBase64?Uint8Array.fromBase64(payload[key]):Uint8Array.from(atob(payload[key]),c=>c.charCodeAt(0))
+const ready=window.studio={ready:false,inspect:()=>JSON.parse(app.inspect())}
+function fail(e){
+  ready.error=String(e.message??e)
+  notice.textContent='无法运行画布 · '+ready.error
+  notice.hidden=false
+}
+const storageKey='nuo.studio.1'
+function save(){
+  if(!app||query.has('temporary'))return
+  try{localStorage.setItem(storageKey,app.save())}
+  catch(e){ready.storageError=String(e);console.warn(e)}
+}
+function paint(){
+  frame=0
+  app.render()
+  const caret=app.caret()
+  if(caret.length){
+    input.style.left=(100*caret[0]/WIDTH)+'%'
+    input.style.top=(100*caret[1]/HEIGHT)+'%'
+    if(document.activeElement!==input&&document.hasFocus())input.focus({preventScroll:true})
+  }else if(document.activeElement===input){
+    input.blur()
+    canvas.focus({preventScroll:true})
+  }
+  document.title='Nuo Studio · '+['白板','文档','动态'][app.tab()]
+}
+function refresh(persist=false){
+  if(app.dirty()&&!frame)frame=requestAnimationFrame(paint)
+  if(persist){clearTimeout(timer);timer=setTimeout(save,400)}
+}
+function point(e){
+  const b=canvas.getBoundingClientRect()
+  return [(e.clientX-b.left)*WIDTH/b.width,(e.clientY-b.top)*HEIGHT/b.height]
+}
+function connect(){
+  let pointer=null
+  canvas.onpointerdown=e=>{
+    if(pointer!==null||e.button!==0)return
+    e.preventDefault()
+    pointer=e.pointerId
+    canvas.setPointerCapture(pointer)
+    app.shift(e.shiftKey)
+    app.pointer('down',...point(e))
+    refresh()
+  }
+  canvas.onpointermove=e=>{
+    if(e.pointerId!==pointer)return
+    app.pointer('move',...point(e))
+    refresh()
+  }
+  function end(e){
+    if(e.pointerId!==pointer)return
+    pointer=null
+    app.pointer(e.type==='pointerup'?'up':'cancel',...point(e))
+    refresh(true)
+  }
+  canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=end
+  canvas.ondblclick=e=>{
+    e.preventDefault()
+    app.pointer('double',...point(e))
+    refresh()
+  }
+  canvas.onwheel=e=>{
+    e.preventDefault()
+    app.wheel(...point(e),e.deltaY*(e.deltaMode===1?20:e.deltaMode===2?HEIGHT:1))
+    refresh()
+  }
+  window.addEventListener('keydown',e=>{
+    if(e.isComposing||composing||e.keyCode===229)return
+    const ctrl=e.ctrlKey||e.metaKey
+    const key=e.key.length===1?e.key.toLowerCase():e.key
+    if(key==='Shift'){app.shift(true);return}
+    if(ctrl&&['x','c','v'].includes(key))return
+    if(ctrl&&!['a','b','i','u','h','z','y','1','2','3','Enter','Home','End','ArrowUp','ArrowDown'].includes(key))return
+    if(!ctrl&&e.key.length===1&&document.activeElement===input)return
+    if(!ctrl&&['Control','Meta','Alt','F5','F12'].includes(key))return
+    e.preventDefault()
+    app.key(key,ctrl,e.shiftKey)
+    refresh(true)
+  })
+  window.addEventListener('keyup',e=>{if(e.key==='Shift')app.shift(false)})
+  input.addEventListener('compositionstart',()=>{composing=true})
+  input.addEventListener('compositionupdate',e=>{app.composition(e.data);refresh()})
+  input.addEventListener('compositionend',e=>{
+    composing=false
+    app.composition('')
+    if(e.data)app.text(e.data)
+    input.value=''
+    refresh(true)
+  })
+  input.oninput=e=>{
+    if(composing||e.isComposing)return
+    if(input.value)app.text(input.value)
+    input.value=''
+    refresh(true)
+  }
+  input.onbeforeinput=e=>{
+    if(composing||e.isComposing)return
+    const key={deleteContentBackward:'Backspace',deleteContentForward:'Delete',insertLineBreak:'Enter'}[e.inputType]
+    if(key){e.preventDefault();app.key(key,false,false);refresh(true)}
+  }
+  for(const type of ['copy','cut'])window.addEventListener(type,e=>{
+    const text=app.selection()
+    if(!text)return
+    e.clipboardData.setData('text/plain',text)
+    e.preventDefault()
+    if(type==='cut'){app.cut();refresh(true)}
+  })
+  window.addEventListener('paste',e=>{
+    e.preventDefault()
+    app.text(e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n'))
+    refresh(true)
+  })
+  window.addEventListener('blur',()=>{
+    pointer=null
+    composing=false
+    app.blur()
+    refresh(true)
+  })
+  window.addEventListener('focus',()=>{if(!frame)frame=requestAnimationFrame(paint)})
+  window.addEventListener('pagehide',save)
+}
+async function init(mode){
+  const gpu=mode==='webgpu'
+  const lib=gpu?studio_gpu:studio_gl
+  await lib({module_or_path:decode(mode)})
+  const next=canvas.cloneNode(false)
+  next.width=WIDTH;next.height=HEIGHT
+  canvas.replaceWith(next);canvas=next
+  const target=next.transferControlToOffscreen()
+  let raster
+  if(gpu)raster=await lib.Raster.forCanvas(target,WIDTH,HEIGHT,true)
+  else{
+    const gl=target.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
+    if(!gl)throw Error('WebGL2 unavailable')
+    raster=new lib.Raster(WIDTH,HEIGHT,WIDTH,HEIGHT,true,gl)
+  }
+  app=new lib.Studio(raster,decode('font'),query.has('all'))
+  if(!query.has('temporary')){
+    try{const data=localStorage.getItem(storageKey);if(data)app.load(data)}
+    catch(e){ready.storageError=String(e)}
+  }
+  const tab=['board','doc','feed'].indexOf(query.get('tab'))
+  if(tab>=0)app.switch(tab)
+  paint()
+  ready.backend=mode
+}
+async function start(){
+  const mode=query.get('mode')
+  if(mode)await init(mode)
+  else if(navigator.gpu){
+    try{await init('webgpu')}catch(e){console.warn('WebGPU',e);await init('webgl2')}
+  }else await init('webgl2')
+  connect()
+  notice.hidden=true
+  ready.ready=true
+  delete window.payload
+}
+window.addEventListener('error',e=>fail(e.error??e))
+window.addEventListener('unhandledrejection',e=>fail(e.reason))
+start().catch(fail)

@@ -19,6 +19,10 @@ use backend::{Asset, Vector};
 #[cfg(any(feature = "gpu", feature = "wgpu"))]
 mod batch;
 #[cfg(any(feature = "gpu", feature = "wgpu"))]
+mod list;
+#[cfg(any(feature = "gpu", feature = "wgpu"))]
+pub use list::{Brush, Primitive};
+#[cfg(any(feature = "gpu", feature = "wgpu"))]
 mod material;
 #[cfg(any(feature = "gpu", feature = "wgpu"))]
 mod segments;
