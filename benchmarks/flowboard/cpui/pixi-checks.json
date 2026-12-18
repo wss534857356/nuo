@@ -1,0 +1,405 @@
+{
+  "browser": "159.0.4402.55",
+  "inputs": {
+    "app": "fc8d41eb37802bc9e1ab1b2e810f488385063321d52ed8aae0a9cbfe5ca2b945",
+    "core": "f7cc7ff05a0e646b458da76f3f481bb1e9dbcaa73bdd80deea9c2ef58e69b2d3",
+    "glyphs": "288c64f3e2d939ea1c37decc119e9c2ff88a70b9f34947eb2eecdfc4af4d8799",
+    "font": "bffbbc3cdc4418205fe9bf69b1ee6813cdd33c17d3f3066231a0264a88205848",
+    "client": "ac2f00d32897d34652812f489f14933fe4c5899e4beab40911615a3f1d1428fd",
+    "canvasKit": "25ebed8e60158c5854f8dc807b936daca21354f8bfb6a2231266b0a93812f301",
+    "cpui": "bfab8cac5fdf3ff9f5f82f58b5dabca8d5188c05545aaab46c71ad71c1dc7376",
+    "rustgpu": "c932e12f711bf55e230e99b05bb0ddc0e87915901419db0eeee705f98492de4d",
+    "gpuGlue": "6425bafb393ae33525cae504c1d9a436b1d57d13c7c40a193cdb766cdd01c62e",
+    "skGlue": "443777592179808354031cf411d8d43cac9f6b98d1227123c5c22d401b0fbf7f",
+    "cpGlue": "400ffdfd08c51d7bc95ea281d025ea80f5b51c944381ef19ea173cc5078b77af",
+    "wgpu": "122a6b5a5e905380f04e12eb169980c78170fe0b068be111cec1a094136cd81b",
+    "wgpuGlue": "8d6fd52cf867b65135f2c5a461ff501a29cd93885745026bc5df825cd9da9867",
+    "pixijs": "b25be442e652cf37bcb196a9eb402a39bb1b2ebcc76b26b496a9a777bf781d23",
+    "pixiVersion": "8.23.0"
+  },
+  "checks": [
+    {
+      "mode": "rustgpu",
+      "all": true,
+      "hashes": {
+        "first": "3a4a2aa4b96751ec45835f8e74ca7aaa5c77b2ba3e3b33c2d770594315a23a7e",
+        "short": "481efb21413b25813634f5ad8af0a526eea4e6ae9dff8e5d464c20be53573fae",
+        "overlap": "4bf72444845d558d3b5d2e8aef4a61bd0cee652d40b63a6b78b965e686fbf6de",
+        "reverse": "3563e82da3b6604df78b5f81e277e16a9758ea00c64f93e5cca16c3486033a60",
+        "dragged": "2044a361c8a276b55db91720c07273a46fb3c0ea2480a28c65cf63952e4d3799",
+        "released": "5054947eb208a7ff5d9f87cf319b204a6f45ec50e4f9f24dfdfb5e9653f34a87",
+        "edited": "dca629c518a6cd3ac9158495fa505856bc021ef24ad2daefda52a0930ff1ae49"
+      },
+      "meanRGBDeviation": {
+        "first": 0,
+        "short": 0,
+        "overlap": 0,
+        "reverse": 0,
+        "dragged": 0,
+        "released": 0,
+        "edited": 0
+      },
+      "checks": {
+        "lost": 0,
+        "errors": [],
+        "draws": 18,
+        "submits": 0,
+        "nativeText": 0
+      },
+      "undoChecks": {
+        "drag": {
+          "changed": 0,
+          "peak": 0
+        },
+        "edit": {
+          "changed": 0,
+          "peak": 0
+        }
+      },
+      "firstDraws": 1,
+      "moveDraws": 4,
+      "moveSubmits": 0
+    },
+    {
+      "mode": "pixigl",
+      "all": true,
+      "hashes": {
+        "first": "9c04019b302301c1d14e061c1dbb978a2ee9753306d46ba92242d0bb2f8a8ea8",
+        "short": "ffc5ef1551724038ce066ee5ba9e5637684764c9b3868605a65f18840fb0a0b8",
+        "overlap": "c7ea1e6fc01709f730541276e4e49bdab765c84d42aecd2e81f524473919085d",
+        "reverse": "c987a995069ca50bf2f6a8d0dd508ef573723b77e087f095568d2d245c871277",
+        "dragged": "5a0d26184f89b390a28fc2f2eb7712a7c5800752fff76fd6649ad98f3ec49721",
+        "released": "f16865f86f7b3f257c5aa056a434d5542fae9e1b23494d5d114419e43bb1c60c",
+        "edited": "1162d38e3ffc945a507af78b8dbf37b1d9c477a118922ccbfa3bbb29dac479df"
+      },
+      "meanRGBDeviation": {
+        "first": 0.5634,
+        "short": 0.5614,
+        "overlap": 0.5596,
+        "reverse": 0.5618,
+        "dragged": 0.5598,
+        "released": 0.5572,
+        "edited": 0.564
+      },
+      "checks": {
+        "lost": 0,
+        "errors": [],
+        "draws": 172,
+        "submits": 0,
+        "nativeText": 0
+      },
+      "undoChecks": {
+        "drag": {
+          "changed": 1,
+          "peak": 7
+        },
+        "edit": {
+          "changed": 0,
+          "peak": 0
+        }
+      },
+      "firstDraws": 9,
+      "moveDraws": 36,
+      "moveSubmits": 0
+    },
+    {
+      "mode": "wgpu",
+      "all": true,
+      "hashes": {
+        "first": "ea510716b8548f36b381094d7408500b10a7439507bd05c27fe42f55308e33ea",
+        "short": "24632bddb7f8a5d4ad7ed344913e3f81261aa44fbcb69b9d62f7e70d2a56c3d0",
+        "overlap": "70d3fb3a4225dac33d74d8d1cb61c228aad1a4cbda84dc7887358f834485e915",
+        "reverse": "5e0229b062703754f3f722914c065e0cfd180b690beb684795c326d90e864aef",
+        "dragged": "9e96de51286e2b3cc9694b6a6ee912c8b1ea8e9da6b5de5ca970d265ee78e362",
+        "released": "a9cae9f7b21559584b4971d7cf71521fffe310c5227be641d4e079f8923fc61e",
+        "edited": "c74a4dba1ccb026ff9270fcdd6d8910f1fc68accf203966b831f60403be7923f"
+      },
+      "meanRGBDeviation": {
+        "first": 0,
+        "short": 0,
+        "overlap": 0,
+        "reverse": 0,
+        "dragged": 0,
+        "released": 0,
+        "edited": 0
+      },
+      "checks": {
+        "lost": 0,
+        "errors": [],
+        "draws": 0,
+        "submits": 18,
+        "nativeText": 0,
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "fallback": false
+        }
+      },
+      "undoChecks": {
+        "drag": {
+          "changed": 0,
+          "peak": 0
+        },
+        "edit": {
+          "changed": 0,
+          "peak": 0
+        }
+      },
+      "firstDraws": 0,
+      "moveDraws": 0,
+      "moveSubmits": 4
+    },
+    {
+      "mode": "pixigpu",
+      "all": true,
+      "hashes": {
+        "first": "086da146285c8d678ea61c321885fc164ebc120189adadce66245287c1c2843c",
+        "short": "9d1e3fdbdd57cdda9c17e3b2e0255bb0d1c5dd315a14ba609430b74c076f1ff5",
+        "overlap": "6f1aa1a19467a5d82323213d6aec979ec34b68a16fa685cfca22eba7d5299c2a",
+        "reverse": "dfe41844f0496cc95eb34dbb1519b851b97769f7e8538b671cdee6e60600b8e3",
+        "dragged": "cf7ddae1d002d23333f6b976e783d5d766acd85fb2bac3b9260794edc0a9c300",
+        "released": "09f1ea19920f811b789b336b2d7e464eabae5b8407686cf96c4786541d8bd94d",
+        "edited": "0ea9f9a96f30aab1ef43500d2441a2ade2cd45d93835934d048d69db1fd5869e"
+      },
+      "meanRGBDeviation": {
+        "first": 0.5534,
+        "short": 0.5517,
+        "overlap": 0.5497,
+        "reverse": 0.5526,
+        "dragged": 0.55,
+        "released": 0.5473,
+        "edited": 0.5538
+      },
+      "checks": {
+        "lost": 0,
+        "errors": [],
+        "draws": 0,
+        "submits": 28,
+        "nativeText": 0,
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "fallback": false
+        }
+      },
+      "undoChecks": {
+        "drag": {
+          "changed": 0,
+          "peak": 0
+        },
+        "edit": {
+          "changed": 0,
+          "peak": 0
+        }
+      },
+      "firstDraws": 0,
+      "moveDraws": 0,
+      "moveSubmits": 4
+    },
+    {
+      "mode": "rustgpu",
+      "all": false,
+      "hashes": {
+        "first": "437e9f580fa39ec23ae333065381f8640b1700c41b8b7956dddd3afb1f6ee4a0",
+        "short": "a7f5c4e9393c8c9343913e1508760a47d3d683976b863fb014e153a4f40a535a",
+        "overlap": "42e50c19ca823c89e53a1d0f30ba4d11d929a46487730d1babb192e3f26b41d4",
+        "reverse": "8beadde838291752ab22d6790af5eddb67b295b791742f7618ea102017d76992",
+        "dragged": "0ad7e3b11049f17659d35591d4becbd0d7ab3394401bd041e13744553396c377",
+        "released": "0a134e36f5cf7cc5e4cf7ac4833b1833742ae0038cd914324d3e2c29ea9618b6",
+        "edited": "c68e69450ec200ba422c67115f924125e35207eee23deb5bcad86c36426dc39c",
+        "linked": "32e04b583cedae0b9f7358e1b22b8a4d7494452fc5369ccfee340b805fc44332"
+      },
+      "meanRGBDeviation": {
+        "first": 0,
+        "short": 0,
+        "overlap": 0,
+        "reverse": 0,
+        "dragged": 0,
+        "released": 0,
+        "edited": 0,
+        "linked": 0
+      },
+      "checks": {
+        "lost": 0,
+        "errors": [],
+        "draws": 22,
+        "submits": 0,
+        "nativeText": 0
+      },
+      "undoChecks": {
+        "drag": {
+          "changed": 0,
+          "peak": 0
+        },
+        "edit": {
+          "changed": 0,
+          "peak": 0
+        },
+        "link": {
+          "changed": 0,
+          "peak": 0
+        }
+      },
+      "firstDraws": 1,
+      "moveDraws": 4,
+      "moveSubmits": 0
+    },
+    {
+      "mode": "pixigl",
+      "all": false,
+      "hashes": {
+        "first": "7c692323ffde40f202b7ae31d5654d736a8534d4cbd7f3db33fcf28f3c60309e",
+        "short": "f00dc6c195cd07d779b7a03733315ff018e7939a78b49de7b7de248df765417f",
+        "overlap": "4c9fb7ec128e87390f919ea51505feb0f9962f7146890a43ebbaa093df07e78a",
+        "reverse": "1ee8e6f677e1e47072d65b554728a63e7b3d16f92132902e691e2ac23b78a6fe",
+        "dragged": "74bcc32813f4d7edfa9823cd63b127fdb1b30adc913705ae892cba71aa28c960",
+        "released": "50b3282f7047697ee925035c41a2f9189d5aef7bdf08d76523e5bcc7f4c4ade3",
+        "edited": "42ee9891836307c9388385a468d16f3e5e9eaac59aaf283f481ec8ee75e66dbd",
+        "linked": "7a03897afd20c463116701e8b4eaee19d7dfd627f82829201027c08ecda9cd07"
+      },
+      "meanRGBDeviation": {
+        "first": 0.1457,
+        "short": 0.1513,
+        "overlap": 0.1467,
+        "reverse": 0.1438,
+        "dragged": 0.1472,
+        "released": 0.1426,
+        "edited": 0.1458,
+        "linked": 0.1566
+      },
+      "checks": {
+        "lost": 0,
+        "errors": [],
+        "draws": 211,
+        "submits": 0,
+        "nativeText": 0
+      },
+      "undoChecks": {
+        "drag": {
+          "changed": 0,
+          "peak": 0
+        },
+        "edit": {
+          "changed": 0,
+          "peak": 0
+        },
+        "link": {
+          "changed": 0,
+          "peak": 0
+        }
+      },
+      "firstDraws": 9,
+      "moveDraws": 36,
+      "moveSubmits": 0
+    },
+    {
+      "mode": "wgpu",
+      "all": false,
+      "hashes": {
+        "first": "437e9f580fa39ec23ae333065381f8640b1700c41b8b7956dddd3afb1f6ee4a0",
+        "short": "a7f5c4e9393c8c9343913e1508760a47d3d683976b863fb014e153a4f40a535a",
+        "overlap": "42e50c19ca823c89e53a1d0f30ba4d11d929a46487730d1babb192e3f26b41d4",
+        "reverse": "6006df1658012390fd87c14869256536bebdfad760311069523c89bf03fa6351",
+        "dragged": "0ad7e3b11049f17659d35591d4becbd0d7ab3394401bd041e13744553396c377",
+        "released": "0a134e36f5cf7cc5e4cf7ac4833b1833742ae0038cd914324d3e2c29ea9618b6",
+        "edited": "c68e69450ec200ba422c67115f924125e35207eee23deb5bcad86c36426dc39c",
+        "linked": "32e04b583cedae0b9f7358e1b22b8a4d7494452fc5369ccfee340b805fc44332"
+      },
+      "meanRGBDeviation": {
+        "first": 0,
+        "short": 0,
+        "overlap": 0,
+        "reverse": 0,
+        "dragged": 0,
+        "released": 0,
+        "edited": 0,
+        "linked": 0
+      },
+      "checks": {
+        "lost": 0,
+        "errors": [],
+        "draws": 0,
+        "submits": 22,
+        "nativeText": 0,
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "fallback": false
+        }
+      },
+      "undoChecks": {
+        "drag": {
+          "changed": 0,
+          "peak": 0
+        },
+        "edit": {
+          "changed": 0,
+          "peak": 0
+        },
+        "link": {
+          "changed": 0,
+          "peak": 0
+        }
+      },
+      "firstDraws": 0,
+      "moveDraws": 0,
+      "moveSubmits": 4
+    },
+    {
+      "mode": "pixigpu",
+      "all": false,
+      "hashes": {
+        "first": "d9120dcc75a34209227c3fec0f118eb1549f402365cce7adecb0d4236cce8e30",
+        "short": "67e20b901b673990607cf60b21ee4b27f70932ed56a8c9711a06caaad2fdcaef",
+        "overlap": "d898a81430434330eb4587be074f4fa35d06392351fa1a6829bea9fa1d09ed4f",
+        "reverse": "c6d28411dc5d58052860845d7e1fba999d5b23d612d0af16f989b8ea1933a2b9",
+        "dragged": "e0231a6219f8ad8727082c0f183820518faeb6e5fd6187bc5d291b9c66366e7d",
+        "released": "773443c86559daa0f9b20e887335504addb39af85194213a2d0859474321f980",
+        "edited": "71a4b8810a689725b89112249b3da1dc06086bd76146d08b2c9663d95141292b",
+        "linked": "39d4285a39b20ea0003b3d0d7496afb741f685570cfdcade010e0b56f33704dc"
+      },
+      "meanRGBDeviation": {
+        "first": 0.1465,
+        "short": 0.1531,
+        "overlap": 0.1467,
+        "reverse": 0.145,
+        "dragged": 0.1457,
+        "released": 0.141,
+        "edited": 0.1465,
+        "linked": 0.1564
+      },
+      "checks": {
+        "lost": 0,
+        "errors": [],
+        "draws": 0,
+        "submits": 32,
+        "nativeText": 0,
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "fallback": false
+        }
+      },
+      "undoChecks": {
+        "drag": {
+          "changed": 0,
+          "peak": 0
+        },
+        "edit": {
+          "changed": 0,
+          "peak": 0
+        },
+        "link": {
+          "changed": 0,
+          "peak": 0
+        }
+      },
+      "firstDraws": 0,
+      "moveDraws": 0,
+      "moveSubmits": 4
+    }
+  ],
+  "warnings": [
+    "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127"
+  ]
+}

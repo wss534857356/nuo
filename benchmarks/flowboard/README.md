@@ -1,5 +1,7 @@
 # Nuo 流程白板的 Web 性能对照
 
+**Nuo 与 PixiJS 8.23.0**　[打开可编辑的 200 卡白板](./cpui/build/compare-pixi.html) · [查看配对数据和测试方法](./cpui/PIXI.md)。两种引擎分别在 WebGL2、WebGPU 上测试拖动和改名。
+
 **nuo-renderer 独立渲染器**　[Windows 与 Web 构建指南](../../runtime/nuo-renderer/README.md) · [WebGPU 离线页](./cpui/build/index.html) · [Windows DX12 窗口](./cpui/build/windows.cmd)。选择 wgpu 查看当前设备的实时数据，其余后端保留历史对照表。
 
 **Rust GPU、CPUI 与 CanvasKit**　[200 卡实测与复跑](./cpui/GPU.md) · [打开离线对照页](./cpui/build/index.html) · [早期 CPU 对照](./cpui/README.md)。固定 React 组件、Wasm 布局和拖动轨迹，比较绘制提交、进程 CPU 时间和私有内存。打开「标出重绘范围」可查看 Rust GPU 每步更新的面积和绘制节点。
