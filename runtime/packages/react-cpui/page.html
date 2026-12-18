@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=900">
+<link rel="icon" href="data:,">
+<title>React CPUI · Nuo</title>
+<style>
+*{box-sizing:border-box}
+html{background:#e5ece9;color:#193e34;font:14px/1.5 system-ui,sans-serif}
+body{margin:auto;width:840px;padding:clamp(12px,calc(50vh - 358px),80px) 0}
+header,nav{display:flex;align-items:center}
+header{justify-content:space-between;gap:24px;margin-bottom:15px}
+strong{font-size:18px;letter-spacing:-.5px}
+nav{background:#f7faf9;border:1px solid #cddad5;padding:4px;border-radius:12px}
+a{color:#47665c;text-decoration:none;padding:7px 17px;border-radius:8px;font-weight:600}
+a[aria-current=true]{background:#155c4d;color:white}
+a:focus-visible{outline:2px solid #209375}
+#status{font-size:13px;color:#506961}
+main{border-radius:18px;overflow:hidden;box-shadow:0 15px 45px #0b352915,0 0 0 1px #c7d7d0}
+canvas{display:block;width:840px;height:620px;background:#f3f7f4;outline:none;touch-action:none}
+body[data-state=error] #status{color:#a63c21;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><strong>React CPUI</strong><nav><a href="#planner">Planner</a><a href="#gallery">Components</a></nav><span id="status" role="status">Starting…</span></header>
+<main><canvas id="preview" aria-label="CPUI demo" tabindex="0"></canvas></main>
+<!-- APP -->
+</body>
+</html>

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./index.ts",
+    "./reconciler": "./reconciler.ts",
     "./motion": "./motion.ts"
   },
   "dependencies": {

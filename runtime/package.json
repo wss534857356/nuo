@@ -10,6 +10,12 @@
     "node": ">=24.9.0"
   },
   "scripts": {
+    "cpui:build": "node packages/react-cpui/build.mjs",
+    "cpui:web": "node packages/react-cpui/build.mjs --web",
+    "cpui:windows": "node packages/react-cpui/build.mjs --windows",
+    "cpui:start": "node dist/react-cpui/windows.cjs",
+    "cpui:test": "node packages/react-cpui/test.mjs",
+    "cpui:test:windows": "node packages/react-cpui/check-windows.mjs",
     "build": "node scripts/workspace.mjs",
     "build:web": "node scripts/workspace.mjs --web",
     "build:windows": "node scripts/workspace.mjs --windows",

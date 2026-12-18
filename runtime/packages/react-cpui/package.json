@@ -1,0 +1,17 @@
+{
+  "name": "react-cpui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./node": "./node.ts",
+    "./web": "./web.ts"
+  },
+  "dependencies": {
+    "@nuo/renderer": "0.2.0"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  }
+}
