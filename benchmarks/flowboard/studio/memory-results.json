@@ -1,0 +1,528 @@
+{
+  "started": "2026-12-18T18:13:02.735Z",
+  "os": "10.0.26300",
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "node": "v24.9.0",
+  "inputs": {
+    "studio": "d3690d1e29b4a0f975ac481671510b9213f4abefd6845f867be8cf6860ca1f4a",
+    "renderer": "c1f66bae4cd088c34cc0101e6873cacddda44c1a264afb01564c81772fffd373",
+    "host": "03f616b3d76d895e02acf1a152106534a462427cf885efc58f782016541b8a28",
+    "font": "bffbbc3cdc4418205fe9bf69b1ee6813cdd33c17d3f3066231a0264a88205848",
+    "glyphs": "288c64f3e2d939ea1c37decc119e9c2ff88a70b9f34947eb2eecdfc4af4d8799",
+    "bindings": "744559454acf6d2333e3a722a5e001e17908d540b603e98167242a8ab4fdbf04"
+  },
+  "timings": {
+    "settleMs": 3000,
+    "samples": 3,
+    "intervalMs": 500
+  },
+  "runs": [
+    {
+      "key": "nodeRust",
+      "hostPid": 69808,
+      "ready": {
+        "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+        "backend": "Dx12",
+        "type": "ready",
+        "inputs": {
+          "app": "a135d127064737efeb3fdb6263b8d99bdffb5696716a1f4b26b5eae282b0575e",
+          "core": "f7cc7ff05a0e646b458da76f3f481bb1e9dbcaa73bdd80deea9c2ef58e69b2d3",
+          "logo": "946f67ddaacd15a57c1a1a97a8cbd55c5b54a432ccb40cfd8cbed7febd45aaca",
+          "font": "bffbbc3cdc4418205fe9bf69b1ee6813cdd33c17d3f3066231a0264a88205848",
+          "glyphs": "288c64f3e2d939ea1c37decc119e9c2ff88a70b9f34947eb2eecdfc4af4d8799"
+        },
+        "width": 4160,
+        "height": 1760,
+        "incremental": true
+      },
+      "frame": {
+        "type": "measure",
+        "pid": 12564,
+        "cards": 200,
+        "paint": {
+          "dirty": null,
+          "draws": 1,
+          "instances": 6010,
+          "painted": 1603,
+          "total": 1603,
+          "uploadedBytes": 3214232
+        }
+      },
+      "samples": [
+        {
+          "renderer": {
+            "rendererPid": 12564,
+            "gpuPid": 12564,
+            "privateMiB": 138.921875,
+            "workingSetMiB": 105.39453125,
+            "dedicatedMiB": 43.6328125,
+            "sharedMiB": 41.62109375
+          },
+          "node": {
+            "rendererPid": 69808,
+            "gpuPid": 69808,
+            "privateMiB": 128.44140625,
+            "workingSetMiB": 109.33203125,
+            "dedicatedMiB": null,
+            "sharedMiB": null
+          }
+        },
+        {
+          "renderer": {
+            "rendererPid": 12564,
+            "gpuPid": 12564,
+            "privateMiB": 138.921875,
+            "workingSetMiB": 105.39453125,
+            "dedicatedMiB": 43.6328125,
+            "sharedMiB": 41.62109375
+          },
+          "node": {
+            "rendererPid": 69808,
+            "gpuPid": 69808,
+            "privateMiB": 128.44140625,
+            "workingSetMiB": 109.33203125,
+            "dedicatedMiB": null,
+            "sharedMiB": null
+          }
+        },
+        {
+          "renderer": {
+            "rendererPid": 12564,
+            "gpuPid": 12564,
+            "privateMiB": 138.921875,
+            "workingSetMiB": 105.39453125,
+            "dedicatedMiB": 43.6328125,
+            "sharedMiB": 41.62109375
+          },
+          "node": {
+            "rendererPid": 69808,
+            "gpuPid": 69808,
+            "privateMiB": 128.44140625,
+            "workingSetMiB": 109.33203125,
+            "dedicatedMiB": null,
+            "sharedMiB": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "studio",
+      "hostPid": 70240,
+      "ready": {
+        "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+        "backend": "Dx12",
+        "caret": [],
+        "changes": 0,
+        "frames": 1,
+        "page": {
+          "cards": 200,
+          "edges": 3,
+          "editing": false,
+          "redo": 0,
+          "scale": 0.2396109700202942,
+          "selected": 0,
+          "title": "产品方案",
+          "undo": 0,
+          "visible": 200,
+          "x": 538.8505859375,
+          "y": 371
+        },
+        "pid": 70240,
+        "primitives": 4959,
+        "resources": {
+          "atlasBytes": 8388608,
+          "atlasEntries": 66,
+          "backingBytes": 3374400,
+          "bufferBytes": 524304,
+          "height": 740,
+          "materialBytes": 0,
+          "materialCount": 0,
+          "width": 1140
+        },
+        "submitted": 4959,
+        "tab": 0
+      },
+      "frame": null,
+      "samples": [
+        {
+          "renderer": {
+            "rendererPid": 70240,
+            "gpuPid": 70240,
+            "privateMiB": 135.27734375,
+            "workingSetMiB": 107.6484375,
+            "dedicatedMiB": 43.609375,
+            "sharedMiB": 30.62109375
+          },
+          "node": null
+        },
+        {
+          "renderer": {
+            "rendererPid": 70240,
+            "gpuPid": 70240,
+            "privateMiB": 135.27734375,
+            "workingSetMiB": 107.6484375,
+            "dedicatedMiB": 43.609375,
+            "sharedMiB": 30.62109375
+          },
+          "node": null
+        },
+        {
+          "renderer": {
+            "rendererPid": 70240,
+            "gpuPid": 70240,
+            "privateMiB": 135.27734375,
+            "workingSetMiB": 107.6484375,
+            "dedicatedMiB": 43.609375,
+            "sharedMiB": 30.62109375
+          },
+          "node": null
+        }
+      ]
+    },
+    {
+      "key": "studio",
+      "hostPid": 38928,
+      "ready": {
+        "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+        "backend": "Dx12",
+        "caret": [],
+        "changes": 0,
+        "frames": 1,
+        "page": {
+          "cards": 200,
+          "edges": 3,
+          "editing": false,
+          "redo": 0,
+          "scale": 0.2396109700202942,
+          "selected": 0,
+          "title": "产品方案",
+          "undo": 0,
+          "visible": 200,
+          "x": 538.8505859375,
+          "y": 371
+        },
+        "pid": 38928,
+        "primitives": 4959,
+        "resources": {
+          "atlasBytes": 8388608,
+          "atlasEntries": 66,
+          "backingBytes": 3374400,
+          "bufferBytes": 524304,
+          "height": 740,
+          "materialBytes": 0,
+          "materialCount": 0,
+          "width": 1140
+        },
+        "submitted": 4959,
+        "tab": 0
+      },
+      "frame": null,
+      "samples": [
+        {
+          "renderer": {
+            "rendererPid": 38928,
+            "gpuPid": 38928,
+            "privateMiB": 134.6328125,
+            "workingSetMiB": 107.6484375,
+            "dedicatedMiB": 43.609375,
+            "sharedMiB": 30.62109375
+          },
+          "node": null
+        },
+        {
+          "renderer": {
+            "rendererPid": 38928,
+            "gpuPid": 38928,
+            "privateMiB": 134.6328125,
+            "workingSetMiB": 107.6484375,
+            "dedicatedMiB": 43.609375,
+            "sharedMiB": 30.62109375
+          },
+          "node": null
+        },
+        {
+          "renderer": {
+            "rendererPid": 38928,
+            "gpuPid": 38928,
+            "privateMiB": 134.6328125,
+            "workingSetMiB": 107.6484375,
+            "dedicatedMiB": 43.609375,
+            "sharedMiB": 30.62109375
+          },
+          "node": null
+        }
+      ]
+    },
+    {
+      "key": "nodeRust",
+      "hostPid": 71888,
+      "ready": {
+        "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+        "backend": "Dx12",
+        "type": "ready",
+        "inputs": {
+          "app": "a135d127064737efeb3fdb6263b8d99bdffb5696716a1f4b26b5eae282b0575e",
+          "core": "f7cc7ff05a0e646b458da76f3f481bb1e9dbcaa73bdd80deea9c2ef58e69b2d3",
+          "logo": "946f67ddaacd15a57c1a1a97a8cbd55c5b54a432ccb40cfd8cbed7febd45aaca",
+          "font": "bffbbc3cdc4418205fe9bf69b1ee6813cdd33c17d3f3066231a0264a88205848",
+          "glyphs": "288c64f3e2d939ea1c37decc119e9c2ff88a70b9f34947eb2eecdfc4af4d8799"
+        },
+        "width": 4160,
+        "height": 1760,
+        "incremental": true
+      },
+      "frame": {
+        "type": "measure",
+        "pid": 68404,
+        "cards": 200,
+        "paint": {
+          "dirty": null,
+          "draws": 1,
+          "instances": 6010,
+          "painted": 1603,
+          "total": 1603,
+          "uploadedBytes": 3214232
+        }
+      },
+      "samples": [
+        {
+          "renderer": {
+            "rendererPid": 68404,
+            "gpuPid": 68404,
+            "privateMiB": 138.23046875,
+            "workingSetMiB": 104.61328125,
+            "dedicatedMiB": 43.6328125,
+            "sharedMiB": 41.62109375
+          },
+          "node": {
+            "rendererPid": 71888,
+            "gpuPid": 71888,
+            "privateMiB": 127.65625,
+            "workingSetMiB": 108.4296875,
+            "dedicatedMiB": null,
+            "sharedMiB": null
+          }
+        },
+        {
+          "renderer": {
+            "rendererPid": 68404,
+            "gpuPid": 68404,
+            "privateMiB": 138.23046875,
+            "workingSetMiB": 104.61328125,
+            "dedicatedMiB": 43.6328125,
+            "sharedMiB": 41.62109375
+          },
+          "node": {
+            "rendererPid": 71888,
+            "gpuPid": 71888,
+            "privateMiB": 127.65625,
+            "workingSetMiB": 108.4296875,
+            "dedicatedMiB": null,
+            "sharedMiB": null
+          }
+        },
+        {
+          "renderer": {
+            "rendererPid": 68404,
+            "gpuPid": 68404,
+            "privateMiB": 138.23046875,
+            "workingSetMiB": 104.61328125,
+            "dedicatedMiB": 43.6328125,
+            "sharedMiB": 41.62109375
+          },
+          "node": {
+            "rendererPid": 71888,
+            "gpuPid": 71888,
+            "privateMiB": 127.65625,
+            "workingSetMiB": 108.4296875,
+            "dedicatedMiB": null,
+            "sharedMiB": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "nodeRust",
+      "hostPid": 69644,
+      "ready": {
+        "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+        "backend": "Dx12",
+        "type": "ready",
+        "inputs": {
+          "app": "a135d127064737efeb3fdb6263b8d99bdffb5696716a1f4b26b5eae282b0575e",
+          "core": "f7cc7ff05a0e646b458da76f3f481bb1e9dbcaa73bdd80deea9c2ef58e69b2d3",
+          "logo": "946f67ddaacd15a57c1a1a97a8cbd55c5b54a432ccb40cfd8cbed7febd45aaca",
+          "font": "bffbbc3cdc4418205fe9bf69b1ee6813cdd33c17d3f3066231a0264a88205848",
+          "glyphs": "288c64f3e2d939ea1c37decc119e9c2ff88a70b9f34947eb2eecdfc4af4d8799"
+        },
+        "width": 4160,
+        "height": 1760,
+        "incremental": true
+      },
+      "frame": {
+        "type": "measure",
+        "pid": 62684,
+        "cards": 200,
+        "paint": {
+          "dirty": null,
+          "draws": 1,
+          "instances": 6010,
+          "painted": 1603,
+          "total": 1603,
+          "uploadedBytes": 3214232
+        }
+      },
+      "samples": [
+        {
+          "renderer": {
+            "rendererPid": 62684,
+            "gpuPid": 62684,
+            "privateMiB": 139.1796875,
+            "workingSetMiB": 104.69921875,
+            "dedicatedMiB": 43.6328125,
+            "sharedMiB": 41.62109375
+          },
+          "node": {
+            "rendererPid": 69644,
+            "gpuPid": 69644,
+            "privateMiB": 129.28125,
+            "workingSetMiB": 110.1328125,
+            "dedicatedMiB": null,
+            "sharedMiB": null
+          }
+        },
+        {
+          "renderer": {
+            "rendererPid": 62684,
+            "gpuPid": 62684,
+            "privateMiB": 139.1796875,
+            "workingSetMiB": 104.69921875,
+            "dedicatedMiB": 43.6328125,
+            "sharedMiB": 41.62109375
+          },
+          "node": {
+            "rendererPid": 69644,
+            "gpuPid": 69644,
+            "privateMiB": 129.28125,
+            "workingSetMiB": 110.1328125,
+            "dedicatedMiB": null,
+            "sharedMiB": null
+          }
+        },
+        {
+          "renderer": {
+            "rendererPid": 62684,
+            "gpuPid": 62684,
+            "privateMiB": 139.1796875,
+            "workingSetMiB": 104.69921875,
+            "dedicatedMiB": 43.6328125,
+            "sharedMiB": 41.62109375
+          },
+          "node": {
+            "rendererPid": 69644,
+            "gpuPid": 69644,
+            "privateMiB": 129.28125,
+            "workingSetMiB": 110.1328125,
+            "dedicatedMiB": null,
+            "sharedMiB": null
+          }
+        }
+      ]
+    },
+    {
+      "key": "studio",
+      "hostPid": 73356,
+      "ready": {
+        "adapter": "NVIDIA GeForce RTX 2070 SUPER",
+        "backend": "Dx12",
+        "caret": [],
+        "changes": 0,
+        "frames": 1,
+        "page": {
+          "cards": 200,
+          "edges": 3,
+          "editing": false,
+          "redo": 0,
+          "scale": 0.2396109700202942,
+          "selected": 0,
+          "title": "产品方案",
+          "undo": 0,
+          "visible": 200,
+          "x": 538.8505859375,
+          "y": 371
+        },
+        "pid": 73356,
+        "primitives": 4959,
+        "resources": {
+          "atlasBytes": 8388608,
+          "atlasEntries": 66,
+          "backingBytes": 3374400,
+          "bufferBytes": 524304,
+          "height": 740,
+          "materialBytes": 0,
+          "materialCount": 0,
+          "width": 1140
+        },
+        "submitted": 4959,
+        "tab": 0
+      },
+      "frame": null,
+      "samples": [
+        {
+          "renderer": {
+            "rendererPid": 73356,
+            "gpuPid": 73356,
+            "privateMiB": 136.63671875,
+            "workingSetMiB": 107.703125,
+            "dedicatedMiB": 43.609375,
+            "sharedMiB": 30.62109375
+          },
+          "node": null
+        },
+        {
+          "renderer": {
+            "rendererPid": 73356,
+            "gpuPid": 73356,
+            "privateMiB": 136.63671875,
+            "workingSetMiB": 107.703125,
+            "dedicatedMiB": 43.609375,
+            "sharedMiB": 30.62109375
+          },
+          "node": null
+        },
+        {
+          "renderer": {
+            "rendererPid": 73356,
+            "gpuPid": 73356,
+            "privateMiB": 136.63671875,
+            "workingSetMiB": 107.703125,
+            "dedicatedMiB": 43.609375,
+            "sharedMiB": 30.62109375
+          },
+          "node": null
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "nodeRust": {
+      "combinedPrivateMiB": 267.36328125,
+      "rendererPrivateMiB": 138.921875,
+      "rendererWorkingSetMiB": 104.69921875,
+      "nodePrivateMiB": 128.44140625,
+      "nodeWorkingSetMiB": 109.33203125,
+      "dedicatedMiB": 43.6328125,
+      "sharedMiB": 41.62109375
+    },
+    "studio": {
+      "combinedPrivateMiB": 135.27734375,
+      "rendererPrivateMiB": 135.27734375,
+      "rendererWorkingSetMiB": 107.6484375,
+      "nodePrivateMiB": null,
+      "nodeWorkingSetMiB": null,
+      "dedicatedMiB": 43.609375,
+      "sharedMiB": 30.62109375
+    }
+  },
+  "finished": "2026-12-18T18:13:40.244Z"
+}

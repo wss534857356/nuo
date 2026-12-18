@@ -1,0 +1,52 @@
+{
+  "browser": "159.0.4402.55",
+  "html": "f615b56cb7ff0a552a60f330671c0b04376210f4a8a22364c7e3136dc88d40db",
+  "runs": [
+    {
+      "mode": "webgpu",
+      "images": {
+        "board": {
+          "mean": 0,
+          "rgba": "459ca46580b2f0c59817fd9c81663ec8ec2d8e269cd0c093850395a616d7dc4a"
+        },
+        "document": {
+          "mean": 0,
+          "rgba": "97cae1857237fa33f77a9508559acaa89ef2e03bff1a07e51ef9350a04e8b14e"
+        },
+        "feed": {
+          "mean": 0,
+          "rgba": "4e1cb2f8cafa02d7167d89feaaf50e6e8d33579db679d43739452d984b430559"
+        }
+      },
+      "document": 2,
+      "bottom": [
+        9996,
+        4
+      ],
+      "storage": true
+    },
+    {
+      "mode": "webgl2",
+      "images": {
+        "board": {
+          "mean": 0,
+          "rgba": "459ca46580b2f0c59817fd9c81663ec8ec2d8e269cd0c093850395a616d7dc4a"
+        },
+        "document": {
+          "mean": 0,
+          "rgba": "97cae1857237fa33f77a9508559acaa89ef2e03bff1a07e51ef9350a04e8b14e"
+        },
+        "feed": {
+          "mean": 0,
+          "rgba": "4e1cb2f8cafa02d7167d89feaaf50e6e8d33579db679d43739452d984b430559"
+        }
+      },
+      "document": 2,
+      "bottom": [
+        9996,
+        4
+      ],
+      "storage": true
+    }
+  ]
+}

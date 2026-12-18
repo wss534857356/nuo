@@ -1,0 +1,252 @@
+{
+  "exe": "d3690d1e29b4a0f975ac481671510b9213f4abefd6845f867be8cf6860ca1f4a",
+  "width": 1140,
+  "height": 740,
+  "captures": {
+    "board": {
+      "file": "native-board.png",
+      "rgbaSha256": "1138ce4142302cb3ca5c136f4179ff5f868b2ae07a3533b89bd70d057e42b945",
+      "tab": 0,
+      "frames": 1,
+      "primitives": 1089,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 67,
+        "backingBytes": 3374400,
+        "bufferBytes": 131088,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "document": {
+      "file": "native-document.png",
+      "rgbaSha256": "01f78d8a34c705e1105d317d6a1b729b250a4cf6ebc25672fb26d0719d8a4da0",
+      "tab": 1,
+      "frames": 2,
+      "primitives": 378,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 266,
+        "backingBytes": 3374400,
+        "bufferBytes": 131088,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "feed": {
+      "file": "native-feed.png",
+      "rgbaSha256": "a09dbff989e4ca4044fd625fe70be398d7861751224392f8a51063e808b8be81",
+      "tab": 2,
+      "frames": 3,
+      "primitives": 793,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 477,
+        "backingBytes": 3374400,
+        "bufferBytes": 131088,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "renamed": {
+      "file": "native-renamed.png",
+      "rgbaSha256": "ed3df6c1d46e96bf56644d4fae0f8f2f96ea88d613467597dccb9ff8b69afe4d",
+      "tab": 0,
+      "frames": 8,
+      "primitives": 1087,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 499,
+        "backingBytes": 3374400,
+        "bufferBytes": 131088,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "linked": {
+      "file": "native-linked.png",
+      "rgbaSha256": "7c56b304c5e6d00d2bd93c6ddefe756404c7fa7b26a11096835dedd174088333",
+      "tab": 0,
+      "frames": 17,
+      "primitives": 1111,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 514,
+        "backingBytes": 3374400,
+        "bufferBytes": 131088,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "group": {
+      "file": "native-group.png",
+      "rgbaSha256": "931ec89a008f786b70362e27a3ef85cdc7e9eb5f943768fb3d5552ca5859bc49",
+      "tab": 0,
+      "frames": 29,
+      "primitives": 1087,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 522,
+        "backingBytes": 3374400,
+        "bufferBytes": 131088,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "all": {
+      "file": "native-all.png",
+      "rgbaSha256": "8d40e8e6aa75112eb37e8a0967085520bae7943887dc617221ab86f0c2ddf25f",
+      "tab": 0,
+      "frames": 35,
+      "primitives": 4956,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 561,
+        "backingBytes": 3374400,
+        "bufferBytes": 524304,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "selection": {
+      "file": "native-selection.png",
+      "rgbaSha256": "b429f5ef0642e77e450f890409cb75317c9d37d8278fced03e983280e9eb811a",
+      "tab": 1,
+      "frames": 40,
+      "primitives": 379,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 561,
+        "backingBytes": 3374400,
+        "bufferBytes": 524304,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "bold": {
+      "file": "native-bold.png",
+      "rgbaSha256": "531177475122cb8e5601e63c4134a2fc88b571c80e34fbc1e6197b827b25d4af",
+      "tab": 1,
+      "frames": 41,
+      "primitives": 380,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 565,
+        "backingBytes": 3374400,
+        "bufferBytes": 524304,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "checked": {
+      "file": "native-checked.png",
+      "rgbaSha256": "e86e8e884f909904e681e6fe247768796f945e73d17b64e000cf2e429925878a",
+      "tab": 1,
+      "frames": 44,
+      "primitives": 382,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 565,
+        "backingBytes": 3374400,
+        "bufferBytes": 524304,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "saved": {
+      "file": "native-saved.png",
+      "rgbaSha256": "d771b8bdc47ab95e522d804ad7d667aac15b0eac1b55e34adc3cc1a57f979326",
+      "tab": 2,
+      "frames": 49,
+      "primitives": 798,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 568,
+        "backingBytes": 3374400,
+        "bufferBytes": 524304,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "post": {
+      "file": "native-post.png",
+      "rgbaSha256": "9fea8a6b765908ec2cc98807c4c9757b937049b9d828e9631fb3cc8f88a1699b",
+      "tab": 2,
+      "frames": 56,
+      "primitives": 774,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 665,
+        "backingBytes": 3374400,
+        "bufferBytes": 524304,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    },
+    "reply": {
+      "file": "native-reply.png",
+      "rgbaSha256": "d90050329ef1fe07cfd7bca80a6f7759291c565a3f2e781b22d3b8969f31dd73",
+      "tab": 2,
+      "frames": 59,
+      "primitives": 475,
+      "resources": {
+        "atlasBytes": 8388608,
+        "atlasEntries": 688,
+        "backingBytes": 3374400,
+        "bufferBytes": 524304,
+        "height": 740,
+        "materialBytes": 0,
+        "materialCount": 0,
+        "width": 1140
+      }
+    }
+  },
+  "checks": {
+    "board": {
+      "title": "设计评审",
+      "selected": 6,
+      "links": 4,
+      "all": 200,
+      "scale": 0.2396109700202942
+    },
+    "document": {
+      "selection": "这次去东",
+      "bold": true,
+      "checked": 2,
+      "blocks": 16,
+      "splitBlocks": 17
+    },
+    "feed": {
+      "saved": 1,
+      "post": "傍晚沿着海岸走，风把速写本翻到最后一页。",
+      "reply": "我也在等这张海边的画。",
+      "replies": 1
+    },
+    "roundtrip": true
+  },
+  "adapter": "NVIDIA GeForce RTX 2070 SUPER"
+}

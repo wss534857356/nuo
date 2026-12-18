@@ -4,6 +4,8 @@
 
 [创建应用](./runtime/README.md) · [运行时架构](./TECH.md) · [组件 API](./runtime/packages/components/index.tsx) · [场景协议](./docs/scene-protocol.md) · [文字排版](./docs/text-layout.md)
 
+**Nuo Studio · 纯 Rust 实验**　[应用与构建](./runtime/nuo-renderer/studio/) · [三页实测与内存对照](./benchmarks/flowboard/studio/)。用同一份 Rust 代码实现 200 卡白板、块式富文本编辑器和万条本地信息流。Windows 运行单个原生程序，Web 使用 Wasm 和浏览器平台绑定。
+
 ## 试试 10,000 张可编辑卡片
 
 **[打开白板](https://wss534857356.github.io/nuo/)** · [观看 20 秒演示](https://wss534857356.github.io/nuo/video/) · [在线对比 PixiJS](https://wss534857356.github.io/nuo/compare/) · [下载离线版和视频](https://github.com/wss534857356/nuo/releases/tag/whiteboard-10k)

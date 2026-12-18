@@ -1,0 +1,47 @@
+# Nuo Studio · 三页纯 Rust 应用验证
+
+[应用源码与构建](../../../runtime/nuo-renderer/studio/README.md) · [Windows 交互](./native-checks.json) · [浏览器交互](./web-checks.json) · [首帧内存采样](./memory-results.json)
+
+## 200 卡全览的 Windows 内存
+
+2026-12-19，Core i7-9700K，GeForce RTX 2070 SUPER，DX12，1140 × 740 物理像素。两组各启动三次独立的隐藏窗口，交替顺序。首帧呈现确认后等待 3 秒，再间隔 500 ms 采样三次。先取每轮中位数，再取三轮中位数。测量阶段不回读像素。
+
+| MiB | React + Node + Rust | Nuo Studio |
+| --- | ---: | ---: |
+| Rust 进程私有提交量 | 138.92 | 135.28 |
+| Node 进程私有提交量 | 128.44 | 无此进程 |
+| 同一时刻私有提交量之和 | 267.36 | 135.28 |
+| Rust 工作集 | 104.70 | 107.65 |
+| Rust 专用显存 | 43.63 | 43.61 |
+| Rust 共享 GPU 内存 | 41.62 | 30.62 |
+
+**合计私有提交量下降约 49.4%**，专用显存基本持平。私有提交量包含可能未驻留的内存，不能当作工作集。Node 仅用于启动测试和采样，Studio 的统计只计原生进程。旧版计入实际承载应用的 Node 进程。
+
+旧版使用 [200 卡 React 样例](../two-hundred/fixture.mjs) 和独立 Rust 渲染进程。新版的白板使用同样数量的卡片、三条初始连线、中文字体及同一系列 DX12 绘制后端，同时保留文档和动态模型。视口布局、工具条、字形缓存、绘制指令和应用实现有差异。该实验测量两个完整实现的内存差异，无法从中单独分离 React 或 V8 的开销。
+
+![Studio 白板](./native-board.png)
+
+## 交互和画面
+
+Rust 逻辑单测覆盖白板、文档和动态。原生探针在隐藏窗口中给共享逻辑投递输入、读取 DX12 纹理，并校验存档往返。浏览器脚本在离线 Edge 中通过鼠标、键盘、Chromium 输入法组合接口及模拟粘贴事件操作页面。分别验证 WebGPU 与 WebGL2，并重载检查本地存储。没有接入公网。
+
+两种 Web 后端与 DX12 的三个首页在本机这一组测试中的 RGB 平均绝对差均为 0。比较使用实际 1140 × 740 画面，剔除网页外框四角各 20 × 20 区域。窗口系统的真实输入法候选框、系统剪贴板和不同显示缩放仍需设备验证。
+
+![Studio 文档](./native-document.png)
+
+![Studio 动态](./native-feed.png)
+
+## 复跑
+
+先构建 Studio，并按旧版 [Windows 构建说明](../../../runtime/nuo-renderer/README.md)准备 Flowboard 的程序和 Node 宿主。自动化使用 Node 24.9+、runtime 目录内锁定的依赖及本机 Edge。
+
+~~~powershell
+# 仓库根目录，系统 PATH 应包含 Rust
+cargo test --manifest-path runtime/nuo-renderer/studio/Cargo.toml --locked --lib --no-default-features --features desktop
+node benchmarks/flowboard/studio/check-native.mjs
+node benchmarks/flowboard/studio/check-web.mjs
+node benchmarks/flowboard/studio/memory.mjs
+node benchmarks/flowboard/studio/memory.mjs --verify
+~~~
+
+先跑原生测试，浏览器测试需要它产生的实际画面作为对照。交互记录与截图输出到 `build/`，本目录顶层保留本次归档。内存脚本会覆盖 `memory-results.json`，只复核数据可直接运行最后一行。

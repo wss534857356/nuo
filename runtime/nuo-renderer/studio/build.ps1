@@ -13,7 +13,12 @@ $original=$env:Path,$env:CARGO_HOME,$env:RUSTUP_HOME,$env:CARGO_TARGET_DIR
 function Read-StudioText([string]$Path) { [IO.File]::ReadAllText((Join-Path $dir $Path)) }
 function Read-StudioBase64([string]$Path) { [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $dir $Path))) }
 function Build-StudioPackage([string]$Feature,[string[]]$Extra) {
-    & cargo build --manifest-path "$dir/Cargo.toml" --locked --release --no-default-features --features $Feature @Extra
+    if ($Feature -eq 'desktop') {
+        & cargo build --manifest-path "$dir/Cargo.toml" --locked --release --no-default-features --features $Feature @Extra
+    } else {
+        # wasm-bindgen consumes the compiler target_features metadata before stripping.
+        & cargo rustc --manifest-path "$dir/Cargo.toml" --locked --release --no-default-features --features $Feature @Extra -- -Cstrip=none
+    }
     if ($LASTEXITCODE) {throw "Failed to build $Feature"}
 }
 try{
