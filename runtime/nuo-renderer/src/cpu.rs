@@ -161,7 +161,7 @@ impl Raster {
                 // image commands. Labels themselves come from the shared JS raster.
                 let mut fonts = FontSet::default();
                 fonts.ui = vec![FontSpec::Bytes(include_bytes!(
-                    "../../../../../runtime/packages/react-cpui/fonts/Inter-Regular.ttf"
+                    "../fonts/Inter-Regular.ttf"
                 ))];
                 let renderer = Renderer::offscreen_with(
                     width as f32,

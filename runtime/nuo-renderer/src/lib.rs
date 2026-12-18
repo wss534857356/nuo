@@ -1,4 +1,4 @@
-//! The same scene and drag patches feed CPU and WebGL2 builds.
+//! Nuo renderer. The same retained scene and drag patches feed all devices.
 //! Only the chosen device and its draw code are linked in each Wasm module.
 use cpui_render::{Color, Rect};
 use serde::{Deserialize, Serialize};
@@ -8,9 +8,15 @@ use wasm_bindgen::prelude::*;
 #[cfg_attr(feature = "gpu", path = "gpu.rs")]
 #[cfg_attr(not(feature = "gpu"), path = "cpu.rs")]
 mod backend;
+use backend::Device;
+#[cfg(not(feature = "gpu"))]
+use backend::{Asset, Vector};
+#[cfg(feature = "gpu")]
+mod batch;
 #[cfg(feature = "gpu")]
 mod segments;
-use backend::{Asset, Device, Vector};
+#[cfg(feature = "gpu")]
+use batch::{Asset, Vector};
 
 #[derive(Deserialize)]
 struct Commit {

@@ -9,6 +9,7 @@ import {fixture,sha,escapeScript} from '../two-hundred/fixture.mjs'
 const dir=fileURLToPath(new URL('.',import.meta.url))
 process.chdir(dir)
 const runtime=resolve('../../../runtime')
+const crate=resolve(runtime,'nuo-renderer')
 const tools=resolve(runtime,'build/cpui-tools')
 const target=resolve(runtime,'build/cpui-target')
 const web=resolve(runtime,'dist/flowboard/web')
@@ -24,7 +25,7 @@ if(env.HTTPS_PROXY){
 }
 function run(relative,name,...args){
   const local=resolve(tools,relative)
-  const r=spawnSync(existsSync(local)?local:name,args,{env,cwd:'native',stdio:'inherit'})
+  const r=spawnSync(existsSync(local)?local:name,args,{env,cwd:crate,stdio:'inherit'})
   if(r.error)throw r.error
   if(r.status!==0)throw Error('Failed to run '+name)
 }
@@ -37,7 +38,7 @@ if(!process.argv.includes('--bundle-only')){
     run('cargo/bin/cargo.exe','cargo','rustc','--release','--locked','--target',arch,'--lib',...flags,'--','-Cstrip=none')
     run('wasm-bindgen-0.2.130-x86_64-pc-windows-msvc/wasm-bindgen.exe','wasm-bindgen',
       '--target','no-modules','--no-modules-global',name+'_bindings','--no-typescript','--out-dir',bindings,'--out-name',name,
-      resolve(target,arch,'release/nuo_cpui_raster.wasm'))
+      resolve(target,arch,'release/nuo_renderer.wasm'))
   }
 }
 const {apps,hashes}=await fixture()
