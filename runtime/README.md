@@ -1,5 +1,7 @@
 # Nuo 0.2 开发指南
 
+**React CPUI**　[37 种组件和接入指南](./packages/react-cpui/README.md) · [离线 WebAssembly](./dist/react-cpui/index.html) · [Windows 原生组件库](./dist/react-cpui/gallery.cmd) · [最小 React 示例](./packages/react-cpui/counter.tsx)。独立构建命令为 `npm run cpui:build`。
+
 **浮光 · 样式和动效**　[Web](./dist/materials/index.html) · [Worker](./dist/materials/worker.html) · [Windows](./dist/materials/windows/NuoHost.exe) · [CSS 与 JSX 写法](../docs/styles-and-motion.md) · [Flutter 画面对照](../benchmarks/materials/comparison.html)
 
 **Web Worker 模式**　用同一份应用代码比较 [Worker 双画布](./dist/whiteboard/worker.html) 与 [主线程双画布](./dist/whiteboard/index.html)。HTTP 地址可以加 `?render=worker` 或 `?render=main`。不支持 Worker 的浏览器会在业务代码启动前回退。[线程与输入处理](../docs/async-render.md) · [离线 A/B 实验](../benchmarks/async-render/build/index.html)
