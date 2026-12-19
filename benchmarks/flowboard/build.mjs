@@ -10,14 +10,14 @@ await mkdir('build/rnw/assets', {recursive:true})
 await cp(dist,'build/paper',{recursive:true})
 for (const f of ['app.js','assets/mark.png']) await copyFile(dist+'/'+f,'build/rnw/'+f)
 const result = await build({
-  entryPoints:['rn.tsx'],outfile:'build/rnw/host.js',jsx:'automatic',minify:true,format:'iife',
+  absWorkingDir:process.cwd(),entryPoints:['rn.tsx'],outfile:'build/rnw/host.js',jsx:'automatic',minify:true,format:'iife',
   target:'es2022',platform:'browser',bundle:true,legalComments:'inline',metafile:true,
   define:{'process.env.NODE_ENV':'"production"',__DEV__:'false'},
   alias:{react:resolve('node_modules/react'),'react-dom':resolve('node_modules/react-dom')},
 })
 const inputs = Object.keys(result.metafile.inputs)
 if(!inputs.some(n=>n.includes('react-native-web/')) || !inputs.some(n=>n.includes('react-dom/'))) throw Error('missing RN Web dependencies')
-if(inputs.some(n=>n.includes('development.js') || n.includes('runtime/apps/'))) throw Error('unexpected build input')
+if(inputs.some(n=>n.includes('development.js') || n.includes('runtime/apps/') || n.includes('example/react/'))) throw Error('unexpected build input')
 await writeFile('build/rnw/index.html', `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>纸间 · 流程白板</title><link rel="icon" href="data:,">

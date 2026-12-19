@@ -1,8 +1,10 @@
-# Nuo Studio · 三页纯 Rust 应用验证
+# Nuo Studio · 纯 Rust 应用验证
 
 [应用源码与构建](../../../runtime/nuo-renderer/studio/README.md) · [Windows 交互](./native-checks.json) · [浏览器交互](./web-checks.json) · [首帧内存采样](./memory-results.json)
 
 ## 200 卡全览的 Windows 内存
+
+以下内存数据采自加入短片页之前的版本，未测量视频解码或播放时的内存。
 
 2026-12-19，Core i7-9700K，GeForce RTX 2070 SUPER，DX12，1140 × 740 物理像素。两组各启动三次独立的隐藏窗口，交替顺序。首帧呈现确认后等待 3 秒，再间隔 500 ms 采样三次。先取每轮中位数，再取三轮中位数。测量阶段不回读像素。
 
@@ -27,9 +29,11 @@
 
 固定以 60 Hz 驱动三端相同的交互序列，验证按钮悬停、连续导航、镜头反向、任务进度、列表滚动、快速点赞取消、撰写面板以及中途关闭动效。测试对照过渡的中间值、最终状态和静止后的帧数。Edge 还用真实帧回调验证系统减弱动态效果开关与中间画面。Windows 系统设置由 Win32 读取，自动验证使用隐藏 DX12 窗口与模拟的偏好参数，没有改动系统设置。
 
-Rust 逻辑单测覆盖白板、文档和动态。原生探针在隐藏窗口中给共享逻辑投递输入、读取 DX12 纹理，并校验存档往返。浏览器脚本在离线 Edge 中通过鼠标、键盘、Chromium 输入法组合接口及模拟粘贴事件操作页面。分别验证 WebGPU 与 WebGL2，并重载检查本地存储。没有接入公网。
+Rust 逻辑单测覆盖白板、文档、动态和短片。原生探针在隐藏窗口中给共享逻辑投递输入、读取 DX12 纹理，并校验存档往返。浏览器脚本在离线 Edge 中通过鼠标、键盘、Chromium 输入法组合接口及模拟粘贴事件操作页面。分别验证 WebGPU 与 WebGL2，并重载检查本地存储。没有接入公网。
 
 两种 Web 后端与 DX12 的三个首页在本机这一组测试中的 RGB 平均绝对差均为 0。比较使用实际 1140 × 740 画面，剔除网页外框四角各 20 × 20 区域。窗口系统的真实输入法候选框、系统剪贴板和不同显示缩放仍需设备验证。
+
+[短片播放检查](./check-video.mjs) 在 DX12、WebGPU 和 WebGL2 上验证暂停、跳转和自动切片。浏览器还对比跳转前后的视频区域像素，检查两轮拖动后纹理条目数保持稳定。[播放器与录屏素材](../../../example/short-video/)
 
 ![Studio 文档](./native-document.png)
 
@@ -54,6 +58,7 @@ Rust 逻辑单测覆盖白板、文档和动态。原生探针在隐藏窗口中
 cargo test --manifest-path runtime/nuo-renderer/studio/Cargo.toml --locked --lib --no-default-features --features desktop
 node benchmarks/flowboard/studio/check-native.mjs
 node benchmarks/flowboard/studio/check-web.mjs
+node benchmarks/flowboard/studio/check-video.mjs
 node benchmarks/flowboard/studio/check-motion.mjs
 node benchmarks/flowboard/studio/check-dpi.mjs
 node benchmarks/flowboard/studio/memory.mjs

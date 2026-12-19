@@ -135,7 +135,7 @@ const wide = await build({...common,entryPoints:[resolve(runtime,'packages/platf
     },
   }]})
 assert.deepEqual(changed.sort(),[...patches.keys()].sort())
-assert.ok(!Object.keys(wide.metafile.inputs).some(f=>f.includes('apps/')))
+assert.ok(!Object.keys(wide.metafile.inputs).some(f=>f.includes('apps/')||f.includes('example/react/')))
 if(playground) process.exit(0)
 const manifest = {
   app:sha(await readFile('build/app.js')),original:sha(original),card:sha(card(original)),

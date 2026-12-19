@@ -43,11 +43,12 @@ if(process.argv.includes('--frozen')) {
 }
 const webTemplate='packages/platform-web'
 const result=await bundle({
+  absWorkingDir:runtime,
   entryPoints:[webTemplate+'/main.ts'],bundle:true,format:'iife',platform:'browser',
   target:'es2022',minify:true,jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},
   legalComments:'inline',metafile:true,write:false,
 })
-assert.ok(Object.keys(result.metafile.inputs).every(key=>!key.startsWith('apps/')))
+assert.ok(Object.keys(result.metafile.inputs).every(key=>!key.startsWith('apps/')&&!key.includes('example/react/')))
 const host=result.outputFiles[0].contents
 for(const app of process.argv.includes('--scenes')?['flowboard','whiteboard','pomodoro']:['flowboard']){
   const src=app==='flowboard'?base:'dist/'+app+'/web'
