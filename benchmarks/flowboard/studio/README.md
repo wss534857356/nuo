@@ -31,6 +31,16 @@ Rust 逻辑单测覆盖白板、文档和动态。原生探针在隐藏窗口中
 
 ![Studio 动态](./native-feed.png)
 
+## 显示密度验证
+
+在 Edge 上分别使用 1、1.25、1.5、2、3 倍设备像素比测试 WebGPU 和 WebGL2。画布的逻辑大小不变，两倍密度时实际绘制 2280 × 1480 像素。测试覆盖缩小与恢复窗口、选区保留、文字替换、切换动态页和白板缩放。[验证记录](./dpi-checks.json) 中 intermediateFraction 是指定正文区域内中间覆盖度像素占有墨迹像素的比例，仅用于比较相同字体、内容和显示密度的截图。此前的内存数据为一倍分辨率下的历史测量。
+
+两倍密度下的原版与新版截图如下。
+
+![原版文字](./text-before.png)
+
+![按设备像素绘制的文字](./text-after.png)
+
 ## 复跑
 
 先构建 Studio，并按旧版 [Windows 构建说明](../../../runtime/nuo-renderer/README.md)准备 Flowboard 的程序和 Node 宿主。自动化使用 Node 24.9+、runtime 目录内锁定的依赖及本机 Edge。
@@ -40,8 +50,9 @@ Rust 逻辑单测覆盖白板、文档和动态。原生探针在隐藏窗口中
 cargo test --manifest-path runtime/nuo-renderer/studio/Cargo.toml --locked --lib --no-default-features --features desktop
 node benchmarks/flowboard/studio/check-native.mjs
 node benchmarks/flowboard/studio/check-web.mjs
+node benchmarks/flowboard/studio/check-dpi.mjs
 node benchmarks/flowboard/studio/memory.mjs
 node benchmarks/flowboard/studio/memory.mjs --verify
 ~~~
 
-先跑原生测试，浏览器测试需要它产生的实际画面作为对照。交互记录与截图输出到 `build/`，本目录顶层保留本次归档。内存脚本会覆盖 `memory-results.json`，只复核数据可直接运行最后一行。
+先跑原生测试，浏览器测试需要它产生的实际画面作为对照。可通过环境变量 `NUO_STUDIO_EXE` 指定原生测试程序的绝对路径。交互记录与截图输出到 `build/`，本目录顶层保留本次归档。若要重现清晰度对比，将旧版 HTML 保存到本目录下的 `build/pre-dpi.html`，再给 `check-dpi.mjs` 追加 `--compare`。内存脚本会覆盖 `memory-results.json`，只复核数据可直接运行最后一行。

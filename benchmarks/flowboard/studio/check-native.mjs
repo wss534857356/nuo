@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const {PNG}=createRequire(import.meta.url)('../../../runtime/node_modules/playwright-core/lib/utilsBundle.js')
-const exe=resolve('../../../runtime/nuo-renderer/studio/build/nuo-studio.exe')
+const exe=resolve(process.env.NUO_STUDIO_EXE||'../../../runtime/nuo-renderer/studio/build/nuo-studio.exe')
 const width=1140,height=740
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
 const proof={exe:hash(await readFile(exe)),width,height,captures:{},checks:{}}

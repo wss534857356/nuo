@@ -1,0 +1,280 @@
+{
+  "browser": "159.0.4402.55",
+  "results": [
+    {
+      "tag": "old-webgpu-1",
+      "size": {
+        "width": 1140,
+        "height": 740,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 3144,
+      "intermediateFraction": 0.5522
+    },
+    {
+      "tag": "webgpu-1",
+      "size": {
+        "width": 1140,
+        "height": 740,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 2994,
+      "intermediateFraction": 0.485,
+      "reduced": {
+        "width": 989,
+        "height": 642,
+        "css": [
+          989,
+          641.96875
+        ]
+      }
+    },
+    {
+      "tag": "webgl2-1",
+      "size": {
+        "width": 1140,
+        "height": 740,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 2994,
+      "intermediateFraction": 0.485,
+      "reduced": {
+        "width": 989,
+        "height": 642,
+        "css": [
+          989,
+          641.96875
+        ]
+      }
+    },
+    {
+      "tag": "old-webgpu-1.25",
+      "size": {
+        "width": 1140,
+        "height": 740,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 5569,
+      "intermediateFraction": 0.7664
+    },
+    {
+      "tag": "webgpu-1.25",
+      "size": {
+        "width": 1425,
+        "height": 925,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 4469,
+      "intermediateFraction": 0.4486,
+      "reduced": {
+        "width": 1236,
+        "height": 802,
+        "css": [
+          989,
+          641.96875
+        ]
+      }
+    },
+    {
+      "tag": "webgl2-1.25",
+      "size": {
+        "width": 1425,
+        "height": 925,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 4469,
+      "intermediateFraction": 0.4486,
+      "reduced": {
+        "width": 1236,
+        "height": 802,
+        "css": [
+          989,
+          641.96875
+        ]
+      }
+    },
+    {
+      "tag": "old-webgpu-1.5",
+      "size": {
+        "width": 1140,
+        "height": 740,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 8208,
+      "intermediateFraction": 0.7552
+    },
+    {
+      "tag": "webgpu-1.5",
+      "size": {
+        "width": 1710,
+        "height": 1110,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 6733,
+      "intermediateFraction": 0.4153,
+      "reduced": {
+        "width": 1484,
+        "height": 962,
+        "css": [
+          989,
+          641.96875
+        ]
+      }
+    },
+    {
+      "tag": "webgl2-1.5",
+      "size": {
+        "width": 1710,
+        "height": 1110,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 6733,
+      "intermediateFraction": 0.4153,
+      "reduced": {
+        "width": 1484,
+        "height": 962,
+        "css": [
+          989,
+          641.96875
+        ]
+      }
+    },
+    {
+      "tag": "old-webgpu-2",
+      "size": {
+        "width": 1140,
+        "height": 740,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 14905,
+      "intermediateFraction": 0.7833
+    },
+    {
+      "tag": "webgpu-2",
+      "size": {
+        "width": 2280,
+        "height": 1480,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 10970,
+      "intermediateFraction": 0.3392,
+      "reduced": {
+        "width": 1978,
+        "height": 1284,
+        "css": [
+          989,
+          641.96875
+        ]
+      }
+    },
+    {
+      "tag": "webgl2-2",
+      "size": {
+        "width": 2280,
+        "height": 1480,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 10970,
+      "intermediateFraction": 0.3392,
+      "reduced": {
+        "width": 1978,
+        "height": 1284,
+        "css": [
+          989,
+          641.96875
+        ]
+      }
+    },
+    {
+      "tag": "old-webgpu-3",
+      "size": {
+        "width": 1140,
+        "height": 740,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 32643,
+      "intermediateFraction": 0.752
+    },
+    {
+      "tag": "webgpu-3",
+      "size": {
+        "width": 3420,
+        "height": 2220,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 23112,
+      "intermediateFraction": 0.2344,
+      "reduced": {
+        "width": 2967,
+        "height": 1926,
+        "css": [
+          989,
+          641.96875
+        ]
+      }
+    },
+    {
+      "tag": "webgl2-3",
+      "size": {
+        "width": 3420,
+        "height": 2220,
+        "css": [
+          1140,
+          740
+        ]
+      },
+      "ink": 23112,
+      "intermediateFraction": 0.2344,
+      "reduced": {
+        "width": 2967,
+        "height": 1926,
+        "css": [
+          989,
+          641.96875
+        ]
+      }
+    }
+  ]
+}

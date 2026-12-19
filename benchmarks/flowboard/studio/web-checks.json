@@ -1,21 +1,21 @@
 {
   "browser": "159.0.4402.55",
-  "html": "f615b56cb7ff0a552a60f330671c0b04376210f4a8a22364c7e3136dc88d40db",
+  "html": "4d8da8f5d8d94d855d2e249bddac97af0e3b477a0c0246ecf6b4544fb51810be",
   "runs": [
     {
       "mode": "webgpu",
       "images": {
         "board": {
           "mean": 0,
-          "rgba": "459ca46580b2f0c59817fd9c81663ec8ec2d8e269cd0c093850395a616d7dc4a"
+          "rgba": "cd4d1d4a79248b96032bcbb05b71579289a84bb303a0558873bb8a8ec3462e0e"
         },
         "document": {
           "mean": 0,
-          "rgba": "97cae1857237fa33f77a9508559acaa89ef2e03bff1a07e51ef9350a04e8b14e"
+          "rgba": "064150d12290e5d27f2773eccec0c1e7b481fdf8904670ae244f2f0a6e7eb2ed"
         },
         "feed": {
           "mean": 0,
-          "rgba": "4e1cb2f8cafa02d7167d89feaaf50e6e8d33579db679d43739452d984b430559"
+          "rgba": "d0ef3292835b893b6619b94126159d72b939af9b763690f263d87d208f4be554"
         }
       },
       "document": 2,
@@ -30,15 +30,15 @@
       "images": {
         "board": {
           "mean": 0,
-          "rgba": "459ca46580b2f0c59817fd9c81663ec8ec2d8e269cd0c093850395a616d7dc4a"
+          "rgba": "cd4d1d4a79248b96032bcbb05b71579289a84bb303a0558873bb8a8ec3462e0e"
         },
         "document": {
           "mean": 0,
-          "rgba": "97cae1857237fa33f77a9508559acaa89ef2e03bff1a07e51ef9350a04e8b14e"
+          "rgba": "064150d12290e5d27f2773eccec0c1e7b481fdf8904670ae244f2f0a6e7eb2ed"
         },
         "feed": {
           "mean": 0,
-          "rgba": "4e1cb2f8cafa02d7167d89feaaf50e6e8d33579db679d43739452d984b430559"
+          "rgba": "d0ef3292835b893b6619b94126159d72b939af9b763690f263d87d208f4be554"
         }
       },
       "document": 2,
