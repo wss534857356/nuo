@@ -20,7 +20,9 @@ struct Upload {
     tile: Tile,
     bytes: Vec<u8>,
 }
+const FRAME_ID: u32 = u32::MAX;
 pub struct Ui {
+    images: HashMap<u32, u32>,
     pub motion: crate::motion::Motion,
     scale: [f32; 2],
     font: Glyphs,
@@ -36,6 +38,7 @@ impl Ui {
     pub fn new(font: Vec<u8>, [width, height]: [u32; 2]) -> Result<Self, String> {
         Ok(Self {
             motion: Default::default(),
+            images: HashMap::new(),
             scale: [width as f32 / W, height as f32 / H],
             font: Glyphs::new(font)?,
             glyphs: HashMap::new(),
@@ -92,7 +95,7 @@ impl Ui {
                 radius: radius * sy,
                 border: border * sy,
             },
-            Brush::Image(_) => unreachable!("Glyph quads already use physical pixels"),
+            Brush::Image(_) | Brush::Frame(..) => brush,
         };
         self.physical([x * sx, y * sy, a * sx, b * sy], color, brush)
     }
@@ -331,9 +334,40 @@ impl Ui {
         let left = x - self.measure(s, size) / 2.;
         self.text(left, y, size, color, s);
     }
+    /// Cache one version per image slot. Changing the key replaces pixels in place.
+    pub fn frame(
+        &mut self,
+        slot: u16,
+        rect: [f32; 4],
+        key: u32,
+        [width, height]: [u32; 2],
+        decode: impl FnOnce() -> Option<Vec<u8>>,
+    ) -> bool {
+        let id = FRAME_ID - slot as u32;
+        if self.images.get(&id) != Some(&key) {
+            let Some(bytes) = decode() else { return false };
+            self.pending.push(Upload {
+                tile: Tile {
+                    id,
+                    width,
+                    height,
+                    origin: [0., 0.],
+                },
+                bytes,
+            });
+            self.images.insert(id, key);
+        }
+        self.push(rect, 0xffffff, Brush::Frame(id, key));
+        true
+    }
     pub fn upload(&mut self, raster: &mut Raster) -> Result<bool, String> {
         for Upload { tile, bytes } in self.pending.drain(..) {
-            match raster.asset(tile.id, tile.width, tile.height, &bytes) {
+            let result = if self.images.contains_key(&tile.id) {
+                raster.frame_asset(tile.id, tile.width, tile.height, &bytes)
+            } else {
+                raster.asset(tile.id, tile.width, tile.height, &bytes)
+            };
+            match result {
                 Err(e) if e == "Label atlas full" => return Ok(false),
                 Err(e) => return Err(e),
                 Ok(()) => {}
@@ -345,6 +379,7 @@ impl Ui {
         raster.clear_assets();
         self.glyphs.clear();
         self.previous.clear();
+        self.images.clear();
         self.serial = 0;
     }
     pub fn submit(&mut self, raster: &mut Raster) -> Result<Option<usize>, String> {

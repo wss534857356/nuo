@@ -43,13 +43,16 @@ try{
         }
     }
     if($Target -in 'web','bundle','all'){
-        $payload=@{font=Read-StudioBase64 '../fonts/board/Board.ttf';webgl2=Read-StudioBase64 'build/webgl_bg.wasm';webgpu=Read-StudioBase64 'build/webgpu_bg.wasm'} | ConvertTo-Json -Compress
+        $clips=foreach($name in 'glass','board','studio'){Read-StudioBase64 "../../../example/short-video/$name.mjpeg"}
+        $payload=@{clips=$clips;font=Read-StudioBase64 '../fonts/board/Board.ttf';webgl2=Read-StudioBase64 'build/webgl_bg.wasm';webgpu=Read-StudioBase64 'build/webgpu_bg.wasm'} | ConvertTo-Json -Compress
         $page=Read-StudioText 'studio.html'
         $hostCode='window.payload='+$payload+";"+[Environment]::NewLine+(Read-StudioText 'host.js')
-        $page=$page.Replace('__LICENSE__',(Read-StudioText '../fonts/board/OFL.txt')).Replace('__GL__',(Read-StudioText 'build/webgl.js')).Replace('__GPU__',(Read-StudioText 'build/webgpu.js')).Replace('__HOST__',$hostCode)
+        $licenses=(Read-StudioText '../fonts/board/OFL.txt')+[Environment]::NewLine+(Read-StudioText '../../../example/short-video/jpeg-decoder-LICENSE.txt')
+        $page=$page.Replace('__LICENSE__',$licenses).Replace('__GL__',(Read-StudioText 'build/webgl.js')).Replace('__GPU__',(Read-StudioText 'build/webgpu.js')).Replace('__HOST__',$hostCode)
         [IO.File]::WriteAllText("$out/index.html",$page,[Text.UTF8Encoding]::new($false))
         Write-Output "$out/index.html"
     }
+    Copy-Item -LiteralPath "$dir/../../../example/short-video/jpeg-decoder-LICENSE.txt" -Destination $out
     Copy-Item -LiteralPath "$root/fonts/board/OFL.txt" -Destination "$out/OFL.txt"
 } finally {
     $env:Path,$env:CARGO_HOME,$env:RUSTUP_HOME,$env:CARGO_TARGET_DIR=$original

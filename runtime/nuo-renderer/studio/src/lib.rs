@@ -9,6 +9,8 @@ mod document;
 mod feed;
 mod motion;
 mod ui;
+#[path = "../../../../example/short-video/mod.rs"]
+mod video;
 
 pub use api::*;
 use board::Board;
@@ -19,12 +21,17 @@ use serde_json::{Value, json};
 pub use ui::Ui;
 use wasm_bindgen::prelude::*;
 
-const TABS: [(&str, f32); 3] = [("白板", 168.), ("文档", 280.), ("动态", 392.)];
+const TABS: [(&str, f32); 4] = [
+    ("白板", 152.),
+    ("文档", 252.),
+    ("动态", 352.),
+    ("短片", 452.),
+];
 #[wasm_bindgen]
 pub struct Studio {
     surface: Raster,
     ui: Ui,
-    pages: [Box<dyn Page>; 3],
+    pages: [Box<dyn Page>; 4],
     tab: usize,
     dirty: bool,
     preedit: String,
@@ -40,12 +47,12 @@ impl Studio {
     pub fn dispatch(&mut self, e: Event<'_>) {
         match e {
             Event::Down(x, y) if y < 64. && x < 624. => {
-                if (514. ..611.).contains(&x) && (10. ..54.).contains(&y) && !self.system_reduced {
+                if (550. ..623.).contains(&x) && (10. ..54.).contains(&y) && !self.system_reduced {
                     self.reduced = !self.reduced;
                     self.dirty = true;
                 }
                 for (i, &(_, left)) in TABS.iter().enumerate() {
-                    if x >= left && x < left + 106. {
+                    if x >= left && x < left + 98. {
                         self.switch(i);
                         break;
                     }
@@ -55,7 +62,7 @@ impl Studio {
             Event::Double(_, y) if y < 64. => return,
             Event::Key {
                 key, ctrl: true, ..
-            } if matches!(key, "1" | "2" | "3") => {
+            } if matches!(key, "1" | "2" | "3" | "4") => {
                 self.switch(key.as_bytes()[0] as usize - 49);
                 return;
             }
@@ -122,6 +129,7 @@ impl Studio {
                 Box::new(board),
                 Box::new(Document::default()),
                 Box::new(Feed::default()),
+                Box::new(video::Player::default()),
             ],
             tab: 0,
             dirty: true,
@@ -231,7 +239,9 @@ impl Studio {
             (elapsed_ms / 1000.).min(0.064)
         };
         self.ui.motion.start(dt);
-        let changing = self.pages[self.tab].advance(dt);
+        let page = &mut self.pages[self.tab];
+        let changing = page.advance(dt);
+        let playing = page.playback(elapsed_ms.max(0.) * 0.001);
         self.paint();
         if !self.ui.upload(&mut self.surface)? {
             self.ui.reset(&mut self.surface);
@@ -245,7 +255,7 @@ impl Studio {
             self.painted = n
         }
         self.ui.motion.end();
-        self.dirty = changing || self.ui.motion.active;
+        self.dirty = changing || playing || self.ui.motion.active;
         Ok(())
     }
     pub fn save(&self) -> String {

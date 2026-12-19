@@ -3,7 +3,11 @@ const WIDTH=1140, HEIGHT=740
 const query=new URLSearchParams(location.search)
 const input=document.querySelector('textarea'),notice=document.getElementById('notice')
 let canvas=document.querySelector('canvas'),app,composing=false,timer,frame
-const decode=key=>Uint8Array.fromBase64?Uint8Array.fromBase64(payload[key]):Uint8Array.from(atob(payload[key]),c=>c.charCodeAt(0))
+const unpack=data=>Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+const decode=key=>unpack(payload[key])
+// Both Wasm backends share one copy of the bundled clips.
+const clips=payload.clips
+window.nuoClip=id=>unpack(clips[id])
 const ready=window.studio={ready:false,inspect:()=>JSON.parse(app.inspect())}
 function fail(e){
   ready.error=String(e.message??e)
@@ -34,7 +38,7 @@ function paint(){
     input.blur()
     canvas.focus({preventScroll:true})
   }
-  document.title='Nuo Studio · '+['白板','文档','动态'][app.tab()]
+  document.title='Nuo Studio · '+['白板','文档','动态','短片'][app.tab()]
 }
 function refresh(persist=false){
   if(app.dirty()&&!frame)frame=requestAnimationFrame(paint)
@@ -120,7 +124,7 @@ function connect(){
     const key=e.key.length===1?e.key.toLowerCase():e.key
     if(key==='Shift'){app.shift(true);return}
     if(ctrl&&['x','c','v'].includes(key))return
-    if(ctrl&&!['a','b','i','u','h','z','y','1','2','3','Enter','Home','End','ArrowUp','ArrowDown'].includes(key))return
+    if(ctrl&&!['a','b','i','u','h','z','y','1','2','3','4','Enter','Home','End','ArrowUp','ArrowDown'].includes(key))return
     if(!ctrl&&e.key.length===1&&document.activeElement===input)return
     if(!ctrl&&['Control','Meta','Alt','F5','F12'].includes(key))return
     e.preventDefault()
@@ -160,6 +164,7 @@ function connect(){
     app.text(e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n'))
     refresh(true)
   })
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){app.blur();refresh()}})
   window.addEventListener('blur',()=>{
     pointer=null
     composing=false
@@ -190,7 +195,7 @@ async function init(mode){
     try{const data=localStorage.getItem(storageKey);if(data)app.load(data)}
     catch(e){ready.storageError=String(e)}
   }
-  const tab=['board','doc','feed'].indexOf(query.get('tab'))
+  const tab=['board','doc','feed','video'].indexOf(query.get('tab'))
   if(tab>=0)app.switch(tab)
   paint()
   trackResolution(target)

@@ -381,7 +381,16 @@ impl Device {
     }
 
     pub(super) fn upload(&mut self, w: u32, h: u32, rgba: &[u8]) -> Result<Asset, String> {
-        let uv = self.packing.insert(w, h, rgba, |x, y, bytes| {
+        self.write_asset(w, h, rgba, None)
+    }
+    pub(super) fn write_asset(
+        &mut self,
+        w: u32,
+        h: u32,
+        rgba: &[u8],
+        slot: Option<Asset>,
+    ) -> Result<Asset, String> {
+        let uv = self.packing.write(w, h, rgba, slot, |x, y, bytes| {
             // Atlas::insert validated the dimensions and packing before calling
             // us. Reuse the allocated texture across subsequent clear_assets().
             if self.atlas.width() == 1 {

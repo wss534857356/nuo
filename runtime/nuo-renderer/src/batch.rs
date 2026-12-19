@@ -302,13 +302,22 @@ pub(super) struct Atlas {
 }
 
 impl Atlas {
-    pub(super) fn insert(
+    pub(super) fn write(
         &mut self,
         w: u32,
         h: u32,
         rgba: &[u8],
+        slot: Option<Asset>,
         write: impl FnOnce(u32, u32, &[u8]) -> Result<(), String>,
     ) -> Result<Asset, String> {
+        // An opaque frame may replace an existing asset without growing the atlas.
+        if let Some(region @ [x, y, width, height]) = slot {
+            if width != w as f32 || height != h as f32 {
+                return Err("Image dimensions changed".into());
+            }
+            write(x as u32, y as u32, rgba)?;
+            return Ok(region);
+        }
         let [mut x, mut y, mut row] = self.shelf;
         if x + w > ATLAS_W {
             x = 0;

@@ -16,6 +16,8 @@ pub enum Brush {
     },
     Line(f32),
     Image(u32),
+    /// Asset ID and frame number, so damage tracking sees in-place updates.
+    Frame(u32, u32),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -49,6 +51,21 @@ impl Primitive {
 }
 
 impl Raster {
+    /// Replace an opaque RGBA frame in place. The first upload reserves the slot.
+    pub fn frame_asset(&mut self, id: u32, w: u32, h: u32, rgba: &[u8]) -> Result<(), String> {
+        if rgba.chunks_exact(4).any(|p| p[3] != 255) {
+            return Err("Expected opaque RGBA".into());
+        }
+        let Some(image) = self.assets.get(&id) else {
+            return self.asset(id, w, h, rgba);
+        };
+        if w != image.width || h != image.height || rgba.len() != w as usize * h as usize * 4 {
+            return Err("Invalid frame size".into());
+        }
+        self.device.write_asset(w, h, rgba, Some(image.data))?;
+        Ok(())
+    }
+
     pub fn target_size(&self) -> [u32; 2] {
         [self.width as u32, self.height as u32]
     }
@@ -120,7 +137,7 @@ impl Raster {
                 }
                 Brush::Box { radius, border } => [0., radius, border, 1.],
                 Brush::Line(width) => [1., width, 0., 1.],
-                Brush::Image(id) => {
+                Brush::Image(id) | Brush::Frame(id, _) => {
                     let [x, y, w, h] = geom;
                     let [left, top, right, bottom] = item.clip;
                     let (u, v) = (x.max(left), y.max(top));

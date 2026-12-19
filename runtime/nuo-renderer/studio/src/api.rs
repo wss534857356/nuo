@@ -34,6 +34,10 @@ pub trait Page {
     fn advance(&mut self, _dt: f32) -> bool {
         false
     }
+    /// Media follows wall time, independent of decorative motion preferences.
+    fn playback(&mut self, _seconds: f32) -> bool {
+        false
+    }
     fn draw(&mut self, ui: &mut Ui);
     fn event(&mut self, event: Event<'_>) -> bool; // true requests a redraw
     fn inspect(&self) -> Value; // test/UI state

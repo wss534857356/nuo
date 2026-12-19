@@ -79,21 +79,21 @@ pub fn chrome(ui: &mut Ui, tab: usize, enabled: bool, system: bool) {
     }
     ui.circle(49., 25., 2.35, 0xc9f5ff);
     ui.styled(70., 32., 22., INK, "Nuo", true, false);
-    ui.rect(164., 10., 336., 44., 22., 0xeff0f5);
-    let xpos = ui.motion.spring(1, tab as f32) * 112. + 168.;
-    ui.shadow([xpos, 14., 104., 36.], 18., 4., 0.16);
-    ui.rect(xpos, 14., 104., 36., 18., 0xffffff);
+    ui.rect(148., 10., 402., 44., 22., 0xeff0f5);
+    let xpos = ui.motion.spring(1, tab as f32) * 100. + 152.;
+    ui.shadow([xpos, 14., 94., 36.], 18., 4., 0.16);
+    ui.rect(xpos, 14., 94., 36., 18., 0xffffff);
     for (i, &(name, x)) in TABS.iter().enumerate() {
-        let (hover, down) = ui.feedback(10 + i as u64, [x, 12., 106., 40.]);
-        let selected = (1. - (xpos - x).abs() / 108.).clamp(0., 1.);
+        let (hover, down) = ui.feedback(10 + i as u64, [x, 12., 98., 40.]);
+        let selected = (1. - (xpos - x).abs() / 100.).clamp(0., 1.);
         let c = blend(blend(MUTED, INK, hover), ACCENT, selected);
         ui.layer(
-            [x, 14., 104., 36.],
+            [x, 14., 94., 36.],
             18.,
             ACCENT,
             down * 0.105 + hover * 0.045,
         );
-        let k = x + 28.;
+        let k = x + 23.;
         match i {
             0 => {
                 ui.stroke(k - 9., 24., 13., 11., 3., 1.65, c);
@@ -105,27 +105,33 @@ pub fn chrome(ui: &mut Ui, tab: usize, enabled: bool, system: bool) {
                     ui.line(k - 3., y, k + 3., y, 1.5, c)
                 }
             }
-            _ => {
+            2 => {
                 for (y, w) in [(26., 10.), (32., 12.), (38., 8.)] {
                     ui.circle(k - 7., y, 1.5, c);
                     ui.line(k - 3., y, k - 3. + w, y, 1.8, c)
                 }
             }
+            _ => {
+                ui.line(k - 5., 25., k - 5., 39., 2., c);
+                for y in [25., 39.] {
+                    ui.line(k - 5., y, k + 7., 32., 2., c)
+                }
+            }
         }
-        ui.text(x + 46., 32., 15., c, name);
+        ui.text(x + 39., 32., 15., c, name);
     }
-    ui.text(523., 32., 13., MUTED, if system { "减弱" } else { "动效" });
+    ui.text(554., 32., 12., MUTED, if system { "减弱" } else { "动效" });
     let (hover, down) = if system {
         (0., 0.)
     } else {
-        ui.feedback(8, [514., 10., 97., 44.])
+        ui.feedback(8, [550., 10., 73., 44.])
     };
     let t = ui
         .motion
         .spring(2, if enabled { 1. } else { 0. })
         .clamp(0., 1.);
-    ui.rect(562., 20., 42., 24., 12., blend(0xd1d1d6, 0x31bd62, t));
-    let k = 574. + 18. * t;
+    ui.rect(581., 20., 40., 24., 12., blend(0xd1d1d6, 0x31bd62, t));
+    let k = 593. + 16. * t;
     let r = 10. + hover * 0.3 + down * 0.65;
     ui.shadow([k - r, 32. - r, 2. * r, 2. * r], r, 2., 0.19);
     ui.circle(k, 32., r, 0xffffff);

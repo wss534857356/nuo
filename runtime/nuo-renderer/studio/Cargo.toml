@@ -19,6 +19,7 @@ webgpu = ["nuo-renderer/wgpu"]
 desktop = ["nuo-renderer/desktop","dep:windows-sys","dep:winit","dep:pollster"]
 
 [dependencies]
+jpeg-decoder = { version = "=0.3.2", default-features = false }
 nuo-renderer = { path = ".." }
 nuo-glyphs = { path = "../glyphs" }
 serde = {version="1", features=["derive"]}

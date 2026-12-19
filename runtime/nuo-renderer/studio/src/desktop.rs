@@ -128,7 +128,7 @@ impl App {
             el.create_window(
                 Window::default_attributes()
                     .with_inner_size(SIZE)
-                    .with_title("Nuo Studio · 白板 / 文档 / 动态")
+                    .with_title("Nuo Studio · 白板 / 文档 / 动态 / 短片")
                     .with_resizable(false)
                     .with_visible(false)
                     .with_active(!hidden),
@@ -159,6 +159,7 @@ impl App {
         match self.mode.as_str() {
             "--doc" => app.switch(1),
             "--feed" => app.switch(2),
+            "--video" => app.switch(3),
             _ => {}
         }
         app.render()?;

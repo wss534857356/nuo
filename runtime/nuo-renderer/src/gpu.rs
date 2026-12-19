@@ -214,7 +214,16 @@ impl Device {
     }
 
     pub(super) fn upload(&mut self, w: u32, h: u32, rgba: &[u8]) -> Result<Asset, String> {
-        let uv = self.packing.insert(w, h, rgba, |x, y, bytes| {
+        self.write_asset(w, h, rgba, None)
+    }
+    pub(super) fn write_asset(
+        &mut self,
+        w: u32,
+        h: u32,
+        rgba: &[u8],
+        slot: Option<Asset>,
+    ) -> Result<Asset, String> {
+        let uv = self.packing.write(w, h, rgba, slot, |x, y, bytes| {
             self.gl
                 .tex_sub_image_2d_with_i32_and_i32_and_u32_and_type_and_opt_u8_array(
                     Gl::TEXTURE_2D,

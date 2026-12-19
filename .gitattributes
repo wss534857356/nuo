@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.png binary
+*.mjpeg binary
 *.wasm binary
 *.gz binary
 # These regression fixtures are identified by the SHA256 of the exact bytes.
