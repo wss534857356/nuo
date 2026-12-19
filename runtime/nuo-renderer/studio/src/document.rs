@@ -1,6 +1,6 @@
 //! A small block editor. A single layout supplies paint, hit testing, navigation
 //! and the system IME anchor. The host only exchanges committed plain text.
-use crate::{Event, GREEN, H, INK, LINE, MUTED, Page, Ui, W};
+use crate::{ACCENT, Event, H, INK, LINE, MUTED, Page, Ui, W};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{collections::VecDeque, sync::Arc};
@@ -13,7 +13,7 @@ const TOP: f32 = 64.;
 const SIDE: f32 = 232.;
 const LEFT: f32 = 306.;
 const RIGHT: f32 = 1064.;
-const PAPER: u32 = 0xfffefb;
+const PAPER: u32 = 0xffffff;
 const MAX_BLOCKS: usize = 2048;
 const MAX_BYTES: usize = 256 * 1024;
 const TOOLS: [(f32, f32, &str); 10] = [
@@ -223,7 +223,7 @@ enum Drag {
 fn coast(ui: &mut Ui, top: f32) {
     let w = RIGHT - LEFT;
     ui.clip(LEFT, top, w, 108.);
-    ui.rect(LEFT, top, w, 108., 0., 0xfde2ba);
+    ui.gradient([LEFT, top, w, 108.], 0., 0xbcd9ff, 0xffdfbb);
     ui.circle(LEFT + 504., top + 48., 35., 0xffa16e);
     for (x, y, r) in [
         (23., 75., 33.),
@@ -234,7 +234,7 @@ fn coast(ui: &mut Ui, top: f32) {
     ] {
         ui.circle(LEFT + x, top + y, r, 0xb2d1bc);
     }
-    ui.rect(LEFT, top + 62., w, 46., 0., 0x6bb7aa);
+    ui.gradient([LEFT, top + 62., w, 46.], 0., 0x78badc, 0x4084c2);
     for (x, y, width) in [
         (100., 74., 70.),
         (175., 74., 22.),
@@ -287,6 +287,7 @@ fn coast(ui: &mut Ui, top: f32) {
 }
 
 pub struct Document {
+    glide: crate::motion::Glide,
     state: State,
     undo: VecDeque<State>,
     redo: Vec<State>,
@@ -356,6 +357,7 @@ impl Document {
         };
         Self {
             state,
+            glide: Default::default(),
             undo: VecDeque::new(),
             redo: Vec::new(),
             rows: Vec::new(),
@@ -703,11 +705,13 @@ impl Document {
             if let Some((i, _)) = jump {
                 self.place((i, 0), false, false);
                 let row = self.row_index((i, 0), false).unwrap();
-                self.scroll = if i == 0 {
+                let dest = if i == 0 {
                     0.
                 } else {
                     (self.rows[row].top - TOP - 18.).min(self.limit)
                 };
+                self.glide.to(self.scroll, dest);
+                self.reveal = false;
                 return true;
             }
             return false;
@@ -849,8 +853,8 @@ impl Document {
 impl Document {
     fn toolbar(&self, ui: &mut Ui) {
         ui.rect(624., 0., W - 624., TOP, 0., 0xffffff);
-        for x in [878., 1023.] {
-            ui.line(x, 20., x, 44., 1., LINE);
+        for (x, w) in [(632., 241.), (883., 133.), (1026., 94.)] {
+            ui.rect(x, 13., w, 38., 19., crate::SURFACE);
         }
         for (i, (cx, w, name)) in TOOLS.into_iter().enumerate() {
             let on = match i {
@@ -861,16 +865,23 @@ impl Document {
                 _ => false,
             };
             let dim = i == 8 && self.undo.is_empty() || i == 9 && self.redo.is_empty();
+            let key = 4100 + i as u64;
+            let r = [cx - w / 2. + 1., 16., w - 2., 32.];
+            let (hover, down) = if dim { (0., 0.) } else { ui.feedback(key, r) };
+            let k = ui
+                .motion
+                .spring(key, if on { 1. } else { 0. })
+                .clamp(0., 1.);
             let color = if dim {
-                0xa1b4ad
-            } else if on {
-                GREEN
+                0xa3a5ae
             } else {
-                INK
+                crate::controls::blend(INK, ACCENT, k)
             };
-            if on {
-                ui.rect(cx - w / 2., 15., w, 34., 8., 0xe1f3e9);
+            if k > 0. {
+                ui.shadow(r, 16., 4., 0.12 * k)
             }
+            ui.layer(r, 16., 0xffffff, k);
+            ui.layer(r, 16., ACCENT, hover * 0.08 + down * 0.12);
             if i == 7 {
                 ui.rect(cx - 16., 35., 32., 6., 2., 0xffdc82);
             }
@@ -881,12 +892,12 @@ impl Document {
     }
 
     fn sidebar(&self, ui: &mut Ui) {
-        ui.rect(0., TOP, SIDE, H - TOP, 0., 0xf1f6f3);
+        ui.gradient([0., TOP, SIDE, H - TOP], 0., 0xf2f5fb, 0xf7f7fa);
         ui.rect(SIDE - 1., TOP, 1., H - TOP, 0., LINE);
-        ui.rect(22., 91., 39., 42., 10., 0xcfe9de);
-        ui.stroke(33., 100., 18., 23., 3., 1.8, GREEN);
-        ui.line(38., 101., 38., 121., 1.5, GREEN);
-        ui.line(42., 106., 47., 106., 1.5, GREEN);
+        ui.gradient([22., 91., 39., 42.], 12., 0xffc147, 0xff9500);
+        ui.stroke(33., 100., 18., 23., 3., 1.8, 0xffffff);
+        ui.line(38., 101., 38., 121., 1.5, 0xffffff);
+        ui.line(42., 106., 47., 106., 1.5, 0xffffff);
         ui.styled(73., 103., 17., INK, "随行手记", true, false);
         let count: usize = self
             .state
@@ -906,18 +917,22 @@ impl Document {
             .iter()
             .rposition(|b| b.kind == Kind::Heading);
         let mut headings = 0;
+        if let Some((_, y)) = self.outline().find(|(i, _)| Some(*i) == current) {
+            let y = ui.motion.spring(4250, y);
+            ui.rect(14., y - 16., SIDE - 28., 32., 11., 0xdce9ff)
+        }
         for (i, cy) in self.outline() {
             headings += 1;
             let active = current == Some(i);
-            if active {
-                ui.rect(14., cy - 16., SIDE - 28., 32., 7., 0xd9eee4);
-            }
+            let bounds = [14., cy - 16., SIDE - 28., 32.];
+            let (hover, down) = ui.feedback(10000 + i as u64, bounds);
+            ui.layer(bounds, 11., ACCENT, hover * 0.06 + down * 0.14);
             let x = if i == 0 { 28. } else { 40. };
             ui.circle(
                 x,
                 cy,
                 if active { 3. } else { 2. },
-                if active { GREEN } else { 0x94ada4 },
+                if active { ACCENT } else { 0x9da5b1 },
             );
             let title = &self.state.blocks[i].text;
             let mut short = title.graphemes(true).take(10).collect::<String>();
@@ -932,7 +947,7 @@ impl Document {
                 x + 12.,
                 cy,
                 14.,
-                if active { GREEN } else { 0x425c55 },
+                if active { ACCENT } else { 0x4b4f58 },
                 &short,
             );
             ui.unclip();
@@ -948,19 +963,16 @@ impl Document {
             .count();
         let checked = self.state.blocks.iter().filter(|b| b.done).count();
         if total > 0 {
-            ui.rect(18., 465., 196., 82., 12., 0xffffff);
+            ui.panel([18., 465., 196., 82.], 18.);
             ui.text(32., 490., 14., INK, "待办进度");
-            ui.center(170., 490., 14., GREEN, &format!("{checked} / {total}"));
-            ui.rect(32., 515., 166., 7., 3.5, 0xe3eeea);
-            if checked > 0 {
-                ui.rect(
-                    32.,
-                    515.,
-                    166. * checked as f32 / total as f32,
-                    7.,
-                    3.5,
-                    GREEN,
-                );
+            ui.center(170., 490., 14., ACCENT, &format!("{checked} / {total}"));
+            ui.rect(32., 515., 166., 7., 3.5, 0xe9edf4);
+            let progress = ui
+                .motion
+                .spring(4400, checked as f32 / total as f32)
+                .clamp(0., 1.);
+            if progress > 0. {
+                ui.rect(32., 515., 166. * progress, 7., 3.5, ACCENT);
             }
         }
         ui.line(23., 571., 208., 571., 1., LINE);
@@ -970,7 +982,7 @@ impl Document {
             (668., "斜体", "Ctrl + I"),
             (703., "撤销", "Ctrl + Z"),
         ] {
-            ui.text(25., cy, 14., 0x49645c, action);
+            ui.text(25., cy, 14., 0x545867, action);
             ui.rect(128., cy - 12., 78., 24., 6., 0xffffff);
             ui.stroke(128., cy - 12., 78., 24., 6., 1., LINE);
             ui.center(167., cy, 13., MUTED, key);
@@ -984,23 +996,18 @@ impl Document {
         let heading = block.kind == Kind::Heading;
         let color = match block.kind {
             Kind::Heading => INK,
-            Kind::Quote => 0x2d6656,
-            _ if block.done => 0x779189,
-            _ => 0x31443f,
+            Kind::Quote => 0x3c4a67,
+            _ if block.done => 0x81858f,
+            _ => 0x292934,
         };
         if block.kind == Kind::Quote {
-            ui.rect(LEFT, y, RIGHT - LEFT, row.height, 0., 0xeff6ee);
-            ui.rect(LEFT, y, 4., row.height, 0., 0x49987c);
+            ui.rect(LEFT, y, RIGHT - LEFT, row.height, 0., 0xf2f6ff);
+            ui.rect(LEFT, y, 4., row.height, 0., ACCENT);
         }
         if row.start() == 0 {
             match block.kind {
-                Kind::Bullet => ui.circle(LEFT + 8., cy, 3.5, GREEN),
-                Kind::Todo if block.done => {
-                    ui.rect(LEFT - 1., cy - 9., 18., 18., 5., GREEN);
-                    ui.line(LEFT + 3., cy, LEFT + 7., cy + 4., 2., 0xffffff);
-                    ui.line(LEFT + 7., cy + 4., LEFT + 13., cy - 4., 2., 0xffffff);
-                }
-                Kind::Todo => ui.stroke(LEFT - 1., cy - 9., 18., 18., 5., 1.6, 0x81a197),
+                Kind::Bullet => ui.circle(LEFT + 8., cy, 3.5, ACCENT),
+                Kind::Todo => ui.checked(5100 + row.block as u64, LEFT + 8., cy, block.done),
                 _ => {}
             }
         }
@@ -1052,12 +1059,26 @@ impl Document {
                 };
                 let width = row.x(end) - row.x(start) + tail;
                 if width > 0. {
-                    ui.rect(row.x(start), cy - h / 2., width, h, 2., 0xbde5db);
+                    ui.rect(row.x(start), cy - h / 2., width, h, 2., 0xc1ddff);
                 }
             }
         }
-        if block.done && !block.text.is_empty() {
-            ui.line(row.x(row.start()), cy, row.x(row.end()), cy, 1.3, color);
+        if block.kind == Kind::Todo && !block.text.is_empty() {
+            let fraction = ui
+                .motion
+                .spring(15000 + row.block as u64, if block.done { 1. } else { 0. })
+                .clamp(0., 1.);
+            if fraction > 0.001 {
+                let start = row.x(row.start());
+                ui.line(
+                    start,
+                    cy,
+                    start + (row.x(row.end()) - start) * fraction,
+                    cy,
+                    1.3,
+                    color,
+                );
+            }
         }
         if block.text.is_empty() && self.state.focus.0 == row.block {
             ui.text(
@@ -1076,6 +1097,13 @@ impl Document {
 }
 
 impl Page for Document {
+    fn advance(&mut self, dt: f32) -> bool {
+        if let Some((next, busy)) = self.glide.tick(dt) {
+            self.scroll = next;
+            return busy;
+        }
+        false
+    }
     fn draw(&mut self, ui: &mut Ui) {
         if self.dirty {
             self.reflow(|s, size| ui.measure(s, size));
@@ -1100,16 +1128,22 @@ impl Page for Document {
         if self.state.anchor == self.state.focus
             && let Some([x, y, h]) = self.caret()
         {
-            ui.rect(x, y, 2., h, 1., GREEN);
+            ui.rect(x, y, 2., h, 1., ACCENT);
         }
         if self.limit > 0. {
             let (y, h, _) = self.thumb();
-            ui.rect(W - 11., y, 5., h, 2.5, 0xc6d6ce);
+            ui.rect(W - 11., y, 5., h, 2.5, 0xc7cad4);
         }
         ui.unclip();
     }
 
     fn event(&mut self, e: Event<'_>) -> bool {
+        if matches!(
+            e,
+            Event::Down(..) | Event::Key { .. } | Event::Text(..) | Event::Blur
+        ) {
+            self.glide.stop()
+        }
         match e {
             Event::Down(x, y) => return self.down(x, y, false),
             Event::Double(x, y) => return self.down(x, y, true),
@@ -1120,7 +1154,7 @@ impl Page for Document {
                 return changed;
             }
             Event::Wheel(_, _, dy) => {
-                self.scroll = (self.scroll + dy).clamp(0., self.limit);
+                self.scroll = self.glide.wheel(self.scroll, dy, self.limit);
                 self.reveal = false;
             }
             Event::Shift(on) => {

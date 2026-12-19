@@ -18,6 +18,7 @@ void main() {
     vec2 lo = geometry.xy;
     vec2 hi = lo + geometry.zw;
     float pad = 1.0;
+    if (style.x == 3.0) pad += style.z;
     if (style.x == 1.0) {
         // Line endpoints are screen positions, including for reversed curves.
         lo = min(geometry.xy, geometry.zw);

@@ -3,7 +3,17 @@ use super::{Color, Fit, Raster, Rect, batch::instance};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Brush {
-    Box { radius: f32, border: f32 },
+    /// A rounded fill with optional vertical gradient or a soft shadow.
+    Surface {
+        radius: f32,
+        opacity: f32,
+        blur: f32,
+        bottom: Option<u32>,
+    },
+    Box {
+        radius: f32,
+        border: f32,
+    },
     Line(f32),
     Image(u32),
 }
@@ -24,6 +34,10 @@ impl Primitive {
         let [x, y, w, h] = self.geometry;
         let [l, t, r, b] = self.clip;
         let (x0, y0, x1, y1) = match self.brush {
+            Brush::Surface { blur, .. } if blur > 0. => {
+                let d = blur + 1.;
+                (x - d, y - d, x + w + d, y + h + d)
+            }
             Brush::Line(width) => {
                 let d = width * 0.5 + 1.;
                 (x.min(w) - d, y.min(h) - d, x.max(w) + d, y.max(h) + d)
@@ -87,7 +101,23 @@ impl Raster {
             }
             let mut geom = item.geometry;
             let mut cell = item.clip;
+            let mut color = Color::hex(item.color);
             let style = match item.brush {
+                Brush::Surface {
+                    radius,
+                    opacity,
+                    blur,
+                    bottom,
+                } => {
+                    color = color.alpha(opacity.clamp(0., 1.));
+                    if blur > 0. {
+                        [3., radius, blur, 1.]
+                    } else if let Some(rgb) = bottom {
+                        [4., radius, (rgb & 0xffffff) as f32, 1.]
+                    } else {
+                        [0., radius, 0., 1.]
+                    }
+                }
                 Brush::Box { radius, border } => [0., radius, border, 1.],
                 Brush::Line(width) => [1., width, 0., 1.],
                 Brush::Image(id) => {
@@ -112,7 +142,7 @@ impl Raster {
                     [2., 0., 0., 0.]
                 }
             };
-            batch.push(instance(geom, Color::hex(item.color), style, cell))
+            batch.push(instance(geom, color, style, cell))
         }
         let count = batch.len() - start;
         let clip = Rect::new(0., 0., self.width as f32, self.height as f32);

@@ -1,5 +1,5 @@
 //! Retained Flowboard model. Camera changes never replace the graph or history.
-use crate::{Event, GREEN, H, INK, LINE, MUTED, Page, Ui, W};
+use crate::{ACCENT, Event, H, INK, MUTED, Page, Ui, W};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use unicode_segmentation::UnicodeSegmentation;
@@ -10,17 +10,17 @@ const HUB: usize = 2;
 const BAR: f32 = 64.;
 const HALF_W: f32 = 112.;
 const HALF_H: f32 = 47.;
-const TEAL: u32 = 0x118671;
-const TITLES: [&str; 5] = ["灵感收集", "用户调研", "产品方案", "原型设计", "测试反馈"];
-// Paper, edge, icon tile, icon stroke.
-const PALETTE: [[u32; 4]; 5] = [
-    [0xfff3cf, 0xe8c475, 0xffe09b, 0x9b6016],
-    [0xf1eafe, 0xc5adee, 0xe4d5ff, 0x7753b2],
-    [0x164e45, 0x103d36, 0x307165, 0xd0f8e0],
-    [0xe4f1ff, 0x9abfe6, 0xc9e3ff, 0x356ea7],
-    [0xffeae1, 0xedb29b, 0xffd1bc, 0xb35439],
-];
 
+const TITLES: [&str; 5] = ["灵感收集", "用户调研", "产品方案", "原型设计", "测试反馈"];
+// Face, accent, symbol tile and symbol ink.
+const PALETTE: [[u32; 4]; 5] = [
+    [0xfff9ef, 0xe98a12, 0xffedce, 0xcc7100],
+    [0xf8f5ff, 0x9355dd, 0xebdeff, 0x8645c7],
+    [0x1474ec, 0x0960d7, 0x438efa, 0xffffff],
+    [0xf0f8ff, 0x167bed, 0xddebff, 0x0069d9],
+    [0xfff3f5, 0xee4d67, 0xffdfe5, 0xe43e60],
+];
+const CATEGORY: [&str; 5] = ["灵感", "研究", "方案", "设计", "验证"];
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct Card {
     x: f32,
@@ -157,6 +157,9 @@ enum Gesture {
 }
 
 pub struct Board {
+    // Offsets apply only to presentation; a history step commits once.
+    returning: Vec<(usize, Point)>,
+    flight: Option<(Camera, Camera, f32, f32)>,
     graph: Graph,
     camera: Camera,
     past: Vec<Graph>,
@@ -171,6 +174,8 @@ impl Default for Board {
         Self {
             graph: Graph::default(),
             camera: NEAR,
+            flight: None,
+            returning: Vec::new(),
             past: vec![],
             future: vec![],
             selected: [false; N],
@@ -182,6 +187,9 @@ impl Default for Board {
 }
 
 impl Board {
+    fn fly(&mut self, to: Camera, duration: f32) {
+        self.flight = Some((self.camera, to, 0., duration));
+    }
     pub fn fit(&mut self) {
         let (mut l, mut t, mut r, mut b) = (
             f32::INFINITY,
@@ -269,14 +277,33 @@ impl Board {
             (&mut self.past, &mut self.future)
         };
         if let Some(next) = src.pop() {
-            dst.push(std::mem::replace(&mut self.graph, next));
+            let old = std::mem::replace(&mut self.graph, next);
+            let points = old.cards.iter().map(|c| (c.x, c.y)).collect();
+            dst.push(old);
             self.selected.fill(false);
+            self.restore_from(points)
+        }
+    }
+    fn restore_from(&mut self, old: Vec<Point>) {
+        let mut points = old;
+        for (id, (dx, dy)) in self.returning.drain(..) {
+            points[id].0 += dx;
+            points[id].1 += dy;
+        }
+        for (id, (x, y)) in points.into_iter().enumerate() {
+            let c = &self.graph.cards[id];
+            if (x, y) != (c.x, c.y) {
+                self.returning.push((id, (x - c.x, y - c.y)))
+            }
         }
     }
 
     fn cancel(&mut self) {
         match self.drag.take() {
-            Some(Gesture::Move(_, g)) => self.graph = g,
+            Some(Gesture::Move(_, g)) => {
+                let old = std::mem::replace(&mut self.graph, g);
+                self.restore_from(old.cards.iter().map(|c| (c.x, c.y)).collect())
+            }
             Some(Gesture::Pan(_, v)) => self.camera = v,
             Some(Gesture::Marquee(_, _, selected)) => self.selected = selected,
             _ => {}
@@ -323,6 +350,8 @@ impl Board {
         self.close_editor(true);
         if p.1 < BAR {
             if (12. ..=52.).contains(&p.1) {
+                let start = self.camera;
+                self.camera = self.flight.map_or(start, |f| f.1);
                 let center = (W * 0.5, 376.);
                 match p.0 as i32 {
                     632..=669 => self.camera.zoom(center, self.camera.z / 1.2),
@@ -339,15 +368,30 @@ impl Board {
                     938..=1015 => self.history(true),
                     1024..=1118 => {
                         let before = std::mem::take(&mut self.graph);
+                        self.restore_from(before.cards.iter().map(|c| (c.x, c.y)).collect());
                         self.remember(before);
                         self.selected.fill(false);
                         self.camera = NEAR;
                     }
                     _ => {}
                 }
+                let dest = self.camera;
+                self.camera = start;
+                if matches!(p.0 as i32,632..=842|1024..=1118) {
+                    self.fly(
+                        dest,
+                        if (dest.z - start.z).abs() > 0.4 {
+                            0.39
+                        } else {
+                            0.23
+                        },
+                    );
+                }
             }
             return;
         }
+        self.flight = None;
+        self.returning.clear();
         self.drag = Some(match self.hit(p) {
             Some((id, 0)) => {
                 if !self.selected[id] {
@@ -517,8 +561,10 @@ impl Editor {
     }
     fn draw(&mut self, ui: &mut Ui) {
         let (x, y) = self.pos;
-        ui.rect(x - 120., y - 22., 240., 44., 10., 0xffffff);
-        ui.stroke(x - 120., y - 22., 240., 44., 10., 2., TEAL);
+        let t = ui.motion.enter(721, self.id + 1);
+        ui.shadow([x - 120., y - 22., 240., 44.], 14., 12., 0.17);
+        ui.rect(x - 120., y - 22., 240., 44., 14., 0xffffff);
+        ui.stroke(x - 120., y - 22., 240., 44., 14., 1.8 + t, ACCENT);
         let mut text = String::new();
         self.stops.clear();
         self.stops.push(0.);
@@ -542,11 +588,11 @@ impl Editor {
                 self.stops[r.end] - self.stops[r.start],
                 28.,
                 2.,
-                0xb9e9da,
+                0xcce5ff,
             );
         }
         ui.text(left, y, 19., INK, &text);
-        ui.line(self.caret_x, y - 12., self.caret_x, y + 12., 1.6, TEAL);
+        ui.line(self.caret_x, y - 12., self.caret_x, y + 12., 1.6, ACCENT);
         ui.unclip();
     }
 }
@@ -623,39 +669,89 @@ fn curve(ui: &mut Ui, a: Point, b: Point, out: i8, into: i8, z: f32, color: u32)
     }
 }
 
-fn card(ui: &mut Ui, c: &Card, v: Camera, selected: bool) {
+fn card(ui: &mut Ui, c: &Card, v: Camera, id: usize, selected: bool, drag: bool) {
     let (x, y) = v.point(c);
-    let z = v.z;
-    let (w, h) = (HALF_W * z, HALF_H * z);
     let [paper, edge, tile, ink] = PALETTE[c.style];
-    let color = if c.style == HUB { 0xffffff } else { INK };
-    let radius = 19. * z;
-    ui.rect(x - w, y - h + 4. * z, w * 2., h * 2., radius, 0xe1e9e5);
-    ui.rect(x - w, y - h, w * 2., h * 2., radius, paper);
+    let key = 1000 + id as u64;
+    let (over, down) = ui.feedback(
+        key,
+        [
+            x - HALF_W * v.z,
+            y - HALF_H * v.z,
+            2. * HALF_W * v.z,
+            2. * HALF_H * v.z,
+        ],
+    );
+    let lift = ui
+        .motion
+        .spring(2000 + id as u64, if drag { 1. } else { 0. });
+    let focus = ui
+        .motion
+        .spring(key, if selected { 1. } else { 0. })
+        .clamp(0., 1.);
+    let z = v.z * (1. + 0.028 * lift + 0.009 * over - 0.012 * down);
+    let (w, h) = (HALF_W * z, HALF_H * z);
+    let hub = c.style == HUB;
+    let color = if hub { 0xffffff } else { INK };
+    let radius = 22. * z;
+    let shape = [x - w, y - h, w * 2., h * 2.];
+    let depth = (10. + over * 6. + lift * 14.) * z;
+    ui.shadow(
+        shape,
+        radius,
+        depth,
+        if hub { 0.24 } else { 0.12 + lift * 0.08 },
+    );
+    ui.shadow(shape, radius, 2. * z, 0.09);
+    if hub {
+        ui.gradient(shape, radius, 0x369cff, 0x175be1)
+    } else {
+        ui.gradient(shape, radius, 0xffffff, paper)
+    }
     ui.stroke(
         x - w,
         y - h,
         w * 2.,
         h * 2.,
         radius,
-        (1.6 * z).max(0.7),
-        edge,
+        z.max(0.7),
+        if hub {
+            0x2888fa
+        } else {
+            crate::controls::blend(0xe6e7ee, edge, over * 0.5)
+        },
     );
-    if selected {
+    if focus > 0.001 {
+        let gap = z * (2. + focus * 3.);
         ui.stroke(
-            x - w - 4.,
-            y - h - 4.,
-            w * 2. + 8.,
-            h * 2. + 8.,
-            radius + 4.,
-            2.,
-            TEAL,
+            x - w - gap,
+            y - h - gap,
+            2. * (w + gap),
+            2. * (h + gap),
+            radius + gap,
+            2.2 * focus,
+            ACCENT,
         );
     }
-    let ix = x - 56. * z;
-    ui.rect(ix - 22. * z, y - 22. * z, 44. * z, 44. * z, 13. * z, tile);
+    let ix = x - 68. * z;
+    ui.rect(ix - 22. * z, y - 22. * z, 44. * z, 44. * z, 14. * z, tile);
     icon(ui, c.style, (ix, y), z, ink);
-    let size = 21. * z;
+    let label_detail = ((z - 0.50) / 0.27).clamp(0., 1.);
+    if label_detail > 0. {
+        let meta = format!("{}   /   {:03}", CATEGORY[c.style], id + 1);
+        ui.text(
+            x - 31. * z,
+            y - 14. * z,
+            11.5 * z,
+            crate::controls::blend(
+                if hub { paper } else { 0xffffff },
+                if hub { 0xdbedff } else { MUTED },
+                label_detail,
+            ),
+            &meta,
+        );
+    }
+    let size = 19. * z;
     let label = c.label();
     if size >= 4. {
         let mut title = std::borrow::Cow::Borrowed(label);
@@ -670,22 +766,35 @@ fn card(ui: &mut Ui, c: &Card, v: Camera, selected: bool) {
                 .collect::<String>();
             title = std::borrow::Cow::Owned(format!("{cut}…"));
         }
-        ui.styled(x - 20. * z, y, size, color, &title, true, false);
+        ui.styled(
+            x - 31. * z,
+            y + 10. * z * label_detail,
+            size,
+            color,
+            &title,
+            true,
+            false,
+        );
     }
     for side in [-1., 1.] {
         let px = x + side * w;
-        let r = (7. * z).max(1.5);
-        ui.circle(px, y, r, if selected { TEAL } else { 0x55736e });
-        ui.circle(px, y, r * 0.72, 0xffffff);
+        let r = ((5. + 2. * over + focus) * z).max(1.5);
+        ui.circle(px, y, r, if selected || hub { ACCENT } else { 0xafbdce });
+        ui.circle(px, y, r * 0.76, 0xffffff);
         if z > 0.45 {
-            ui.circle(px, y, r * 0.31, TEAL);
+            ui.circle(px, y, r * 0.35, edge);
         }
     }
 }
 
 impl Board {
     fn tools(&self, ui: &mut Ui) {
-        ui.stroke(632., 13., 125., 38., 10., 1., LINE);
+        ui.rect(632., 13., 125., 38., 19., crate::SURFACE);
+        for (i, x) in [650., 696., 740.].into_iter().enumerate() {
+            let r = [x - 16., 16., 32., 32.];
+            let (hover, down) = ui.feedback(140 + i as u64, r);
+            ui.layer(r, 16., ACCENT, hover * 0.08 + down * 0.12)
+        }
         ui.line(644., 32., 656., 32., 1.8, INK);
         ui.line(733., 32., 745., 32., 1.8, INK);
         ui.line(739., 26., 739., 38., 1.8, INK);
@@ -696,21 +805,21 @@ impl Board {
             INK,
             &format!("{}%", (self.camera.z * 100.).round() as i32),
         );
-        ui.rect(766., 13., 76., 38., 10., 0xe5f3ed);
+        ui.capsule(143, [766., 13., 76., 38.], false, true);
         for (x, y, a, b) in [
             (781., 25., 4., 4.),
             (795., 25., -4., 4.),
             (781., 39., 4., -4.),
             (795., 39., -4., -4.),
         ] {
-            ui.line(x, y, x + a, y, 1.7, GREEN);
-            ui.line(x, y, x, y + b, 1.7, GREEN);
+            ui.line(x, y, x + a, y, 1.7, ACCENT);
+            ui.line(x, y, x, y + b, 1.7, ACCENT);
         }
         ui.text(
             804.,
             32.,
             14.,
-            GREEN,
+            ACCENT,
             if self.camera.z < 0.5 {
                 "近景"
             } else {
@@ -721,8 +830,13 @@ impl Board {
             (852., 1., "撤销", !self.past.is_empty()),
             (938., -1., "重做", !self.future.is_empty()),
         ] {
-            let color = if enabled { INK } else { 0x99aaa5 };
-            ui.stroke(x, 13., 77., 38., 10., 1., LINE);
+            let color = if enabled { INK } else { 0xa2a4ac };
+            ui.capsule(
+                if side > 0. { 144 } else { 145 },
+                [x, 13., 77., 38.],
+                false,
+                enabled,
+            );
             let a = x + 21. - 7. * side;
             let b = x + 21. + 7. * side;
             ui.line(a, 30., a + 5. * side, 25., 1.8, color);
@@ -732,7 +846,7 @@ impl Board {
             ui.line(b, 34., b, 39., 1.8, color);
             ui.text(x + 37., 32., 14., color, label);
         }
-        ui.rect(1024., 13., 94., 38., 10., GREEN);
+        ui.capsule(146, [1024., 13., 94., 38.], true, true);
         for i in 0..15 {
             let a = 3.5 + i as f32 * 0.35;
             let b = a + 0.35;
@@ -748,11 +862,6 @@ impl Board {
         ui.line(1042., 24., 1042., 30., 1.7, 0xffffff);
         ui.line(1042., 30., 1048., 30., 1.7, 0xffffff);
         ui.text(1068., 32., 15., 0xffffff, "复位");
-    }
-
-    fn port(&self, id: usize, side: i8) -> Point {
-        let (x, y) = self.camera.point(&self.graph.cards[id]);
-        (x + side as f32 * HALF_W * self.camera.z, y)
     }
 
     fn count(&self) -> usize {
@@ -775,73 +884,125 @@ impl Board {
         } else {
             "双击改名    ·    圆点连线    ·    Shift + 拖动框选    ·    滚轮缩放"
         };
-        ui.rect(296., 679., 548., 42., 21., 0xe2ebe7);
-        ui.rect(296., 676., 548., 42., 21., 0xffffff);
-        ui.stroke(296., 676., 548., 42., 21., 1., LINE);
-        ui.rect(305., 683., 106., 28., 14., 0xe3f3eb);
+        let lift = ui
+            .motion
+            .spring(168, if self.drag.is_some() { 1. } else { 0. });
+        let start = ui.mark();
+        ui.shadow([290., 672., 560., 50.], 25., 17., 0.12);
+        ui.layer([290., 672., 560., 50.], 25., 0xffffff, 0.96);
+        ui.stroke(290., 672., 560., 50., 25., 1.5, 0xffffff);
+        ui.rect(303., 681., 110., 32., 16., crate::TINT);
         let status = if self.count() > 0 {
             format!("已选 {} 张", self.count())
         } else {
             format!("{visible} / {N} 张")
         };
-        ui.center(358., 697., 13., GREEN, &status);
+        ui.center(358., 697., 13., ACCENT, &status);
         ui.center(624., 697., 14., MUTED, hint);
+        ui.shift_since(start, 0., -4. * lift);
     }
 }
 
 impl Page for Board {
+    fn advance(&mut self, dt: f32) -> bool {
+        if dt <= 0. {
+            self.returning.clear()
+        }
+        let decay = (-23. * dt).exp();
+        self.returning.retain_mut(|(_, p)| {
+            p.0 *= decay;
+            p.1 *= decay;
+            p.0.abs() + p.1.abs() > 0.1
+        });
+        let restoring = !self.returning.is_empty();
+        let Some((a, b, at, duration)) = self.flight else {
+            return restoring;
+        };
+        if dt <= 0. || at + dt >= duration {
+            self.flight = None;
+            self.camera = b;
+            return restoring;
+        }
+        let t = (at + dt) / duration;
+        let k = 1. - (1. - t).powi(3);
+        self.camera = Camera {
+            x: a.x + (b.x - a.x) * k,
+            y: a.y + (b.y - a.y) * k,
+            z: a.z + (b.z - a.z) * k,
+        };
+        self.flight = Some((a, b, at + dt, duration));
+        true
+    }
     fn draw(&mut self, ui: &mut Ui) {
         self.tools(ui);
         ui.clip(0., BAR, W, H - BAR);
-        ui.rect(0., BAR, W, H - BAR, 0., 0xf7faf8);
+        ui.gradient([0., BAR, W, H - BAR], 0., 0xf0f5ff, 0xf5f3fb);
         let v = self.camera;
         let step = (36. * v.z).clamp(24., 52.);
         let mut y = BAR + (v.y - BAR).rem_euclid(step);
         while y < H {
             let mut x = v.x.rem_euclid(step);
             while x < W {
-                ui.circle(x, y, 1., 0xd3e0da);
+                ui.circle(x, y, 1., 0xcad3e3);
                 x += step;
             }
             y += step;
         }
+        let mut cameras = [v; N];
+        for &(id, (dx, dy)) in &self.returning {
+            cameras[id].x += dx * v.z;
+            cameras[id].y += dy * v.z;
+        }
+        let port = |id: usize, side: i8| {
+            let (x, y) = cameras[id].point(&self.graph.cards[id]);
+            (x + side as f32 * HALF_W * v.z, y)
+        };
         for e in &self.graph.edges {
             curve(
                 ui,
-                self.port(e.from, e.out),
-                self.port(e.to, e.into),
+                port(e.from, e.out),
+                port(e.to, e.into),
                 e.out,
                 e.into,
                 v.z,
-                0x567c74,
+                0x7d9bd0,
             );
         }
         let mut target = None;
         if let Some(Gesture::Link(from, out, p)) = &self.drag {
             let (end, into) = if let Some(w) = self.wire(*from, *out, *p) {
                 target = Some(w.to);
-                (self.port(w.to, w.into), w.into)
+                (port(w.to, w.into), w.into)
             } else {
                 (*p, -*out)
             };
-            curve(ui, self.port(*from, *out), end, *out, into, v.z, TEAL);
+            curve(ui, port(*from, *out), end, *out, into, v.z, ACCENT);
         }
         let mut visible = 0;
         for &id in &self.graph.order {
             let c = &self.graph.cards[id];
+            let v = cameras[id];
             if v.visible(c) {
                 visible += 1;
-                card(ui, c, v, self.selected[id] || target == Some(id));
+                card(
+                    ui,
+                    c,
+                    v,
+                    id,
+                    self.selected[id] || target == Some(id),
+                    self.selected[id] && matches!(self.drag, Some(Gesture::Move(..))),
+                );
             }
         }
         if let Some(Gesture::Marquee(a, b, _)) = &self.drag {
             let (x, y) = (a.0.min(b.0), a.1.min(b.1));
             let (w, h) = ((a.0 - b.0).abs(), (a.1 - b.1).abs());
             if w > 1. && h > 1. {
-                ui.stroke(x, y, w, h, 5., 2., TEAL);
+                ui.layer([x, y, w, h], 7., ACCENT, 0.08);
+                ui.stroke(x, y, w, h, 7., 1.5, ACCENT);
                 for u in [a.0, b.0] {
                     for v in [a.1, b.1] {
-                        ui.circle(u, v, 4., TEAL);
+                        ui.circle(u, v, 4., ACCENT);
                         ui.circle(u, v, 2., 0xffffff);
                     }
                 }
@@ -862,7 +1023,9 @@ impl Page for Board {
             Event::Double(x, y) => self.edit((x, y)),
             Event::Wheel(x, y, d) if y >= BAR && self.drag.is_none() => {
                 self.close_editor(true);
-                self.camera.zoom((x, y), self.camera.z * (-d * 0.002).exp());
+                let mut dest = self.flight.map_or(self.camera, |f| f.1);
+                dest.zoom((x, y), dest.z * (-d * 0.002).exp());
+                self.fly(dest, 0.18);
             }
             Event::Key { key, ctrl, shift } if self.editor.is_some() => match key {
                 "Enter" => self.close_editor(true),
@@ -890,6 +1053,7 @@ impl Page for Board {
             Event::Shift(held) if self.shift != held => self.shift = held,
             Event::Cancel if self.drag.is_some() => self.cancel(),
             Event::Blur => {
+                self.advance(0.);
                 self.cancel();
                 self.close_editor(true);
                 self.shift = false;

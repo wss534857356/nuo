@@ -34,8 +34,15 @@ void main() {
         vec2 q = abs(p-shape.xy-halfSize)-halfSize+r;
         float d = length(max(q,0.0))+min(max(q.x,q.y),0.0)-r;
         mask = coverage(d);
-        if (params.z > 0.0) mask -= coverage(d+params.z);
+        if (params.x == 3.0) mask = 1.0 - smoothstep(-params.z,params.z,d);
+        else if (params.x == 0.0 && params.z > 0.0) mask -= coverage(d+params.z);
     }
     float alpha = color.a * mask;
-    pixel = vec4(color.rgb*alpha, alpha);
+    vec3 rgb=color.rgb;
+    if (params.x==4.0) {
+        uint c=uint(params.z);
+        vec3 end=vec3((c>>16)&255u,(c>>8)&255u,c&255u)/255.0;
+        rgb=mix(rgb,end,clamp((p.y-shape.y)/shape.w,0.0,1.0));
+    }
+    pixel = vec4(rgb*alpha, alpha);
 }

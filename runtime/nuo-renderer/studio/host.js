@@ -16,9 +16,15 @@ function save(){
   try{localStorage.setItem(storageKey,app.save())}
   catch(e){ready.storageError=String(e);console.warn(e)}
 }
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let last=0
 function paint(){
   frame=0
-  app.render()
+  const now=performance.now()
+  app.tick(last?Math.max(1,now-last):16.67,reduced.matches)
+  last=app.dirty()?now:0
+  if(last)frame=requestAnimationFrame(paint)
+  canvas.style.cursor=app.hover()?'pointer':'default'
   const caret=app.caret()
   if(caret.length){
     input.style.left=(100*caret[0]/WIDTH)+'%'
@@ -74,6 +80,7 @@ function trackResolution(target){
   window.addEventListener('resize',()=>request())
 }
 function connect(){
+  reduced.addEventListener('change',()=>{if(!frame)frame=requestAnimationFrame(paint)})
   let pointer=null
   canvas.onpointerdown=e=>{
     if(pointer!==null||e.button!==0)return
@@ -85,10 +92,11 @@ function connect(){
     refresh()
   }
   canvas.onpointermove=e=>{
-    if(e.pointerId!==pointer)return
+    if(pointer!==null&&e.pointerId!==pointer)return
     app.pointer('move',...point(e))
     refresh()
   }
+  canvas.onpointerleave=()=>{if(pointer===null){app.pointer('leave',0,0);refresh()}}
   function end(e){
     if(e.pointerId!==pointer)return
     pointer=null

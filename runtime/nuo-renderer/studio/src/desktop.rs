@@ -35,6 +35,7 @@ fn display_size(window: &Window, dpi: f64) -> PhysicalSize<u32> {
     PhysicalSize::new((W * scale).round() as u32, (H * scale).round() as u32)
 }
 struct App {
+    last_frame: Option<Instant>,
     window: Option<Arc<Window>>,
     studio: Option<Studio>,
     cursor: (f32, f32),
@@ -70,7 +71,8 @@ fn probe(app: &mut Studio, memory: bool) -> Result<()> {
         if line == "quit" || memory {
             break;
         }
-        let a: Value = serde_json::from_str(&line)?;
+        let packet: Value = serde_json::from_str(&line)?;
+        let a = packet.get("event").unwrap_or(&packet);
         let s = |i: usize| a[i].as_str().unwrap_or("");
         let f = |i: usize| a[i].as_f64().unwrap_or(0.) as f32;
         let b = |i: usize| a[i].as_bool().unwrap_or(false);
@@ -89,7 +91,17 @@ fn probe(app: &mut Studio, memory: bool) -> Result<()> {
             }
             kind => app.pointer(kind, f(1), f(2)),
         }
-        app.render()?;
+        if let Some(ms) = packet.get("dt").and_then(Value::as_f64) {
+            app.tick(
+                ms as f32,
+                packet
+                    .get("reduced")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false),
+            )?;
+        } else {
+            app.render()?;
+        }
         reply(app)?;
     }
     Ok(())
@@ -180,7 +192,12 @@ impl App {
                 }
                 w.pre_present_notify();
                 if app.dirty() {
-                    app.render()?
+                    let now = Instant::now();
+                    let elapsed = self
+                        .last_frame
+                        .map_or(16.67, |old| now.duration_since(old).as_secs_f32() * 1000.);
+                    app.tick(elapsed, reduce_motion())?;
+                    self.last_frame = app.dirty().then_some(now);
                 } else {
                     app.surface().redraw()?
                 }
@@ -202,10 +219,14 @@ impl App {
             }
             WindowEvent::CursorMoved { position, .. } => {
                 self.cursor = (position.x as f32 / sx, position.y as f32 / sy);
-                if self.drag {
-                    app.pointer("move", self.cursor.0, self.cursor.1)
-                }
+                app.pointer("move", self.cursor.0, self.cursor.1);
+                w.set_cursor(if app.hover() {
+                    winit::window::CursorIcon::Pointer
+                } else {
+                    winit::window::CursorIcon::Default
+                });
             }
+            WindowEvent::CursorLeft { .. } if !self.drag => app.pointer("leave", 0., 0.),
             WindowEvent::MouseInput {
                 button: MouseButton::Left,
                 state,
@@ -352,6 +373,22 @@ impl ApplicationHandler for App {
     }
 }
 
+fn reduce_motion() -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW,
+    };
+    let mut enabled = 1i32;
+    // SAFETY: SPI_GETCLIENTAREAANIMATION writes one Win32 BOOL to pvParam.
+    let ok = unsafe {
+        SystemParametersInfoW(
+            SPI_GETCLIENTAREAANIMATION,
+            0,
+            (&mut enabled as *mut i32).cast(),
+            0,
+        )
+    };
+    ok != 0 && enabled == 0
+}
 fn main() -> Result<()> {
     let mode = env::args().nth(1).unwrap_or_default();
     let store = if matches!(mode.as_str(), "--memory" | "--probe" | "--temporary") {
@@ -360,6 +397,7 @@ fn main() -> Result<()> {
         env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join("Nuo/Studio/workspace-v1.json"))
     };
     let mut app = App {
+        last_frame: None,
         window: None,
         studio: None,
         cursor: (0., 0.),

@@ -3,10 +3,12 @@ use serde_json::Value;
 
 pub const W: f32 = 1140.;
 pub const H: f32 = 740.;
-pub const INK: u32 = 0x183e38;
-pub const GREEN: u32 = 0x116858;
-pub const MUTED: u32 = 0x647a75;
-pub const LINE: u32 = 0xdce5e1;
+pub const INK: u32 = 0x1c1c20;
+pub const ACCENT: u32 = 0x006be6;
+pub const MUTED: u32 = 0x686872;
+pub const LINE: u32 = 0xe2e3e9;
+pub const TINT: u32 = 0xe5f1ff;
+pub const SURFACE: u32 = 0xf3f4f8;
 
 #[derive(Debug, Clone, Copy)]
 pub enum Event<'a> {
@@ -28,6 +30,10 @@ pub enum Event<'a> {
 }
 
 pub trait Page {
+    /// Advance presentation only. A zero step requests the final state.
+    fn advance(&mut self, _dt: f32) -> bool {
+        false
+    }
     fn draw(&mut self, ui: &mut Ui);
     fn event(&mut self, event: Event<'_>) -> bool; // true requests a redraw
     fn inspect(&self) -> Value; // test/UI state

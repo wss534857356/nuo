@@ -21,6 +21,7 @@ struct Upload {
     bytes: Vec<u8>,
 }
 pub struct Ui {
+    pub motion: crate::motion::Motion,
     scale: [f32; 2],
     font: Glyphs,
     glyphs: HashMap<String, Glyph>,
@@ -34,6 +35,7 @@ pub struct Ui {
 impl Ui {
     pub fn new(font: Vec<u8>, [width, height]: [u32; 2]) -> Result<Self, String> {
         Ok(Self {
+            motion: Default::default(),
             scale: [width as f32 / W, height as f32 / H],
             font: Glyphs::new(font)?,
             glyphs: HashMap::new(),
@@ -74,6 +76,17 @@ impl Ui {
         let [sx, sy] = self.scale;
         let [x, y, a, b] = geometry;
         let brush = match brush {
+            Brush::Surface {
+                radius,
+                opacity,
+                blur,
+                bottom,
+            } => Brush::Surface {
+                radius: radius * sy,
+                opacity,
+                blur: blur * sy,
+                bottom,
+            },
             Brush::Line(w) => Brush::Line(w * sy),
             Brush::Box { radius, border } => Brush::Box {
                 radius: radius * sy,
@@ -104,6 +117,67 @@ impl Ui {
     }
     pub fn rect(&mut self, x: f32, y: f32, w: f32, h: f32, radius: f32, color: u32) {
         self.push([x, y, w, h], color, Brush::Box { radius, border: 0. })
+    }
+    pub fn layer(&mut self, r: [f32; 4], radius: f32, color: u32, opacity: f32) {
+        if opacity > 0.001 {
+            self.push(
+                r,
+                color,
+                Brush::Surface {
+                    radius,
+                    opacity,
+                    blur: 0.,
+                    bottom: None,
+                },
+            )
+        }
+    }
+    pub fn gradient(&mut self, r: [f32; 4], radius: f32, top: u32, bottom: u32) {
+        self.push(
+            r,
+            top,
+            Brush::Surface {
+                radius,
+                opacity: 1.,
+                blur: 0.,
+                bottom: Some(bottom),
+            },
+        )
+    }
+    pub fn shadow(&mut self, mut r: [f32; 4], radius: f32, depth: f32, alpha: f32) {
+        r[1] += depth * 0.4;
+        self.push(
+            r,
+            0x182343,
+            Brush::Surface {
+                radius,
+                opacity: alpha,
+                blur: depth,
+                bottom: None,
+            },
+        )
+    }
+    pub fn feedback(&mut self, id: u64, [x, y, w, h]: [f32; 4]) -> (f32, f32) {
+        let [l, t, r, b] = self.clip_rect();
+        self.motion
+            .feedback(id, [x.max(l), y.max(t), (x + w).min(r), (y + h).min(b)])
+    }
+    pub fn mark(&self) -> usize {
+        self.current.len()
+    }
+    pub fn shift_since(&mut self, index: usize, dx: f32, dy: f32) {
+        let (x, y) = ((dx * self.scale[0]).round(), (dy * self.scale[1]).round());
+        if x == 0. && y == 0. {
+            return;
+        }
+        for p in &mut self.current[index..] {
+            p.geometry[0] += x;
+            p.geometry[1] += y;
+            if matches!(p.brush, Brush::Line(_)) {
+                p.geometry[2] += x;
+                p.geometry[3] += y;
+            }
+        }
     }
     pub fn stroke(&mut self, x: f32, y: f32, w: f32, h: f32, radius: f32, border: f32, color: u32) {
         self.push([x, y, w, h], color, Brush::Box { radius, border })

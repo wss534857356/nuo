@@ -2,14 +2,15 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=4">
-<meta name="theme-color" content="#e9efec">
+<meta name="theme-color" content="#e8eaf2">
 <title>Nuo Studio · 白板、文档与动态</title>
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif;color:#163e34;background:#e9efec}
+  html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif;color:#1c1c20}
+  body{background:radial-gradient(ellipse at 14% 8%,#e0edff,transparent 64%),radial-gradient(ellipse at 95% 95%,#e2def2,transparent 65%),#f1f3f8}
   body{display:grid;place-items:center;padding:12px}
-  main{position:relative;width:min(1140px,calc(100vw - 24px),calc((100dvh - 24px)*1140/740));aspect-ratio:1140/740;border-radius:17px;
-    overflow:hidden;background:white;box-shadow:0 16px 54px #294a3b17,0 0 0 1px #d4e1da}
+  main{position:relative;width:min(1140px,calc(100vw - 24px),calc((100dvh - 24px)*1140/740));aspect-ratio:1140/740;border-radius:21px;
+    overflow:hidden;background:white;box-shadow:0 25px 70px #25355c21,0 3px 10px #172a4810,0 0 0 1px #344e730e}
   canvas{display:block;width:100%;height:100%;outline:none;touch-action:none;user-select:none}
   textarea{position:absolute;width:1px;height:1px;opacity:.001;pointer-events:none;border:0;padding:0;resize:none;font-size:16px}
   #notice{display:grid;place-content:center;position:absolute;inset:0;text-align:center;background:white;padding:3em}

@@ -23,6 +23,7 @@ fn vs(
     var lo = geometry.xy;
     var hi = lo + geometry.zw;
     var fringe = 1.0;
+    if (style.x == 3.0) {fringe += style.z;}
     if (style.x == 1.0) {
         // A stroke's geometry holds the two endpoints in drawing order.
         lo = min(geometry.xy, geometry.zw);
@@ -74,10 +75,18 @@ fn fs(q: Quad) -> @location(0) vec4<f32> {
         let v = abs(p - q.shape.xy - half_size) - half_size + vec2<f32>(radius);
         let d = length(max(v, vec2<f32>(0.0))) + min(max(v.x, v.y), 0.0) - radius;
         mask = coverage(d);
-        if (q.params.z > 0.0) {
+        if (q.params.x == 3.0) {
+            mask = 1.0-smoothstep(-q.params.z,q.params.z,d);
+        } else if (q.params.x == 0.0 && q.params.z > 0.0) {
             mask -= coverage(d + q.params.z);
         }
     }
     let alpha = q.tint.a * mask;
-    return vec4<f32>(q.tint.rgb * alpha, alpha);
+    var rgb=q.tint.rgb;
+    if (q.params.x == 4.0) {
+        let c=u32(q.params.z);
+        let bottom=vec3<f32>(vec3<u32>((c>>16u)&255u,(c>>8u)&255u,c&255u))/255.0;
+        rgb=mix(rgb,bottom,clamp((p.y-q.shape.y)/q.shape.w,0.0,1.0));
+    }
+    return vec4<f32>(rgb * alpha, alpha);
 }

@@ -1,6 +1,6 @@
 //! A local timeline. Only ids and offsets are indexed. Body text, portraits
 //! and illustrations are generated for the visible slice of that index.
-use crate::{Event, GREEN, H, INK, LINE, MUTED, Page, Ui, W};
+use crate::{ACCENT, Event, H, INK, LINE, MUTED, Page, Ui, W};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,9 +11,9 @@ const TOP: f32 = 145.;
 const END: f32 = 718.;
 const THREAD_END: f32 = 565.;
 const WHITE: u32 = 0xffffff;
-const WASH: u32 = 0xf3f6f5;
-const MINT: u32 = 0xe0f1ea;
-const RED: u32 = 0xd75058;
+const WASH: u32 = 0xf3f4f8;
+const MINT: u32 = 0xe5f1ff;
+const RED: u32 = 0xf32d56;
 const PEOPLE: [(&str, &str); 9] = [
     ("夏天有风", "xiafeng"),
     ("阿禾", "he_studio"),
@@ -214,6 +214,7 @@ struct Row {
 }
 
 pub struct Feed {
+    glide: crate::motion::Glide,
     data: Library,
     view: View,
     filter: usize, // 0..5 navigation, 5..9 topics
@@ -234,6 +235,7 @@ pub struct Feed {
 impl Default for Feed {
     fn default() -> Self {
         let mut feed = Self {
+            glide: Default::default(),
             data: Library::default(),
             view: View::Timeline,
             filter: 0,
@@ -257,6 +259,9 @@ impl Default for Feed {
 
 impl Feed {
     fn hit(&self, x: f32, y: f32) -> Option<Action> {
+        if self.view == View::Write && !(231.0..822.).contains(&x) {
+            return None;
+        }
         if y < 64. {
             return ((977.0..1116.).contains(&x) && (11.0..53.).contains(&y))
                 .then_some(Action::Compose);
@@ -417,11 +422,59 @@ impl Feed {
 }
 
 impl Page for Feed {
+    fn advance(&mut self, dt: f32) -> bool {
+        if let Some((next, busy)) = self.glide.tick(dt) {
+            self.set_scroll(next);
+            return busy;
+        }
+        false
+    }
     fn draw(&mut self, ui: &mut Ui) {
         self.sides(ui);
-        self.center(ui);
+        let sheet = ui
+            .motion
+            .spring(8011, if self.view == View::Write { 1. } else { 0. })
+            .clamp(0., 1.);
+        if self.view == View::Write {
+            // Keep the timeline visible beneath the local composer.
+            ui.panel([230., 85., 606., 635.], 24.);
+            ui.clip(231., 93., 596., 614.);
+            for row in self.visible() {
+                self.draw_post(ui, row.id, TOP + row.top - self.scroll, false);
+            }
+            ui.unclip();
+            ui.layer([0., 64., W, H - 64.], 0., 0x15203a, 0.23 * sheet);
+            let at = ui.mark();
+            ui.shadow([229., 84., 608., 529.], 28., 32., 0.24);
+            ui.gradient([229., 84., 608., 529.], 28., WHITE, 0xfbfaff);
+            ui.rect(513., 94., 40., 5., 2.5, 0xd1d3da);
+            ui.center(532., 119., 17., INK, "新动态");
+            let (over, down) = ui.feedback(8031, [248., 97., 88., 41.]);
+            ui.layer(
+                [248., 98., 70., 39.],
+                19.,
+                ACCENT,
+                0.08 * over + 0.13 * down,
+            );
+            ui.center(282., 118., 15., ACCENT, "取消");
+            ui.line(249., 144., 816., 144., 1., LINE);
+            avatar(ui, ME, 278., 191., 22.);
+            ui.styled(315., 183., 16., INK, PEOPLE[ME].0, true, false);
+            ui.text(315., 205., 13., MUTED, "仅保存在当前设备");
+            self.editor.draw(ui, false);
+            ui.shift_since(at, 0., (1. - sheet) * 92.);
+        } else {
+            self.center(ui);
+            ui.layer([0., 64., W, H - 64.], 0., 0x15203a, 0.18 * sheet);
+        }
     }
     fn event(&mut self, e: Event<'_>) -> bool {
+        if matches!(
+            e,
+            Event::Down(..) | Event::Key { .. } | Event::Text(..) | Event::Blur
+        ) {
+            self.glide.stop()
+        }
         match e {
             Event::Down(x, y) => self.down(x, y),
             Event::Move(x, y) => return self.move_pointer(x, y),
@@ -440,7 +493,8 @@ impl Page for Feed {
             Event::Wheel(_, _, d) => {
                 self.pressed = None;
                 self.hover = None;
-                self.set_scroll(self.offset() + d);
+                let dest = self.glide.wheel(self.offset(), d, self.limit());
+                self.set_scroll(dest);
             }
             Event::Key { key, ctrl, shift } => return self.key(key, ctrl, shift),
             Event::Text(s) if self.view != View::Timeline => {
@@ -640,8 +694,8 @@ impl Editor {
         };
         let (x, w) = (267., 531.);
         let h = 24. * rows as f32;
-        ui.rect(x - 12., top - 5., w + 24., h + 10., 11., 0xf8fbfa);
-        ui.stroke(x - 12., top - 5., w + 24., h + 10., 11., 1.4, 0x72aa98);
+        ui.rect(x - 12., top - 5., w + 24., h + 10., 11., 0xf6f8fc);
+        ui.stroke(x - 12., top - 5., w + 24., h + 10., 11., 1.4, 0x7cb1ff);
         let lines = wrap(ui, &self.text, 16., w);
         let active = lines
             .partition_point(|r| r.start <= self.cursor)
@@ -661,7 +715,7 @@ impl Editor {
                 self.points.push((index, px, y));
                 let width = ui.measure(g, 16.);
                 if visible && selection.contains(&index) {
-                    ui.rect(px, y + 1., width, 22., 0., 0xb8e4d9)
+                    ui.rect(px, y + 1., width, 22., 0., 0xc0ddff)
                 }
                 px += width;
             }
@@ -678,7 +732,7 @@ impl Editor {
         if selection.is_empty()
             && let Some([cx, cy, _]) = self.caret()
         {
-            ui.rect(cx, cy + 2., 1.8, 20., 0., GREEN)
+            ui.rect(cx, cy + 2., 1.8, 20., 0., ACCENT)
         }
         let by = if reply { 675. } else { 556. };
         ui.text(256., by, 13., MUTED, "回车发送   ·   Shift + 回车换行");
@@ -690,14 +744,7 @@ impl Editor {
             &format!("{} / {limit}", self.text.graphemes(true).count()),
         );
         let live = !self.text.trim().is_empty();
-        ui.rect(
-            693.,
-            by - 20.,
-            115.,
-            40.,
-            20.,
-            if live { GREEN } else { 0xe3ece8 },
-        );
+        ui.capsule(8401, [693., by - 20., 115., 40.], true, live);
         ui.center(
             750.,
             by,
@@ -903,7 +950,7 @@ fn avatar(ui: &mut Ui, id: usize, x: f32, y: f32, r: f32) {
         1.12 * r,
         0.41 * r,
         0.22 * r,
-        if id % 2 == 0 { GREEN } else { 0xfef6e6 },
+        if id % 2 == 0 { ACCENT } else { 0xfef6e6 },
     );
     ui.circle(x, y, r * 0.54, skin);
     for sign in [-1., 1.] {
@@ -1176,25 +1223,14 @@ impl Feed {
             MUTED,
             &format!("本地演示  ·  {} 条动态", SEEDS + self.data.posts.len()),
         );
-        ui.rect(
-            977.,
-            12.,
-            138.,
-            40.,
-            20.,
-            if self.hover == Some(Action::Compose) {
-                0x084a40
-            } else {
-                GREEN
-            },
-        );
+        ui.capsule(8001, [977., 12., 138., 40.], true, true);
         ui.line(1001., 32., 1013., 32., 1.8, WHITE);
         ui.line(1007., 26., 1007., 38., 1.8, WHITE);
         ui.center(1058., 32., 16., WHITE, "发动态");
 
-        ui.circle(55., 116., 22., 0xffce8c);
+        ui.gradient([33., 94., 44., 44.], 22., 0xffd56e, 0xff752e);
         ui.clip(32., 116., 46., 23.);
-        ui.circle(55., 116., 22., GREEN);
+        ui.circle(55., 116., 22., ACCENT);
         ui.unclip();
         path(
             ui,
@@ -1206,20 +1242,17 @@ impl Feed {
         );
         ui.styled(87., 113., 25., INK, "浮岛", true, false);
         ui.text(146., 116., 12., MUTED, "ISLE");
+        if self.filter < 5 {
+            let selected_y = ui.motion.spring(8002, 188. + self.filter as f32 * 51.);
+            ui.panel([20., selected_y - 22., 188., 44.], 16.);
+        }
         for (i, label) in FILTERS.iter().enumerate() {
             let y = 188. + 51. * i as f32;
             let active = self.filter == i;
-            if active || self.hover == Some(Action::Filter(i)) {
-                ui.rect(
-                    21.,
-                    y - 22.,
-                    187.,
-                    44.,
-                    12.,
-                    if active { 0xdbeee5 } else { WHITE },
-                );
-            }
-            let c = if active { GREEN } else { INK };
+            let area = [20., y - 22., 188., 44.];
+            let (over, press) = ui.feedback(8100 + i as u64, area);
+            ui.layer(area, 16., ACCENT, 0.065 * over + 0.09 * press);
+            let c = if active { ACCENT } else { INK };
             icon(ui, 49., y, i, c);
             ui.styled(73., y, 16., c, label, active, false);
             let n = match i {
@@ -1249,21 +1282,31 @@ impl Feed {
                 16.,
                 if self.hover == Some(a) { MINT } else { WHITE },
             );
-            ui.line(cx, 498. - 6. * k, cx, 498. + 6. * k, 1.7, GREEN);
-            path(ui, cx, 498., &[(-5., k), (0., 6. * k), (5., k)], 1.6, GREEN);
+            ui.line(cx, 498. - 6. * k, cx, 498. + 6. * k, 1.7, ACCENT);
+            path(
+                ui,
+                cx,
+                498.,
+                &[(-5., k), (0., 6. * k), (5., k)],
+                1.6,
+                ACCENT,
+            );
         }
-        ui.rect(22., 643., 185., 70., 16., WHITE);
+        ui.panel([22., 643., 185., 70.], 21.);
         avatar(ui, ME, 54., 678., 21.);
         ui.text(86., 668., 15., INK, PEOPLE[ME].0);
         ui.text(86., 690., 12., MUTED, "我的本地账号");
 
-        ui.rect(855., 85., 262., 259., 17., WHITE);
+        ui.panel([855., 85., 262., 259.], 23.);
         ui.styled(877., 117., 18., INK, "话题广场", true, false);
         for (i, tag) in TOPICS.iter().enumerate() {
             let y = 168. + 46. * i as f32;
-            if self.filter == 5 + i || self.hover == Some(Action::Topic(i)) {
-                ui.rect(865., y - 21., 242., 42., 11., MINT);
-            }
+            let r = [865., y - 21., 242., 42.];
+            let (over, push) = ui.feedback(8200 + i as u64, r);
+            let on = ui
+                .motion
+                .spring(8200 + i as u64, if self.filter == 5 + i { 1. } else { 0. });
+            ui.layer(r, 12., ACCENT, 0.1 * on + 0.055 * over + 0.10 * push);
             let (bg, c) = [
                 (0xe0f1ee, 0x298373),
                 (0xffedd6, 0xb76728),
@@ -1276,7 +1319,7 @@ impl Feed {
             ui.text(1032., y, 12., MUTED, "2500 条");
             path(ui, 1091., y, &[(-2., -4.), (2., 0.), (-2., 4.)], 1.4, MUTED);
         }
-        ui.rect(855., 362., 262., 309., 17., WHITE);
+        ui.panel([855., 362., 262., 309.], 23.);
         ui.styled(877., 395., 18., INK, "岛上作者", true, false);
         for (i, &n) in FEATURED.iter().enumerate() {
             let y = 448. + 58. * i as f32;
@@ -1284,27 +1327,18 @@ impl Feed {
             ui.text(923., y - 9., 15., INK, PEOPLE[n].0);
             ui.text(923., y + 11., 12., MUTED, &format!("@{}", PEOPLE[n].1));
             let followed = self.data.following.contains(&n);
-            let active = self.hover == Some(Action::Follow(n));
+            let key = 8300 + i as u64;
+            let (over, press) = ui.feedback(key, [1025., y - 15., 72., 30.]);
+            let amount = ui.motion.spring(key, if followed { 1. } else { 0. });
+            let w = 69. + 3. * amount - 5. * press;
             pill(
                 ui,
-                1025.,
+                1061. - w / 2.,
                 y,
-                72.,
+                w,
                 if followed { "已关注" } else { "关注" },
-                if active {
-                    GREEN
-                } else if followed {
-                    WASH
-                } else {
-                    MINT
-                },
-                if active {
-                    WHITE
-                } else if followed {
-                    MUTED
-                } else {
-                    GREEN
-                },
+                crate::controls::blend(ACCENT, 0xe9eaf0, amount - over * 0.12),
+                crate::controls::blend(WHITE, 0x565966, amount),
             );
         }
         ui.center(986., 698., 13., MUTED, "内容为虚构，操作仅保存在本机");
@@ -1331,7 +1365,7 @@ impl Feed {
         );
         if id < SEEDS {
             let tag = topic(id);
-            ui.center(754., y + 30., 13., GREEN, &format!("# {}", TOPICS[tag]));
+            ui.center(754., y + 30., 13., ACCENT, &format!("# {}", TOPICS[tag]));
         }
         for (i, range) in lines.iter().enumerate() {
             if !full && i == 2 {
@@ -1343,7 +1377,7 @@ impl Feed {
                 ui.clip(304., cy - 12., 407., 24.);
                 ui.text(304., cy, 16., INK, text);
                 ui.unclip();
-                ui.text(719., cy, 14., GREEN, "… 展开全文");
+                ui.text(719., cy, 14., ACCENT, "… 展开全文");
             } else {
                 ui.text(304., cy, 16., INK, text);
             }
@@ -1359,6 +1393,38 @@ impl Feed {
         } else {
             0
         };
+        let k = 100000 + id as u64 * 4;
+        let (over, down) = ui.feedback(k, [298., by - 19., 76., 38.]);
+        let (save_hover, save_down) = ui.feedback(k + 1, [706., by - 19., 100., 38.]);
+        let bounce = 1. - ui.motion.enter(k, liked as usize);
+        let save_bounce = 1. - ui.motion.enter(k + 1, saved as usize);
+        let pulse = (bounce * std::f32::consts::PI).sin();
+        let lift = (save_bounce * std::f32::consts::PI).sin();
+        let r = 16. + pulse * 7. - 2. * down;
+        ui.layer(
+            [318. - r, by - r, r * 2., r * 2.],
+            r,
+            RED,
+            0.09 * over + 0.24 * down + 0.16 * pulse,
+        );
+        ui.layer(
+            [770., by - 18., 36., 36.],
+            18.,
+            ACCENT,
+            0.1 * save_hover + 0.16 * lift + 0.1 * save_down,
+        );
+        if liked && bounce > 0.02 {
+            for j in 0..7 {
+                let a = std::f32::consts::TAU * j as f32 / 7.;
+                ui.circle(
+                    318. + a.cos() * (15. + 11. * (1. - bounce)),
+                    by + a.sin() * (15. + 11. * (1. - bounce)),
+                    2. * bounce,
+                    RED,
+                )
+            }
+        }
+        let at = ui.mark();
         let color = if liked || self.hover == Some(Action::Like(id)) {
             RED
         } else {
@@ -1377,7 +1443,15 @@ impl Feed {
             color,
             &(likes + usize::from(liked)).to_string(),
         );
-        icon(ui, 409., by, 5, MUTED);
+        ui.shift_since(at, 0., -5. * pulse + down * 2.);
+        let (over, down) = ui.feedback(k + 2, [388., by - 18., 227., 36.]);
+        ui.layer(
+            [388., by - 18., 108., 36.],
+            18.,
+            ACCENT,
+            over * 0.065 + down * 0.10,
+        );
+        icon(ui, 409., by, 5, if over > 0.4 { ACCENT } else { MUTED });
         ui.text(
             427.,
             by,
@@ -1387,16 +1461,17 @@ impl Feed {
         );
         if !full {
             let c = if self.hover == Some(Action::Open(id)) {
-                GREEN
+                ACCENT
             } else {
                 MUTED
             };
             ui.text(535., by, 13., c, "查看对话");
             path(ui, 600., by, &[(-2., -4.), (2., 0.), (-2., 4.)], 1.4, c);
         }
+        let at = ui.mark();
         if saved {
-            ui.rect(782., by - 8., 12., 12., 1., GREEN);
-            ui.text(714., by, 13., GREEN, "已收藏");
+            ui.rect(782., by - 8., 12., 12., 1., ACCENT);
+            ui.text(714., by, 13., ACCENT, "已收藏");
         }
         icon(
             ui,
@@ -1404,11 +1479,12 @@ impl Feed {
             by,
             4,
             if saved || self.hover == Some(Action::Save(id)) {
-                GREEN
+                ACCENT
             } else {
                 MUTED
             },
         );
+        ui.shift_since(at, 0., -5. * lift + 2. * save_down);
         ui.rect(250., y + h - 1., 561., 1., 0., LINE);
         h
     }
@@ -1438,14 +1514,18 @@ impl Feed {
         let mut y = TOP - self.thread_scroll;
         ui.clip(232., TOP, 592., THREAD_END - TOP);
         y += self.draw_post(ui, id, y, true);
-        for (person, text, lines) in replies {
+        let entry = ui.motion.enter(8012, self.data.replies(id).len());
+        for (index, (person, text, lines)) in replies.into_iter().enumerate() {
             let h = 51. + lines.len() as f32 * 22.;
             if y >= THREAD_END {
                 break;
             }
             if y + h > TOP {
+                if index == 0 {
+                    ui.layer([298., y, 508., h], 12., ACCENT, 0.17 * (1. - entry));
+                }
                 avatar(ui, person, 318., y + 28., 16.);
-                ui.styled(347., y + 22., 14., GREEN, PEOPLE[person].0, true, false);
+                ui.styled(347., y + 22., 14., ACCENT, PEOPLE[person].0, true, false);
                 for (i, line) in lines.iter().enumerate() {
                     ui.text(
                         347.,
@@ -1464,9 +1544,23 @@ impl Feed {
         self.editor.draw(ui, true);
     }
     fn center(&mut self, ui: &mut Ui) {
-        ui.rect(230., 85., 606., 635., 16., WHITE);
+        ui.panel([230., 85., 606., 635.], 24.);
+        let start = ui.mark();
+        let tag = match self.view {
+            View::Timeline => self.filter * 2 + self.reversed as usize,
+            View::Write => 21,
+            View::Thread(n) => 22 + n,
+        };
+        let arrival = ui.motion.enter(8010, tag);
         ui.rect(230., 144., 606., 1., 0., LINE);
         if self.view == View::Timeline {
+            let (hover, down) = ui.feedback(8013, [696., 94., 116., 40.]);
+            ui.layer(
+                [696., 96., 116., 36.],
+                18.,
+                ACCENT,
+                0.06 * hover + 0.12 * down,
+            );
             let name = if self.filter < 5 {
                 FILTERS[self.filter]
             } else {
@@ -1490,8 +1584,15 @@ impl Feed {
                 ui.line(782., y, 782. + w, y, 1.7, MUTED);
             }
         } else {
-            icon(ui, 263., 114., 6, GREEN);
-            ui.text(279., 114., 15., GREEN, "返回");
+            let (hover, down) = ui.feedback(8014, [238., 94., 96., 40.]);
+            ui.layer(
+                [238., 96., 96., 36.],
+                18.,
+                ACCENT,
+                0.06 * hover + 0.12 * down,
+            );
+            icon(ui, 263., 114., 6, ACCENT);
+            ui.text(279., 114., 15., ACCENT, "返回");
             ui.center(
                 532.,
                 114.,
@@ -1522,16 +1623,20 @@ impl Feed {
                 }
                 ui.unclip();
             }
-            View::Write => {
-                avatar(ui, ME, 278., 191., 22.);
-                ui.styled(315., 183., 16., INK, PEOPLE[ME].0, true, false);
-                ui.text(315., 205., 13., MUTED, "仅保存在当前设备");
-                self.editor.draw(ui, false);
-            }
+            View::Write => unreachable!("Composer is a separate overlay"),
             View::Thread(id) => self.detail(ui, id),
         }
         if let Some((y, h, _)) = self.bar() {
-            ui.rect(824., y, 5., h, 2.5, 0xb5ccc4)
+            ui.rect(824., y, 5., h, 2.5, 0xc6c8d1)
+        }
+        if arrival < 1. {
+            let (dx, dy) = match self.view {
+                View::Thread(_) => (22., 0.),
+                View::Write => (0., 26.),
+                _ => (0., -10.),
+            };
+            ui.shift_since(start, dx * (1. - arrival), dy * (1. - arrival));
+            ui.layer([230., 85., 606., 635.], 24., WHITE, (1. - arrival) * 0.82);
         }
     }
 }
