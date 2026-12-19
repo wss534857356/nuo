@@ -1,6 +1,6 @@
 # Nuo 文本输入与编辑器边界
 
-[Web 试用](../runtime/dist/typography/index.html) · [Worker 试用](../runtime/dist/typography/worker.html) · [Windows 试用](../runtime/dist/typography/windows/NuoHost.exe) · [示例源码](../runtime/apps/typography/App.tsx)
+[Web 试用](../runtime/dist/typography/index.html) · [Worker 试用](../runtime/dist/typography/worker.html) · [Windows 试用](../runtime/dist/typography/windows/NuoHost.exe) · [示例源码](../example/react/typography/App.tsx)
 
 ## 已实现的输入能力
 
@@ -34,9 +34,9 @@ export function Notes() {
 
 白板平时只显示画布。[Rust 字形模块](../runtime/nuo-renderer/glyphs/src/lib.rs)读取[内嵌字体](../runtime/nuo-renderer/fonts/board/README.md)，按字号和字形 ID 缓存轮廓光栅化后的灰度遮罩。[白板适配器](../benchmarks/flowboard/cpui/board-text.js)复用文字测量结果和标题贴图。拖动只改变位置和路径，旧的标题资源会在完整提交时成批回收。
 
-双击卡片后，[Web](../benchmarks/flowboard/cpui/client.js) 在画布上方临时创建一个 input，[Windows](../runtime/nuo-renderer/examples/flowboard/editor.rs) 创建一个 Win32 EDIT 子窗口。两端都按命中卡片的位置缩放并限制编辑框边界。输入、选区和输入法合成只发生在当前编辑框中。回车或失焦提交一次改名，Esc 丢弃草稿。退出编辑后销毁控件，重新使用画布渲染。
+双击卡片后，[Web](../benchmarks/flowboard/cpui/client.js) 在画布上方临时创建一个 input，[Windows](../example/windows/flowboard/editor.rs) 创建一个 Win32 EDIT 子窗口。两端都按命中卡片的位置缩放并限制编辑框边界。输入、选区和输入法合成只发生在当前编辑框中。回车或失焦提交一次改名，Esc 丢弃草稿。退出编辑后销毁控件，重新使用画布渲染。
 
-标题、位置和连线共享 [React 图数据及最近 50 次撤销记录](../runtime/apps/flowboard/graph.ts)。标题最多 80 个 UTF-16 码元，忽略空白改名，长标题在卡片中显示省略号，编辑时读取原文。Web 切换绘制后端和视口保留当前会话，刷新页面或关闭窗口会丢失改动。该功能只在 200 卡白板示例中启用。
+标题、位置和连线共享 [React 图数据及最近 50 次撤销记录](../example/react/flowboard/graph.ts)。标题最多 80 个 UTF-16 码元，忽略空白改名，长标题在卡片中显示省略号，编辑时读取原文。Web 切换绘制后端和视口保留当前会话，刷新页面或关闭窗口会丢失改动。该功能只在 200 卡白板示例中启用。
 
 这是单行编辑。自绘字体覆盖常用中文和拉丁文，缺失字符簇使用替代符。输入时的系统字体和提交后的字形可能稍有不同。当前未实现复杂文字塑形、彩色 emoji、富文本格式或跨会话保存。
 

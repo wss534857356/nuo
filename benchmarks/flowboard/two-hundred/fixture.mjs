@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 
 export const dir=fileURLToPath(new URL('.',import.meta.url))
 const base=resolve(dir,'../../../runtime')
-const flow=resolve(base,'apps/flowboard')
+const flow=resolve(base,'../example/react/flowboard')
 const dist=resolve(base,'dist/flowboard/web')
 const read=(s,format='utf8')=>readFile(resolve(dist,s),format)
 export const sha=s=>createHash('sha256').update(s).digest('hex')

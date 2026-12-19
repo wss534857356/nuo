@@ -1,6 +1,6 @@
 # Nuo 样式、毛玻璃和动效
 
-[实时画布](../runtime/dist/materials/index.html) · [Worker 版](../runtime/dist/materials/worker.html) · [Windows 版](../runtime/dist/materials/windows/NuoHost.exe) · [Nuo 与 Flutter 实测对照](../benchmarks/materials/comparison.html) · [示例 JSX](../runtime/apps/materials/App.tsx) · [示例 CSS](../runtime/apps/materials/panel.nuo.css)
+[实时画布](../runtime/dist/materials/index.html) · [Worker 版](../runtime/dist/materials/worker.html) · [Windows 版](../runtime/dist/materials/windows/NuoHost.exe) · [Nuo 与 Flutter 实测对照](../benchmarks/materials/comparison.html) · [示例 JSX](../example/react/materials/App.tsx) · [示例 CSS](../example/react/materials/panel.nuo.css)
 
 **在画布内画玻璃，选 `BackdropFilter`。在普通控件上放玻璃，选 `material`。** 两者都能使用同一套样式描述，取样的画面不同。
 

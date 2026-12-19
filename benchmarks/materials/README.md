@@ -8,7 +8,7 @@
 
 ## 输入与绘制
 
-[导出脚本](./flutter/generate.mjs)调用 Nuo 的[山景绘制代码](../../runtime/apps/materials/landscape.ts)，把落日、天空、水面、树木和字标的每个矩形按绘制顺序导出为 Dart 常量。玻璃的 tint、σ 和饱和度来自同一个 [panel.nuo.css](../../runtime/apps/materials/panel.nuo.css)。三个版本都先画 1,605 个背景矩形，按圆角矩形过滤前面的内容，再画 48 个清晰的前景矩形。
+[导出脚本](./flutter/generate.mjs)调用 Nuo 的[山景绘制代码](../../example/react/materials/landscape.ts)，把落日、天空、水面、树木和字标的每个矩形按绘制顺序导出为 Dart 常量。玻璃的 tint、σ 和饱和度来自同一个 [panel.nuo.css](../../example/react/materials/panel.nuo.css)。三个版本都先画 1,605 个背景矩形，按圆角矩形过滤前面的内容，再画 48 个清晰的前景矩形。
 
 | 参数 | 取值 |
 | --- | --- |

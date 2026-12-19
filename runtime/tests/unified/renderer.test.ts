@@ -14,6 +14,10 @@ import { mountRenderer } from '@nuo/renderer'
 // Node 24 strips TypeScript directly. Transform only JSX, preserving one
 // instance of React across the runtime, renderer and test components.
 const hook = registerHooks({
+  resolve(specifier,context,next) {
+    if(context.parentURL?.includes("/example/react/") && /^(react(\/|$)|@nuo\/)/.test(specifier)) return next(specifier,{...context,parentURL:import.meta.url})
+    return next(specifier,context)
+  },
   load(url, context, next) {
     if (!url.endsWith('.tsx')) return next(url, context)
     const { code } = transformSync(readFileSync(new URL(url), 'utf8'), {
@@ -24,7 +28,7 @@ const hook = registerHooks({
 })
 const { install } = await import('@nuo/runtime/boot')
 const { Window, SceneView, Rect, Stack, DragArea, BackdropFilter, blur } = await import('@nuo/components')
-const { default: Flowboard } = await import('../../apps/flowboard/App.tsx')
+const { default: Flowboard } = await import('../../../example/react/flowboard/App.tsx')
 const { MeasuredWindow, Buttons, Controls, AsyncLayer } = await import('./renderer-fixtures.tsx')
 hook.deregister()
 

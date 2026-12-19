@@ -27,7 +27,7 @@ async function bundle(name,globalName){
     })
   }}
   const result=await build({
-    entryPoints:[name+'.js'],nodePaths:[runtime],alias:{react:resolve(runtime,'react')},
+    absWorkingDir:process.cwd(),entryPoints:[name==='cards'?'../../../example/ten-k/cards.js':name+'.js'],nodePaths:[runtime],alias:{react:resolve(runtime,'react')},
     format:'iife',globalName,bundle:true,write:false,minify:true,target:'es2022',
     define:{'process.env.NODE_ENV':'"production"'},plugins:name==='cards'?[presentation]:[]
   })
@@ -65,5 +65,5 @@ for(const name of ['rustgpu','wgpu','pixi','index']){
 const cards=await bundle('cards')
 const payload=Object.fromEntries(['core','font','glyphs','rustgpu'].map(k=>[k,assets[k].toString('base64')]))
 const scripts=tags(glue.glyphs)+tags(glue.rustgpu)+tags('window.payload='+JSON.stringify(payload))+tags(cards)
-await writeFile('build/cards.html',(await read('cards.html')).replace('<!-- BUNDLE -->',
+await writeFile('build/cards.html',(await read('../../../example/ten-k/cards.html')).replace('<!-- BUNDLE -->',
   ()=>'<script type="text/plain" id="licenses">'+notices+'</script>'+scripts))

@@ -1,8 +1,11 @@
 //! A Rust-only application loop shared by WebAssembly and Windows.
 mod api;
+#[path = "../../../../example/board/mod.rs"]
 mod board;
 mod controls;
+#[path = "../../../../example/document/mod.rs"]
 mod document;
+#[path = "../../../../example/feed/mod.rs"]
 mod feed;
 mod motion;
 mod ui;

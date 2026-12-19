@@ -6,9 +6,9 @@
 
 ![Nuo 的 WebGPU 液态双镜片](./materials-web.png)
 
-Web 以 [materials.js](./materials.js) 驱动 Rust 的 `setMaterials` 与 `presentMaterials`。彩色波纹来自一张未经滤镜处理的离屏图形贴图。万卡背景复用 [PUI1 布局](./model.js) 和 [Rust 文字贴图](./skins.js)。两张背景都用同一个 GPU 渲染器合成。可用查询参数 `?mode=rustgpu` 指定 WebGL2，`?mode=wgpu` 指定 WebGPU，`?scene=board&material=frosted` 打开毛玻璃白板。
+Web 以 [materials.js](../../../example/glass/materials.js) 驱动 Rust 的 `setMaterials` 与 `presentMaterials`。彩色波纹来自一张未经滤镜处理的离屏图形贴图。万卡背景复用 [PUI1 布局](./model.js) 和 [Rust 文字贴图](./skins.js)。两张背景都用同一个 GPU 渲染器合成。可用查询参数 `?mode=rustgpu` 指定 WebGL2，`?mode=wgpu` 指定 WebGPU，`?scene=board&material=frosted` 打开毛玻璃白板。
 
-Windows 直接运行 [Rust + Winit 示例](../../../runtime/nuo-renderer/examples/materials.rs)，用 1、2、3 切换背景滤镜、毛玻璃和液态玻璃。按 M 切换第二块镜片，拖动两块镜片改变融合程度，Esc 退出。原生示例使用几何测试场景。
+Windows 直接运行 [Rust + Winit 示例](../../../example/windows/materials.rs)，用 1、2、3 切换背景滤镜、毛玻璃和液态玻璃。按 M 切换第二块镜片，拖动两块镜片改变融合程度，Esc 退出。原生示例使用几何测试场景。
 
 ![Windows DX12 双镜片融合](./materials-windows.png)
 

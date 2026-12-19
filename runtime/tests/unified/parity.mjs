@@ -14,7 +14,7 @@ const common={}
 const result={}
 const browser=await launch()
 try {
-  assert.deepEqual(await readdir('apps/counter'),['App.tsx'])
+  assert.deepEqual(await readdir('../example/react/counter'),['App.tsx'])
   for(const app of ['counter','pomodoro','whiteboard','flowboard','typography','materials']){
     const dir='dist/'+app
     const manifest=await json(base+'/apps/'+app+'/manifest.json')

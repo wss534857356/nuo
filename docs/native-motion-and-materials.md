@@ -232,7 +232,7 @@ Apple 的[材质设计指南](https://developer.apple.com/design/human-interface
 | [拖动成员收集](../runtime/packages/renderer/drag.ts#L8-L50) 与 [提交路径](../runtime/packages/renderer/index.ts#L84-L144) | PDG1 拿到一组 token，移动时直接修改这些控件和连线。完整提交会结束临时预览 | 沿用成员收集，新增动画时要协调临时位移和基准位置，避免彼此覆盖 |
 | [RSC2](./scene-protocol.md) 与 [自绘入口](../runtime/packages/renderer/index.ts#L40-L59) | SceneView 目前只收 Rect。Web 使用 [CanvasKit 软件表面](../runtime/packages/platform-web/raster.ts#L51-L64)，Windows 使用 [SkiaSharp](../runtime/packages/platform-windows/SceneView.cs#L26-L54) | 一条普通工具栏不必变更矩形协议。场景内效果可以另立后续能力 |
 
-**一个容易误判的地方。** [流程白板](../runtime/apps/flowboard/App.tsx#L91-L113) 的卡片和连线使用普通控件与 Path。给 SceneView 加上 Skia blur 不能使这块白板上的浮动提示获得背景。反过来，Web 宿主只需在正确层位的 `box` 上设置 `backdrop-filter`，文字自然由后面的兄弟节点绘制。即使 JSX 结构相同，给 box 设置 `transform` 也只能移动底板。
+**一个容易误判的地方。** [流程白板](../example/react/flowboard/App.tsx#L91-L113) 的卡片和连线使用普通控件与 Path。给 SceneView 加上 Skia blur 不能使这块白板上的浮动提示获得背景。反过来，Web 宿主只需在正确层位的 `box` 上设置 `backdrop-filter`，文字自然由后面的兄弟节点绘制。即使 JSX 结构相同，给 box 设置 `transform` 也只能移动底板。
 
 ### Web、Windows 与自绘分别如何处理
 

@@ -37,7 +37,7 @@ export async function compileApp(app,base,output,es) {
   const files=Object.keys(result.metafile.inputs)
   for(const file of files){
     if(file.startsWith('packages/')||file.includes('node_modules/react/')||file.includes('node_modules/react-dom/')||
-       file.includes('react-reconciler/')||file.startsWith('apps/')&&!file.startsWith(base+'/')) throw Error('App boundary violation: '+file)
+       file.includes('react-reconciler/')||(file.startsWith('apps/')||file.startsWith('../example/react/'))&&!file.startsWith(base+'/')) throw Error('App boundary violation: '+file)
   }
   await writeFile(output+'/inputs.json',JSON.stringify(files,null,2))
 

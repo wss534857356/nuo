@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createClock, type ClockHost } from '../../apps/pomodoro/clock.ts'
-import { nextMode, restore, step, type Action, type State } from '../../apps/pomodoro/model.ts'
+import { createClock, type ClockHost } from '../../../example/react/pomodoro/clock.ts'
+import { nextMode, restore, step, type Action, type State } from '../../../example/react/pomodoro/model.ts'
 
 const minute = 60_000
 const start = new Date(2026, 11, 14, 9, 0).getTime()

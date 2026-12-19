@@ -5,7 +5,7 @@ import {
   Progress, RadioGroup, RangeSlider, Row, Scroll, Segmented, Select, Separator,
   Skeleton, Slider, Spacer, Spinner, Stack, Switch, Tabs, Text, Textarea,
   TextInput, Title, Toggle,
-} from './components.tsx'
+} from 'react-cpui'
 
 const ink = '#183F39', muted = '#557069', teal = '#145C50', mint = '#E1F2E9'
 const pages = ['Controls', 'Inputs', 'Feedback', 'Layout'] as const

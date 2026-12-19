@@ -21,12 +21,12 @@ dx12-probe = ["desktop"]
 
 [[example]]
 name = "flowboard"
-path = "examples/flowboard.rs"
+path = "../../example/windows/flowboard.rs"
 required-features = ["desktop"]
 
 [[example]]
 name = "materials"
-path = "examples/materials.rs"
+path = "../../example/windows/materials.rs"
 required-features = ["desktop"]
 
 [dependencies]

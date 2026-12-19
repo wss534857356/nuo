@@ -165,7 +165,7 @@ async function whiteboard({page,id,press,touch,shot}) {
 }
 
 async function pomodoro({page,id,press,ready,shot}) {
-  const meta=JSON.parse(await readFile(resolve(runtime,'apps/pomodoro/app.json'),'utf8'))
+  const meta=JSON.parse(await readFile(resolve(runtime,'../example/react/pomodoro/app.json'),'utf8'))
   const key=meta.webStorageKey
   assert.ok(key)
   const waitSaved=async values=>{

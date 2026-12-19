@@ -1,4 +1,4 @@
-import {W,H,CW,CH} from './model.js'
+import {W,H,CW,CH} from '../../benchmarks/flowboard/ten-k/model.js'
 
 // Use logical viewport pixels and keep pointer events on the canvas.
 export function makeSelection(stage){

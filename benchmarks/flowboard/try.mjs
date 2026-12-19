@@ -53,4 +53,4 @@ const imagePath=/uri:"assets\/"\+\w+\.src/
 assert.match(bundle.rnw,imagePath)
 bundle.rnw=bundle.rnw.replace(imagePath,'uri:"data:image/png;base64,'+mark+'"')
 const html=(await text('try-template.html')).replace('OFFLINE_DATA',()=>JSON.stringify(bundle).replaceAll('<','\\u003c'))
-await writeFile('../../try.html',html)
+await writeFile('../../example/legacy-board/try.html',html)

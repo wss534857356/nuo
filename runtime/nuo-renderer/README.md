@@ -118,7 +118,7 @@ Rust 对应 `release_material_cache()?`。当仍配置有材质或当前展示�
 
 [批次生成](./src/batch.rs)把圆角矩形、阴影、描边、路径线段和文字贴图变成 64 字节实例。[批次着色器](./src/batch.wgsl)绘制到保留的 RGBA8 纹理。移动时只更新合并后的变化区域，先覆盖原内容，再按层级重画相交节点。[呈现着色器](./src/present.wgsl)用一个全屏三角形输出到当前交换链纹理。白板因此有一次图元绘制和一次呈现绘制。
 
-Windows 的 [Winit 示例](./examples/flowboard.rs)由 [Node 宿主](../../benchmarks/flowboard/cpui/windows-host.js)启动。Node 运行 React、布局 Wasm、命中测试和文字贴图生成，Rust 进程接收标准输入中的逐行 JSON，返回窗口输入事件和呈现确认。一个提交等待确认期间合并相邻的移动事件。浏览器由 [Wasm 适配器](../../benchmarks/flowboard/cpui/raster.js)把 OffscreenCanvas 交给同一个 Rust 后端。两端都复用 200 卡 React 应用与布局 Wasm，两端的文字测量和标题贴图都由 [nuo-glyphs](./glyphs/src/lib.rs) 与同一份[中文字体](./fonts/board/README.md)生成。双击卡片改名时，临时创建一个原生输入框，退出编辑就销毁。[交互说明](../../docs/text-input.md)
+Windows 的 [Winit 示例](../../example/windows/flowboard.rs)由 [Node 宿主](../../benchmarks/flowboard/cpui/windows-host.js)启动。Node 运行 React、布局 Wasm、命中测试和文字贴图生成，Rust 进程接收标准输入中的逐行 JSON，返回窗口输入事件和呈现确认。一个提交等待确认期间合并相邻的移动事件。浏览器由 [Wasm 适配器](../../benchmarks/flowboard/cpui/raster.js)把 OffscreenCanvas 交给同一个 Rust 后端。两端都复用 200 卡 React 应用与布局 Wasm，两端的文字测量和标题贴图都由 [nuo-glyphs](./glyphs/src/lib.rs) 与同一份[中文字体](./fonts/board/README.md)生成。双击卡片改名时，临时创建一个原生输入框，退出编辑就销毁。[交互说明](../../docs/text-input.md)
 
 ## 试用与复测
 

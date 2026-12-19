@@ -38,13 +38,13 @@ for(const name of ['glyphs','rustgpu','wgpu']){
   data[name]=await base64(prefix+'_bg.wasm')
 }
 const js=await build({
-  absWorkingDir:process.cwd(),entryPoints:['materials.js'],format:'iife',target:'es2022',bundle:true,write:false,
+  absWorkingDir:process.cwd(),entryPoints:['../../../example/glass/materials.js'],format:'iife',target:'es2022',bundle:true,write:false,
   nodePaths:[modules],alias:{react:resolve(modules,'react')},
   minify:true,define:{'process.env.NODE_ENV':'"production"'}
 })
 const notices=await Promise.all([resolve(fontDir,'OFL.txt'),...['react','react-reconciler','scheduler'].map(n=>resolve(modules,n,'LICENSE'))].map(text))
 inline+='<script type="text/plain" id="notices">'+notices.join('\n')+'</script>\n'
 inline+=script('window.payload='+JSON.stringify(data))+script(js.outputFiles[0].text)
-const html=(await text('materials.html')).replace('<!-- BUNDLE -->',()=>inline)
+const html=(await text('../../../example/glass/materials.html')).replace('<!-- BUNDLE -->',()=>inline)
 await writeFile('build/materials.html',html)
 console.log(resolve('build/materials.html'))

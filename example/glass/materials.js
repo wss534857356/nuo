@@ -1,5 +1,5 @@
-import {W,H,createBoard,camera,visible,lines,toWorld} from './model.js'
-import {makeSkins} from './skins.js'
+import {W,H,createBoard,camera,visible,lines,toWorld} from '../../benchmarks/flowboard/ten-k/model.js'
+import {makeSkins} from '../../benchmarks/flowboard/ten-k/skins.js'
 import {illustration} from './art.js'
 import {memoryPanel} from './memory-panel.js'
 

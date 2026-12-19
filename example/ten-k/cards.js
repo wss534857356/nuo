@@ -1,6 +1,6 @@
-import {W,H,DX,DY,createBoard,commit,visible,pick,reactBoard,toScreen,toWorld} from './model.js'
-import {makeSkins} from './skins.js'
-import {createNuo} from './nuo.js'
+import {W,H,DX,DY,createBoard,commit,visible,pick,reactBoard,toScreen,toWorld} from '../../benchmarks/flowboard/ten-k/model.js'
+import {makeSkins} from '../../benchmarks/flowboard/ten-k/skins.js'
+import {createNuo} from '../../benchmarks/flowboard/ten-k/nuo.js'
 import {makeSelection} from './selection.js'
 
 const stage=document.querySelector('main'),canvas=stage.querySelector('canvas')

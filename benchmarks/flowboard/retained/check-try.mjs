@@ -9,7 +9,7 @@ try {
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(14000)
   await page.addInitScript(countWasm)
-  await page.goto(new URL('../../../try.html',import.meta.url).href)
+  await page.goto(new URL('../../../example/legacy-board/try.html',import.meta.url).href)
   for(const engine of ['retained','paper','rnw']){
     await page.selectOption('#engine',engine)
     for(const [mode,n] of [['clipped',15],['five',5],['full',1000]]) {

@@ -2,7 +2,7 @@
 
 **Web 与 Windows 的多行 `Text` 默认使用 `@chenglou/pretext@1.0.0`。** [共享渲染器](../runtime/packages/renderer/pretext.ts)直接使用上游包的公开接口。应用不需要安装依赖，也无需给现有段落增加属性。
 
-[共享 JSX](../runtime/apps/typography/App.tsx) · [构建与复跑](#复跑) · [三引擎对照](../benchmarks/typography/index.html)
+[共享 JSX](../example/react/typography/App.tsx) · [构建与复跑](#复跑) · [三引擎对照](../benchmarks/typography/index.html)
 
 构建示例后，从 `runtime/dist/typography/` 打开 Web 单文件 `index.html` 或 Windows 应用 `windows/NuoHost.exe`。
 

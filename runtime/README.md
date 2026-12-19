@@ -4,7 +4,7 @@
 
 **nuo-renderer**　[独立 Rust crate](./nuo-renderer/README.md) · [WebGPU 白板](../benchmarks/flowboard/cpui/build/index.html) · [Windows DX12 白板](../benchmarks/flowboard/cpui/build/windows.cmd)。两个平台共享场景与 WGSL 着色器，原有应用默认绘制方式保持不变。
 
-**React CPUI**　[37 种组件和接入指南](./packages/react-cpui/README.md) · [离线 WebAssembly](./dist/react-cpui/index.html) · [Windows 原生组件库](./dist/react-cpui/gallery.cmd) · [最小 React 示例](./packages/react-cpui/counter.tsx)。独立构建命令为 `npm run cpui:build`。
+**React CPUI**　[37 种组件和接入指南](./packages/react-cpui/README.md) · [离线 WebAssembly](./dist/react-cpui/index.html) · [Windows 原生组件库](./dist/react-cpui/gallery.cmd) · [最小 React 示例](../example/react-cpui/counter.tsx)。独立构建命令为 `npm run cpui:build`。
 
 **浮光 · 样式和动效**　[Web](./dist/materials/index.html) · [Worker](./dist/materials/worker.html) · [Windows](./dist/materials/windows/NuoHost.exe) · [CSS 与 JSX 写法](../docs/styles-and-motion.md) · [Flutter 画面对照](../benchmarks/materials/comparison.html)
 
@@ -14,17 +14,17 @@
 
 测试可通过 `NUO_BROWSER` 指定浏览器路径。单独构建内核时可通过 `NUO_CORE_OUT` 指定输出目录。为兼容已有脚本，新变量未设置时仍读取 `PAPER_BROWSER` 和 `PAPER_CORE_OUT`。
 
-多行 `Text` 默认使用 Pretext JS。[段落排版示例](./dist/typography/index.html) · [Windows 版](./dist/typography/windows/NuoHost.exe) · [共享 JSX](./apps/typography/App.tsx) · [文字布局设计与实测](../docs/text-layout.md)
+多行 `Text` 默认使用 Pretext JS。[段落排版示例](./dist/typography/index.html) · [Windows 版](./dist/typography/windows/NuoHost.exe) · [共享 JSX](../example/react/typography/App.tsx) · [文字布局设计与实测](../docs/text-layout.md)
 
 [打开场景增量实验](./dist/scene-lab.html) · [1,000 个图元的示例与像素对照](../benchmarks/flowboard/scene/README.md)。在 runtime 目录执行 `npm run scene:lab` 构建离线实验页，执行 `npm run scene:check` 对照完整快照。
 
 [查看跨框架性能实测](../benchmarks/flowboard/SCALE.md) · [离线交互报告](../benchmarks/flowboard/results/2026-12-14-scale/report.html)
 
-[完整技术设计](../TECH.md) · [最小应用](./apps/counter/App.tsx) · [番茄时光](./apps/pomodoro/App.tsx) · [双画布](./apps/whiteboard/App.tsx)
+[完整技术设计](../TECH.md) · [最小应用](../example/react/counter/App.tsx) · [番茄时光](../example/react/pomodoro/App.tsx) · [双画布](../example/react/whiteboard/App.tsx)
 
-**[流程白板](./dist/flowboard/index.html)**　直接拖动卡片，已有连线会跟随。从边缘圆点拖到另一张卡片上松开即可建立连线。松在空白处或按 Esc 取消。撤销可退回最近 50 次操作，复位恢复初始示例。当前画布只保存在本次运行中。[Windows 版](./dist/flowboard/windows-x64.zip) · [页面](./apps/flowboard/App.tsx) · [几何与手势](./apps/flowboard/graph.ts)
+**[流程白板](./dist/flowboard/index.html)**　直接拖动卡片，已有连线会跟随。从边缘圆点拖到另一张卡片上松开即可建立连线。松在空白处或按 Esc 取消。撤销可退回最近 50 次操作，复位恢复初始示例。当前画布只保存在本次运行中。[Windows 版](./dist/flowboard/windows-x64.zip) · [页面](../example/react/flowboard/App.tsx) · [几何与手势](../example/react/flowboard/graph.ts)
 
-项目采用 npm workspaces。`apps/` 放页面、业务模型和资源。`packages/` 放可复用的组件、运行时、渲染器、协议、内核和宿主。`node_modules/`、`build/`、`dist/` 都是本地依赖或构建产物。
+项目采用 npm workspaces。内置应用位于 [example/react](../example/react/)，也可以在 `runtime/apps/` 下新建自己的应用。`packages/` 放可复用的组件、运行时、渲染器、协议、内核和宿主。`node_modules/`、`build/`、`dist/` 都是本地依赖或构建产物。
 
 ## 新建应用
 
@@ -101,14 +101,14 @@ node tests/unified/release.mjs
 ## 组件与布局
 
 - 常规控件支持旧属性、`style` 对象和 `.nuo.css` 类。数组靠后项覆盖前项，显式属性优先。用 `material="frosted"` 为普通控件增加背景玻璃。用 `motion` 或 `transition` 给位移和透明度添加动画。[支持的属性](../docs/styles-and-motion.md)
-- 在 `SceneView` 的图元之间插入 `BackdropFilter`，可以只模糊已画好的背景，随后绘制清晰的前景。玻璃不加入几何命中。参见[场景例子](./apps/materials/App.tsx)和[样式表](./apps/materials/panel.nuo.css)。
+- 在 `SceneView` 的图元之间插入 `BackdropFilter`，可以只模糊已画好的背景，随后绘制清晰的前景。玻璃不加入几何命中。参见[场景例子](../example/react/materials/App.tsx)和[样式表](../example/react/materials/panel.nuo.css)。
 
 - `Window` 是唯一根，默认按列排列并拉伸子元素的横向自动尺寸。`Row`、`Column` 和 `Stack` 分别横排、纵排和叠放。`absolute` 元素的 `left/top` 相对父外框。
 - `padding` 接受单值、上下/左右二元组、上右下左四元组。`flex` 分配主轴剩余空间。若要多个元素严格等分，先把主轴宽或高设为零再用相同的 `flex`。`align`、`justify` 支持居中及末端对齐，另有交叉轴 `stretch` 和主轴 `space-between`。
 - `Text`、`Button`、`TextInput`、`TextArea`、`Image` 是叶子节点。普通文字沿用单行测量。为 Text 指定 `wrap`、`lineHeight`、`maxLines`、`overflow`、两端对齐或显式换行即可使用原版 Pretext JS。仅在需要旧断行规则时传入 `textEngine="ptx1"`。示例见[排版指南](../docs/text-layout.md)。颜色写 `#RRGGBB` 或 `#RRGGBBAA`。
 - `SceneView` 的图元用 `Rect` 声明，ID 在视图中唯一，交互节点同时提供 `label` 和 `onPress`。命中、版本及撤销规则见 [RSC2](../docs/scene-protocol.md)。`useViewport()` 提供视口，`useServices()` 提供本地存储、时钟、声音和唤醒事件。
 - `DragArea` 默认以同一个 token 发出按下、移动、抬起或取消事件，坐标相对视口内容原点。`Path` 的路径相对自身左上角，用于连接线和图标，不拦截指针。
-- 要让 Core 处理移动预览，在绝对定位的 `Stack` 上设置唯一的 `dragLayer`，在其内部的 `DragArea.preview` 指定相同的 `layer` 和父容器内的移动范围。带连线的图还需要 `preview.routing` 和层外的 `Path.connection`。预览生效时不会派发业务层 move，必须用 up 的坐标结算，保留 move 处理以支持降级。[完整示例](./apps/flowboard/App.tsx) · [实现与实测](../TECH.md#卡片移动为什么可以跳过-react-和布局)
+- 要让 Core 处理移动预览，在绝对定位的 `Stack` 上设置唯一的 `dragLayer`，在其内部的 `DragArea.preview` 指定相同的 `layer` 和父容器内的移动范围。带连线的图还需要 `preview.routing` 和层外的 `Path.connection`。预览生效时不会派发业务层 move，必须用 up 的坐标结算，保留 move 处理以支持降级。[完整示例](../example/react/flowboard/App.tsx) · [实现与实测](../TECH.md#卡片移动为什么可以跳过-react-和布局)
 - Web 启动时加载 `scene.wasm`。首个 `SceneView` 才请求 CanvasKit 脚本与 Wasm，并发视图共享一次加载。静态部署仍须保留这两个文件。离线单文件版仍内嵌资源以支持后续挂载。只改 Web 时，可用 `powershell.exe -NoProfile -File scripts/package.ps1 -WebOnly` 更新 Web ZIP、应用包和摘要，保留已有 Windows ZIP。
 - 当前 Windows 与 Web 使用同一份页面和业务脚本。两个宿主仍需分别构建。布局器使用 Rust 实现 PUI1 约束规则，尚不提供完整浏览器排版。
 

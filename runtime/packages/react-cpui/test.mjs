@@ -13,7 +13,7 @@ await build({absWorkingDir:process.cwd(),entryPoints:['bridge.test.tsx'],platfor
   outfile:out+'/bridge.mjs',minify:true})
 node(out+'/bridge.mjs')
 node('build.mjs','--test-native')
-node('build.mjs','--web','--app','counter.tsx')
+node('build.mjs','--web','--app','../../../example/react-cpui/counter.tsx')
 
 const browser=await launch()
 const coverage=new Set()

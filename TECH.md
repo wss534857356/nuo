@@ -1,8 +1,8 @@
 # Nuo 0.2 · Web 与 Windows 共用的 React 运行时
 
-[七个框架包](./runtime/packages/)　·　[应用源码](./runtime/apps/)　·　[最小示例](./runtime/apps/counter/App.tsx)　·　[构建命令](./runtime/README.md)　·　[原始设计](./SPEC.md)
+[七个框架包](./runtime/packages/)　·　[应用源码](./example/react/)　·　[最小示例](./example/react/counter/App.tsx)　·　[构建命令](./runtime/README.md)　·　[原始设计](./SPEC.md)
 
-**应用开发者只需在 `runtime/apps/<名称>/App.tsx` 默认导出一个 React 组件。** 一份 JSX 定义页面结构、样式、交互和响应式规则。每个应用只生成一个 `app.js`，Windows 与 Web 加载相同的字节。React、渲染器和平台绑定由各自的宿主提供。改变业务代码时可以跳过 .NET、Rust 和 C++ 编译。
+**应用开发者只需在 `example/react/<名称>/App.tsx` 默认导出一个 React 组件。** 一份 JSX 定义页面结构、样式、交互和响应式规则。每个应用只生成一个 `app.js`，Windows 与 Web 加载相同的字节。React、渲染器和平台绑定由各自的宿主提供。改变业务代码时可以跳过 .NET、Rust 和 C++ 编译。
 
 ## 1. 从同一份源码运行
 
@@ -10,11 +10,11 @@
 
 | 应用源码 | 构建命令 | 本地输出目录 |
 | --- | --- | --- |
-| [段落排版](./runtime/apps/typography/App.tsx) | `npm run build -- typography` | `dist/typography/` |
-| [流程白板](./runtime/apps/flowboard/App.tsx) | `npm run build -- flowboard` | `dist/flowboard/` |
-| [番茄时光](./runtime/apps/pomodoro/App.tsx) | `npm run build -- pomodoro` | `dist/pomodoro/` |
-| [纸间](./runtime/apps/whiteboard/App.tsx) | `npm run build -- whiteboard` | `dist/whiteboard/` |
-| [计数器](./runtime/apps/counter/App.tsx) | `npm run build -- counter` | `dist/counter/` |
+| [段落排版](./example/react/typography/App.tsx) | `npm run build -- typography` | `dist/typography/` |
+| [流程白板](./example/react/flowboard/App.tsx) | `npm run build -- flowboard` | `dist/flowboard/` |
+| [番茄时光](./example/react/pomodoro/App.tsx) | `npm run build -- pomodoro` | `dist/pomodoro/` |
+| [纸间](./example/react/whiteboard/App.tsx) | `npm run build -- whiteboard` | `dist/whiteboard/` |
+| [计数器](./example/react/counter/App.tsx) | `npm run build -- counter` | `dist/counter/` |
 
 离线运行 Web 版时，打开对应目录的 `index.html` 使用主线程，打开 `worker.html` 使用独立 UI Worker。Windows 版运行 `windows/NuoHost.exe`，须保留整个目录。完成双端构建后，用 `npm run package -- flowboard` 为流程白板打包。输出包括静态网站 `web.zip`、完整 Windows 目录 `windows-x64.zip` 和仅含 JS、清单与素材的 `application.zip`。业务包需要匹配的宿主。
 
@@ -32,7 +32,7 @@
 旧版在 `Face` 处分叉。浏览器写一遍 HTML 和 CSS，Windows 再写一遍 XAML 和位置计算。新版把分叉点下移到了**已经完成布局的控件**。例子中的“开始专注”按钮由应用定义一次。父容器声明横排、居中、间距及左右按钮，内核计算每个控件的全局矩形，宿主只创建和更新平台按钮。
 
 ~~~text
-                apps/<name>/App.tsx
+                example/react/<name>/App.tsx
                  │ esbuild，编译一次
                  ▼
             app.js + app.json + assets
@@ -91,7 +91,7 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 
 **验证结果**　[原始对照与截图](./benchmarks/flowboard/retained/README.md)记录五张卡片的连续 60 步移动，整树布局从 60 次降到 0 次。四对测试中，每轮平均主线程任务耗时的中位数从 3.870 降到 1.676 ms/步。该窗口不含按下、松开和启动。Windows 的[验收脚本](./runtime/tests/native-host/check.mjs)生成 `verification.json`，其中的 `dragTraces` 记录横屏移动、竖屏取消时每步的命中、位移、路径和布局次数。
 
-[应用声明](./runtime/apps/flowboard/App.tsx) · [输入分派](./runtime/packages/renderer/index.ts) · [节点绑定](./runtime/packages/renderer/drag.ts) · [二进制编解码](./runtime/packages/protocol/drag.ts) · [共享 C++](./runtime/packages/core/drag.cpp) · [离线对照页](./try.html)
+[应用声明](./example/react/flowboard/App.tsx) · [输入分派](./runtime/packages/renderer/index.ts) · [节点绑定](./runtime/packages/renderer/drag.ts) · [二进制编解码](./runtime/packages/protocol/drag.ts) · [共享 C++](./runtime/packages/core/drag.cpp) · [离线对照页](./example/legacy-board/try.html)
 
 ## 3. 源码职责
 
@@ -132,7 +132,7 @@ PDG1 保留一次拖动的几何与节点引用。每个内核实例支持一次
 
 | 测试 | 结果 |
 | --- | --- |
-| 只新增一个文件 | 干净目录先构建白板与番茄钟，再加入 `apps/counter/App.tsx`，把 Zig、.NET 路径置为不可用。通过两端验收，6 个宿主与内核文件的摘要和修改时间均未变化。本地记录为 `build/unified/clean-build.json`。 |
+| 只新增一个文件 | 干净目录先构建白板与番茄钟，再加入 `example/react/counter/App.tsx`，把 Zig、.NET 路径置为不可用。通过两端验收，6 个宿主与内核文件的摘要和修改时间均未变化。本地记录为 `build/unified/clean-build.json`。 |
 | 包是否共享 | 对每个应用比对两个目标的 `app.js`、`app.json`、资源。跨应用比对两端宿主、原生程序集、DLL、Wasm 和网页模板。[检查代码](./runtime/tests/unified/parity.mjs) |
 | 更换业务包 | 解压计数器的两端宿主，依次换入各应用的 `application.zip`，检查宿主哈希并运行交互测试。[换包测试](./runtime/tests/unified/release.mjs) · `build/unified/release.json` |
 | 首帧布局 | 相同客户区下比较 81 个带测试 ID 的控件，六个应用最大差小于 0.016 逻辑像素。浮光的 21 个控件首帧最大差为 0。参见[逐节点对照脚本](./runtime/tests/unified/parity.mjs)。 |

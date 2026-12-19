@@ -29,11 +29,11 @@ function run(tool, ...args) {
   if (result.status !== 0) throw Error(tool + ' failed with exit code ' + result.status)
 }
 const cargo = existsSync(join(tools, 'cargo/bin/cargo.exe')) ? join(tools, 'cargo/bin/cargo.exe') : 'cargo'
-const es = { bundle:true, minify:true, jsx:'automatic', define:{ 'process.env.NODE_ENV':'"production"' } }
+const es = { nodePaths:[resolve('../../node_modules')],bundle:true, minify:true, jsx:'automatic', define:{ 'process.env.NODE_ENV':'"production"' } }
 function entry(platform) {
   const args = app ? 'App' : 'Demo, Gallery'
   const imports = app ? 'import App from '+JSON.stringify(app) :
-    'import Demo from "./demo.tsx"; import Gallery from "./gallery.tsx"'
+    'import Demo from "../../../example/react-cpui/demo.tsx"; import Gallery from "../../../example/react-cpui/gallery.tsx"'
   return { stdin:{
     resolveDir:process.cwd(), loader:'tsx',
     contents:imports+'; import { start } from "./'+platform+'-demo.tsx"; start('+args+')'

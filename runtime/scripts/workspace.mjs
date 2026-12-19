@@ -24,9 +24,11 @@ const es = {
   jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},legalComments:'inline',
   metafile:true,
 }
-const apps = targets.length ? targets : (await readdir('apps')).filter(a=>existsSync('apps/'+a+'/App.tsx'))
+const roots=['apps','../example/react']
+const source=name=>roots.map(dir=>dir+'/'+name).find(dir=>existsSync(dir+'/App.tsx'))
+const apps = targets.length ? targets : [...new Set((await Promise.all(roots.filter(dir=>existsSync(dir)).map(dir=>readdir(dir)))).flat())].filter(source)
 for(const app of apps) {
-  if(!/^[a-zA-Z0-9_-]+$/.test(app)||!existsSync('apps/'+app+'/App.tsx')) throw Error('Expected apps/<name>/App.tsx: '+app)
+  if(!/^[a-zA-Z0-9_-]+$/.test(app)||!source(app)) throw Error('Expected apps/<name>/App.tsx or ../example/react/<name>/App.tsx: '+app)
 }
 await mkdir(root,{recursive:true})
 
@@ -41,7 +43,7 @@ async function host(platform,entry){
   const result=await build({...es,entryPoints:[entry],outfile,inject})
   if(!Object.keys(result.metafile.inputs).some(f=>f.endsWith('@chenglou/pretext/dist/layout.js')))
     throw Error('Missing Pretext in '+platform+' host')
-  if(Object.keys(result.metafile.inputs).some(name=>name.startsWith('apps/'))) throw Error('Host imported app code')
+  if(Object.keys(result.metafile.inputs).some(name=>roots.some(dir=>name.startsWith(dir+'/')))) throw Error('Host imported app code')
   await writeFile(root+'/'+platform+'-host.meta.json',JSON.stringify(result.metafile,null,2))
 }
 
@@ -56,7 +58,7 @@ if(web) await host('web',webTemplate+'/main.ts')
 if(args.includes('--hosts-only')) process.exit(0)
 
 async function compile(app){
-  const base='apps/'+app, output=root+'/apps/'+app
+  const base=source(app), output=root+'/apps/'+app
   await compileApp(app,base,output,es)
   const assetDir=base+'/assets'
   const assets=existsSync(assetDir)?(await readdir(assetDir,{recursive:true,withFileTypes:true})).filter(e=>e.isFile())

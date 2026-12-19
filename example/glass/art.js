@@ -1,6 +1,6 @@
 // One unfiltered RGBA background asset. The native GPU material pass is
 // responsible for the complete glass effect, including tint and lens optics.
-import {W,H} from './model.js'
+import {W,H} from '../../benchmarks/flowboard/ten-k/model.js'
 
 export function illustration(){
   const ctx=new OffscreenCanvas(W,H).getContext('2d')

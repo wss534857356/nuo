@@ -14,7 +14,7 @@ Edge 159.0.4402.55 无头模式，Core i7-9700K，React 19.3.1，React Native We
 
 ## 测试范围
 
-对比浏览器里的 Nuo DOM 与 [React Native Web 适配器](../rn.tsx)。两端使用同一份应用文件，从 [Flowboard](../../../runtime/apps/flowboard/App.tsx) 编译而来。构建时只为应用注入较大的节点集合及坐标范围。原始 Card 函数、每张卡的 3 个拖动区域、图标、文本、SVG 线条和 [graph.ts](../../../runtime/apps/flowboard/graph.ts) 手势更新逻辑保留。没有对任一实现加入应用层记忆化、虚拟列表或按可见性裁剪。
+对比浏览器里的 Nuo DOM 与 [React Native Web 适配器](../rn.tsx)。两端使用同一份应用文件，从 [Flowboard](../../../example/react/flowboard/App.tsx) 编译而来。构建时只为应用注入较大的节点集合及坐标范围。原始 Card 函数、每张卡的 3 个拖动区域、图标、文本、SVG 线条和 [graph.ts](../../../example/react/flowboard/graph.ts) 手势更新逻辑保留。没有对任一实现加入应用层记忆化、虚拟列表或按可见性裁剪。
 
 固定 1,140 × 740、设备像素比 1。网格横向间距 360、纵向间距 112，说明栏占用一个空行。始终有 15 张卡片在视口中，其余卡片挂载在画布延伸区域。此测试主要反映大量已挂载组件随局部手势更新的代价。只有 3 条连线随中心卡移动，不代表所有卡片和数千条边同时可见的场景。
 

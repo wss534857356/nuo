@@ -13,7 +13,7 @@ function asset(app,name,w,h,pixel) {
   const png = Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
     chunk('IHDR',Buffer.concat([int(w),int(h),Buffer.from([8,6,0,0,0])])),
     chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))])
-  const base=new URL('../apps/'+app+'/assets/',import.meta.url)
+  const base=new URL('../../example/react/'+app+'/assets/',import.meta.url)
   mkdirSync(base,{recursive:true})
   writeFileSync(new URL(name+'.png',base),png)
 }

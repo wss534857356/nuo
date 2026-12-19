@@ -2,13 +2,13 @@
 
 用 React 19 和 TypeScript 写应用，由 Rust 的 [CPUI](https://github.com/DEEIX-AI/cpui) 处理布局、输入和 CPU 绘制。这里是 Nuo 工作区内的独立渲染器，包名为 `react-cpui`，尚未发布到 npm。应用可以同时生成 Windows 原生窗口和离线 WebAssembly 页面。
 
-[离线组件库](../../dist/react-cpui/index.html) · [Windows 组件库](../../dist/react-cpui/gallery.cmd) · [专注计划源码](./demo.tsx) · [全部 37 种组件示例](./gallery.tsx)
+[离线组件库](../../dist/react-cpui/index.html) · [Windows 组件库](../../dist/react-cpui/gallery.cmd) · [专注计划源码](../../../example/react-cpui/demo.tsx) · [全部 37 种组件示例](../../../example/react-cpui/gallery.tsx)
 
 ![React CPUI 组件库在 Edge 中的实测画面](./preview.png)
 
 ## 从一个计数器开始
 
-在 `runtime` 工作区创建一个文件，默认导出 React 组件即可。可直接运行[完整示例](./counter.tsx)。
+在 `runtime` 工作区创建一个文件，默认导出 React 组件即可。可直接运行[完整示例](../../../example/react-cpui/counter.tsx)。
 
 ```tsx
 import { useState } from 'react'
@@ -31,7 +31,7 @@ export default function Counter() {
 
 ~~~powershell
 Set-Location runtime
-npm.cmd run cpui:build -- --app packages/react-cpui/counter.tsx
+npm.cmd run cpui:build -- --app ../example/react-cpui/counter.tsx
 node dist/react-cpui-app/windows.cjs
 ~~~
 

@@ -4,12 +4,18 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "paths": {
+      "react": ["./node_modules/@types/react/index.d.ts"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "@nuo/*": ["./packages/*"],
+      "react-cpui": ["./packages/react-cpui/index.ts"]
+    },
     "strict": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "noEmit": true
   },
-  "include": ["packages/**/*.ts", "packages/**/*.tsx", "apps/**/*.ts", "apps/**/*.tsx", "tests/unified/**/*.ts", "tests/unified/**/*.tsx"],
+  "include": ["packages/**/*.ts", "packages/**/*.tsx", "../example/react/**/*.ts", "../example/react/**/*.tsx", "../example/react-cpui/*.tsx", "apps/**/*.ts", "apps/**/*.tsx", "tests/unified/**/*.ts", "tests/unified/**/*.tsx"],
   "exclude": ["**/node_modules", "build", "dist", "**/obj", "**/bin"]
 }

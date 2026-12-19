@@ -44,9 +44,10 @@ function Write-NuoArchive([string]$Folder, [string]$ArchiveName, [string[]]$Requ
 
 
 $names = if ($App) { @($App) } else {
-    Get-ChildItem -Directory -LiteralPath (Join-Path $PSScriptRoot '..\apps') |
+    @('..\apps','..\..\example\react') | ForEach-Object { Join-Path $PSScriptRoot $_ } |
+        Where-Object {Test-Path -LiteralPath $_} | ForEach-Object { Get-ChildItem -Directory -LiteralPath $_ } |
         Where-Object {Test-Path -LiteralPath (Join-Path $_.FullName 'App.tsx')} |
-        Select-Object -ExpandProperty Name
+        Select-Object -ExpandProperty Name | Sort-Object -Unique
 }
 foreach ($name in $names) {
     if ($name -notmatch '^[a-zA-Z0-9_-]+$') { throw 'Invalid app name' }

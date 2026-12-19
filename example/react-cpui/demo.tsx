@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   Badge, Button, Card, Checkbox, Column, Progress, RadioGroup, Row, Segmented,
   Separator, Slider, Switch, Tabs, Text, TextInput,
-} from './components.tsx'
+} from 'react-cpui'
 
 type Plan = {
   name: string

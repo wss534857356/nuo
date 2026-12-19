@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {size, reduce, initial, ids, locate, moving, port, curve, type Id, type State, type Side} from '../../apps/flowboard/graph.ts'
+import {size, reduce, initial, ids, locate, moving, port, curve, type Id, type State, type Side} from '../../../example/react/flowboard/graph.ts'
 
 const start = ():State=>({graph:initial,past:[]})
 test('Flowboard: titles belong to each card, share drag history and skip no-op edits',()=>{

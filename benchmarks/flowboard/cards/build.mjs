@@ -11,7 +11,7 @@ const playground=process.argv.includes('--playground')
 const output=playground?'build/playground/':'build/'
 const prefix=culled?'culled-':''
 const runtime = resolve('../../../runtime')
-const flow = resolve(runtime, 'apps/flowboard')
+const flow = resolve(runtime, '../example/react/flowboard')
 const original = await readFile(resolve(flow, 'App.tsx'), 'utf8')
 const sha = data => createHash('sha256').update(data).digest('hex')
 const card = src => src.slice(src.indexOf('function Card('), src.indexOf('export default function Flowboard'))
