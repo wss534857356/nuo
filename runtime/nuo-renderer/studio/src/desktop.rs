@@ -21,6 +21,19 @@ use winit::{
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const SIZE: PhysicalSize<u32> = PhysicalSize::new(W as u32, H as u32);
+// Keep the existing desktop composition, but let the monitor supply the
+// physical pixel density. Leave space for the title bar and taskbar.
+fn display_size(window: &Window, dpi: f64) -> PhysicalSize<u32> {
+    let mut scale = (dpi as f32).min(3.);
+    if let Some(screen) = window.current_monitor() {
+        let dims = screen.size();
+        scale = scale
+            .min((dims.width as f32 - 32. * scale) / W)
+            .min((dims.height as f32 - 96. * scale) / H);
+    }
+    let scale = scale.max(0.5);
+    PhysicalSize::new((W * scale).round() as u32, (H * scale).round() as u32)
+}
 struct App {
     window: Option<Arc<Window>>,
     studio: Option<Studio>,
@@ -109,10 +122,14 @@ impl App {
                     .with_active(!hidden),
             )?,
         );
+        if !hidden {
+            let _ = window.request_inner_size(display_size(&window, window.scale_factor()));
+        }
+        let size = window.inner_size();
         let gpu = pollster::block_on(Raster::for_window(
             window.clone(),
-            SIZE.width,
-            SIZE.height,
+            size.width,
+            size.height,
             W,
             H,
             true,
@@ -149,6 +166,8 @@ impl App {
             return Ok(());
         };
         let (x, y) = self.cursor;
+        let [width, height] = app.surface().target_size();
+        let (sx, sy) = (width as f32 / W, height as f32 / H);
         let mut persist = false;
         match event {
             WindowEvent::CloseRequested => {
@@ -171,7 +190,10 @@ impl App {
                     w.set_ime_allowed(self.ime);
                 }
                 if let [x, y, h] = pos.as_slice() {
-                    w.set_ime_cursor_area(PhysicalPosition::new(*x, *y), PhysicalSize::new(2., *h))
+                    w.set_ime_cursor_area(
+                        PhysicalPosition::new(*x * sx, *y * sy),
+                        PhysicalSize::new(2. * sx, *h * sy),
+                    )
                 }
             }
             WindowEvent::ModifiersChanged(m) => {
@@ -179,7 +201,7 @@ impl App {
                 app.shift(self.mods.shift_key())
             }
             WindowEvent::CursorMoved { position, .. } => {
-                self.cursor = (position.x as f32, position.y as f32);
+                self.cursor = (position.x as f32 / sx, position.y as f32 / sy);
                 if self.drag {
                     app.pointer("move", self.cursor.0, self.cursor.1)
                 }
@@ -217,7 +239,7 @@ impl App {
                 y,
                 match delta {
                     MouseScrollDelta::LineDelta(_, dy) => -dy * 54.,
-                    MouseScrollDelta::PixelDelta(p) => -p.y as f32,
+                    MouseScrollDelta::PixelDelta(p) => -p.y as f32 / sy,
                 },
             ),
             WindowEvent::Ime(Ime::Preedit(s, _)) => {
@@ -279,8 +301,11 @@ impl App {
             }
             WindowEvent::ScaleFactorChanged {
                 mut inner_size_writer,
-                ..
-            } => inner_size_writer.request_inner_size(SIZE)?,
+                scale_factor,
+            } => inner_size_writer.request_inner_size(display_size(w, scale_factor))?,
+            WindowEvent::Resized(size) if size.width > 0 && size.height > 0 => {
+                app.resize(size.width, size.height)?;
+            }
             _ => {}
         }
         if persist {

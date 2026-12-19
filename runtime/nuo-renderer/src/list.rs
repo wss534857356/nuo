@@ -1,5 +1,5 @@
 //! Typed display list for Rust callers. No serialized frame or JS callback.
-use super::{Color, Raster, Rect, batch::instance};
+use super::{Color, Fit, Raster, Rect, batch::instance};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Brush {
@@ -35,6 +35,32 @@ impl Primitive {
 }
 
 impl Raster {
+    pub fn target_size(&self) -> [u32; 2] {
+        [self.width as u32, self.height as u32]
+    }
+
+    /// Resize the physical drawing target without recreating the GPU device.
+    /// For a Rust display list only: its next frame must be a full repaint.
+    pub fn resize_list_target(&mut self, width: u32, height: u32) -> Result<(), String> {
+        if self.target_size() == [width, height] {
+            return Ok(());
+        }
+        if width == 0 || height == 0 || width > 8192 || height > 8192 {
+            return Err("Invalid display-list size".into());
+        }
+        if !self.list.is_empty() || !self.materials.is_empty() {
+            return Err("Clear widget and material layers before resizing a display list".into());
+        }
+        self.device.resize(width, height)?;
+        self.width = width as usize;
+        self.height = height as usize;
+        self.fit = Fit {
+            scale: 1.,
+            clip: Rect::new(0., 0., width as f32, height as f32),
+        };
+        Ok(())
+    }
+
     /// Pass the full ordered scene, even for a dirty rectangle. The returned
     /// count excludes primitives rejected by the CPU clip and damage checks.
     pub fn draw_list(

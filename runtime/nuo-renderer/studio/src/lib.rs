@@ -134,8 +134,8 @@ impl Studio {
             board.fit()
         }
         Ok(Self {
+            ui: Ui::new(font, surface.target_size())?,
             surface,
-            ui: Ui::new(font)?,
             pages: [
                 Box::new(board),
                 Box::new(Document::default()),
@@ -148,6 +148,14 @@ impl Studio {
             painted: 0,
             changes: 0,
         })
+    }
+    pub fn resize(&mut self, width: u32, height: u32) -> Result<(), String> {
+        if self.surface.target_size() != [width, height] {
+            self.surface.resize_list_target(width, height)?;
+            self.ui.resize(width, height);
+            self.dirty = true;
+        }
+        Ok(())
     }
     pub fn switch(&mut self, tab: usize) {
         if tab >= self.pages.len() || tab == self.tab {

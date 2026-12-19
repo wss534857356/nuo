@@ -9,7 +9,7 @@ struct Tile {
     id: u32,
     width: u32,
     height: u32,
-    offset: f32,
+    origin: [f32; 2],
 }
 #[derive(Default)]
 struct Glyph {
@@ -21,6 +21,7 @@ struct Upload {
     bytes: Vec<u8>,
 }
 pub struct Ui {
+    scale: [f32; 2],
     font: Glyphs,
     glyphs: HashMap<String, Glyph>,
     serial: u32,
@@ -31,8 +32,9 @@ pub struct Ui {
 }
 
 impl Ui {
-    pub fn new(font: Vec<u8>) -> Result<Self, String> {
+    pub fn new(font: Vec<u8>, [width, height]: [u32; 2]) -> Result<Self, String> {
         Ok(Self {
+            scale: [width as f32 / W, height as f32 / H],
             font: Glyphs::new(font)?,
             glyphs: HashMap::new(),
             serial: 0,
@@ -41,6 +43,11 @@ impl Ui {
             current: vec![],
             previous: vec![],
         })
+    }
+    pub fn resize(&mut self, width: u32, height: u32) {
+        self.scale = [width as f32 / W, height as f32 / H];
+        // Old damage rectangles use a different coordinate system.
+        self.previous.clear();
     }
     pub fn begin(&mut self) {
         self.current.clear();
@@ -64,9 +71,29 @@ impl Ui {
         self.clips.pop();
     }
     fn push(&mut self, geometry: [f32; 4], color: u32, brush: Brush) {
+        let [sx, sy] = self.scale;
+        let [x, y, a, b] = geometry;
+        let brush = match brush {
+            Brush::Line(w) => Brush::Line(w * sy),
+            Brush::Box { radius, border } => Brush::Box {
+                radius: radius * sy,
+                border: border * sy,
+            },
+            Brush::Image(_) => unreachable!("Glyph quads already use physical pixels"),
+        };
+        self.physical([x * sx, y * sy, a * sx, b * sy], color, brush)
+    }
+    fn physical(&mut self, geometry: [f32; 4], color: u32, brush: Brush) {
+        let [sx, sy] = self.scale;
+        let [l, t, r, b] = self.clip_rect();
         let item = Primitive {
             geometry,
-            clip: self.clip_rect(),
+            clip: [
+                (l * sx).round(),
+                (t * sy).round(),
+                (r * sx).round(),
+                (b * sy).round(),
+            ],
             color,
             brush,
         };
@@ -109,11 +136,24 @@ impl Ui {
         if let Some((_, t)) = self.glyphs.get(g)?.tiles.iter().find(|(k, _)| *k == key) {
             return Some(*t);
         }
-        let mask = self.font.render(g, px as f32, 512, 0xffffffff).ok()?;
+        let mut mask = self.font.render(g, px as f32, 512, 0xffffffff).ok()?;
+        // Preserve antialiasing while increasing the edge contrast of the
+        // unhinted outlines at small sizes. No sharpening of the background.
+        if px <= 24 {
+            for alpha in mask.iter_mut().skip(3).step_by(4) {
+                let a = *alpha as f32 / 255.;
+                *alpha = ((a + 0.55 * a * (1. - a) * (2. * a - 1.)) * 255.).round() as u8;
+            }
+        }
         let w = self.font.width();
         let height = self.font.height();
         let skew = if italic { height / 5 } else { 0 };
-        let width = w + skew + u32::from(bold);
+        let weight = if bold && px >= 11 {
+            (u32::from(px) / 22).clamp(1, 4)
+        } else {
+            0
+        };
+        let width = w + skew + weight;
         let bytes = if !bold && !italic {
             mask
         } else {
@@ -125,7 +165,7 @@ impl Ui {
                     if a == 0 {
                         continue;
                     }
-                    for dx in 0..=u32::from(bold) {
+                    for dx in 0..=weight {
                         let i = ((y * width + x + shift + dx) * 4) as usize;
                         pixels[i..i + 3].fill(255);
                         pixels[i + 3] = pixels[i + 3].max(a)
@@ -134,15 +174,40 @@ impl Ui {
             }
             pixels
         };
+        // Only store the ink. A large glyph's transparent line box can
+        // otherwise exhaust the shared atlas at 2x/3x display densities.
+        let (mut l, mut t, mut r, mut b) = (width, height, 0, 0);
+        for (i, alpha) in bytes.iter().skip(3).step_by(4).enumerate() {
+            if *alpha != 0 {
+                let x = i as u32 % width;
+                let y = i as u32 / width;
+                l = l.min(x);
+                t = t.min(y);
+                r = r.max(x + 1);
+                b = b.max(y + 1);
+            }
+        }
+        if l >= r || t >= b {
+            return None;
+        }
+        let mut ink = Vec::with_capacity(((r - l) * (b - t) * 4) as usize);
+        for y in t..b {
+            ink.extend_from_slice(
+                &bytes[((y * width + l) * 4) as usize..((y * width + r) * 4) as usize],
+            );
+        }
         self.serial += 1;
         let tile = Tile {
             id: self.serial,
-            width,
-            height,
-            offset: 2. + skew as f32 / 2.,
+            width: r - l,
+            height: b - t,
+            origin: [
+                l as f32 - 2. - skew as f32 / 2.,
+                t as f32 - height as f32 / 2.,
+            ],
         };
         self.glyphs.get_mut(g)?.tiles.push((key, tile));
-        self.pending.push(Upload { tile, bytes });
+        self.pending.push(Upload { tile, bytes: ink });
         Some(tile)
     }
     pub fn styled(
@@ -156,8 +221,8 @@ impl Ui {
         italic: bool,
     ) -> f32 {
         let [l, t, r, b] = self.clip_rect();
-        let px = size.round().clamp(14., 64.) as u16;
-        let k = size / px as f32;
+        let [sx, sy] = self.scale;
+        let px = (size * sy).round().clamp(1., 256.) as u16;
         let mut cursor = x;
         for g in s.graphemes(true) {
             let advance = self.advance(g) * size;
@@ -168,14 +233,14 @@ impl Ui {
                 && !g.trim().is_empty()
                 && let Some(tile) = self.tile(g, px, bold, italic)
             {
-                let w = tile.width as f32 * k;
-                let h = tile.height as f32 * k;
-                self.push(
+                // Snap the glyph's pen to the display grid, not its logical
+                // advance. One atlas texel covers exactly one device pixel.
+                self.physical(
                     [
-                        (cursor - tile.offset * k).round(),
-                        (y - h / 2.).round(),
-                        w,
-                        h,
+                        (cursor * sx + tile.origin[0]).round(),
+                        (y * sy + tile.origin[1]).round(),
+                        tile.width as f32,
+                        tile.height as f32,
                     ],
                     color,
                     Brush::Image(tile.id),
@@ -235,7 +300,7 @@ fn damage(old: &[Primitive], next: &[Primitive]) -> Option<Option<[usize; 4]>> {
         .zip(next[start..].iter().rev())
         .take_while(|(a, b)| a == b)
         .count();
-    let mut area = [W, H, 0., 0.];
+    let mut area = [f32::INFINITY, f32::INFINITY, 0., 0.];
     for p in old[start..old.len() - n]
         .iter()
         .chain(&next[start..next.len() - n])

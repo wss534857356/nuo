@@ -38,6 +38,41 @@ function point(e){
   const b=canvas.getBoundingClientRect()
   return [(e.clientX-b.left)*WIDTH/b.width,(e.clientY-b.top)*HEIGHT/b.height]
 }
+// Layout, hit-testing and IME stay on the logical 1140 x 740 grid. The
+// drawing buffer follows the canvas's actual device-pixel content box.
+function pixelSize(element){
+  const rect=element.getBoundingClientRect(),dpr=window.devicePixelRatio||1
+  // Round the edges independently. In embedded views and emulation the
+  // observer's devicePixelContentBoxSize can reflect the outer display.
+  const w=Math.round(rect.right*dpr)-Math.round(rect.left*dpr)
+  const h=Math.round(rect.bottom*dpr)-Math.round(rect.top*dpr)
+  // Bound the retained target at 3x. Don't allocate a full monitor-sized
+  // render target for each intermediate level of extreme browser zoom.
+  return [Math.max(1,Math.min(WIDTH*3,w)),Math.max(1,Math.min(HEIGHT*3,h))]
+}
+function trackResolution(target){
+  let pending=0,media
+  function request(){
+    cancelAnimationFrame(pending)
+    pending=requestAnimationFrame(()=>{
+      const [w,h]=pixelSize(canvas)
+      if(w<=1||h<=1||(w===target.width&&h===target.height))return
+      target.width=w
+      target.height=h
+      app.resize(w,h)
+      // Changing the backing store clears it; repaint inside this same frame.
+      cancelAnimationFrame(frame)
+      paint()
+    })
+  }
+  new ResizeObserver(request).observe(canvas)
+  function density(){
+    media=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)')
+    media.addEventListener('change',()=>{density();request()},{once:true})
+  }
+  density()
+  window.addEventListener('resize',()=>request())
+}
 function connect(){
   let pointer=null
   canvas.onpointerdown=e=>{
@@ -131,15 +166,16 @@ async function init(mode){
   const lib=gpu?studio_gpu:studio_gl
   await lib({module_or_path:decode(mode)})
   const next=canvas.cloneNode(false)
-  next.width=WIDTH;next.height=HEIGHT
   canvas.replaceWith(next);canvas=next
+  const [w,h]=pixelSize(next)
+  next.width=w;next.height=h
   const target=next.transferControlToOffscreen()
   let raster
   if(gpu)raster=await lib.Raster.forCanvas(target,WIDTH,HEIGHT,true)
   else{
     const gl=target.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
     if(!gl)throw Error('WebGL2 unavailable')
-    raster=new lib.Raster(WIDTH,HEIGHT,WIDTH,HEIGHT,true,gl)
+    raster=new lib.Raster(w,h,WIDTH,HEIGHT,true,gl)
   }
   app=new lib.Studio(raster,decode('font'),query.has('all'))
   if(!query.has('temporary')){
@@ -149,6 +185,7 @@ async function init(mode){
   const tab=['board','doc','feed'].indexOf(query.get('tab'))
   if(tab>=0)app.switch(tab)
   paint()
+  trackResolution(target)
   ready.backend=mode
 }
 async function start(){

@@ -159,6 +159,25 @@ impl Device {
         })
     }
 
+    pub(super) fn resize(&mut self, width: u32, height: u32) -> Result<(), String> {
+        self.check()?;
+        let gl = &self.gl;
+        let res = gl
+            .get_uniform_location(&self.program, "resolution")
+            .ok_or("Missing resolution")?;
+        gl.active_texture(Gl::TEXTURE0);
+        let backing = Target::new(gl, width, height);
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+        gl.bind_texture(Gl::TEXTURE_2D, Some(&self.atlas));
+        self.backing = backing?;
+        self.effects = None;
+        self.showing_effects = false;
+        gl.use_program(Some(&self.program));
+        gl.uniform2f(Some(&res), width as f32, height as f32);
+        gl.viewport(0, 0, width as i32, height as i32);
+        Ok(())
+    }
+
     pub(super) fn clear_assets(&mut self) {
         self.packing = Atlas::default();
         self.pending_bytes = 0;

@@ -61,6 +61,21 @@ fn texture(
     })
 }
 
+fn bind_screen(
+    gpu: &wgpu::Device,
+    screen: &wgpu::RenderPipeline,
+    view: &wgpu::TextureView,
+) -> wgpu::BindGroup {
+    gpu.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("Nuo present"),
+        layout: &screen.get_bind_group_layout(0),
+        entries: &[wgpu::BindGroupEntry {
+            binding: 0,
+            resource: wgpu::BindingResource::TextureView(view),
+        }],
+    })
+}
+
 fn bind_shapes(
     gpu: &wgpu::Device,
     shapes: &wgpu::RenderPipeline,
@@ -258,7 +273,7 @@ impl Device {
         let resolution = gpu.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Nuo resolution"),
             contents: bytemuck::cast_slice(&[width as f32, height as f32, 0., 0.]),
-            usage: wgpu::BufferUsages::UNIFORM,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
         let sampler = gpu.create_sampler(&wgpu::SamplerDescriptor {
             min_filter: wgpu::FilterMode::Linear,
@@ -272,14 +287,7 @@ impl Device {
         }
         gpu.push_error_scope(wgpu::ErrorFilter::Validation);
         let shape_bindings = bind_shapes(&gpu, &shapes, &resolution, &atlas, &sampler);
-        let screen_bindings = gpu.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("Nuo present"),
-            layout: &screen.get_bind_group_layout(0),
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: wgpu::BindingResource::TextureView(&view),
-            }],
-        });
+        let screen_bindings = bind_screen(&gpu, &screen, &view);
         let vertices = buffer(&gpu, 65536);
         if let Some(e) = gpu.pop_error_scope().await {
             return Err(e.to_string());
@@ -307,6 +315,33 @@ impl Device {
             pending_bytes: 0,
             fault,
         })
+    }
+
+    pub(super) fn resize(&mut self, width: u32, height: u32) -> Result<(), String> {
+        self.check()?;
+        if width.max(height) > self.gpu.limits().max_texture_dimension_2d {
+            return Err("Display list exceeds GPU limits".into());
+        }
+        self.effects = None;
+        self.showing_effects = false;
+        self.config.width = width;
+        self.config.height = height;
+        self.surface.configure(&self.gpu, &self.config);
+        self.backing = texture(
+            &self.gpu,
+            "Nuo retained scene",
+            width,
+            height,
+            wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+        );
+        self.view = self.backing.create_view(&Default::default());
+        self.screen_bindings = bind_screen(&self.gpu, &self.screen, &self.view);
+        self.queue.write_buffer(
+            &self.resolution,
+            0,
+            bytemuck::cast_slice(&[width as f32, height as f32, 0., 0.]),
+        );
+        self.check()
     }
 
     pub(super) fn clear_assets(&mut self) {
