@@ -79,14 +79,14 @@ function count(data,[l,t,r,b],test){
   return n
 }
 const changed=(a,b,box)=>count(a,box,(r,g,v,i)=>r!==b[i]||g!==b[i+1]||v!==b[i+2])
-const green=(r,g,b)=>r<40&&g>55&&g<98&&b>49&&b<93
+const accent=(r,g,b)=>r<95&&g>70&&g<180&&b>190
 const ink=(r,g,b)=>Math.max(r,g,b)<160
 
 async function board(original){
   const initial=await tab(0)
   assert.deepEqual([initial.cards,initial.visible,initial.edges,initial.title,initial.x,initial.y],
     [200,15,3,'产品方案',570,376])
-  assert.ok(count(original,[485,344,655,407],green)>6500)
+  assert.ok(count(original,[485,344,655,407],accent)>6500)
   const title='设计评审'
   assert.equal((await command('double',570,376)).editing,true)
   assert.equal(state.caret.length,3)
@@ -129,7 +129,15 @@ async function board(original){
   const all=await click(804,32)
   assert.equal(all.visible,200)
   const overview=await capture('all')
-  assert.ok(count(overview,[10,80,1130,665],(r,g,b)=>Math.max(r,g,b)-Math.min(r,g,b)>16)>95000)
+  // Check the label on every card. The new light surfaces have little
+  // chroma, so counting pastel background pixels would be misleading.
+  for(let i=0;i<200;i++){
+    const col=i%16-7,row=Math.floor(i/16)-6
+    const x=all.x+(260*col+100*Math.max(-2,Math.min(2,col)))*all.scale
+    const y=all.y+(112*row+(Math.abs(row)>2?Math.sign(row)*84:0))*all.scale
+    const foreground=col===0&&row===0?(r,g,b)=>r>198&&g>198&&b>198:ink
+    assert.ok(count(overview,[x-9,y-5,x+18,y+5],foreground)>3,'missing card '+i)
+  }
   const near=await click(804,32)
   assert.equal(near.visible,15)
   assert.equal(near.title,title)

@@ -6,14 +6,12 @@ use std::collections::HashMap;
 struct Track {
     value: f32,
     velocity: f32,
-    target: f32,
     frame: u64,
     tag: usize,
 }
 
 impl Track {
     fn step(&mut self, target: f32, dt: f32, speed: f32, damping: f32) -> bool {
-        self.target = target;
         if dt > 0. && dt <= 0.2 {
             // Exact underdamped solution. Changing the target preserves the
             // position and velocity, including a reversal between two frames.
@@ -90,6 +88,21 @@ impl Motion {
     }
     pub fn hover(&self) -> bool {
         self.hover.is_some()
+    }
+    // A pointer drag owns position until release. A spring starting here
+    // continues from the visible position rather than the previous target.
+    pub fn follow(&mut self, id: u64, value: f32) {
+        self.tracks.insert(
+            id,
+            Track {
+                value,
+                frame: self.epoch,
+                ..Default::default()
+            },
+        );
+    }
+    pub fn block_underlay(&mut self) {
+        self.zones.clear()
     }
     pub fn spring(&mut self, id: u64, target: f32) -> f32 {
         let t = self.tracks.entry(id).or_insert(Track {

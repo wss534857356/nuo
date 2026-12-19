@@ -23,6 +23,10 @@
 
 ## 交互和画面
 
+[动效检查](./check-motion.mjs) · [三端记录](./motion-checks.json) · [操作录像脚本](./record-motion.mjs)
+
+固定以 60 Hz 驱动三端相同的交互序列，验证按钮悬停、连续导航、镜头反向、任务进度、列表滚动、快速点赞取消、撰写面板以及中途关闭动效。测试对照过渡的中间值、最终状态和静止后的帧数。Edge 还用真实帧回调验证系统减弱动态效果开关与中间画面。Windows 系统设置由 Win32 读取，自动验证使用隐藏 DX12 窗口与模拟的偏好参数，没有改动系统设置。
+
 Rust 逻辑单测覆盖白板、文档和动态。原生探针在隐藏窗口中给共享逻辑投递输入、读取 DX12 纹理，并校验存档往返。浏览器脚本在离线 Edge 中通过鼠标、键盘、Chromium 输入法组合接口及模拟粘贴事件操作页面。分别验证 WebGPU 与 WebGL2，并重载检查本地存储。没有接入公网。
 
 两种 Web 后端与 DX12 的三个首页在本机这一组测试中的 RGB 平均绝对差均为 0。比较使用实际 1140 × 740 画面，剔除网页外框四角各 20 × 20 区域。窗口系统的真实输入法候选框、系统剪贴板和不同显示缩放仍需设备验证。
@@ -50,9 +54,12 @@ Rust 逻辑单测覆盖白板、文档和动态。原生探针在隐藏窗口中
 cargo test --manifest-path runtime/nuo-renderer/studio/Cargo.toml --locked --lib --no-default-features --features desktop
 node benchmarks/flowboard/studio/check-native.mjs
 node benchmarks/flowboard/studio/check-web.mjs
+node benchmarks/flowboard/studio/check-motion.mjs
 node benchmarks/flowboard/studio/check-dpi.mjs
 node benchmarks/flowboard/studio/memory.mjs
 node benchmarks/flowboard/studio/memory.mjs --verify
 ~~~
+
+录制可另运行 `node benchmarks/flowboard/studio/record-motion.mjs`，需要 Edge、FFmpeg 和 ffprobe。录制程序驱动离线 WebGPU 页面，按固定帧间隔捕获实际应用画面并叠加指针。视频帧率不能用来估算实时绘制性能。首帧内存表保留此前的测量结果，本轮重构没有重新测量内存。
 
 先跑原生测试，浏览器测试需要它产生的实际画面作为对照。可通过环境变量 `NUO_STUDIO_EXE` 指定原生测试程序的绝对路径。交互记录与截图输出到 `build/`，本目录顶层保留本次归档。若要重现清晰度对比，将旧版 HTML 保存到本目录下的 `build/pre-dpi.html`，再给 `check-dpi.mjs` 追加 `--compare`。内存脚本会覆盖 `memory-results.json`，只复核数据可直接运行最后一行。

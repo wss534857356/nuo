@@ -206,6 +206,7 @@ enum Action {
 enum Drag {
     Thumb(f32),
     Select,
+    Sheet(f32),
 }
 #[derive(Clone, Copy)]
 struct Row {
@@ -214,6 +215,8 @@ struct Row {
 }
 
 pub struct Feed {
+    sheet_y: f32,
+    draft: Option<Editor>,
     glide: crate::motion::Glide,
     data: Library,
     view: View,
@@ -235,6 +238,8 @@ pub struct Feed {
 impl Default for Feed {
     fn default() -> Self {
         let mut feed = Self {
+            sheet_y: 0.,
+            draft: None,
             glide: Default::default(),
             data: Library::default(),
             view: View::Timeline,
@@ -356,6 +361,10 @@ impl Feed {
     }
     fn move_pointer(&mut self, x: f32, y: f32) -> bool {
         match self.drag {
+            Some(Drag::Sheet(origin)) => {
+                self.sheet_y = (y - origin).clamp(0., 500.);
+                true
+            }
             Some(Drag::Thumb(grab)) => {
                 if let Some((_, _, travel)) = self.bar() {
                     self.set_scroll((y - TOP - grab) / travel * self.limit())
@@ -377,6 +386,13 @@ impl Feed {
     fn down(&mut self, x: f32, y: f32) {
         self.pressed = None;
         self.drag = None;
+        if self.view == View::Write
+            && (364. ..704.).contains(&x)
+            && (84. ..143.).contains(&(y - self.sheet_y))
+        {
+            self.drag = Some(Drag::Sheet(y - self.sheet_y));
+            return;
+        }
         if self.editor_hit(x, y) {
             let p = self.editor.nearest(x, y);
             self.editor.place(p, self.shift);
@@ -431,10 +447,14 @@ impl Page for Feed {
     }
     fn draw(&mut self, ui: &mut Ui) {
         self.sides(ui);
+        if matches!(self.drag, Some(Drag::Sheet(_))) {
+            ui.motion.follow(8011, 1. - self.sheet_y / 660.);
+        }
         let sheet = ui
             .motion
             .spring(8011, if self.view == View::Write { 1. } else { 0. })
             .clamp(0., 1.);
+        self.sheet_y = (1. - sheet) * 660.;
         if self.view == View::Write {
             // Keep the timeline visible beneath the local composer.
             ui.panel([230., 85., 606., 635.], 24.);
@@ -443,11 +463,25 @@ impl Page for Feed {
                 self.draw_post(ui, row.id, TOP + row.top - self.scroll, false);
             }
             ui.unclip();
+            ui.motion.block_underlay();
+        } else {
+            self.center(ui);
+        }
+        if sheet > 0.001 {
             ui.layer([0., 64., W, H - 64.], 0., 0x15203a, 0.23 * sheet);
             let at = ui.mark();
             ui.shadow([229., 84., 608., 529.], 28., 32., 0.24);
             ui.gradient([229., 84., 608., 529.], 28., WHITE, 0xfbfaff);
-            ui.rect(513., 94., 40., 5., 2.5, 0xd1d3da);
+            let (over, down) = ui.feedback(8032, [364., 84. + self.sheet_y, 340., 59.]);
+            let width = 40. + over * 10. + down * 7.;
+            ui.rect(
+                533. - width / 2.,
+                94.,
+                width,
+                5.,
+                2.5,
+                crate::controls::blend(0xd1d3da, 0x686872, over),
+            );
             ui.center(532., 119., 17., INK, "新动态");
             let (over, down) = ui.feedback(8031, [248., 97., 88., 41.]);
             ui.layer(
@@ -462,10 +496,7 @@ impl Page for Feed {
             ui.styled(315., 183., 16., INK, PEOPLE[ME].0, true, false);
             ui.text(315., 205., 13., MUTED, "仅保存在当前设备");
             self.editor.draw(ui, false);
-            ui.shift_since(at, 0., (1. - sheet) * 92.);
-        } else {
-            self.center(ui);
-            ui.layer([0., 64., W, H - 64.], 0., 0x15203a, 0.18 * sheet);
+            ui.shift_since(at, 0., self.sheet_y);
         }
     }
     fn event(&mut self, e: Event<'_>) -> bool {
@@ -479,6 +510,12 @@ impl Page for Feed {
             Event::Down(x, y) => self.down(x, y),
             Event::Move(x, y) => return self.move_pointer(x, y),
             Event::Up(x, y) => {
+                if let Some(Drag::Sheet(origin)) = self.drag
+                    && y - origin >= 125.
+                {
+                    self.draft = Some(std::mem::take(&mut self.editor));
+                    self.act(Action::Back);
+                }
                 if let Some(action) = self.pressed.take()
                     && self.hit(x, y) == Some(action)
                 {
@@ -881,7 +918,7 @@ impl Feed {
             Action::Compose => {
                 if self.view != View::Write {
                     self.view = View::Write;
-                    self.editor = Editor::default();
+                    self.editor = self.draft.take().unwrap_or_default();
                 }
             }
             Action::Open(id) => {

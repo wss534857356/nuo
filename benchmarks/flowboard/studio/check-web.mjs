@@ -42,6 +42,7 @@ try{
     const settle=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
     const state=async()=>{
       await settle()
+      await page.waitForFunction(()=>studio.error||!studio.inspect().animating)
       return page.evaluate(()=>{
         if(studio.error)throw Error(studio.error)
         return studio.inspect().page
@@ -67,7 +68,8 @@ try{
     }
     const key=async k=>{await keys.press(k);return state()}
     async function shot(name){
-      await settle()
+      await mouse.move(1,1)
+      await state()
       const path='build/'+mode+'-'+name+'.png'
       const pixels=PNG.sync.read(await canvas.screenshot({path})).data
       if(reference[name]){

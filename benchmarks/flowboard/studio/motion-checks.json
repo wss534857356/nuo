@@ -1,0 +1,29 @@
+{
+  "steps": [
+    {
+      "name": "DX12",
+      "midway": 0.8212178945541382,
+      "reversed": 0.8882280588150024,
+      "checkFrames": 37,
+      "scroll": 45.715232849121094,
+      "frames": 255
+    },
+    {
+      "name": "webgpu",
+      "midway": 0.8212178945541382,
+      "reversed": 0.8882280588150024,
+      "checkFrames": 37,
+      "scroll": 45.715232849121094,
+      "frames": 257
+    },
+    {
+      "name": "webgl2",
+      "midway": 0.8212178945541382,
+      "reversed": 0.8882280588150024,
+      "checkFrames": 37,
+      "scroll": 45.715232849121094,
+      "frames": 257
+    }
+  ],
+  "browser": "159.0.4402.55"
+}
